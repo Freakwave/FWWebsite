@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { dayKey, edge, puzzle, suggestEdge } from '../../src/js/river.js';
+import { deduce, model, resolved } from '../../src/js/deductions.js';
 
 it('uses local calendar days across year boundaries', () => {
   expect(dayKey(1, new Date(2027, 0, 1, 0, 5))).toBe('2026-12-31');
@@ -10,11 +11,32 @@ it('can explain every step from the visible board without consulting the solutio
     const { solution, ...board } = puzzle('2026-12-18', level);
     const paths = [];
     for (let i = 0; i < solution.size; i++) {
-      const { cell, next } = suggestEdge(board, { paths, marks: [] });
+      const { cell, next, message, steps } = suggestEdge(board, { paths, marks: [] });
+      if (steps) expect(steps.length || message.includes('Widerspruch')).toBeTruthy();
       const id = edge(cell, next);
       expect(solution.has(id)).toBe(true);
       expect(paths).not.toContain(id);
       paths.push(id);
+    }
+  }
+});
+
+it('limits immediately visible river edges and requires stronger inferences beyond easy', () => {
+  for (const [level, min, max] of [[0, .5, .7], [1, .3, .5], [2, .15, .3]]) {
+    for (let offset = 0; offset <= 30; offset++) {
+      const grid = puzzle(dayKey(offset, new Date(2026, 11, 18)), level);
+      const open = grid.links.map(group => group.filter(id => !grid.walls.has(id)));
+      const direct = new Set(open.filter(group => group.length === 2).flat());
+      const ratio = direct.size / grid.solution.size;
+      expect(ratio).toBeGreaterThanOrEqual(min);
+      expect(ratio).toBeLessThanOrEqual(max);
+      const board = model(grid, { paths: [], marks: [] });
+      deduce(board, { advanced: false });
+      expect(board.masks.every(mask => resolved(mask) !== undefined)).toBe(level === 0);
+      const { proofs } = deduce(board);
+      if (level === 1) expect(proofs).toBeLessThanOrEqual(18);
+      if (level === 2) expect(proofs).toBeGreaterThanOrEqual(30);
+      expect(board.masks.every(mask => resolved(mask) !== undefined)).toBe(true);
     }
   }
 });

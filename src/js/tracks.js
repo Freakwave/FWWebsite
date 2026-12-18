@@ -1,4 +1,6 @@
 import { levels } from './levels.js';
+import { dailyRecipe } from './calendar.js';
+import { deduce, explainMove, model, resolved, tiles as shapesByBit, trackMove } from './deductions.js';
 
 export const pieces = {
   EW: 'Waagerecht', NS: 'Senkrecht', NE: 'Oben rechts', ES: 'Unten rechts',
@@ -19,7 +21,7 @@ export function countLine({ cells }, tiles) {
 }
 
 // The generator and player use exactly the same deductions, without looking up the answer.
-export function trackHint({ w, h, lines }, tiles) {
+function simpleHint({ w, h, lines }, tiles) {
   for (const line of lines) {
     const count = countLine(line, tiles);
     const free = line.cells.filter(i => !tiles[i]);
@@ -60,9 +62,24 @@ export function trackHint({ w, h, lines }, tiles) {
   }
 }
 
-export function trackPuzzle(date, level = 0) {
+export function trackHint(grid, tiles) {
+  const simple = simpleHint(grid, tiles);
+  if (simple) return simple;
+  const board = model(grid, tiles);
+  const { reasons } = deduce(board, { stop: masks => masks.some((mask, i) => trackMove(mask, tiles[i])) });
+  for (let cell = 0; cell < tiles.length; cell++) {
+    const piece = trackMove(board.masks[cell], tiles[cell]);
+    if (!piece) continue;
+    const proof = explainMove(model(grid, tiles), cell, piece);
+    return {
+      cell, piece, steps: proof ? [] : reasons,
+      reason: proof || 'Die anderen Möglichkeiten lassen sich nacheinander ausschließen.',
+    };
+  }
+}
+
+function trackLayout(seed, level) {
   const { w, h } = levels[level];
-  let seed = Date.parse(date) / 86400000;
   const pick = items => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return items[Math.floor(seed / 4294967296 * items.length)];
@@ -80,7 +97,7 @@ export function trackPuzzle(date, level = 0) {
   for (let x = bend + 1; x < width; x++) route.push(end * width + x);
 
   // Replace individual links with U-shaped detours into two unused cells.
-  while (route.length < w * h * .56) {
+  while (route.length < w * h * [.56, .5, .4][level]) {
     const moves = [];
     for (let i = 1; i < route.length; i++) {
       const a = route[i - 1], b = route[i];
@@ -97,11 +114,16 @@ export function trackPuzzle(date, level = 0) {
     route.forEach((cell, i) => { route[i] = (cell % width) * height + height - 1 - Math.floor(cell / width); });
     [width, height] = [height, width];
   }
+  return { route, turns, pick };
+}
+
+function trackGrid(level, route, entrance, exit) {
+  const { w, h } = levels[level];
   const solution = Array(w * h).fill('');
   route.forEach((cell, i) => {
     const adjacent = neighbors(cell, w, h);
-    const from = i ? directions[adjacent.indexOf(route[i - 1])] : directions[(turns + 3) % 4];
-    const to = i + 1 < route.length ? directions[adjacent.indexOf(route[i + 1])] : directions[(turns + 1) % 4];
+    const from = i ? directions[adjacent.indexOf(route[i - 1])] : directions[entrance];
+    const to = i + 1 < route.length ? directions[adjacent.indexOf(route[i + 1])] : directions[exit];
     solution[cell] = shapes.find(piece => piece.includes(from) && piece.includes(to));
   });
   const lines = Array.from({ length: w + h }, (_, i) => {
@@ -111,17 +133,48 @@ export function trackPuzzle(date, level = 0) {
     return { cells, label, target: countLine({ cells }, solution) };
   });
   const given = Array(w * h).fill('');
+  return { w, h, lines, given, solution };
+}
+
+export function trackCandidate(seed, level) {
+  const { route, turns, pick } = trackLayout(seed, level);
+  const grid = trackGrid(level, route, (turns + 3) % 4, (turns + 1) % 4);
+  const { given, solution } = grid;
   for (const i of [route[0], route.at(-1), pick(route.slice(2, -2))]) given[i] = solution[i];
-  const grid = { w, h, lines, given, solution };
   const tiles = given.slice();
   // Add a permanent clue only where the logical rules would otherwise stall.
   while (route.some(i => tiles[i] !== solution[i])) {
-    const hint = trackHint(grid, tiles);
+    const hint = simpleHint(grid, tiles);
     if (hint) tiles[hint.cell] = hint.piece;
     else {
       const i = pick(route.filter(cell => tiles[cell] !== solution[cell]));
       given[i] = tiles[i] = solution[i];
     }
   }
+  const min = Math.ceil(route.length * [.2, .1, .05][level]);
+  const answer = solution.map(piece => 1 << shapesByBit.indexOf(piece));
+  const extra = route.slice(1, -1).filter(i => given[i]);
+  let proofs = 0;
+  while (extra.length && given.filter(Boolean).length > min) {
+    const i = pick(extra);
+    extra.splice(extra.indexOf(i), 1);
+    given[i] = '';
+    const board = model(grid, given);
+    const result = deduce(board, { advanced: level > 0, solution: answer });
+    if (board.masks.every(mask => resolved(mask) !== undefined)) proofs = result.proofs;
+    else given[i] = solution[i];
+  }
+  grid.rating = { proofs, fraction: given.filter(Boolean).length / route.length };
+  return grid;
+}
+
+export function trackPuzzle(date, level = 0) {
+  return trackFromRecipe(dailyRecipe('tracks', date, level), level);
+}
+
+export function trackFromRecipe({ seed, clues, flip, direction }, level) {
+  const { route, turns } = trackLayout(seed, level);
+  const grid = trackGrid(level, route.map(flip), direction((turns + 3) % 4), direction((turns + 1) % 4));
+  for (const cell of clues) grid.given[flip(cell)] = grid.solution[flip(cell)];
   return grid;
 }

@@ -1,8 +1,11 @@
 import { levels } from './levels.js';
+import { dailyRecipe } from './calendar.js';
+import { block, deduce, explainMove, forcedPort, model, possible, resolved } from './deductions.js';
 
 export const edge = (a, b) => a < b ? `${a}:${b}` : `${b}:${a}`;
 
-export function suggestEdge({ cells, links, w, walls, islands }, { paths, marks }) {
+export function suggestEdge(grid, { paths, marks }) {
+  const { cells, links, w, walls, islands } = grid;
   const full = links.map(group => group.filter(id => paths.includes(id)).length === 2);
   for (const cell of cells) {
     if (full[cell] || islands.has(cell)) continue;
@@ -31,6 +34,20 @@ export function suggestEdge({ cells, links, w, walls, islands }, { paths, marks 
         `Jedes Feld braucht zwei Anschlüsse. Ausgeschlossen sind ${reasons.join(' und ')}. ${remaining}`,
     };
   }
+  const board = model(grid, { paths, marks });
+  const { reasons } = deduce(board, { stop: masks => grid.edges.some(({ a, b, id }) =>
+    !paths.includes(id) && forcedPort(masks[a], b === a + 1 ? 1 : 2)) });
+  for (const { a, b, id } of grid.edges) {
+    const direction = b === a + 1 ? 1 : 2;
+    if (paths.includes(id) || !forcedPort(board.masks[a], direction)) continue;
+    const proof = explainMove(model(grid, { paths, marks }), a, null, direction);
+    return {
+      cell: a, next: b,
+      steps: proof ? [] : reasons,
+      message: `Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1}: Ziehe nach ${direction === 1 ? 'rechts' : 'unten'}. ` +
+        (proof || 'Die anderen Wege lassen sich nacheinander ausschließen.'),
+    };
+  }
 }
 
 export function dayKey(offset = 0, now = new Date()) {
@@ -38,31 +55,7 @@ export function dayKey(offset = 0, now = new Date()) {
     .toISOString().slice(0, 10);
 }
 
-// At each cell exactly two links must remain. Only remove a wall if
-// this deduction alone still determines the entire loop.
-function forced(links, walls) {
-  const taken = new Set();
-  const blocked = new Set(walls);
-  let changed;
-  do {
-    changed = false;
-    for (const group of links) {
-      const open = group.filter(id => !blocked.has(id));
-      const fixed = open.filter(id => taken.has(id));
-      if (fixed.length === open.length) continue;
-      if (open.length === 2 || fixed.length === 2) {
-        for (const id of open) {
-          if (!taken.has(id)) (open.length === 2 ? taken : blocked).add(id);
-        }
-        changed = true;
-      }
-    }
-  } while (changed);
-  return taken.size === links.length;
-}
-
-export function puzzle(day, level = 0) {
-  let seed = Date.parse(day) / 86400000;
+function riverLayout(seed, level) {
   function shuffle(items) {
     for (let i = items.length - 1; i > 0; i--) {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -101,7 +94,7 @@ export function puzzle(day, level = 0) {
   // Shortcut U-turns to leave pairs of islands outside the route.
   const islands = new Set();
   for (const a of shuffle(cells.slice())) {
-    if (islands.size >= 2 * (level + 1)) break;
+    if (islands.size >= 2) break;
     if (a % w === w - 1 || a >= w * (h - 1)) continue;
     const square = [a, a + 1, a + w + 1, a + w];
     const sides = square.map((cell, i) => edge(cell, square[(i + 1) % 4]));
@@ -125,11 +118,74 @@ export function puzzle(day, level = 0) {
       edges.push({ id, a, b });
     }
   }
-  const walls = new Set(edges.map(e => e.id).filter(id => !solution.has(id)));
-  const groupsAtCells = active.map(i => links[i]);
-  for (const id of shuffle([...walls])) {
-    walls.delete(id);
-    if (!forced(groupsAtCells, walls)) walls.add(id);
+  const walls = new Set();
+  const grid = { w, h, cells, edges, islands, walls, solution, links };
+  return { grid, shuffle };
+}
+
+export function riverCandidate(seed, level) {
+  const { grid, shuffle } = riverLayout(seed, level);
+  const { edges, links, solution, walls } = grid;
+  const options = shuffle(edges.filter(e => !solution.has(e.id)));
+  const board = model(grid, { paths: [], marks: [] });
+  const degree = links.map(group => group.length);
+  let proofs = 0;
+  for (;;) {
+    deduce(board, { advanced: false });
+    if (board.masks.every(mask => resolved(mask) !== undefined)) break;
+    let best, score = -Infinity;
+    for (const e of options) {
+      const { a, b } = e;
+      if (!possible(board.masks[a], b === a + 1 ? 1 : 2)) continue;
+      const value = [a, b].reduce((s, i) => {
+        const count = [0, 1, 2, 3].filter(d => possible(board.masks[i], d)).length;
+        return s + (count === 3 ? 3 : 0) - (degree[i] === 3 ? level + 1 : 0);
+      }, 0);
+      if (value > score) { best = e; score = value; }
+    }
+    if (!best) throw new Error('No river wall candidate');
+    walls.add(best.id);
+    degree[best.a]--;
+    degree[best.b]--;
+    block(board, best.a, best.b === best.a + 1 ? 1 : 2);
   }
-  return { w, h, cells, edges, islands, walls, solution, links };
+  // Test the walls that expose the most immediate moves first.
+  const cost = id => id.split(':').filter(i => degree[i] === 2).length;
+  const removal = shuffle([...walls]).sort((a, b) => cost(b) - cost(a));
+  for (const id of removal) {
+    walls.delete(id);
+    const attempt = model(grid, { paths: [], marks: [] });
+    const result = deduce(attempt, { advanced: level > 0, solution: board.masks });
+    if (attempt.masks.every(mask => resolved(mask) !== undefined)) proofs = result.proofs;
+    else walls.add(id);
+  }
+  const direct = new Set();
+  for (const group of links) {
+    const open = group.filter(id => !walls.has(id));
+    if (open.length === 2) open.forEach(id => direct.add(id));
+  }
+  grid.rating = { proofs, direct: direct.size / solution.size };
+  return grid;
+}
+
+export function puzzle(day, level = 0) {
+  return riverFromRecipe(dailyRecipe('river', day, level), level);
+}
+
+export function riverFromRecipe({ seed, clues, flip }, level) {
+  const { grid } = riverLayout(seed, level);
+  const { w, h, cells, islands, edges, solution } = grid;
+  const links = cells.map(() => []);
+  const route = new Set();
+  const reflected = edges.map(({ a, b, id }) => {
+    const start = Math.min(flip(a), flip(b));
+    const end = Math.max(flip(a), flip(b));
+    const link = edge(start, end);
+    links[start].push(link);
+    links[end].push(link);
+    if (solution.has(id)) route.add(link);
+    return { a: start, b: end, id: link };
+  });
+  return { w, h, cells, edges: reflected, links, solution: route,
+    islands: new Set([...islands].map(flip)), walls: new Set(clues.map(i => reflected[i].id)) };
 }

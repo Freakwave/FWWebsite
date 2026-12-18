@@ -9,7 +9,7 @@ const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const memory = new Map();
 let railway = false, level = 0;
 const gameName = () => railway ? 'gleiswechsel' : 'flussschleife';
-const key = (date, index) => `${gameName()}:2:${date}:${index}`;
+const key = (date, index, version = 3) => `${gameName()}:${version}:${date}:${index}`;
 const playLink = (date, index) => `#${railway ? 'gleis' : 'spiel'}/${date}${index ? `/${index}` : ''}`;
 const freshState = () => ({
   ...(railway ? { tiles: {} } : { paths: [], marks: [] }), seconds: 0, solved: false,
@@ -48,8 +48,8 @@ function save() {
 }
 
 function streak() {
-  // Keep completed days from the previous single-board format.
-  const solved = date => levels.some((_, i) => load(key(date, i)).solved) ||
+  // Old boards have different geometry; only their completed days carry over.
+  const solved = date => levels.some((_, i) => load(key(date, i)).solved || load(key(date, i, 2)).solved) ||
     load(`${gameName()}:1:${date}`).solved;
   let days = 0;
   const start = solved(dayKey()) ? 0 : 1;
@@ -209,6 +209,16 @@ function drawRiver(hint) {
 }
 
 function draw(message = '', hint = null) {
+  const proof = $('#proof');
+  proof.hidden = !hint?.steps?.length;
+  proof.open = false;
+  if (!proof.hidden) {
+    proof.querySelector('ol').replaceChildren(...hint.steps.map(text => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }));
+  }
   state.solved = railway ? drawTracks(grid, state.tiles, hint) : drawRiver(hint);
   $('#palette').hidden = state.solved;
   if (state.solved) {

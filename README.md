@@ -12,3 +12,26 @@ Das Portfolio bleibt unter
 Mit `npm ci` installieren, mit `npm run dev` starten. `npm test` prüft die
 Spiellogik und den Server, `npm run test:e2e` die Browserinteraktionen.
 `npm run build` baut beide Seiten für `npm start`.
+
+## Rätselauswahl
+
+`npm run puzzles` erzeugt den Katalog in `src/js/puzzles.js` neu. Dieser
+Schritt läuft bewusst nicht im Browser oder bei jedem Build. Gespeichert
+werden je Spiel und Stufe 366 Startwerte mit den zugehörigen Vorgaben.
+Nach jedem Durchlauf wird das Feld gespiegelt (vier Ausrichtungen).
+Bei Änderungen an den Layout-Generatoren den Katalog neu erzeugen und
+bei geänderten Tagesrätseln die Spielstandsversion anpassen.
+
+| Stufe | Vorgegebene Gleise inkl. Enden | Direkt erkennbare Flusskanten | Widerspruchsschritte |
+| --- | --- | --- | --- |
+| Leicht | 20–25 % | 50–70 % | 0 |
+| Mittel | 10–15 % | 30–50 % | 1–18 |
+| Knifflig | 5–10 % | 15–30 % | mindestens 30 |
+
+Die Bewertung gilt für alle vier Ausrichtungen bei fester Prüfreihenfolge
+und ist keine Schätzung der Spielzeit. Direkt
+erkennbar sind Kanten an Feldern mit nur zwei offenen Seiten. Ein
+Widerspruchsschritt schließt eine Annahme aus, weil sie nach Anwendung
+der Anschluss- und Zahlenregeln z. B. eine Teilschleife, einen abgetrennten
+Bereich oder eine unerfüllbare Randzahl ergibt. Nur wenn die Regeln jedes
+Feld eindeutig festlegen, darf ein Kandidat in den Katalog.

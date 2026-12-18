@@ -190,6 +190,9 @@ button:disabled { opacity: .5; cursor: default; }
 #palette button[aria-pressed=true] { --tile: #c4f4e6; box-shadow: inset 0 0 0 3px var(--teal); }
 #palette button:hover, #railway button:enabled:hover { --tile: #dff6f5; }
 #feedback { margin: 14px auto; color: var(--teal); }
+#proof { margin: 0 auto 16px; }
+#proof summary { cursor: pointer; font-weight: 800; }
+#proof li { text-align: left; margin: 8px 0; }
 #restart { text-decoration: underline; }
 #more { margin: auto; }
 dialog { color: var(--ink); width: min(92%, 480px); padding: 28px; }
