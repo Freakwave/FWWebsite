@@ -5,7 +5,17 @@ const palette = document.querySelector('#palette');
 const position = (cell, n) => `Zeile ${Math.floor(cell / n) + 1}, Spalte ${cell % n + 1}`;
 
 function tile(piece) {
-  if (piece.length === 1) return piece;
+  if (piece === '×') return piece;
+  if (piece === '?') {
+    return `<svg class="rails" viewBox="0 0 48 48" aria-hidden="true">
+      <g stroke-linecap="butt">
+        <path d="M0 24H48M24 0V48" stroke="#d8d8d1" stroke-width="31" stroke-dasharray="4 8" stroke-dashoffset="-3"/>
+        <path d="M0 15.25H48M0 32.75H48M15.25 0V48M32.75 0V48" stroke="#9da5a8" stroke-width="4.5"/>
+      </g>
+      <text x="24" y="36" text-anchor="middle" font-size="34" font-weight="950"
+        fill="currentColor" stroke="var(--tile)" stroke-width="3" paint-order="stroke">?</text>
+    </svg>`;
+  }
   if (!piece) return '<svg viewBox="0 0 24 24"><path d="M3 14 14 3l7 7-11 11H8zm5-5 7 7m-5 5h11"/></svg>';
   const angle = { EW: 0, NS: 90, NE: 0, ES: 90, SW: 180, NW: 270 }[piece];
   const straight = piece === 'EW' || piece === 'NS';
@@ -19,8 +29,9 @@ function tile(piece) {
     </g></svg>`;
 }
 
-export function setupTracks({ n, given, lines }, place) {
+export function setupTracks({ w: n, h, given, lines }, place) {
   railway.style.setProperty('--size', n);
+  railway.style.setProperty('--rows', h);
   railway.replaceChildren();
   palette.replaceChildren();
   let selected;
@@ -56,7 +67,7 @@ export function setupTracks({ n, given, lines }, place) {
   });
 }
 
-export function drawTracks({ n, lines, given, solution }, entries, hint) {
+export function drawTracks({ w: n, lines, given, solution }, entries, hint) {
   const tiles = Object.assign(given.slice(), entries);
   const solved = solution.every((piece, i) => piece ? piece === tiles[i] : !tiles[i] || tiles[i] === '×');
   lines.forEach((line, i) => {
@@ -75,7 +86,7 @@ export function drawTracks({ n, lines, given, solution }, entries, hint) {
   return solved;
 }
 
-export function trackError({ n, solution }, entries) {
+export function trackError({ w: n, solution }, entries) {
   for (const [index, piece] of Object.entries(entries)) {
     const cell = Number(index);
     const actual = solution[cell];

@@ -66,12 +66,17 @@ h1, h2 { font-weight: 1000; line-height: 1.13; letter-spacing: -.045em; }
 h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
 .copy p { font-size: 19px; line-height: 1.48; max-width: 410px; color: #37566a; }
 .meta { gap: 20px; margin: 19px 0 29px; font-weight: 800; }
-.level { display: inline-flex; gap: 3px; align-items: end; height: 1em; }
-.level i { background: #118a78; width: .27em; height: 48%; border-radius: 3px; }
-.level i:nth-child(2) { height: 72%; }
-.level i:last-child { height: 100%; }
-.l0 i:nth-child(2), .l0 i:last-child, .l1 i:last-child { background: #b5cdca; }
-.l2 i { background: #e67841; }
+#level {
+  font: inherit;
+  font-weight: 800;
+  color: var(--teal);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  cursor: pointer;
+}
+#game .row { margin-bottom: 8px; }
 .primary {
   color: white;
   background: var(--ink);
@@ -125,8 +130,7 @@ footer { margin: 45px 0 25px; border-top: 1px solid var(--border); padding-top: 
   margin: 18px auto;
   width: 100%;
   height: auto;
-  max-height: max(380px, 55vh);
-  max-width: max(380px, 55vh);
+  max-width: calc(max(380px, 55vh) * var(--ratio));
   background: white;
   outline: 4px solid var(--ink);
   border-radius: 13px;
@@ -134,7 +138,6 @@ footer { margin: 45px 0 25px; border-top: 1px solid var(--border); padding-top: 
   user-select: none;
   cursor: crosshair;
 }
-#board[viewBox="0 0 300 400"] { max-width: max(285px, 41.25vh); }
 #board path:not([fill]) { stroke: #cddddd; stroke-dasharray: 3 3; }
 #board path[class] { stroke-linecap: round; stroke-dasharray: none; }
 #board path.wall { stroke: var(--ink); stroke-width: 6; }
@@ -150,20 +153,26 @@ button:disabled { opacity: .5; cursor: default; }
 #tracks { margin: 5px auto 15px; }
 #railway {
   display: grid;
-  grid-template-columns: repeat(var(--size), 1fr) .76fr;
+  container-type: inline-size;
+  grid-template-columns: repeat(calc(var(--size) + 1), minmax(0, 1fr));
+  grid-template-rows: repeat(calc(var(--rows) + 1), minmax(0, 1fr));
+  aspect-ratio: calc(var(--size) + 1) / calc(var(--rows) + 1);
   width: min(100%, max(360px, 49vh));
   margin: auto;
-  font-size: clamp(18px, 5vw, 24px);
   font-weight: 950;
 }
-#railway span { align-self: center; padding: 2px; }
+#railway > * {
+  font-size: min(24px, calc(56cqw / (var(--size) + 1)));
+  line-height: 1;
+  min-height: 0;
+}
+#railway span { display: grid; place-items: center; }
 #railway .complete { color: var(--teal); background: #d7f4eb; border-radius: 10px; }
 #railway .excess { color: #b43821; background: #ffe1d6; border-radius: 10px; }
 #railway button, #palette button {
   --tile: white;
   background: var(--tile);
   min-width: 0;
-  aspect-ratio: 1;
   box-shadow: inset 0 0 0 1px #cbdad9;
   touch-action: manipulation;
 }
@@ -177,7 +186,7 @@ button:disabled { opacity: .5; cursor: default; }
   grid-template-columns: repeat(9, 1fr);
   gap: 4px;
 }
-#palette button { font-size: 20px; border-radius: 9px; padding: 4px; }
+#palette button { aspect-ratio: 1; font-size: 20px; border-radius: 9px; padding: 4px; }
 #palette button[aria-pressed=true] { --tile: #c4f4e6; box-shadow: inset 0 0 0 3px var(--teal); }
 #palette button:hover, #railway button:enabled:hover { --tile: #dff6f5; }
 #feedback { margin: 14px auto; color: var(--teal); }
@@ -205,6 +214,8 @@ dialog form:first-child { float: right; font-size: 25px; }
   nav a { padding: 10px 13px; }
 }
 @media (max-width: 730px) {
+  #level { font-size: 14px; padding: 8px 4px; }
+  #board { max-width: 100%; }
   #games a { flex: 1; padding: 10px 2px; font-size: 14px; }
   #games { margin: 4px 0 14px; }
   #palette { gap: 3px; }

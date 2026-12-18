@@ -6,14 +6,16 @@ it('creates a single continuous track with two fixed exits and matching clues', 
   const routes = new Set();
   for (let offset = 0; offset <= 30; offset++) {
     const date = dayKey(offset, new Date(2026, 11, 18));
-    const { n, solution, given, lines } = trackPuzzle(date);
-    expect(trackPuzzle(date).given).toEqual(given);
+    const level = offset % 3;
+    const { w, h, solution, given, lines } = trackPuzzle(date, level);
+    expect(trackPuzzle(date, level).given).toEqual(given);
+    expect(lines.map(line => line.cells.length)).toEqual([...Array(w).fill(h), ...Array(h).fill(w)]);
     routes.add(solution.join(','));
     const exits = [];
     const neighbors = solution.map((piece, i) => {
-      const adjacent = { N: i - n, E: i % n === n - 1 ? -1 : i + 1, S: i + n, W: i % n ? i - 1 : -1 };
+      const adjacent = { N: i - w, E: i % w === w - 1 ? -1 : i + 1, S: i + w, W: i % w ? i - 1 : -1 };
       return [...piece].map(d => adjacent[d]).filter(j => {
-        if (j >= 0 && j < n * n) return true;
+        if (j >= 0 && j < w * h) return true;
         exits.push(i);
         expect(given[i]).toBe(piece);
         return false;
@@ -35,11 +37,11 @@ it('creates a single continuous track with two fixed exits and matching clues', 
 });
 
 it('solves each size using only non-mutating deductions from visible tiles and numbers', () => {
-  for (const date of ['2026-12-16', '2026-12-17', '2026-12-18']) {
-    const { n, lines, given, solution } = trackPuzzle(date);
+  for (const level of [0, 1, 2]) {
+    const { w, h, lines, given, solution } = trackPuzzle('2026-12-18', level);
     const tiles = given.slice();
-    for (let step = 0; step < 2 * n * n; step++) {
-      const hint = trackHint({ n, lines }, Object.freeze(tiles.slice()));
+    for (let step = 0; step < 2 * w * h; step++) {
+      const hint = trackHint({ w, h, lines }, Object.freeze(tiles.slice()));
       if (!hint) break;
       tiles[hint.cell] = hint.piece;
     }

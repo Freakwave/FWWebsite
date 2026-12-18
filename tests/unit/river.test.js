@@ -6,8 +6,8 @@ it('uses local calendar days across year boundaries', () => {
 });
 
 it('can explain every step from the visible board without consulting the solution', () => {
-  for (const date of ['2026-12-16', '2026-12-17', '2026-12-18']) {
-    const { solution, ...board } = puzzle(date);
+  for (const level of [0, 1, 2]) {
+    const { solution, ...board } = puzzle('2026-12-18', level);
     const paths = [];
     for (let i = 0; i < solution.size; i++) {
       const { cell, next } = suggestEdge(board, { paths, marks: [] });
@@ -23,8 +23,8 @@ it('generates repeatable, distinct boards with one traversable cycle through eve
   const boards = new Set();
   for (let offset = 0; offset < 62; offset++) {
     const date = dayKey(offset, new Date(2027, 0, 15));
-    const { cells, links, walls, islands, solution } = puzzle(date);
-    expect(puzzle(date).solution).toEqual(solution);
+    const { cells, links, walls, islands, solution } = puzzle(date, offset % 3);
+    expect(puzzle(date, offset % 3).solution).toEqual(solution);
     boards.add(JSON.stringify([[...walls].sort(), [...islands].sort()]));
     const active = cells.filter(i => !islands.has(i));
     const seen = new Set();

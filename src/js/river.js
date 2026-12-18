@@ -1,3 +1,5 @@
+import { levels } from './levels.js';
+
 export const edge = (a, b) => a < b ? `${a}:${b}` : `${b}:${a}`;
 
 export function suggestEdge({ cells, links, w, walls, islands }, { paths, marks }) {
@@ -36,11 +38,6 @@ export function dayKey(offset = 0, now = new Date()) {
     .toISOString().slice(0, 10);
 }
 
-export function dimensions(day) {
-  const level = new Date(day).getUTCDay() % 3;
-  return { width: level === 2 ? 8 : 6, height: level ? 8 : 6, level };
-}
-
 // At each cell exactly two links must remain. Only remove a wall if
 // this deduction alone still determines the entire loop.
 function forced(links, walls) {
@@ -64,7 +61,7 @@ function forced(links, walls) {
   return taken.size === links.length;
 }
 
-export function puzzle(day) {
+export function puzzle(day, level = 0) {
   let seed = Date.parse(day) / 86400000;
   function shuffle(items) {
     for (let i = items.length - 1; i > 0; i--) {
@@ -75,7 +72,7 @@ export function puzzle(day) {
     return items;
   }
 
-  const { width: w, height: h, level } = dimensions(day);
+  const { w, h } = levels[level];
   const cells = Array.from({ length: w * h }, (_, i) => i);
   const solution = new Set();
   const joins = [];

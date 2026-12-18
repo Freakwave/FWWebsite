@@ -1,14 +1,16 @@
 import '@fontsource-variable/nunito';
-import { dayKey, dimensions, edge, puzzle, suggestEdge } from './river.js';
-import { pieces, trackSize, trackPuzzle, trackHint } from './tracks.js';
+import { levels } from './levels.js';
+import { dayKey, edge, puzzle, suggestEdge } from './river.js';
+import { pieces, trackPuzzle, trackHint } from './tracks.js';
 import { drawTracks, setupTracks, trackError } from './track-board.js';
 
 const $ = selector => document.querySelector(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const memory = new Map();
-let railway = false;
-const key = day => `${railway ? 'gleiswechsel' : 'flussschleife'}:1:${day}`;
-const playLink = date => `#${railway ? 'gleis' : 'spiel'}/${date}`;
+let railway = false, level = 0;
+const gameName = () => railway ? 'gleiswechsel' : 'flussschleife';
+const key = (date, index) => `${gameName()}:2:${date}:${index}`;
+const playLink = (date, index) => `#${railway ? 'gleis' : 'spiel'}/${date}${index ? `/${index}` : ''}`;
 const freshState = () => ({
   ...(railway ? { tiles: {} } : { paths: [], marks: [] }), seconds: 0, solved: false,
 });
@@ -17,12 +19,12 @@ const displayDate = (day, year = false) => new Date(day).toLocaleDateString('de-
   timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', ...(year && { year: 'numeric' }),
 });
 
-function load(day) {
-  if (memory.has(key(day))) return memory.get(key(day));
+function load(id) {
+  if (memory.has(id)) return memory.get(id);
   try {
-    const saved = JSON.parse(localStorage.getItem(key(day)));
+    const saved = JSON.parse(localStorage.getItem(id));
     if (saved) {
-      memory.set(key(day), saved);
+      memory.set(id, saved);
       return saved;
     }
   } catch (error) {
@@ -34,9 +36,11 @@ function load(day) {
 
 function save() {
   state.seconds = elapsed();
-  memory.set(key(day), state);
+  state.updated = Date.now();
+  const id = key(day, level);
+  memory.set(id, state);
   try {
-    localStorage.setItem(key(day), JSON.stringify(state));
+    localStorage.setItem(id, JSON.stringify(state));
   } catch (error) {
     console.error(error);
     $('#warning').textContent = 'Speichern nicht möglich. Dein Fortschritt bleibt nur bis zum Neuladen erhalten.';
@@ -44,15 +48,24 @@ function save() {
 }
 
 function streak() {
+  // Keep completed days from the previous single-board format.
+  const solved = date => levels.some((_, i) => load(key(date, i)).solved) ||
+    load(`${gameName()}:1:${date}`).solved;
   let days = 0;
-  const start = load(dayKey()).solved ? 0 : 1;
-  while (load(dayKey(start + days)).solved) days++;
+  const start = solved(dayKey()) ? 0 : 1;
+  while (solved(dayKey(start + days))) days++;
   $('#streak b').textContent = `${days} ${days === 1 ? 'Tag' : 'Tage'}`;
 }
 
-function difficulty(date) {
-  const level = railway ? trackSize(date) - 6 : dimensions(date).level;
-  return `<i class="level l${level}"><i></i><i></i><i></i></i>${['Leicht', 'Mittel', 'Knifflig'][level]}`;
+function progress(date) {
+  const saves = levels.map((_, i) => load(key(date, i)));
+  const completed = saves.filter(saved => saved.solved).length;
+  const latest = saves.reduce((best, saved, i) =>
+    !saved.solved && played(saved) && saved.updated > (saves[best]?.updated ?? 0) ? i : best, -1);
+  const index = latest >= 0 ? latest : Math.max(0, saves.findIndex(saved => !saved.solved));
+  const status = completed ? `${completed} von ${levels.length} gelöst` :
+    latest >= 0 ? `${levels[index].name} begonnen` : `${levels.length} Stufen`;
+  return { link: playLink(date, index), saved: saves[index], status, complete: completed === levels.length };
 }
 
 function thumbnail(date) {
@@ -71,16 +84,18 @@ function thumbnail(date) {
 }
 
 function archiveCard(date) {
-  const saved = load(date);
-  const status = saved.solved ? 'Gelöst' : played(saved) ? 'Begonnen' : '';
-  return `<a class="card" href="${playLink(date)}">${thumbnail(date)}
+  const { link, status, complete } = progress(date);
+  return `<a class="card" href="${link}">${thumbnail(date)}
     <div><strong>${displayDate(date)}</strong>
-    <small>${status || difficulty(date)}</small></div>${icon(saved.solved ? 'check' : 'arrow')}</a>`;
+    <small>${status}</small></div>${icon(complete ? 'check' : 'arrow')}</a>`;
 }
 
 const board = $('#board');
 let today, day, grid, state, started, gesture, cursor;
 const history = [];
+const selector = $('#level');
+levels.forEach(({ name, w, h }, i) => selector.add(new Option(`${name} · ${w} × ${h}`, i)));
+selector.onchange = () => { location.hash = playLink(day, Number(selector.value)); };
 
 function route() {
   pause();
@@ -90,7 +105,8 @@ function route() {
   const homeLink = railway ? '#gleiswechsel' : '#heute';
   const archiveLink = railway ? '#gleisarchiv' : '#archiv';
   const archive = location.hash === archiveLink;
-  day = dates.find(date => location.hash === playLink(date));
+  level = Number(location.hash.split('/')[2] ?? 0);
+  day = levels[level] && dates.find(date => location.hash === playLink(date, level));
   const title = railway ? 'Gleiswechsel' : 'Flussschleife';
   $('#game h1').textContent = $('.copy h1').textContent = title;
   $('#guideTitle').textContent = `So geht ${title}`;
@@ -111,8 +127,9 @@ function route() {
   $(past ? 'nav a:last-child' : 'nav a:first-child').setAttribute('aria-current', 'page');
   streak();
   if (day) {
-    grid = railway ? trackPuzzle(day) : puzzle(day);
-    state = load(day);
+    grid = railway ? trackPuzzle(day, level) : puzzle(day, level);
+    state = load(key(day, level));
+    selector.value = String(level);
     history.length = 0;
     gesture = null;
     $('#back').href = past ? archiveLink : homeLink;
@@ -123,16 +140,17 @@ function route() {
     if (railway) setupTracks(grid, placeTrack);
     else {
       cursor = grid.cells.find(i => !grid.islands.has(i));
+      board.style.setProperty('--ratio', grid.w / grid.h);
       board.setAttribute('viewBox', `0 0 ${grid.w * 50} ${grid.h * 50}`);
     }
     draw();
     resume();
   } else {
-    const saved = load(today);
-    $('#play').href = playLink(today);
+    const { link, saved, status } = progress(today);
+    $('#play').href = link;
     $('#play span').textContent = saved.solved ? 'Lösung ansehen' :
       played(saved) ? 'Weiterspielen' : 'Jetzt spielen';
-    $('#difficulty').innerHTML = difficulty(today);
+    $('#difficulty').textContent = status;
     $('#archive h2').textContent = archive ? 'Archiv · Letzte 30 Tage' : 'Die letzten Tage';
     $('#archive .row a').hidden = archive;
     $('#days').innerHTML = dates.slice(1, archive ? 31 : 7).map(archiveCard).join('');
