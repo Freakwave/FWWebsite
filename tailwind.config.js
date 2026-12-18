@@ -2,7 +2,7 @@ import forms from '@tailwindcss/forms';
 
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./architectural_landing_page.html', './src/**/*.{html,js,svg}'],
+  content: ['./src/**/*.{html,js,svg}'],
   theme: {
     extend: {
       colors: {
