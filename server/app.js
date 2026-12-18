@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(serverDirectory, '..');
 const distDirectory = path.join(projectRoot, 'dist');
-const pageName = 'architectural_landing_page.html';
+const pageName = 'index.html';
 
 export function createApp({ staticDirectory = distDirectory } = {}) {
   const app = express();

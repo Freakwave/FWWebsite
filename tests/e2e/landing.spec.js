@@ -4,7 +4,7 @@ test('landing page loads and exposes key interactions', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
-  await page.goto('/');
+  await page.goto('/architectural_landing_page.html');
   await expect(page).toHaveTitle(/Human-Centered AI/i);
   await expect(page.getByRole('heading', { name: /AI SHOULD MAKE GOOD WORK CLEARER/i })).toBeVisible();
   await expect(page.getByRole('heading', { name: /What agent design teaches us about working together/i })).toBeVisible();
@@ -39,7 +39,7 @@ test('landing page loads and exposes key interactions', async ({ page }) => {
 });
 
 test('renders the workflow diagram with unique ids and no legacy pipeline', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/architectural_landing_page.html');
   const ids = await page.locator('[id]').evaluateAll((elements) => elements.map((element) => element.id));
   expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
   await expect(page.locator('#multiAgentSvg [data-node-key]')).toHaveCount(17);
@@ -49,7 +49,7 @@ test('renders the workflow diagram with unique ids and no legacy pipeline', asyn
 
 test('supports a mobile viewport, zoom, and a full simulation run', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto('/');
+  await page.goto('/architectural_landing_page.html');
   await expect(page.getByRole('heading', { name: /AI SHOULD MAKE GOOD WORK CLEARER/i })).toBeVisible();
 
   await page.locator('#zoomInBtn').click();

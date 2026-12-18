@@ -11,7 +11,7 @@ describe('Express application', () => {
 
   beforeEach(async () => {
     staticDirectory = await mkdtemp(path.join(os.tmpdir(), 'fwwebsite-'));
-    await writeFile(path.join(staticDirectory, 'architectural_landing_page.html'), '<!doctype html><title>GIEMSA</title>');
+    await writeFile(path.join(staticDirectory, 'index.html'), '<!doctype html><title>Freakwave</title>');
     await mkdir(path.join(staticDirectory, 'assets'));
     await writeFile(path.join(staticDirectory, 'assets', 'site.js'), 'export default true;');
     await writeFile(path.join(staticDirectory, 'assets', 'site-12345678.js'), 'export default true;');
@@ -24,7 +24,7 @@ describe('Express application', () => {
 
   it('serves the landing page at /', async () => {
     const response = await request(app).get('/').expect(200);
-    expect(response.text).toContain('<title>GIEMSA</title>');
+    expect(response.text).toContain('<title>Freakwave</title>');
   });
 
   it('exposes a health check', async () => {

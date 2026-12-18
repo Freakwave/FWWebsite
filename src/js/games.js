@@ -1,0 +1,356 @@
+import '@fontsource-variable/nunito';
+import { dayKey, dimensions, edge, puzzle, suggestEdge } from './river.js';
+import { pieces, trackSize, trackPuzzle, trackHint } from './tracks.js';
+import { drawTracks, setupTracks, trackError } from './track-board.js';
+
+const $ = selector => document.querySelector(selector);
+const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
+const memory = new Map();
+let railway = false;
+const key = day => `${railway ? 'gleiswechsel' : 'flussschleife'}:1:${day}`;
+const playLink = date => `#${railway ? 'gleis' : 'spiel'}/${date}`;
+const freshState = () => ({
+  ...(railway ? { tiles: {} } : { paths: [], marks: [] }), seconds: 0, solved: false,
+});
+const played = saved => railway ? Object.keys(saved.tiles).length : saved.paths.length || saved.marks.length;
+const displayDate = (day, year = false) => new Date(day).toLocaleDateString('de-DE', {
+  timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', ...(year && { year: 'numeric' }),
+});
+
+function load(day) {
+  if (memory.has(key(day))) return memory.get(key(day));
+  try {
+    const saved = JSON.parse(localStorage.getItem(key(day)));
+    if (saved) {
+      memory.set(key(day), saved);
+      return saved;
+    }
+  } catch (error) {
+    console.error(error);
+    $('#warning').textContent = 'Der Spielstand konnte nicht geladen werden.';
+  }
+  return freshState();
+}
+
+function save() {
+  state.seconds = elapsed();
+  memory.set(key(day), state);
+  try {
+    localStorage.setItem(key(day), JSON.stringify(state));
+  } catch (error) {
+    console.error(error);
+    $('#warning').textContent = 'Speichern nicht möglich. Dein Fortschritt bleibt nur bis zum Neuladen erhalten.';
+  }
+}
+
+function streak() {
+  let days = 0;
+  const start = load(dayKey()).solved ? 0 : 1;
+  while (load(dayKey(start + days)).solved) days++;
+  $('#streak b').textContent = `${days} ${days === 1 ? 'Tag' : 'Tage'}`;
+}
+
+function difficulty(date) {
+  const level = railway ? trackSize(date) - 6 : dimensions(date).level;
+  return `<i class="level l${level}"><i></i><i></i><i></i></i>${['Leicht', 'Mittel', 'Knifflig'][level]}`;
+}
+
+function thumbnail(date) {
+  const n = Date.parse(date) / 86400000;
+  const bend = 12 + n % 19;
+  return `<svg class="thumb t${n % 6}" viewBox="0 0 80 80" aria-hidden="true">
+    <g transform="${n % 2 ? 'translate(80 0) scale(-1 1)' : ''}">
+      <circle cx="54" cy="20" r="10" fill="var(--sun)"/>
+      <path fill="currentColor" opacity=".45" d="M0 33 19 10 43 35 61 23 80 39V80H0Z"/>
+      <path fill="currentColor" d="M0 30Q35 48 80 30V80H0Z"/>
+      ${railway ? `<path fill="none" stroke="var(--tree)" stroke-width="4" d="M40 36 21 80M45 36 60 80M34 45h17M29 55h26M23 69h37"/>`
+        : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`}
+      <path fill="var(--tree)" d="M11 52h18l-5-9h3l-7-15-7 15h3ZM56 50h12l-6-17Z"/>
+      <path stroke="white" opacity=".8" stroke-width="2" stroke-linecap="round" d="M39 70h9m-6-5h4M29 47h5"/>
+    </g></svg>`;
+}
+
+function archiveCard(date) {
+  const saved = load(date);
+  const status = saved.solved ? 'Gelöst' : played(saved) ? 'Begonnen' : '';
+  return `<a class="card" href="${playLink(date)}">${thumbnail(date)}
+    <div><strong>${displayDate(date)}</strong>
+    <small>${status || difficulty(date)}</small></div>${icon(saved.solved ? 'check' : 'arrow')}</a>`;
+}
+
+const board = $('#board');
+let today, day, grid, state, started, gesture, cursor;
+const history = [];
+
+function route() {
+  pause();
+  today = dayKey();
+  const dates = Array.from({ length: 31 }, (_, i) => dayKey(i));
+  railway = location.hash.startsWith('#gleis');
+  const homeLink = railway ? '#gleiswechsel' : '#heute';
+  const archiveLink = railway ? '#gleisarchiv' : '#archiv';
+  const archive = location.hash === archiveLink;
+  day = dates.find(date => location.hash === playLink(date));
+  const title = railway ? 'Gleiswechsel' : 'Flussschleife';
+  $('#game h1').textContent = $('.copy h1').textContent = title;
+  $('#guideTitle').textContent = `So geht ${title}`;
+  $('#riverGuide').hidden = $('.copy p:first-of-type').hidden = $('.hero img:first-of-type').hidden = railway;
+  $('#trackGuide').hidden = $('.copy p:last-of-type').hidden = $('.hero img:last-of-type').hidden = !railway;
+  $('nav a:first-child').href = homeLink;
+  $('nav a:last-child').href = $('#archive .row a').href = $('#more').href = archiveLink;
+  $('#games').hidden = !!day;
+  $('#games a:first-child').href = archive ? '#archiv' : '#heute';
+  $('#games a:last-child').href = archive ? '#gleisarchiv' : '#gleiswechsel';
+  $('#games [aria-current]')?.removeAttribute('aria-current');
+  $(railway ? '#games a:last-child' : '#games a:first-child').setAttribute('aria-current', 'page');
+  $('#home').hidden = archive || !!day;
+  $('#archive').hidden = !!day;
+  $('#game').hidden = !day;
+  const past = archive || (!!day && day !== today);
+  $('nav [aria-current]')?.removeAttribute('aria-current');
+  $(past ? 'nav a:last-child' : 'nav a:first-child').setAttribute('aria-current', 'page');
+  streak();
+  if (day) {
+    grid = railway ? trackPuzzle(day) : puzzle(day);
+    state = load(day);
+    history.length = 0;
+    gesture = null;
+    $('#back').href = past ? archiveLink : homeLink;
+    $('#back span').textContent = past ? 'Archiv' : 'Heute';
+    $('#date').textContent = displayDate(day, true);
+    board.toggleAttribute('hidden', railway);
+    $('#tracks').hidden = !railway;
+    if (railway) setupTracks(grid, placeTrack);
+    else {
+      cursor = grid.cells.find(i => !grid.islands.has(i));
+      board.setAttribute('viewBox', `0 0 ${grid.w * 50} ${grid.h * 50}`);
+    }
+    draw();
+    resume();
+  } else {
+    const saved = load(today);
+    $('#play').href = playLink(today);
+    $('#play span').textContent = saved.solved ? 'Lösung ansehen' :
+      played(saved) ? 'Weiterspielen' : 'Jetzt spielen';
+    $('#difficulty').innerHTML = difficulty(today);
+    $('#archive h2').textContent = archive ? 'Archiv · Letzte 30 Tage' : 'Die letzten Tage';
+    $('#archive .row a').hidden = archive;
+    $('#days').innerHTML = dates.slice(1, archive ? 31 : 7).map(archiveCard).join('');
+  }
+  window.scrollTo(0, 0);
+}
+
+function elapsed() {
+  return started == null ? state.seconds : (performance.now() - started) / 1000;
+}
+
+function timer() {
+  const s = Math.floor(elapsed());
+  $('#timer').textContent = [Math.floor(s / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
+}
+
+function pause() {
+  if (started != null) save();
+  started = null;
+}
+
+function resume() {
+  if (!day) return;
+  if (!state.solved && started == null && !document.hidden && !$('dialog').open) {
+    started = performance.now() - state.seconds * 1000;
+  }
+  timer();
+}
+
+function drawRiver(hint) {
+  const { w, h, cells, edges, walls, islands, solution } = grid;
+  const x = i => (i % w) * 50 + 25;
+  const y = i => Math.floor(i / w) * 50 + 25;
+  const line = (a, b, kind) => `<path class="${kind}" d="M${x(a)} ${y(a)}L${x(b)} ${y(b)}"/>`;
+  const parts = [];
+  for (const i of cells) {
+    if (i % w === 0 && i) parts.push(`<path d="M0 ${y(i)-25}h${w*50}"/>`);
+    if (i && i < w) parts.push(`<path d="M${x(i)-25} 0v${h*50}"/>`);
+    if (islands.has(i)) {
+      parts.push(`<g transform="translate(${x(i)} ${y(i)})"><rect x="-23" y="-23" width="46" height="46" rx="12" fill="#b9e49a"/><path d="M-12 11 -6 1H-9L0-15 9 1H6L12 11Z" fill="#248363"/></g>`);
+    } else parts.push(`<circle cx="${x(i)}" cy="${y(i)}" r="2" fill="#aec9ce"/>`);
+  }
+  for (const { id, a, b } of edges) {
+    const origin = `M${(x(a)+x(b))/2} ${(y(a)+y(b))/2}`;
+    if (walls.has(id)) parts.push(`<path class="wall" d="${origin}${b-a === 1 ? 'm0-22v44' : 'm-22 0h44'}"/>`);
+    if (state.marks.includes(id)) parts.push(`<path class="mark" d="${origin}m-5-5 10 10m-10 0 10-10"/>`);
+    if (state.paths.includes(id)) parts.push(line(a, b, 'stream'));
+  }
+  if (hint) {
+    parts.push(`<circle cx="${x(hint.cell)}" cy="${y(hint.cell)}" r="16" class="hint-origin"/>`);
+    parts.push(line(hint.cell, hint.next, 'suggestion'));
+  }
+  parts.push(`<rect class="cursor" x="${x(cursor)-21}" y="${y(cursor)-21}" width="42" height="42" rx="9"/>`);
+  board.innerHTML = parts.join('');
+  return state.paths.length === solution.size && state.paths.every(id => solution.has(id));
+}
+
+function draw(message = '', hint = null) {
+  state.solved = railway ? drawTracks(grid, state.tiles, hint) : drawRiver(hint);
+  $('#palette').hidden = state.solved;
+  if (state.solved) {
+    pause();
+    timer();
+    message = railway ? 'Geschafft! Die Strecke ist frei.' : 'Geschafft! Dein Fluss fließt im Kreis.';
+  }
+  $('#feedback').textContent = message || (railway ? 'Wähle ein Werkzeug und tippe auf ein Feld.' :
+    'Ziehe von Feld zu Feld. Tippe auf eine Grenze für ×.');
+  $('#controls').hidden = state.solved;
+  $('#more').hidden = !state.solved;
+  $('#restart').hidden = state.solved;
+  $('#undoMove').disabled = !history.length;
+}
+
+function placeTrack(cell, piece) {
+  if (state.solved || grid.given[cell] || (!piece && !state.tiles[cell])) return;
+  history.push({ tiles: state.tiles });
+  state.tiles = { ...state.tiles };
+  if (!piece || state.tiles[cell] === piece) delete state.tiles[cell];
+  else state.tiles[cell] = piece;
+  draw();
+  save();
+  if (state.solved) streak();
+}
+
+function change(id, mark = false) {
+  if (state.solved || grid.walls.has(id)) return;
+  const { paths, marks } = state;
+  const remove = (list) => list.filter(item => item !== id);
+  if (mark && paths.includes(id)) return;
+  if (!mark && !paths.includes(id)) {
+    const full = id.split(':').some(cell => grid.links[cell].filter(link => paths.includes(link)).length >= 2);
+    if (full) {
+      $('#feedback').textContent = 'Hier sind schon zwei Anschlüsse. Ziehe zurück, um zu löschen.';
+      return;
+    }
+  }
+  history.push({ paths, marks });
+  if (!mark) state.paths = paths.includes(id) ? remove(paths) : [...paths, id];
+  state.marks = mark && !marks.includes(id) ? [...marks, id] : remove(marks);
+  draw();
+  save();
+  if (state.solved) streak();
+}
+
+function position(event) {
+  const rect = board.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width * grid.w;
+  const y = (event.clientY - rect.top) / rect.height * grid.h;
+  if (x < 0 || x >= grid.w || y < 0 || y >= grid.h) return null;
+  return { x, y, cell: Math.floor(y) * grid.w + Math.floor(x) };
+}
+
+board.onpointerdown = event => {
+  const point = position(event);
+  if (!point || gesture || state.solved || event.button !== 0) return;
+  board.setPointerCapture(event.pointerId);
+  gesture = { ...point, pointer: event.pointerId, moved: false };
+  cursor = point.cell;
+};
+
+board.onpointermove = event => {
+  if (gesture?.pointer !== event.pointerId || state.solved) return;
+  const point = position(event);
+  if (!point || point.cell === gesture.cell) return;
+  gesture.moved = true;
+  const dx = Math.floor(point.x) - gesture.cell % grid.w;
+  const dy = Math.floor(point.y) - Math.floor(gesture.cell / grid.w);
+  if (dx && dy) return;
+  const step = Math.sign(dx) || Math.sign(dy) * grid.w;
+  while (gesture.cell !== point.cell && !state.solved) {
+    const a = gesture.cell;
+    cursor = gesture.cell += step;
+    const id = edge(a, cursor);
+    if (grid.links[a].includes(id)) change(id);
+  }
+};
+
+board.onpointerup = event => {
+  if (gesture?.pointer !== event.pointerId) return;
+  board.onpointermove(event);
+  const { x, y, cell, moved } = gesture;
+  gesture = null;
+  if (moved) return;
+  const dx = x % 1 - .5;
+  const dy = y % 1 - .5;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < .2) return;
+  const next = cell + (Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : Math.sign(dy) * grid.w);
+  const id = edge(cell, next);
+  if (grid.links[cell].includes(id)) change(id, true);
+};
+board.onlostpointercapture = event => {
+  if (gesture?.pointer === event.pointerId) gesture = null;
+};
+board.onkeydown = event => {
+  const step = { ArrowUp: -grid.w, ArrowDown: grid.w, ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!step || state.solved) return;
+  event.preventDefault();
+  const next = cursor + step;
+  if (next < 0 || next >= grid.cells.length || Math.abs(next % grid.w - cursor % grid.w) > 1) return;
+  const id = edge(cursor, next);
+  const allowed = grid.links[cursor].includes(id) && !grid.walls.has(id);
+  cursor = next;
+  if (allowed && (event.shiftKey || event.altKey)) change(id, event.altKey);
+  else draw();
+};
+
+$('#undoMove').onclick = () => {
+  Object.assign(state, history.pop());
+  draw();
+  save();
+};
+$('#restart').onclick = () => {
+  if (!confirm('Alle Eingaben für dieses Rätsel löschen?')) return;
+  history.length = 0;
+  state = freshState();
+  started = null;
+  resume();
+  draw();
+  save();
+};
+function error() {
+  return state.paths.find(id => !grid.solution.has(id)) || state.marks.find(id => grid.solution.has(id));
+}
+function verify() {
+  if (railway) {
+    const conflict = trackError(grid, state.tiles);
+    return draw(conflict?.message || 'Bisher stimmt alles!', conflict);
+  }
+  const id = error();
+  if (!id) return draw('Bisher stimmt alles!');
+  const a = Number(id.split(':')[0]);
+  draw(`Prüfe ${state.paths.includes(id) ? 'die Linie' : 'das ×'} bei Zeile ${Math.floor(a/grid.w)+1}, Spalte ${a%grid.w+1}.`);
+}
+$('#verify').onclick = verify;
+$('#giveHint').onclick = () => {
+  if (railway) {
+    const conflict = trackError(grid, state.tiles);
+    if (conflict) return draw(conflict.message, conflict);
+    const hint = trackHint(grid, Object.assign(grid.given.slice(), state.tiles));
+    if (!hint) return draw('Kein eindeutiger nächster Schritt gefunden.');
+    return draw(`${hint.reason} Vorschlag: ${pieces[hint.piece]}${hint.piece.length === 1 ? ` (${hint.piece})` : ''}.`, hint);
+  }
+  if (error()) return verify();
+  const hint = suggestEdge(grid, state);
+  if (!hint) return draw('Kein eindeutiger nächster Schritt gefunden.');
+  draw(hint.message, hint);
+};
+$('#rules').onclick = () => {
+  pause();
+  $('dialog').showModal();
+};
+$('dialog').onclose = resume;
+window.addEventListener('hashchange', route);
+window.addEventListener('pagehide', pause);
+window.addEventListener('pageshow', resume);
+document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
+setInterval(() => {
+  if (!day && today !== dayKey()) route();
+  if (started != null) timer();
+}, 1000);
+route();

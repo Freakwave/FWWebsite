@@ -1,0 +1,86 @@
+import { countLine, pieces } from './tracks.js';
+
+const railway = document.querySelector('#railway');
+const palette = document.querySelector('#palette');
+const position = (cell, n) => `Zeile ${Math.floor(cell / n) + 1}, Spalte ${cell % n + 1}`;
+
+function tile(piece) {
+  if (piece.length === 1) return piece;
+  if (!piece) return '<svg viewBox="0 0 24 24"><path d="M3 14 14 3l7 7-11 11H8zm5-5 7 7m-5 5h11"/></svg>';
+  const angle = { EW: 0, NS: 90, NE: 0, ES: 90, SW: 180, NW: 270 }[piece];
+  const straight = piece === 'EW' || piece === 'NS';
+  const path = straight ? 'M0 24H48' : 'M24 0A24 24 0 0 0 48 24';
+  return `<svg class="rails" viewBox="0 0 48 48" aria-hidden="true">
+    <g transform="rotate(${angle} 24 24)" stroke-linecap="butt">
+      <path d="${path}" stroke="#b87b44" stroke-width="31" stroke-dasharray="4 ${straight ? 8 : 5.425}" stroke-dashoffset="-3"/>
+      <path d="${path}" stroke="currentColor" stroke-width="22"/>
+      <path d="${path}" stroke="var(--tile)" stroke-width="13"/>
+      <path d="${path}" stroke="#b87b44" stroke-width="13" stroke-dasharray="4 ${straight ? 8 : 5.425}" stroke-dashoffset="-3"/>
+    </g></svg>`;
+}
+
+export function setupTracks({ n, given, lines }, place) {
+  railway.style.setProperty('--size', n);
+  railway.replaceChildren();
+  palette.replaceChildren();
+  let selected;
+  for (const [piece, label] of Object.entries(pieces)) {
+    const button = document.createElement('button');
+    button.innerHTML = tile(piece);
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-pressed', 'false');
+    button.onclick = () => {
+      selected = piece;
+      palette.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-pressed', 'true');
+    };
+    palette.append(button);
+    if (piece === '?') button.click();
+  }
+  for (const [i, line] of lines.entries()) {
+    const clue = document.createElement('span');
+    clue.textContent = line.target;
+    clue.title = line.label;
+    clue.style.gridColumn = i < n ? i + 1 : n + 1;
+    clue.style.gridRow = i < n ? 1 : i - n + 2;
+    railway.append(clue);
+  }
+  given.forEach((piece, i) => {
+    const button = document.createElement('button');
+    button.classList.toggle('given', !!piece);
+    button.style.gridColumn = i % n + 1;
+    button.style.gridRow = Math.floor(i / n) + 2;
+    button.onclick = () => place(i, selected);
+    railway.append(button);
+  });
+}
+
+export function drawTracks({ n, lines, given, solution }, entries, hint) {
+  const tiles = Object.assign(given.slice(), entries);
+  const solved = solution.every((piece, i) => piece ? piece === tiles[i] : !tiles[i] || tiles[i] === '×');
+  lines.forEach((line, i) => {
+    const count = countLine(line, tiles);
+    const clue = railway.children[i];
+    clue.className = count === line.target ? 'complete' : count > line.target ? 'excess' : '';
+    clue.title = `${line.label}: ${count} von ${line.target}`;
+  });
+  tiles.forEach((piece, i) => {
+    const button = railway.children[lines.length + i];
+    button.disabled = solved || !!given[i];
+    button.classList.toggle('suggested', hint?.cell === i);
+    button.setAttribute('aria-label', `${position(i, n)}: ${piece ? pieces[piece] : 'frei'}${given[i] ? ', vorgegeben' : ''}`);
+    button.innerHTML = piece ? tile(piece) : '';
+  });
+  return solved;
+}
+
+export function trackError({ n, solution }, entries) {
+  for (const [index, piece] of Object.entries(entries)) {
+    const cell = Number(index);
+    const actual = solution[cell];
+    if (piece === '?' ? !actual : piece === '×' ? !!actual : piece !== actual) {
+      return { cell, message: `Prüfe deine Eingabe in ${position(cell, n)}.` };
+    }
+  }
+}
