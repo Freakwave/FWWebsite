@@ -13,7 +13,10 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     rollupOptions: {
-      input: [path.resolve(root, 'index.html'), path.resolve(root, 'architectural_landing_page.html')],
+      input: [
+        path.resolve(root, 'index.html'),
+        path.resolve(root, 'datenschutz.html'),
+      ],
     },
   },
 });
