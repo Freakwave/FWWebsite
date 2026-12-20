@@ -1,5 +1,6 @@
 import '@fontsource-variable/nunito';
 import { levels } from './levels.js';
+import { firstGeneratedDay } from './calendar.js';
 import { dayKey, edge, puzzle, suggestEdge } from './river.js';
 import { pieces, trackPuzzle, trackHint } from './tracks.js';
 import { drawTracks, setupTracks, trackError } from './track-board.js';
@@ -9,7 +10,8 @@ const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const memory = new Map();
 let railway = false, level = 0;
 const gameName = () => railway ? 'gleiswechsel' : 'flussschleife';
-const key = (date, index, version = 3) => `${gameName()}:${version}:${date}:${index}`;
+const saveVersion = 4;
+const key = (date, index, version = saveVersion) => `${gameName()}:${version}:${date}:${index}`;
 const playLink = (date, index) => `#${railway ? 'gleis' : 'spiel'}/${date}${index ? `/${index}` : ''}`;
 const freshState = () => ({
   ...(railway ? { tiles: {} } : { paths: [], marks: [] }), seconds: 0, solved: false,
@@ -48,9 +50,7 @@ function save() {
 }
 
 function streak() {
-  // Old boards have different geometry; only their completed days carry over.
-  const solved = date => levels.some((_, i) => load(key(date, i)).solved || load(key(date, i, 2)).solved) ||
-    load(`${gameName()}:1:${date}`).solved;
+  const solved = date => levels.some((_, i) => load(key(date, i)).solved);
   let days = 0;
   const start = solved(dayKey()) ? 0 : 1;
   while (solved(dayKey(start + days))) days++;
@@ -100,7 +100,9 @@ selector.onchange = () => { location.hash = playLink(day, Number(selector.value)
 function route() {
   pause();
   today = dayKey();
-  const dates = Array.from({ length: 31 }, (_, i) => dayKey(i));
+  const archiveStart = firstGeneratedDay ?? today;
+  const archiveLength = Math.max(0, Math.floor((Date.parse(today) - Date.parse(archiveStart)) / 86400000));
+  const dates = Array.from({ length: archiveLength + 1 }, (_, i) => dayKey(i));
   railway = location.hash.startsWith('#gleis');
   const homeLink = railway ? '#gleiswechsel' : '#heute';
   const archiveLink = railway ? '#gleisarchiv' : '#archiv';
@@ -151,9 +153,9 @@ function route() {
     $('#play span').textContent = saved.solved ? 'Lösung ansehen' :
       played(saved) ? 'Weiterspielen' : 'Jetzt spielen';
     $('#difficulty').textContent = status;
-    $('#archive h2').textContent = archive ? 'Archiv · Letzte 30 Tage' : 'Die letzten Tage';
+    $('#archive h2').textContent = archive ? 'Archiv · Alle Rätsel' : 'Die letzten Tage';
     $('#archive .row a').hidden = archive;
-    $('#days').innerHTML = dates.slice(1, archive ? 31 : 7).map(archiveCard).join('');
+    $('#days').innerHTML = dates.slice(1, archive ? undefined : 7).map(archiveCard).join('');
   }
   window.scrollTo(0, 0);
 }
@@ -200,8 +202,14 @@ function drawRiver(hint) {
     if (state.paths.includes(id)) parts.push(line(a, b, 'stream'));
   }
   if (hint) {
-    parts.push(`<circle cx="${x(hint.cell)}" cy="${y(hint.cell)}" r="16" class="hint-origin"/>`);
-    parts.push(line(hint.cell, hint.next, 'suggestion'));
+    for (const cell of hint.cells ?? [hint.cell]) {
+      parts.push(`<circle cx="${x(cell)}" cy="${y(cell)}" r="16" class="hint-origin"/>`);
+    }
+    if (hint.include === false) {
+      const mx = (x(hint.cell) + x(hint.next)) / 2;
+      const my = (y(hint.cell) + y(hint.next)) / 2;
+      parts.push(`<path class="suggestion-exclude" d="M${mx - 6} ${my - 6}l12 12m-12 0 12-12"/>`);
+    } else parts.push(line(hint.cell, hint.next, 'suggestion'));
   }
   parts.push(`<rect class="cursor" x="${x(cursor)-21}" y="${y(cursor)-21}" width="42" height="42" rx="9"/>`);
   board.innerHTML = parts.join('');
@@ -360,12 +368,12 @@ $('#giveHint').onclick = () => {
     const conflict = trackError(grid, state.tiles);
     if (conflict) return draw(conflict.message, conflict);
     const hint = trackHint(grid, Object.assign(grid.given.slice(), state.tiles));
-    if (!hint) return draw('Kein eindeutiger nächster Schritt gefunden.');
+    if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
     return draw(`${hint.reason} Vorschlag: ${pieces[hint.piece]}${hint.piece.length === 1 ? ` (${hint.piece})` : ''}.`, hint);
   }
   if (error()) return verify();
   const hint = suggestEdge(grid, state);
-  if (!hint) return draw('Kein eindeutiger nächster Schritt gefunden.');
+  if (!hint) return draw('Derzeit lässt sich keine Kante rein deduktiv ableiten.');
   draw(hint.message, hint);
 };
 $('#rules').onclick = () => {

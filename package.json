@@ -8,6 +8,7 @@
   },
   "scripts": {
     "puzzles": "node build/generate-puzzles.js",
+    "puzzles:week": "node build/generate-puzzles.js --weekly",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",

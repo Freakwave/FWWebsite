@@ -69,6 +69,20 @@ export function setupTracks({ w: n, h, given, lines }, place) {
 
 export function drawTracks({ w: n, lines, given, solution }, entries, hint) {
   const tiles = Object.assign(given.slice(), entries);
+  const involved = new Set(hint?.cells ?? [hint?.cell]);
+  const edgeCells = new Set(hint?.edge ? [hint.edge.a, hint.edge.b] : []);
+  const overlay = cell => {
+    if (!hint?.edge || !edgeCells.has(cell)) return '';
+    const side = hint.edge.b - hint.edge.a === 1
+      ? (cell === hint.edge.a ? 'E' : 'W')
+      : (cell === hint.edge.a ? 'S' : 'N');
+    const end = { N: 'M24 24V0', E: 'M24 24H48', S: 'M24 24V48', W: 'M24 24H0' }[side];
+    const exclude = hint.edge.include === false;
+    const mark = { N: [24, 4], E: [44, 24], S: [24, 44], W: [4, 24] }[side];
+    return `<svg class="hint-edge-overlay${exclude ? ' hint-exclude' : ''}" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="${end}"/>${exclude ? `<path d="M${mark[0] - 5} ${mark[1] - 5}l10 10m-10 0 10-10"/>` : ''}
+    </svg>`;
+  };
   const solved = solution.every((piece, i) => piece ? piece === tiles[i] : !tiles[i] || tiles[i] === '×');
   lines.forEach((line, i) => {
     const count = countLine(line, tiles);
@@ -79,9 +93,11 @@ export function drawTracks({ w: n, lines, given, solution }, entries, hint) {
   tiles.forEach((piece, i) => {
     const button = railway.children[lines.length + i];
     button.disabled = solved || !!given[i];
-    button.classList.toggle('suggested', hint?.cell === i);
+    button.classList.toggle('suggested', involved.has(i));
+    button.classList.toggle('hint-edge', edgeCells.has(i));
+    button.dataset.hintRule = involved.has(i) ? hint.rule ?? '' : '';
     button.setAttribute('aria-label', `${position(i, n)}: ${piece ? pieces[piece] : 'frei'}${given[i] ? ', vorgegeben' : ''}`);
-    button.innerHTML = piece ? tile(piece) : '';
+    button.innerHTML = (piece ? tile(piece) : '') + overlay(i);
   });
   return solved;
 }

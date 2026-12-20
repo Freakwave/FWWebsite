@@ -1,13 +1,12 @@
 import { levels } from './levels.js';
 import { dailyRecipe } from './calendar.js';
-import { deduce, explainMove, model, resolved, tiles as shapesByBit, trackMove } from './deductions.js';
+import { deduce, model, resolved, trackMove } from './deductions.js';
 
 export const pieces = {
   EW: 'Waagerecht', NS: 'Senkrecht', NE: 'Oben rechts', ES: 'Unten rechts',
   SW: 'Unten links', NW: 'Oben links', '?': 'Gleis vorgemerkt', '×': 'Leer', '': 'Radierer',
 };
 const directions = ['N', 'E', 'S', 'W'];
-const names = ['oben', 'rechts', 'unten', 'links'];
 const shapes = Object.keys(pieces).filter(piece => piece.length === 2);
 const occupied = value => !!value && value !== '×';
 
@@ -20,63 +19,33 @@ export function countLine({ cells }, tiles) {
   return cells.filter(i => occupied(tiles[i])).length;
 }
 
-// The generator and player use exactly the same deductions, without looking up the answer.
-function simpleHint({ w, h, lines }, tiles) {
-  for (const line of lines) {
-    const count = countLine(line, tiles);
-    const free = line.cells.filter(i => !tiles[i]);
-    if (!free.length) continue;
-    if (count === line.target) {
-      return { cell: free[0], piece: '×', reason: `${line.label} hat bereits ${count} von ${line.target} Gleisfeldern. Alle weiteren Felder bleiben leer.` };
-    }
-    if (count + free.length === line.target) {
-      return { cell: free[0], piece: '?', reason: `In ${line.label} fehlen noch ${line.target - count} Gleisfelder. Genau so viele sind frei, also brauchen alle ein Gleis.` };
-    }
-  }
-
-  for (let cell = 0; cell < tiles.length; cell++) {
-    if (tiles[cell] && tiles[cell] !== '?') continue;
-    const required = [];
-    const blocked = [];
-    neighbors(cell, w, h).forEach((other, d) => {
-      const value = tiles[other];
-      if (value === '' || value === '?') return;
-      if (value?.includes(directions[(d + 2) % 4])) required.push(d);
-      else blocked.push(d);
-    });
-    const options = shapes.filter(shape => required.every(d => shape.includes(directions[d])) &&
-      blocked.every(d => !shape.includes(directions[d])));
-    if (!options.length) {
-      return { cell, piece: '×', reason: 'Zwischen Rand, leeren Feldern und Nachbargleisen bleiben weniger als zwei Anschlüsse. Hier passt kein Gleis.' };
-    }
-    const incoming = required.map(d => names[d]).join(' und ');
-    if (required.length && !tiles[cell]) {
-      return { cell, piece: '?', reason: `Von ${incoming} führt ein Gleis in dieses Feld. Es darf hier nicht enden.` };
-    }
-    if (tiles[cell] === '?' && options.length === 1) {
-      const reason = required.length === 2
-        ? `Von ${incoming} führen Gleise hierher. Verbinde die beiden Anschlüsse.`
-        : `Nach ${blocked.map(d => names[d]).join(' und ')} ist kein Anschluss möglich. Für dieses Gleis bleiben genau zwei Richtungen.`;
-      return { cell, piece: options[0], reason };
-    }
-  }
-}
-
 export function trackHint(grid, tiles) {
-  const simple = simpleHint(grid, tiles);
-  if (simple) return simple;
   const board = model(grid, tiles);
-  const { reasons } = deduce(board, { stop: masks => masks.some((mask, i) => trackMove(mask, tiles[i])) });
+  const { moves, contradiction } = deduce(board);
+  if (contradiction) return;
+  for (const step of moves) {
+    const cell = step.cell ?? step.cells?.[0];
+    if (cell === undefined) continue;
+    const piece = trackMove(step.mask ?? board.masks[cell], tiles[cell]);
+    if (!piece) continue;
+    const rule = step.name;
+    return {
+      cell, cells: step.cells, edge: step.edge, piece, rule,
+      steps: [`${rule}: ${positionText(cell, grid.w)} wird weiter eingeschränkt.`],
+      reason: `${rule}: Hier ist ${piece === '×' ? 'kein Gleis' : 'die markierte Gleisform'} erzwungen.`,
+    };
+  }
   for (let cell = 0; cell < tiles.length; cell++) {
     const piece = trackMove(board.masks[cell], tiles[cell]);
-    if (!piece) continue;
-    const proof = explainMove(model(grid, tiles), cell, piece);
-    return {
-      cell, piece, steps: proof ? [] : reasons,
-      reason: proof || 'Die anderen Möglichkeiten lassen sich nacheinander ausschließen.',
+    if (piece) return {
+      cell, cells: [cell], piece, rule: moves[0]?.name ?? 'Lokale Knotendeduktion',
+      steps: [`${moves[0]?.name ?? 'Lokale Knotendeduktion'}: ${positionText(cell, grid.w)} ist festgelegt.`],
+      reason: `${moves[0]?.name ?? 'Lokale Knotendeduktion'}: Dieses Feld ist festgelegt.`,
     };
   }
 }
+
+const positionText = (cell, w) => `Zeile ${Math.floor(cell / w) + 1}, Spalte ${cell % w + 1}`;
 
 function trackLayout(seed, level) {
   const { w, h } = levels[level];
@@ -136,40 +105,75 @@ function trackGrid(level, route, entrance, exit) {
   return { w, h, lines, given, solution };
 }
 
+function certifyTrack(grid, seed) {
+  const { given, solution, w, h } = grid;
+  for (let attempt = 0; attempt < w * h; attempt++) {
+    const board = model(grid, given);
+    const result = deduce(board);
+    if (result.contradiction) {
+      throw new Error(`Track recipe ${seed} contradicts the deductive solver: ${result.contradiction}`);
+    }
+    const solved = board.masks.every((mask, cell) => resolved(mask) !== undefined &&
+      (resolved(mask) || '') === solution[cell]);
+    if (solved) {
+      grid.rating = { rules: result.rules,
+        fraction: given.filter(Boolean).length / solution.filter(Boolean).length };
+      return grid;
+    }
+    const unresolved = solution.flatMap((piece, cell) => !given[cell] &&
+      (resolved(board.masks[cell]) === undefined || (resolved(board.masks[cell]) || '') !== piece)
+      ? [cell] : []);
+    if (!unresolved.length) break;
+    const index = Math.imul(seed + attempt + 1, 2654435761) >>> 0;
+    const cell = unresolved[index % unresolved.length];
+    given[cell] = solution[cell] || '×';
+  }
+  throw new Error(`Track recipe ${seed} did not solve deductively within ${w * h} clue attempts`);
+}
+
 export function trackCandidate(seed, level) {
   const { route, turns, pick } = trackLayout(seed, level);
   const grid = trackGrid(level, route, (turns + 3) % 4, (turns + 1) % 4);
   const { given, solution } = grid;
   for (const i of [route[0], route.at(-1), pick(route.slice(2, -2))]) given[i] = solution[i];
   const tiles = given.slice();
-  // Add a permanent clue only where the logical rules would otherwise stall.
-  while (route.some(i => tiles[i] !== solution[i])) {
-    const hint = simpleHint(grid, tiles);
-    if (hint) tiles[hint.cell] = hint.piece;
-    else {
-      const i = pick(route.filter(cell => tiles[cell] !== solution[cell]));
-      given[i] = tiles[i] = solution[i];
-    }
+  let result;
+  for (let attempt = 0; attempt < route.length; attempt++) {
+    const board = model(grid, tiles);
+    result = deduce(board);
+    const solved = board.masks.every((mask, cell) => resolved(mask) !== undefined &&
+      (resolved(mask) || '') === solution[cell]);
+    if (solved) break;
+    const unresolved = route.filter(i => !given[i] &&
+      (resolved(board.masks[i]) === undefined || resolved(board.masks[i]) !== solution[i]));
+    if (!unresolved.length) throw new Error(`Track candidate stalled at seed ${seed}`);
+    const i = pick(unresolved);
+    given[i] = tiles[i] = solution[i];
   }
   const min = Math.ceil(route.length * [.2, .1, .05][level]);
-  const answer = solution.map(piece => 1 << shapesByBit.indexOf(piece));
   const extra = route.slice(1, -1).filter(i => given[i]);
-  let proofs = 0;
   while (extra.length && given.filter(Boolean).length > min) {
     const i = pick(extra);
     extra.splice(extra.indexOf(i), 1);
     given[i] = '';
     const board = model(grid, given);
-    const result = deduce(board, { advanced: level > 0, solution: answer });
-    if (board.masks.every(mask => resolved(mask) !== undefined)) proofs = result.proofs;
-    else given[i] = solution[i];
+    const attempt = deduce(board);
+    if (attempt.contradiction || !board.masks.every((mask, cell) => resolved(mask) !== undefined &&
+        (resolved(mask) || '') === solution[cell])) given[i] = solution[i];
   }
-  grid.rating = { proofs, fraction: given.filter(Boolean).length / route.length };
+  const verified = model(grid, given);
+  const finalResult = deduce(verified);
+  if (finalResult.contradiction || !verified.masks.every((mask, cell) => resolved(mask) !== undefined &&
+      (resolved(mask) || '') === solution[cell])) {
+    throw new Error(`Track candidate did not solve deductively at seed ${seed}`);
+  }
+  grid.rating = { rules: finalResult.rules, fraction: given.filter(Boolean).length / route.length };
   return grid;
 }
 
 export function trackPuzzle(date, level = 0) {
-  return trackFromRecipe(dailyRecipe('tracks', date, level), level);
+  const recipe = dailyRecipe('tracks', date, level);
+  return certifyTrack(trackFromRecipe(recipe, level), recipe.seed);
 }
 
 export function trackFromRecipe({ seed, clues, flip, direction }, level) {
