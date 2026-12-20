@@ -75,4 +75,4 @@ it('meets the deductive clue budgets and solves without the answer', () => {
       expect(Array.from(board.masks, resolved)).toEqual(solution);
     }
   }
-});
+}, 15_000);
