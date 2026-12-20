@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { puzzle } from '../../src/js/river.js';
+import { dayKey, puzzle } from '../../src/js/river.js';
+import { firstGeneratedDay } from '../../src/js/calendar.js';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -28,25 +29,41 @@ test('draws, erases, marks and resumes each day separately', async ({ page }) =>
   await expect(page.getByRole('status')).toContainText('Prüfe das ×');
   await page.locator('#back').tap();
   await page.getByText('Ganzes Archiv').tap();
-  await expect(page.locator('.card')).toHaveCount(30);
-  await page.locator('.card').first().tap();
-  await expect(page.locator('#board')).toBeVisible();
-  await expect(page.locator('.mark')).toHaveCount(0);
+  const archiveLength = Math.floor((Date.parse(dayKey()) - Date.parse(firstGeneratedDay)) / 86400000);
+  await expect(page.locator('.card')).toHaveCount(archiveLength);
+  if (archiveLength) {
+    await page.locator('.card').first().tap();
+    await expect(page.locator('#board')).toBeVisible();
+    await expect(page.locator('.mark')).toHaveCount(0);
+  }
 });
 
 test('hints explain the next edge without drawing it, and the player completes the loop', async ({ page }) => {
   await page.goto('/');
   await page.locator('#play').tap();
   await expect(page.locator('#board')).toBeVisible();
-  const { solution } = puzzle(page.url().split('/').pop());
+  const { solution, edges } = puzzle(page.url().split('/').pop());
   const hint = page.locator('#giveHint');
   await hint.tap();
-  await expect(page.getByRole('status')).toContainText('zwei Anschlüsse');
+  await expect(page.getByRole('status')).toContainText('Lokale Knotendeduktion');
   await expect(page.locator('#undoMove')).toBeDisabled();
   const preview = page.locator('.suggestion');
-  for (let i = 0; i < solution.size; i++) {
+  for (let attempt = 0; attempt < solution.size + edges.length; attempt++) {
+    if (await page.locator('.stream').count() === solution.size) break;
+    const count = await page.locator('.stream').count();
     await hint.tap();
-    await expect(page.locator('.stream')).toHaveCount(i);
+    const excluded = page.locator('.suggestion-exclude');
+    if (await excluded.count()) {
+      const [x, y] = await excluded.evaluate(path => {
+        const point = path.getPointAtLength(0);
+        const center = new DOMPoint(point.x + 6, point.y + 6).matrixTransform(path.getScreenCTM());
+        return [center.x, center.y];
+      });
+      await page.touchscreen.tap(x, y);
+      await expect(excluded).toHaveCount(0);
+      continue;
+    }
+    await expect(page.locator('.stream')).toHaveCount(count);
     const [start, end] = await preview.evaluate(path => {
       const transform = path.getScreenCTM();
       return [0, path.getTotalLength()].map(distance => {
@@ -60,6 +77,7 @@ test('hints explain the next edge without drawing it, and the player completes t
     await page.mouse.up();
     await expect(preview).toHaveCount(0);
   }
+  await expect(page.locator('.stream')).toHaveCount(solution.size);
   await expect(page.getByRole('status')).toContainText('Geschafft');
   await page.reload();
   await expect(page.locator('#streak')).toHaveText('1 Tag');

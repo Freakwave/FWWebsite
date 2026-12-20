@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { dayKey } from '../../src/js/river.js';
 import { pieces, trackPuzzle } from '../../src/js/tracks.js';
+import { firstGeneratedDay } from '../../src/js/calendar.js';
 
 test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
 
@@ -19,16 +21,33 @@ test('keeps train notes separate from river saves and archived days', async ({ p
   await expect(empty).toHaveText('?');
   await page.locator('#back').tap();
   await page.getByText('Ganzes Archiv').tap();
-  await expect(page.locator('.card')).toHaveCount(30);
-  await page.locator('.card').first().tap();
-  await expect(page.locator('#game h1')).toHaveText('Gleiswechsel');
-  await expect(empty).toHaveText('');
-  await page.locator('#back').tap();
+  const archiveLength = Math.floor((Date.parse(dayKey()) - Date.parse(firstGeneratedDay)) / 86400000);
+  await expect(page.locator('.card')).toHaveCount(archiveLength);
+  if (archiveLength) {
+    await page.locator('.card').first().tap();
+    await expect(page.locator('#game h1')).toHaveText('Gleiswechsel');
+    await expect(empty).toHaveText('');
+    await page.locator('#back').tap();
+  } else {
+    await page.goto('/#gleiswechsel');
+  }
   await page.getByRole('link', { name: 'Flussschleife' }).tap();
   await page.locator('nav a').first().tap();
   await expect(page.locator('#play')).toContainText('Jetzt spielen');
   await page.getByRole('link', { name: 'Gleiswechsel' }).tap();
   await expect(page.locator('#play')).toContainText('Weiterspielen');
+});
+
+test('starts with fresh progress instead of carrying over an old save version', async ({ page }) => {
+  const date = dayKey();
+  await page.addInitScript(day => {
+    localStorage.setItem(`gleiswechsel:3:${day}:0`, JSON.stringify({
+      tiles: {}, seconds: 120, solved: true, updated: Date.now(),
+    }));
+  }, date);
+  await page.goto('/#gleiswechsel');
+  await expect(page.locator('#streak')).toHaveText('0 Tage');
+  await expect(page.locator('#play')).toContainText('Jetzt spielen');
 });
 
 test('explains a move without placing it and accepts the complete track without crosses', async ({ page }) => {
