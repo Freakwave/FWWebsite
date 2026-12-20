@@ -144,6 +144,7 @@ footer { margin: 45px 0 25px; border-top: 1px solid var(--border); padding-top: 
 #board path.stream { stroke: #159bda; stroke-width: 13; }
 #board .hint-origin { fill: #ffda724d; stroke: #bb5900; stroke-width: 2; }
 #board path.suggestion { stroke: #bb5900; stroke-width: 6; stroke-dasharray: 5 10; }
+#board path.suggestion-exclude { stroke: #bb5900; stroke-width: 5; stroke-dasharray: none; }
 #board path.mark { stroke: #d35c40; stroke-width: 3; }
 #board .cursor { fill: none; }
 #board:focus-visible .cursor { stroke: #f59824; stroke-width: 3; }
@@ -178,6 +179,11 @@ button:disabled { opacity: .5; cursor: default; }
 }
 #railway button:disabled { opacity: 1; }
 #railway .given { --tile: #ffedbd; }
+#railway button.suggested { outline: 3px solid #bb5900; outline-offset: -3px; z-index: 1; }
+#railway button.hint-edge { position: relative; }
+#railway .hint-edge-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#railway .hint-edge-overlay path { fill: none; stroke: #bb5900; stroke-width: 5; stroke-dasharray: 4 5; }
+#railway .hint-edge-overlay.hint-exclude path:last-child { stroke-dasharray: none; }
 #railway .suggested { outline: 3px dashed #bf5700; outline-offset: -3px; --tile: #ffdfbd; }
 #tracks .rails { display: block; width: 100%; height: 100%; }
 #palette {

@@ -200,8 +200,14 @@ function drawRiver(hint) {
     if (state.paths.includes(id)) parts.push(line(a, b, 'stream'));
   }
   if (hint) {
-    parts.push(`<circle cx="${x(hint.cell)}" cy="${y(hint.cell)}" r="16" class="hint-origin"/>`);
-    parts.push(line(hint.cell, hint.next, 'suggestion'));
+    for (const cell of hint.cells ?? [hint.cell]) {
+      parts.push(`<circle cx="${x(cell)}" cy="${y(cell)}" r="16" class="hint-origin"/>`);
+    }
+    if (hint.include === false) {
+      const mx = (x(hint.cell) + x(hint.next)) / 2;
+      const my = (y(hint.cell) + y(hint.next)) / 2;
+      parts.push(`<path class="suggestion-exclude" d="M${mx - 6} ${my - 6}l12 12m-12 0 12-12"/>`);
+    } else parts.push(line(hint.cell, hint.next, 'suggestion'));
   }
   parts.push(`<rect class="cursor" x="${x(cursor)-21}" y="${y(cursor)-21}" width="42" height="42" rx="9"/>`);
   board.innerHTML = parts.join('');
@@ -360,12 +366,12 @@ $('#giveHint').onclick = () => {
     const conflict = trackError(grid, state.tiles);
     if (conflict) return draw(conflict.message, conflict);
     const hint = trackHint(grid, Object.assign(grid.given.slice(), state.tiles));
-    if (!hint) return draw('Kein eindeutiger nächster Schritt gefunden.');
+    if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
     return draw(`${hint.reason} Vorschlag: ${pieces[hint.piece]}${hint.piece.length === 1 ? ` (${hint.piece})` : ''}.`, hint);
   }
   if (error()) return verify();
   const hint = suggestEdge(grid, state);
-  if (!hint) return draw('Kein eindeutiger nächster Schritt gefunden.');
+  if (!hint) return draw('Derzeit lässt sich keine Kante rein deduktiv ableiten.');
   draw(hint.message, hint);
 };
 $('#rules').onclick = () => {

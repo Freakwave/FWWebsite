@@ -1,54 +1,63 @@
 import { levels } from './levels.js';
 import { dailyRecipe } from './calendar.js';
-import { block, deduce, explainMove, forcedPort, model, possible, resolved } from './deductions.js';
+import { block, deduce, forcedPort, model, possible, resolved } from './deductions.js';
 
 export const edge = (a, b) => a < b ? `${a}:${b}` : `${b}:${a}`;
 
 export function suggestEdge(grid, { paths, marks }) {
-  const { cells, links, w, walls, islands } = grid;
-  const full = links.map(group => group.filter(id => paths.includes(id)).length === 2);
-  for (const cell of cells) {
-    if (full[cell] || islands.has(cell)) continue;
-    const available = [];
-    const reasons = [];
-    for (const [step, direction] of [[-w, 'oben'], [1, 'rechts'], [w, 'unten'], [-1, 'links']]) {
-      const next = cell + step;
-      const id = edge(cell, next);
-      let reason;
-      if (!links[next] || Math.abs(next % w - cell % w) > 1) reason = 'Spielfeldrand';
-      else if (islands.has(next)) reason = 'Insel';
-      else if (walls.has(id)) reason = 'Mauer';
-      else if (marks.includes(id)) reason = 'dein ×';
-      else if (full[next] && !paths.includes(id)) reason = 'Nachbarfeld hat schon zwei Anschlüsse';
-      if (reason) reasons.push(`${direction}: ${reason}`);
-      else available.push({ id, next, direction });
-    }
-    if (available.length !== 2) continue;
-    const move = available.find(option => !paths.includes(option.id));
-    const remaining = available.some(option => paths.includes(option.id))
-      ? `Ein Anschluss ist schon da. Für den zweiten bleibt nur der Weg nach ${move.direction}.`
-      : `Nur die Wege nach ${available[0].direction} und ${available[1].direction} sind frei. Du brauchst beide.`;
-    return {
-      cell, next: move.next,
-      message: `Zeile ${Math.floor(cell / w) + 1}, Spalte ${cell % w + 1}: Ziehe nach ${move.direction}. ` +
-        `Jedes Feld braucht zwei Anschlüsse. Ausgeschlossen sind ${reasons.join(' und ')}. ${remaining}`,
-    };
-  }
+  const { w } = grid;
   const board = model(grid, { paths, marks });
-  const { reasons } = deduce(board, { stop: masks => grid.edges.some(({ a, b, id }) =>
-    !paths.includes(id) && forcedPort(masks[a], b === a + 1 ? 1 : 2)) });
+  const { moves, contradiction } = deduce(board);
+  if (contradiction) return;
+  for (const step of moves) {
+    const candidates = step.edge
+      ? [grid.edges.find(({ a, b }) => a === step.edge.a && b === step.edge.b)]
+      : grid.edges.filter(({ a, b }) => a === (step.cell ?? step.cells?.[0]) ||
+        b === (step.cell ?? step.cells?.[0]));
+    for (const candidate of candidates) {
+      if (!candidate) continue;
+      const { a, b, id } = candidate;
+      if (grid.walls.has(id)) continue;
+      let include = step.edge?.include;
+      if (!step.edge) {
+        const direction = a === (step.cell ?? step.cells?.[0])
+          ? b === a + 1 ? 1 : 2
+          : b === a + 1 ? 3 : 0;
+        if (!forcedPort(step.mask, direction)) continue;
+        include = true;
+      }
+      if ((include && paths.includes(id)) || (!include && marks.includes(id))) continue;
+      const direction = b === a + 1 ? 1 : 2;
+      const side = direction === 1 ? 'rechts' : 'unten';
+      const rule = step.name;
+      return {
+        cell: a, next: b, cells: [a, b], edge: { a, b, include }, include, rule,
+        steps: [`${rule}: ${include ? 'Die Verbindung' : 'Der Ausschluss'} zwischen ${position(a, w)} und ${position(b, w)} ist erzwungen.`],
+        message: `${rule}: ${include ? `Verbinde Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side}` :
+          `Schließe die Verbindung von Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side} mit × aus`}.`,
+      };
+    }
+  }
   for (const { a, b, id } of grid.edges) {
+    if (grid.walls.has(id) || paths.includes(id) || marks.includes(id)) continue;
     const direction = b === a + 1 ? 1 : 2;
-    if (paths.includes(id) || !forcedPort(board.masks[a], direction)) continue;
-    const proof = explainMove(model(grid, { paths, marks }), a, null, direction);
+    const include = forcedPort(board.masks[a], direction) &&
+      forcedPort(board.masks[b], direction ^ 2);
+    const exclude = !possible(board.masks[a], direction) ||
+      !possible(board.masks[b], direction ^ 2);
+    if (!include && !exclude) continue;
+    const side = direction === 1 ? 'rechts' : 'unten';
+    const rule = 'Lokale Knotendeduktion';
     return {
-      cell: a, next: b,
-      steps: proof ? [] : reasons,
-      message: `Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1}: Ziehe nach ${direction === 1 ? 'rechts' : 'unten'}. ` +
-        (proof || 'Die anderen Wege lassen sich nacheinander ausschließen.'),
+      cell: a, next: b, cells: [a, b], edge: { a, b, include }, include, rule,
+      steps: [`${rule}: ${include ? 'Die Verbindung' : 'Der Ausschluss'} zwischen ${position(a, w)} und ${position(b, w)} ist erzwungen.`],
+      message: `${rule}: ${include ? `Verbinde Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side}` :
+        `Schließe die Verbindung von Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side} mit × aus`}.`,
     };
   }
 }
+
+const position = (cell, w) => `Z${Math.floor(cell / w) + 1}/S${cell % w + 1}`;
 
 export function dayKey(offset = 0, now = new Date()) {
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - offset))
@@ -200,10 +209,14 @@ export function riverCandidate(seed, level) {
   const options = shuffle(edges.filter(e => !solution.has(e.id)));
   const board = model(grid, { paths: [], marks: [] });
   const degree = links.map(group => group.length);
-  let proofs = 0;
-  for (;;) {
-    deduce(board, { advanced: false });
-    if (board.masks.every(mask => resolved(mask) !== undefined)) break;
+  let solved = false;
+  for (let attempt = 0; attempt <= options.length; attempt++) {
+    const result = deduce(board);
+    if (result.contradiction) break;
+    if (board.masks.every(mask => resolved(mask) !== undefined)) {
+      solved = true;
+      break;
+    }
     let best, score = -Infinity;
     for (const e of options) {
       const { a, b } = e;
@@ -214,33 +227,39 @@ export function riverCandidate(seed, level) {
       }, 0);
       if (value > score) { best = e; score = value; }
     }
-    if (!best) throw new Error('No river wall candidate');
+    if (!best) break;
     walls.add(best.id);
     degree[best.a]--;
     degree[best.b]--;
     block(board, best.a, best.b === best.a + 1 ? 1 : 2);
   }
+  if (!solved) throw new Error(`No deductive river candidate for seed ${seed} within ${options.length} wall attempts`);
   // Test the walls that expose the most immediate moves first.
   const cost = id => id.split(':').filter(i => degree[i] === 2).length;
   const removal = shuffle([...walls]).sort((a, b) => cost(b) - cost(a));
   for (const id of removal) {
     walls.delete(id);
     const attempt = model(grid, { paths: [], marks: [] });
-    const result = deduce(attempt, { advanced: level > 0, solution: board.masks });
-    if (attempt.masks.every(mask => resolved(mask) !== undefined)) proofs = result.proofs;
-    else walls.add(id);
+    const result = deduce(attempt);
+    if (result.contradiction || !attempt.masks.every(mask => resolved(mask) !== undefined)) walls.add(id);
   }
   const direct = new Set();
   for (const group of links) {
     const open = group.filter(id => !walls.has(id));
     if (open.length === 2) open.forEach(id => direct.add(id));
   }
-  grid.rating = { proofs, direct: direct.size / solution.size };
+  const finalBoard = model(grid, { paths: [], marks: [] });
+  const result = deduce(finalBoard);
+  if (result.contradiction || !finalBoard.masks.every(mask => resolved(mask) !== undefined)) {
+    throw new Error(`River candidate did not solve deductively at seed ${seed}`);
+  }
+  grid.rating = { rules: result.rules, direct: direct.size / solution.size };
   return grid;
 }
 
 export function puzzle(day, level = 0) {
-  return riverFromRecipe(dailyRecipe('river', day, level), level);
+  const recipe = dailyRecipe('river', day, level);
+  return certifyRiver(riverFromRecipe(recipe, level), recipe.seed);
 }
 
 export function riverFromRecipe({ seed, clues, flip }, level) {
@@ -259,4 +278,31 @@ export function riverFromRecipe({ seed, clues, flip }, level) {
   });
   return { w, h, cells, edges: reflected, links, solution: route,
     islands: new Set([...islands].map(flip)), walls: new Set(clues.map(i => reflected[i].id)) };
+}
+
+function certifyRiver(grid, seed) {
+  const { edges, solution, walls } = grid;
+  const options = edges.filter(({ id }) => !solution.has(id) && !walls.has(id));
+  for (let attempt = 0; attempt <= options.length; attempt++) {
+    const board = model(grid, { paths: [], marks: [] });
+    const result = deduce(board);
+    if (result.contradiction) {
+      throw new Error(`River recipe ${seed} contradicts the deductive solver: ${result.contradiction}`);
+    }
+    const solved = board.masks.every(mask => resolved(mask) !== undefined) &&
+      edges.every(({ a, b, id }) => {
+        const direction = b === a + 1 ? 1 : 2;
+        return solution.has(id) === (resolved(board.masks[a])?.includes('NESW'[direction]) ?? false);
+      });
+    if (solved) {
+      grid.rating = { rules: result.rules };
+      return grid;
+    }
+    const candidates = options.filter(({ id }) => !walls.has(id));
+    const selected = candidates.find(({ a, b }) => possible(board.masks[a], b === a + 1 ? 1 : 2) &&
+      possible(board.masks[b], b === a + 1 ? 3 : 0));
+    if (!selected) break;
+    walls.add(selected.id);
+  }
+  throw new Error(`River recipe ${seed} did not solve deductively within ${options.length} wall attempts`);
 }

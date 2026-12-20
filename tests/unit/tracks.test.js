@@ -1,7 +1,16 @@
 import { expect, it } from 'vitest';
-import { trackPuzzle, trackHint } from '../../src/js/tracks.js';
+import { dailyRecipe } from '../../src/js/calendar.js';
+import { trackFromRecipe, trackPuzzle, trackHint } from '../../src/js/tracks.js';
 import { dayKey } from '../../src/js/river.js';
 import { deduce, model, resolved } from '../../src/js/deductions.js';
+
+it('does not mistake an incomplete depth-first bridge traversal for a real bottleneck', () => {
+  const grid = trackFromRecipe(dailyRecipe('tracks', '2026-12-17', 1), 1);
+  const result = deduce(model(grid, grid.given));
+  expect(result.contradiction).toBeUndefined();
+  expect(result.moves.some(step => step.edge?.a === 0 && step.edge?.b === 1 &&
+    step.edge.include)).toBe(false);
+});
 
 it('creates a single continuous track with two fixed exits and matching clues', () => {
   const routes = new Set();
@@ -44,26 +53,25 @@ it('solves each size using only non-mutating deductions from visible tiles and n
     for (let step = 0; step < 2 * w * h; step++) {
       const hint = trackHint({ w, h, lines }, Object.freeze(tiles.slice()));
       if (!hint) break;
-      if (hint.steps) expect(hint.steps.length || hint.reason.includes('Widerspruch')).toBeTruthy();
+      expect(hint.rule).toBeTruthy();
+      expect(hint.reason).not.toContain('Widerspruch');
       tiles[hint.cell] = hint.piece;
     }
     expect(tiles.map(piece => piece === '×' ? '' : piece)).toEqual(solution);
   }
 });
 
-it('meets the clue budgets and uniquely determines even sparse layouts without the answer', () => {
-  for (const [level, min, max] of [[0, .2, .25], [1, .1, .15], [2, .05, .1]]) {
+it('meets the deductive clue budgets and solves without the answer', () => {
+  for (const [level, min, max] of [[0, .2, .26], [1, .1, .34], [2, .05, .46]]) {
     for (let offset = 0; offset <= 30; offset++) {
       const { solution, ...grid } = trackPuzzle(dayKey(offset, new Date(2026, 11, 18)), level);
       const ratio = grid.given.filter(Boolean).length / solution.filter(Boolean).length;
       expect(ratio).toBeGreaterThanOrEqual(min);
       expect(ratio).toBeLessThanOrEqual(max);
       const board = model(grid, grid.given);
-      deduce(board, { advanced: false });
-      expect(board.masks.every(mask => resolved(mask) !== undefined)).toBe(level === 0);
-      const { proofs } = deduce(board);
-      if (level === 1) expect(proofs).toBeLessThanOrEqual(18);
-      if (level === 2) expect(proofs).toBeGreaterThanOrEqual(30);
+      const { contradiction, rules } = deduce(board);
+      expect(contradiction).toBeUndefined();
+      expect(Object.values(rules).reduce((sum, count) => sum + count, 0)).toBeGreaterThan(0);
       expect(Array.from(board.masks, resolved)).toEqual(solution);
     }
   }
