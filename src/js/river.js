@@ -55,6 +55,45 @@ export function dayKey(offset = 0, now = new Date()) {
     .toISOString().slice(0, 10);
 }
 
+function turnAt(solution, cell, w) {
+  const mask =
+    (solution.has(edge(cell, cell - 1)) ? 1 : 0) |
+    (solution.has(edge(cell, cell + 1)) ? 2 : 0) |
+    (solution.has(edge(cell, cell - w)) ? 4 : 0) |
+    (solution.has(edge(cell, cell + w)) ? 8 : 0);
+  return (mask & 3) && (mask & 12) ? 1 : 0;
+}
+
+function cycleShape(solution, cells, w) {
+  const neighbors = Array.from({ length: cells.length }, () => []);
+  for (const id of solution) {
+    const [a, b] = id.split(':').map(Number);
+    neighbors[a].push(b);
+    neighbors[b].push(a);
+  }
+  const directions = [];
+  let previous = -1, cell = cells[0];
+  for (let i = 0; i < cells.length; i++) {
+    const next = neighbors[cell].find(candidate => candidate !== previous);
+    directions.push(next - cell === 1 ? 1 : next - cell === -1 ? 2 : next > cell ? 3 : 4);
+    previous = cell;
+    cell = next;
+  }
+  const runs = [];
+  let direction = directions[0], length = 0;
+  for (const next of directions) {
+    if (next === direction) length++;
+    else {
+      runs.push(length);
+      direction = next;
+      length = 1;
+    }
+  }
+  runs.push(length);
+  if (directions[0] === directions.at(-1) && runs.length > 1) runs[0] += runs.pop();
+  return { turns: runs.length, longest: Math.max(...runs) };
+}
+
 function riverLayout(seed, level) {
   function shuffle(items) {
     for (let i = items.length - 1; i > 0; i--) {
@@ -70,7 +109,7 @@ function riverLayout(seed, level) {
   const solution = new Set();
   const joins = [];
   const groups = cells.slice();
-  // Join disjoint 2x2 loops across a randomized spanning tree.
+  // Join disjoint 2x2 loops while preserving as many turns as possible.
   for (let y = 0; y < h; y += 2) {
     for (let x = 0; x < w; x += 2) {
       const a = y * w + x;
@@ -80,16 +119,48 @@ function riverLayout(seed, level) {
       if (y) joins.push([a, a - 2 * w, w, 1]);
     }
   }
-  for (const [a, b, across, along] of shuffle(joins)) {
-    const from = groups[a];
-    if (from === groups[b]) continue;
-    for (const i of cells) if (groups[i] === from) groups[i] = groups[b];
-    const c = a - across;
-    solution.delete(edge(a, a + along));
-    solution.delete(edge(c, c + along));
-    solution.add(edge(a, c));
-    solution.add(edge(a + along, c + along));
+  const loops = new Set(solution);
+  let bestShape, bestSolution;
+  for (let attempt = 0; attempt < 16; attempt++) {
+    const candidate = new Set(loops);
+    const groups = cells.slice();
+    for (let joined = 1; joined < w * h / 4; joined++) {
+      let best, score = -Infinity;
+      for (const join of shuffle(joins.slice())) {
+        const [a, b, across, along] = join;
+        if (groups[a] === groups[b]) continue;
+        const c = a - across;
+        const removed = [edge(a, a + along), edge(c, c + along)];
+        const added = [edge(a, c), edge(a + along, c + along)];
+        if (!removed.every(id => candidate.has(id)) || added.some(id => candidate.has(id))) continue;
+        const changed = [a, a + along, c, c + along];
+        const before = changed.reduce((sum, cell) => sum + turnAt(candidate, cell, w), 0);
+        removed.forEach(id => candidate.delete(id));
+        added.forEach(id => candidate.add(id));
+        const value = changed.reduce((sum, cell) => sum + turnAt(candidate, cell, w), 0) - before;
+        added.forEach(id => candidate.delete(id));
+        removed.forEach(id => candidate.add(id));
+        if (value > score) { best = join; score = value; }
+      }
+      if (!best) throw new Error('No river loop join');
+      const [a, b, across, along] = best;
+      const from = groups[a];
+      for (const i of cells) if (groups[i] === from) groups[i] = groups[b];
+      const c = a - across;
+      candidate.delete(edge(a, a + along));
+      candidate.delete(edge(c, c + along));
+      candidate.add(edge(a, c));
+      candidate.add(edge(a + along, c + along));
+    }
+    const shape = cycleShape(candidate, cells, w);
+    if (!bestShape || shape.turns > bestShape.turns ||
+        (shape.turns === bestShape.turns && shape.longest < bestShape.longest)) {
+      bestShape = shape;
+      bestSolution = candidate;
+    }
   }
+  solution.clear();
+  bestSolution.forEach(id => solution.add(id));
 
   // Shortcut U-turns to leave pairs of islands outside the route.
   const islands = new Set();

@@ -45,11 +45,12 @@ it('generates repeatable, distinct boards with one traversable cycle through eve
   const boards = new Set();
   for (let offset = 0; offset < 62; offset++) {
     const date = dayKey(offset, new Date(2027, 0, 15));
-    const { cells, links, walls, islands, solution } = puzzle(date, offset % 3);
+    const { w, h, cells, links, walls, islands, solution } = puzzle(date, offset % 3);
     expect(puzzle(date, offset % 3).solution).toEqual(solution);
     boards.add(JSON.stringify([[...walls].sort(), [...islands].sort()]));
     const active = cells.filter(i => !islands.has(i));
     const seen = new Set();
+    const directions = [];
     let cell = active[0];
     let previous;
     while (!seen.has(cell)) {
@@ -57,10 +58,27 @@ it('generates repeatable, distinct boards with one traversable cycle through eve
       const exits = links[cell].filter(id => solution.has(id) && !walls.has(id));
       expect(exits).toHaveLength(2);
       previous = exits.find(id => id !== previous);
-      cell = previous.split(':').map(Number).find(i => i !== cell);
+      const next = previous.split(':').map(Number).find(i => i !== cell);
+      directions.push(next - cell === 1 ? 'R' : next - cell === -1 ? 'L' : next > cell ? 'D' : 'U');
+      cell = next;
     }
     expect(cell).toBe(active[0]);
     expect(seen.size).toBe(active.length);
+    const turns = directions.filter((direction, i) => direction !== directions[(i + 1) % directions.length]).length;
+    expect(turns).toBeGreaterThanOrEqual(Math.ceil(active.length / 2));
+    const runs = [];
+    let direction = directions[0], length = 0;
+    for (const next of directions) {
+      if (next === direction) length++;
+      else {
+        runs.push(length);
+        direction = next;
+        length = 1;
+      }
+    }
+    runs.push(length);
+    if (directions[0] === directions.at(-1)) runs[0] += runs.pop();
+    expect(Math.max(...runs)).toBeLessThanOrEqual(Math.ceil(Math.max(w, h) * .65));
   }
   expect(boards.size).toBe(62);
 });

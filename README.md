@@ -18,6 +18,7 @@ werden je Spiel und Stufe 366 Startwerte mit den zugehörigen Vorgaben.
 Nach jedem Durchlauf wird das Feld gespiegelt (vier Ausrichtungen).
 Bei Änderungen an den Layout-Generatoren den Katalog neu erzeugen und
 bei geänderten Tagesrätseln die Spielstandsversion anpassen.
+Flussrouten bevorzugen dabei viele Richtungswechsel statt langer Geraden.
 
 | Stufe | Vorgegebene Gleise inkl. Enden | Direkt erkennbare Flusskanten | Widerspruchsschritte |
 | --- | --- | --- | --- |
