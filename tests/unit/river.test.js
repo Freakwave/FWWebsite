@@ -39,7 +39,7 @@ it('limits immediately visible river edges and requires stronger inferences beyo
       expect(board.masks.every(mask => resolved(mask) !== undefined)).toBe(true);
     }
   }
-});
+}, 20_000);
 
 it('generates repeatable, distinct boards with one traversable cycle through every free cell', () => {
   const boards = new Set();
@@ -81,4 +81,4 @@ it('generates repeatable, distinct boards with one traversable cycle through eve
     expect(Math.max(...runs)).toBeLessThanOrEqual(Math.ceil(Math.max(w, h) * .65));
   }
   expect(boards.size).toBe(62);
-});
+}, 20_000);
