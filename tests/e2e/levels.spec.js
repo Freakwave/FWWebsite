@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { gameDate } from './date.js';
 
 test.use({ viewport: { width: 360, height: 800 }, hasTouch: true });
 
@@ -9,8 +10,10 @@ for (const railway of [false, true]) {
     const links = [page.locator('#play')];
     if (await page.locator('.card').count()) links.push(page.locator('.card').first());
     for (const link of links) {
+      const expectedDate = gameDate(await link.getAttribute('href'));
       await link.tap();
       await expect(select).toBeVisible();
+      await expect(page.locator('#date')).toHaveText(expectedDate);
       const date = await page.locator('#date').textContent();
       for (const [level, w, h] of [['Leicht', 6, 8], ['Mittel', 8, 10], ['Knifflig', 12, 14]]) {
         await select.selectOption({ label: `${level} · ${w} × ${h}` });
