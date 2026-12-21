@@ -50,6 +50,7 @@ function select(game, level, index) {
     const { direct, fraction } = grid.rating;
     const ratio = direct ?? fraction;
     if (ratio < min || ratio > max) continue;
+    if (grid.rating.horizontal < .35 || grid.rating.horizontal > .65) continue;
     const clues = game === 'river' ? grid.edges.map(e => grid.walls.has(e.id)) : grid.given;
     const recipe = [seed, ...clues.flatMap((clue, i) => clue ? [i] : [])];
     const rules = verify(game, level, recipe);

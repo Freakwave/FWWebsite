@@ -74,7 +74,7 @@ function turnAt(solution, cell, w) {
 }
 
 function cycleShape(solution, cells, w) {
-  const neighbors = Array.from({ length: cells.length }, () => []);
+  const neighbors = Array.from({ length: Math.max(...cells) + 1 }, () => []);
   for (const id of solution) {
     const [a, b] = id.split(':').map(Number);
     neighbors[a].push(b);
@@ -100,7 +100,13 @@ function cycleShape(solution, cells, w) {
   }
   runs.push(length);
   if (directions[0] === directions.at(-1) && runs.length > 1) runs[0] += runs.pop();
-  return { turns: runs.length, longest: Math.max(...runs) };
+  const horizontal = directions.filter(direction => direction < 3).length;
+  return {
+    turns: runs.length, longest: Math.max(...runs),
+    horizontal: horizontal / directions.length,
+    balance: Math.abs(horizontal / directions.length - .5),
+    threeRuns: runs.filter(length => length === 3).length,
+  };
 }
 
 function riverLayout(seed, level) {
@@ -162,8 +168,12 @@ function riverLayout(seed, level) {
       candidate.add(edge(a + along, c + along));
     }
     const shape = cycleShape(candidate, cells, w);
-    if (!bestShape || shape.turns > bestShape.turns ||
-        (shape.turns === bestShape.turns && shape.longest < bestShape.longest)) {
+    if (!bestShape || shape.balance < bestShape.balance ||
+        (shape.balance === bestShape.balance && shape.turns > bestShape.turns) ||
+        (shape.balance === bestShape.balance && shape.turns === bestShape.turns &&
+          shape.longest < bestShape.longest) ||
+        (shape.balance === bestShape.balance && shape.turns === bestShape.turns &&
+          shape.longest === bestShape.longest && shape.threeRuns < bestShape.threeRuns)) {
       bestShape = shape;
       bestSolution = candidate;
     }
@@ -201,6 +211,10 @@ function riverLayout(seed, level) {
   const walls = new Set();
   const grid = { w, h, cells, edges, islands, walls, solution, links };
   return { grid, shuffle };
+}
+
+export function riverCycle(seed, level) {
+  return riverLayout(seed, level).grid;
 }
 
 export function riverCandidate(seed, level) {
@@ -253,7 +267,10 @@ export function riverCandidate(seed, level) {
   if (result.contradiction || !finalBoard.masks.every(mask => resolved(mask) !== undefined)) {
     throw new Error(`River candidate did not solve deductively at seed ${seed}`);
   }
-  grid.rating = { rules: result.rules, direct: direct.size / solution.size };
+  const shape = cycleShape(solution, grid.cells.filter(cell => !grid.islands.has(cell)), grid.w);
+  grid.rating = {
+    rules: result.rules, direct: direct.size / solution.size, horizontal: shape.horizontal,
+  };
   return grid;
 }
 
