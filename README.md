@@ -24,7 +24,8 @@ Bei Änderungen an den Layout-Generatoren den Katalog neu erzeugen und bei
 geänderten Tagesrätseln die Spielstandsversion anpassen. Die neue
 Spielstandsversion ignoriert frühere lokale Spielstände und Serien; bestehende
 Rätsel im Katalog werden nicht gelöscht.
-Flussrouten bevorzugen dabei viele Richtungswechsel statt langer Geraden.
+Flussrouten bevorzugen ausgeglichene horizontale und vertikale Strecken sowie
+viele Richtungswechsel statt langer Geraden.
 
 | Stufe | Vorgegebene Gleise inkl. Enden | Direkt erkennbare Flusskanten |
 | --- | --- | --- |
@@ -36,3 +37,5 @@ Die Bewertung gilt für alle vier Ausrichtungen bei fester Prüfreihenfolge
 und ist keine Schätzung der Spielzeit. Direkt erkennbar sind Kanten an
 Feldern mit nur zwei offenen Seiten. Ein Rätsel wird nur aufgenommen, wenn
 der rein deduktive Solver es vollständig löst.
+Details zu Layoutregeln, Hinweisbudgets und Prüfablauf stehen in
+[`docs/puzzle-generation.md`](docs/puzzle-generation.md).

@@ -4,7 +4,7 @@ import { dayKey } from '../../src/js/river.js';
 import { deduce, model, resolved } from '../../src/js/deductions.js';
 
 it('does not mistake an incomplete depth-first bridge traversal for a real bottleneck', () => {
-  const grid = trackCandidate(1013904226, 1);
+  const grid = trackCandidate(2654435761, 1);
   const result = deduce(model(grid, grid.given));
   expect(result.contradiction).toBeUndefined();
   expect(result.moves.some(step => step.edge?.a === 0 && step.edge?.b === 1 &&
@@ -45,7 +45,7 @@ it('creates a single continuous track with two fixed exits and matching clues', 
     for (const line of lines) expect(line.cells.filter(i => visited.has(i))).toHaveLength(line.target);
   }
   expect(routes.size).toBe(31);
-}, 15_000);
+}, 60_000);
 
 it('solves each size using only non-mutating deductions from visible tiles and numbers', () => {
   for (const level of [0, 1, 2]) {

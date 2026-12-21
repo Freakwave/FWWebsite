@@ -10,7 +10,7 @@ const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const memory = new Map();
 let railway = false, level = 0;
 const gameName = () => railway ? 'gleiswechsel' : 'flussschleife';
-const saveVersion = 4;
+const saveVersion = 5;
 const key = (date, index, version = saveVersion) => `${gameName()}:${version}:${date}:${index}`;
 const playLink = (date, index) => `#${railway ? 'gleis' : 'spiel'}/${date}${index ? `/${index}` : ''}`;
 const freshState = () => ({
