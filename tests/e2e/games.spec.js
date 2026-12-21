@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { dayKey, puzzle } from '../../src/js/river.js';
 import { firstGeneratedDay } from '../../src/js/calendar.js';
+import { gameDate } from './date.js';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -32,8 +33,11 @@ test('draws, erases, marks and resumes each day separately', async ({ page }) =>
   const archiveLength = Math.floor((Date.parse(dayKey()) - Date.parse(firstGeneratedDay)) / 86400000);
   await expect(page.locator('.card')).toHaveCount(archiveLength);
   if (archiveLength) {
-    await page.locator('.card').first().tap();
+    const card = page.locator('.card').first();
+    const expectedDate = gameDate(await card.getAttribute('href'));
+    await card.tap();
     await expect(page.locator('#board')).toBeVisible();
+    await expect(page.locator('#date')).toHaveText(expectedDate);
     await expect(page.locator('.mark')).toHaveCount(0);
   }
 });
