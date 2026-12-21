@@ -49,41 +49,56 @@ const positionText = (cell, w) => `Zeile ${Math.floor(cell / w) + 1}, Spalte ${c
 
 function trackLayout(seed, level) {
   const { w, h } = levels[level];
-  const pick = items => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return items[Math.floor(seed / 4294967296 * items.length)];
-  };
-  const turns = pick([0, 1, 2, 3]);
-  // Start sideways for quarter turns so the final board stays in portrait format.
-  let width = turns % 2 ? h : w;
-  let height = turns % 2 ? w : h;
-  const range = Array.from({ length: width }, (_, i) => i);
-  const start = pick([0, 1, 2]);
-  const end = height - 1 - pick([0, 1, 2]);
-  const bend = pick(range.slice(1, -1));
-  const route = range.slice(0, bend + 1).map(x => start * width + x);
-  for (let y = start + 1; y <= end; y++) route.push(y * width + bend);
-  for (let x = bend + 1; x < width; x++) route.push(end * width + x);
-
-  // Replace individual links with U-shaped detours into two unused cells.
-  while (route.length < w * h * [.56, .5, .4][level]) {
-    const moves = [];
-    for (let i = 1; i < route.length; i++) {
-      const a = route[i - 1], b = route[i];
-      for (const d of Math.abs(a - b) === 1 ? [0, 2] : [1, 3]) {
-        const c = neighbors(a, width, height)[d], e = neighbors(b, width, height)[d];
-        if (c >= 0 && e >= 0 && !route.includes(c) && !route.includes(e)) moves.push([i, c, e]);
-      }
+  for (let attempt = 0; attempt < 100; attempt++) {
+    let state = (seed ^ Math.imul(attempt + 1, 2654435761)) >>> 0;
+    state = Math.imul(state ^ (state >>> 16), 2246822519) >>> 0;
+    state = Math.imul(state ^ (state >>> 13), 3266489917) >>> 0;
+    state ^= state >>> 16;
+    const pick = items => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return items[Math.floor(state / 4294967296 * items.length)];
+    };
+    const turns = pick([0, 1, 2, 3]);
+    // Start sideways for quarter turns so the final board stays in portrait format.
+    let width = turns % 2 ? h : w;
+    let height = turns % 2 ? w : h;
+    const minStep = Math.floor(width * .4);
+    const connectors = [pick(Array.from({ length: width }, (_, i) => i))];
+    for (let y = 0; y < height; y++) {
+      const previous = connectors[y];
+      const options = Array.from({ length: width }, (_, x) => x)
+        .filter(x => Math.abs(x - previous) >= minStep && Math.abs(x - previous) < width - 1);
+      if (!options.length) break;
+      connectors.push(pick(options));
     }
-    if (!moves.length) break;
-    const [i, c, e] = pick(moves);
-    route.splice(i, 0, c, e);
+    if (connectors.length !== height + 1) continue;
+
+    const route = [];
+    for (let y = 0; y < height; y++) {
+      const from = connectors[y], to = connectors[y + 1];
+      const step = Math.sign(to - from);
+      for (let x = y ? from + step : from; x !== to + step; x += step) route.push(y * width + x);
+      if (y + 1 < height) route.push((y + 1) * width + to);
+    }
+    for (let t = 0; t < turns; t++) {
+      route.forEach((cell, i) => { route[i] = (cell % width) * height + height - 1 - Math.floor(cell / width); });
+      [width, height] = [height, width];
+    }
+
+    const occupiedCells = new Set(route);
+    const lineCounts = [
+      ...Array.from({ length: w }, (_, x) =>
+        Array.from({ length: h }, (_, y) => occupiedCells.has(y * w + x))),
+      ...Array.from({ length: h }, (_, y) =>
+        Array.from({ length: w }, (_, x) => occupiedCells.has(y * w + x))),
+    ];
+    if (route.length < w * h * .6 || lineCounts.some(line => {
+      const count = line.filter(Boolean).length;
+      return count === 0 || count === line.length;
+    })) continue;
+    return { route, turns, pick };
   }
-  for (let t = 0; t < turns; t++) {
-    route.forEach((cell, i) => { route[i] = (cell % width) * height + height - 1 - Math.floor(cell / width); });
-    [width, height] = [height, width];
-  }
-  return { route, turns, pick };
+  throw new Error(`Could not generate a balanced track layout for seed ${seed}`);
 }
 
 function trackGrid(level, route, entrance, exit) {
@@ -105,35 +120,9 @@ function trackGrid(level, route, entrance, exit) {
   return { w, h, lines, given, solution };
 }
 
-function certifyTrack(grid, seed) {
-  const { given, solution, w, h } = grid;
-  for (let attempt = 0; attempt < w * h; attempt++) {
-    const board = model(grid, given);
-    const result = deduce(board);
-    if (result.contradiction) {
-      throw new Error(`Track recipe ${seed} contradicts the deductive solver: ${result.contradiction}`);
-    }
-    const solved = board.masks.every((mask, cell) => resolved(mask) !== undefined &&
-      (resolved(mask) || '') === solution[cell]);
-    if (solved) {
-      grid.rating = { rules: result.rules,
-        fraction: given.filter(Boolean).length / solution.filter(Boolean).length };
-      return grid;
-    }
-    const unresolved = solution.flatMap((piece, cell) => !given[cell] &&
-      (resolved(board.masks[cell]) === undefined || (resolved(board.masks[cell]) || '') !== piece)
-      ? [cell] : []);
-    if (!unresolved.length) break;
-    const index = Math.imul(seed + attempt + 1, 2654435761) >>> 0;
-    const cell = unresolved[index % unresolved.length];
-    given[cell] = solution[cell] || '×';
-  }
-  throw new Error(`Track recipe ${seed} did not solve deductively within ${w * h} clue attempts`);
-}
-
 export function trackCandidate(seed, level) {
   const { route, turns, pick } = trackLayout(seed, level);
-  const grid = trackGrid(level, route, (turns + 3) % 4, (turns + 1) % 4);
+  const grid = trackGrid(level, route, turns % 4, (turns + 2) % 4);
   const { given, solution } = grid;
   for (const i of [route[0], route.at(-1), pick(route.slice(2, -2))]) given[i] = solution[i];
   const tiles = given.slice();
@@ -151,6 +140,11 @@ export function trackCandidate(seed, level) {
     given[i] = tiles[i] = solution[i];
   }
   const min = Math.ceil(route.length * [.2, .1, .05][level]);
+  while (given.filter(Boolean).length < min) {
+    const available = route.slice(1, -1).filter(i => !given[i]);
+    const i = pick(available);
+    given[i] = tiles[i] = solution[i];
+  }
   const extra = route.slice(1, -1).filter(i => given[i]);
   while (extra.length && given.filter(Boolean).length > min) {
     const i = pick(extra);
@@ -173,12 +167,16 @@ export function trackCandidate(seed, level) {
 
 export function trackPuzzle(date, level = 0) {
   const recipe = dailyRecipe('tracks', date, level);
-  return certifyTrack(trackFromRecipe(recipe, level), recipe.seed);
+  const candidate = trackCandidate(recipe.seed, level);
+  const clues = candidate.given.flatMap((piece, cell) => piece ? [cell] : []);
+  const grid = trackFromRecipe({ ...recipe, clues }, level);
+  grid.rating = candidate.rating;
+  return grid;
 }
 
 export function trackFromRecipe({ seed, clues, flip, direction }, level) {
   const { route, turns } = trackLayout(seed, level);
-  const grid = trackGrid(level, route.map(flip), direction((turns + 3) % 4), direction((turns + 1) % 4));
+  const grid = trackGrid(level, route.map(flip), direction(turns % 4), direction((turns + 2) % 4));
   for (const cell of clues) grid.given[flip(cell)] = grid.solution[flip(cell)];
   return grid;
 }

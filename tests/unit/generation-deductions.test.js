@@ -8,6 +8,12 @@ it('fully certifies 200 generated puzzles with deterministic varied seeds', () =
     const level = index % 3;
     const seed = Math.imul(index + 1, 2654435761) >>> 0;
     const candidate = index % 2 ? trackCandidate(seed, level) : riverCandidate(seed, level);
+    if (index % 2) {
+      expect(candidate.solution.filter(Boolean).length / (candidate.w * candidate.h))
+        .toBeGreaterThanOrEqual(.6);
+      expect(candidate.lines.every(line => line.target > 0 && line.target < line.cells.length))
+        .toBe(true);
+    }
     const values = candidate.given ?? { paths: [], marks: [] };
     const board = model(candidate, values);
     const result = deduce(board);
