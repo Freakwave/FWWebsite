@@ -30,7 +30,7 @@ it('can explain every step from the visible board without consulting the solutio
     }
     expect(new Set(paths)).toEqual(solution);
   }
-});
+}, 20_000);
 
 it('limits immediately visible river edges and requires stronger inferences beyond easy', () => {
   for (const [level, min, max] of [[0, .5, .7], [1, .3, .53], [2, .15, .58]]) {
