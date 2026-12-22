@@ -3,19 +3,22 @@ import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { riverCandidate, riverFromRecipe } from '../src/js/river.js';
 import { trackCandidate, trackFromRecipe } from '../src/js/tracks.js';
+import { fieldsCandidate, fieldsFromRecipe } from '../src/js/fields.js';
 import { orient } from '../src/js/calendar.js';
 import { deduce, model, resolved } from '../src/js/deductions.js';
+import { deduceFields, fieldsModel } from '../src/js/fields-deductions.js';
 import { levels } from '../src/js/levels.js';
 
 const days = 366;
 const maxAttempts = 100;
-const games = { river: riverCandidate, tracks: trackCandidate };
+const games = { river: riverCandidate, tracks: trackCandidate, fields: fieldsCandidate };
 const startDate = new Date().toISOString().slice(0, 10);
 const startIndex = Date.parse(`${startDate}T00:00:00Z`) / 86400000;
 const dayCount = 7;
 const limits = {
   river: [[.50, .70], [.30, .50], [.15, .45]],
   tracks: [[.20, .26], [.10, .20], [.05, .24]],
+  fields: [[.18, .38], [.16, .34], [.14, .32]],
 };
 
 // Mirroring changes deduction order; solve from visible clues, then validate
@@ -24,6 +27,19 @@ function verify(game, level, recipe) {
   const rules = {};
   for (let cycle = 0; cycle < 4; cycle++) {
     const layout = orient(recipe, level, cycle);
+    if (game === 'fields') {
+      const grid = fieldsFromRecipe(layout, level);
+      const board = fieldsModel(grid);
+      const result = deduceFields(board);
+      if (result.contradiction || result.stuck) return null;
+      for (let i = 0; i < board.n; i++) {
+        if (board.colors[i] !== (grid.solution[i] === 'G' ? 1 : 2)) return null;
+      }
+      for (const [rule, count] of Object.entries(result.rules)) {
+        rules[rule] = (rules[rule] ?? 0) + count;
+      }
+      continue;
+    }
     const grid = game === 'river' ? riverFromRecipe(layout, level) : trackFromRecipe(layout, level);
     const board = model(grid, grid.given ?? { paths: [], marks: [] });
     const result = deduce(board);
@@ -46,9 +62,17 @@ function select(game, level, index) {
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const seed = Math.imul(index + days * attempt + 1, 2654435761) >>> 0;
     const grid = games[game](seed, level);
+    if (!grid) continue;
     const { direct, fraction } = grid.rating;
     const ratio = direct ?? fraction;
     if (ratio < min || ratio > max) continue;
+    if (game === 'fields') {
+      if (grid.rating.greenRatio < .38 || grid.rating.greenRatio > .62) continue;
+      const recipe = [seed, ...grid.clueCodes];
+      const rules = verify(game, level, recipe);
+      if (rules) return { recipe, rules };
+      continue;
+    }
     if (grid.rating.horizontal < .35 || grid.rating.horizontal > .65) continue;
     const clues = game === 'river' ? grid.edges.map(e => grid.walls.has(e.id)) : grid.given;
     const recipe = [seed, ...clues.flatMap((clue, i) => clue ? [i] : [])];
@@ -59,16 +83,36 @@ function select(game, level, index) {
 }
 
 if (isMainThread) {
-  const count = Math.min(6, availableParallelism(), dayCount);
   const recipes = JSON.parse(await readFile(new URL('../src/js/daily-puzzles.json', import.meta.url), 'utf8'));
+  const jobs = [];
+  const weeklyIndices = new Set(Array.from({ length: dayCount }, (_, i) => startIndex + i));
+  for (const index of weeklyIndices) {
+    for (const game of Object.keys(games)) {
+      for (const level of levels.keys()) jobs.push({ game, level, index });
+    }
+  }
+  // Backfill any earlier archive dates that are missing a newly added game.
+  for (const [date, entry] of Object.entries(recipes)) {
+    const index = Date.parse(`${date}T00:00:00Z`) / 86400000;
+    if (weeklyIndices.has(index)) continue;
+    for (const game of Object.keys(games)) {
+      if (!entry[game] || entry[game].length < levels.length) {
+        for (const level of levels.keys()) jobs.push({ game, level, index });
+      }
+    }
+  }
+
+  const count = Math.min(6, availableParallelism(), Math.max(1, jobs.length));
   const statistics = Object.fromEntries(Object.keys(games).map(game => [game, levels.map(() => ({}))]));
   await Promise.all(Array.from({ length: count }, (_, offset) => new Promise((resolve, reject) => {
+    const slice = jobs.filter((_, i) => i % count === offset);
     const worker = new Worker(new URL(import.meta.url), {
-      workerData: { offset, count, startIndex, dayCount },
+      workerData: { jobs: slice },
     });
     worker.on('message', ({ game, level, index, recipe, rules }) => {
       const date = new Date(index * 86400000).toISOString().slice(0, 10);
-      recipes[date] ??= { river: [], tracks: [] };
+      recipes[date] ??= {};
+      recipes[date][game] ??= [];
       recipes[date][game][level] = recipe;
       for (const [rule, amount] of Object.entries(rules)) {
         statistics[game][level][rule] = (statistics[game][level][rule] ?? 0) + amount;
@@ -85,12 +129,7 @@ if (isMainThread) {
   }.`);
   console.log('Deductive rule usage by generated game and level:', JSON.stringify(statistics));
 } else {
-  for (let index = workerData.startIndex + workerData.offset;
-    index < workerData.startIndex + workerData.dayCount; index += workerData.count) {
-    for (const game of Object.keys(games)) {
-      for (const level of levels.keys()) {
-        parentPort.postMessage({ game, level, index, ...select(game, level, index) });
-      }
-    }
+  for (const { game, level, index } of workerData.jobs) {
+    parentPort.postMessage({ game, level, index, ...select(game, level, index) });
   }
 }

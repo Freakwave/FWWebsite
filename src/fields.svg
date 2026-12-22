@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#96e0f7"/><stop offset=".58" stop-color="#fff4cc"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#dff6f5"/><stop offset=".38" stop-color="#dff6f5" stop-opacity="0"/>
+    </linearGradient>
+    <path id="cloud" d="M0 0q3-14 23-13c4-29 46-40 59-6q22-9 29 10Q132-9 137 0Z" fill="#fffef4"/>
+    <g id="blossom">
+      <circle cx="0" cy="-5" r="3.5" fill="#fffce8"/>
+      <circle cx="4.8" cy="-1.5" r="3.5" fill="#fffce8"/>
+      <circle cx="3" cy="4" r="3.5" fill="#fffce8"/>
+      <circle cx="-3" cy="4" r="3.5" fill="#fffce8"/>
+      <circle cx="-4.8" cy="-1.5" r="3.5" fill="#fffce8"/>
+      <circle r="3" fill="#ffba3b"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h740v440H0z"/>
+  <circle cx="545" cy="96" r="68" fill="#fffbd0" opacity=".4"/>
+  <circle cx="545" cy="96" r="52" fill="#ffda72"/>
+  <use href="#cloud" x="230" y="88"/>
+  <use href="#cloud" transform="translate(598 76) scale(.62)"/>
+  <use href="#cloud" transform="translate(410 132) scale(.55)"/>
+  <!-- Distant soft hills -->
+  <path fill="#7ec9b8" d="M0 198Q145 128 310 185T740 154V440H0Z"/>
+  <path fill="#53b38d" d="M0 228Q210 165 415 215T740 188V440H0Z"/>
+  <!-- Stylized geometric patchwork fields (green meadows & blue ponds) -->
+  <g transform="translate(275 180) skewX(-16)">
+    <rect x="0" y="0" width="94" height="72" rx="14" fill="#0f9169" stroke="#f7fbf7" stroke-width="5"/>
+    <rect x="98" y="0" width="94" height="72" rx="14" fill="#68d6f6" stroke="#f7fbf7" stroke-width="5"/>
+    <rect x="196" y="0" width="94" height="72" rx="14" fill="#17a579" stroke="#f7fbf7" stroke-width="5"/>
+    <rect x="294" y="0" width="140" height="72" rx="14" fill="#7ce0fa" stroke="#f7fbf7" stroke-width="5"/>
+    <rect x="0" y="76" width="94" height="76" rx="14" fill="#68d6f6" stroke="#f7fbf7" stroke-width="5"/>
+    <rect x="98" y="76" width="192" height="76" rx="14" fill="#0d8862" stroke="#f7fbf7" stroke-width="5"/>
+    <rect x="294" y="76" width="140" height="76" rx="14" fill="#52c9ef" stroke="#f7fbf7" stroke-width="5"/>
+    <rect x="0" y="156" width="192" height="84" rx="14" fill="#17a579" stroke="#f7fbf7" stroke-width="5"/>
+    <rect x="196" y="156" width="94" height="84" rx="14" fill="#7ce0fa" stroke="#f7fbf7" stroke-width="5"/>
+    <rect x="294" y="156" width="140" height="84" rx="14" fill="#0f9169" stroke="#f7fbf7" stroke-width="5"/>
+    <!-- Subtle clue numbers on hero patchwork -->
+    <g font-family="Nunito Variable, sans-serif" font-weight="900" font-size="30" text-anchor="middle">
+      <text x="47" y="47" fill="#ffffff" opacity=".9">3</text>
+      <text x="145" y="47" fill="#123450" opacity=".82">2</text>
+      <text x="194" y="124" fill="#ffffff" opacity=".9">5</text>
+      <text x="364" y="124" fill="#123450" opacity=".82">4</text>
+      <text x="96" y="209" fill="#ffffff" opacity=".9">?</text>
+      <text x="243" y="209" fill="#123450" opacity=".82">3</text>
+    </g>
+    <!-- Gentle water shimmer on blue tiles -->
+    <g stroke="#e6fbff" stroke-width="3.5" stroke-linecap="round" opacity=".75">
+      <path d="M118 22h28m8 11h14"/>
+      <path d="M324 26h36m-14 12h20"/>
+      <path d="M22 102h26m10 12h16"/>
+      <path d="M320 100h30"/>
+    </g>
+  </g>
+  <!-- Foreground blossoms and butterflies -->
+  <use href="#blossom" x="322" y="388"/>
+  <use href="#blossom" transform="translate(352 406) scale(.75)"/>
+  <use href="#blossom" x="668" y="392"/>
+  <use href="#blossom" transform="translate(696 376) scale(.7)"/>
+  <g transform="translate(476 156) rotate(-14)">
+    <ellipse cx="-10" cy="-6" rx="11" ry="8" fill="#ff9e44"/>
+    <ellipse cx="10" cy="-6" rx="11" ry="8" fill="#ff9e44"/>
+    <ellipse cx="-8" cy="6" rx="7" ry="6" fill="#ffd260"/>
+    <ellipse cx="8" cy="6" rx="7" ry="6" fill="#ffd260"/>
+    <rect x="-2" y="-11" width="4" height="22" rx="2" fill="#123450"/>
+  </g>
+  <g transform="translate(612 192) rotate(12) scale(.78)">
+    <ellipse cx="-10" cy="-6" rx="11" ry="8" fill="#ff7d57"/>
+    <ellipse cx="10" cy="-6" rx="11" ry="8" fill="#ff7d57"/>
+    <ellipse cx="-8" cy="6" rx="7" ry="6" fill="#ffe082"/>
+    <ellipse cx="8" cy="6" rx="7" ry="6" fill="#ffe082"/>
+    <rect x="-2" y="-11" width="4" height="22" rx="2" fill="#123450"/>
+  </g>
+  <path fill="url(#fade)" d="M0 0h740v440H0z"/>
+</svg>

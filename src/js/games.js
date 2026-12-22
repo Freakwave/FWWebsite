@@ -4,23 +4,77 @@ import { dailyRecipe, firstGeneratedDay } from './calendar.js';
 import { dayKey, edge, puzzle, suggestEdge } from './river.js';
 import { pieces, trackPuzzle, trackHint } from './tracks.js';
 import { drawTracks, setupTracks, trackError } from './track-board.js';
-import { startRiverWinAnimation, startTrackWinAnimation, stopWinAnimation } from './win-animation.js';
+import { fieldColors, fieldHint, fieldsError, fieldsPuzzle } from './fields.js';
+import { drawFields, setupFields } from './fields-board.js';
+import {
+  startFieldsWinAnimation,
+  startRiverWinAnimation,
+  startTrackWinAnimation,
+  stopWinAnimation,
+} from './win-animation.js';
 
 const $ = selector => document.querySelector(selector);
+const $$ = selector => document.querySelectorAll(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const memory = new Map();
-let railway = false, level = 0;
-const gameName = () => railway ? 'gleiswechsel' : 'flussschleife';
+const GAME_META = {
+  river: {
+    storage: 'flussschleife',
+    title: 'Flussschleife',
+    home: '#heute',
+    archive: '#archiv',
+    play: '#spiel',
+    guide: '#riverGuide',
+    winText: 'Geschafft! Dein Fluss fließt im Kreis.',
+    prompt: 'Ziehe von Feld zu Feld. Tippe auf eine Grenze für ×.',
+  },
+  tracks: {
+    storage: 'gleiswechsel',
+    title: 'Gleiswechsel',
+    home: '#gleiswechsel',
+    archive: '#gleisarchiv',
+    play: '#gleis',
+    guide: '#trackGuide',
+    winText: 'Geschafft! Die Strecke ist frei.',
+    prompt: 'Wähle ein Werkzeug und tippe auf ein Feld.',
+  },
+  fields: {
+    storage: 'farbfelder',
+    title: 'Farbfelder',
+    home: '#farbfelder',
+    archive: '#felderarchiv',
+    play: '#felder',
+    guide: '#fieldsGuide',
+    winText: 'Geschafft! Alle Farbfelder passen perfekt.',
+    prompt: 'Tippe auf ein Feld: 1× Grün, 2× Blau, 3× Leer.',
+  },
+};
+
+let mode = 'river', level = 0;
 const saveVersion = 5;
-const key = (date, index, version = saveVersion) => `${gameName()}:${version}:${date}:${index}`;
-const playLink = (date, index) => `#${railway ? 'gleis' : 'spiel'}/${date}${index ? `/${index}` : ''}`;
+const key = (date, index, version = saveVersion) => `${GAME_META[mode].storage}:${version}:${date}:${index}`;
+const playLink = (date, index) => `${GAME_META[mode].play}/${date}${index ? `/${index}` : ''}`;
 const freshState = () => ({
-  ...(railway ? { tiles: {} } : { paths: [], marks: [] }), seconds: 0, solved: false,
+  ...(mode === 'tracks' ? { tiles: {} } : mode === 'fields' ? { cells: {} } : { paths: [], marks: [] }),
+  seconds: 0,
+  solved: false,
 });
-const played = saved => railway ? Object.keys(saved.tiles).length : saved.paths.length || saved.marks.length;
+const played = saved => (
+  mode === 'tracks'
+    ? Object.keys(saved.tiles ?? {}).length
+    : mode === 'fields'
+      ? Object.keys(saved.cells ?? {}).length
+      : (saved.paths?.length || saved.marks?.length || 0)
+);
 const displayDate = (day, year = false) => new Date(day).toLocaleDateString('de-DE', {
   timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', ...(year && { year: 'numeric' }),
 });
+
+function detectMode(hash) {
+  if (hash.startsWith('#gleis')) return 'tracks';
+  if (hash.startsWith('#farbfelder') || hash.startsWith('#felder')) return 'fields';
+  return 'river';
+}
 
 function load(id) {
   if (memory.has(id)) return memory.get(id);
@@ -72,15 +126,25 @@ function progress(date) {
 function thumbnail(date) {
   const n = Date.parse(date) / 86400000;
   const bend = 12 + n % 19;
+  const motif = mode === 'tracks'
+    ? `<path fill="none" stroke="var(--tree)" stroke-width="4" d="M40 36 21 80M45 36 60 80M34 45h17M29 55h26M23 69h37"/>`
+    : mode === 'fields'
+      ? `<g stroke="white" stroke-width="2" stroke-opacity=".85">
+          <rect x="8" y="42" width="22" height="16" rx="4" fill="#12986e"/>
+          <rect x="30" y="42" width="22" height="16" rx="4" fill="#6ad5f6"/>
+          <rect x="52" y="42" width="20" height="16" rx="4" fill="#12986e"/>
+          <rect x="8" y="58" width="22" height="16" rx="4" fill="#6ad5f6"/>
+          <rect x="30" y="58" width="42" height="16" rx="4" fill="#12986e"/>
+        </g>`
+      : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`;
   return `<svg class="thumb t${n % 6}" viewBox="0 0 80 80" aria-hidden="true">
     <g transform="${n % 2 ? 'translate(80 0) scale(-1 1)' : ''}">
       <circle cx="54" cy="20" r="10" fill="var(--sun)"/>
       <path fill="currentColor" opacity=".45" d="M0 33 19 10 43 35 61 23 80 39V80H0Z"/>
       <path fill="currentColor" d="M0 30Q35 48 80 30V80H0Z"/>
-      ${railway ? `<path fill="none" stroke="var(--tree)" stroke-width="4" d="M40 36 21 80M45 36 60 80M34 45h17M29 55h26M23 69h37"/>`
-        : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`}
-      <path fill="var(--tree)" d="M11 52h18l-5-9h3l-7-15-7 15h3ZM56 50h12l-6-17Z"/>
-      <path stroke="white" opacity=".8" stroke-width="2" stroke-linecap="round" d="M39 70h9m-6-5h4M29 47h5"/>
+      ${motif}
+      ${mode === 'fields' ? '' : '<path fill="var(--tree)" d="M11 52h18l-5-9h3l-7-15-7 15h3ZM56 50h12l-6-17Z"/>'}
+      ${mode === 'fields' ? '' : '<path stroke="white" opacity=".8" stroke-width="2" stroke-linecap="round" d="M39 70h9m-6-5h4M29 47h5"/>'}
     </g></svg>`;
 }
 
@@ -107,24 +171,30 @@ function route() {
   const archiveStart = firstGeneratedDay ?? today;
   const archiveLength = Math.max(0, Math.floor((Date.parse(today) - Date.parse(archiveStart)) / 86400000));
   const dates = Array.from({ length: archiveLength + 1 }, (_, i) => dayKey(i));
-  railway = location.hash.startsWith('#gleis');
-  const homeLink = railway ? '#gleiswechsel' : '#heute';
-  const archiveLink = railway ? '#gleisarchiv' : '#archiv';
-  const archive = location.hash === archiveLink;
+  mode = detectMode(location.hash);
+  const meta = GAME_META[mode];
+  const archive = location.hash === meta.archive;
   level = Number(location.hash.split('/')[2] ?? 0);
   day = levels[level] && dates.find(date => location.hash === playLink(date, level));
-  const title = railway ? 'Gleiswechsel' : 'Flussschleife';
-  $('#game h1').textContent = $('.copy h1').textContent = title;
-  $('#guideTitle').textContent = `So geht ${title}`;
-  $('#riverGuide').hidden = $('.copy p:first-of-type').hidden = $('.hero img:first-of-type').hidden = railway;
-  $('#trackGuide').hidden = $('.copy p:last-of-type').hidden = $('.hero img:last-of-type').hidden = !railway;
-  $('nav a:first-child').href = homeLink;
-  $('nav a:last-child').href = $('#archive .row a').href = $('#more').href = archiveLink;
+
+  $('#game h1').textContent = $('.copy h1').textContent = meta.title;
+  $('#guideTitle').textContent = `So geht ${meta.title}`;
+  for (const [id, info] of Object.entries(GAME_META)) {
+    const active = id === mode;
+    $(info.guide).hidden = !active;
+  }
+  for (const el of $$('.copy p[data-game], .hero img[data-game]')) {
+    el.hidden = el.dataset.game !== mode;
+  }
+  $('nav a:first-child').href = meta.home;
+  $('nav a:last-child').href = $('#archive .row a').href = $('#more').href = meta.archive;
   $('#games').hidden = !!day;
-  $('#games a:first-child').href = archive ? '#archiv' : '#heute';
-  $('#games a:last-child').href = archive ? '#gleisarchiv' : '#gleiswechsel';
-  $('#games [aria-current]')?.removeAttribute('aria-current');
-  $(railway ? '#games a:last-child' : '#games a:first-child').setAttribute('aria-current', 'page');
+  for (const tab of $$('#games a[data-game]')) {
+    const tabMeta = GAME_META[tab.dataset.game];
+    tab.href = archive ? tabMeta.archive : tabMeta.home;
+    if (tab.dataset.game === mode) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
   $('#home').hidden = archive || !!day;
   $('#archive').hidden = !!day;
   $('#game').hidden = !day;
@@ -133,16 +203,21 @@ function route() {
   $(past ? 'nav a:last-child' : 'nav a:first-child').setAttribute('aria-current', 'page');
   streak();
   if (day) {
-    grid = railway ? trackPuzzle(day, level) : puzzle(day, level);
+    grid = mode === 'tracks'
+      ? trackPuzzle(day, level)
+      : mode === 'fields'
+        ? fieldsPuzzle(day, level)
+        : puzzle(day, level);
     selector.value = String(level);
     history.length = 0;
     gesture = null;
-    $('#back').href = past ? archiveLink : homeLink;
+    $('#back').href = past ? meta.archive : meta.home;
     $('#back span').textContent = past ? 'Archiv' : 'Heute';
     $('#date').textContent = displayDate(day, true);
     if (!grid) {
       board.setAttribute('hidden', '');
       $('#tracks').hidden = true;
+      $('#fields').hidden = true;
       $('#controls').hidden = true;
       $('#restart').hidden = true;
       $('#proof').hidden = true;
@@ -163,9 +238,11 @@ function route() {
     $('#restart').hidden = false;
     $('#timer').hidden = false;
     $('#feedback').textContent = '';
-    board.toggleAttribute('hidden', railway);
-    $('#tracks').hidden = !railway;
-    if (railway) setupTracks(grid, placeTrack);
+    board.toggleAttribute('hidden', mode !== 'river');
+    $('#tracks').hidden = mode !== 'tracks';
+    $('#fields').hidden = mode !== 'fields';
+    if (mode === 'tracks') setupTracks(grid, placeTrack);
+    else if (mode === 'fields') setupFields(grid, toggleField);
     else {
       cursor = grid.cells.find(i => !grid.islands.has(i));
       board.style.setProperty('--ratio', grid.w / grid.h);
@@ -174,7 +251,7 @@ function route() {
     draw();
     resume();
   } else {
-    const hasToday = !!dailyRecipe(railway ? 'tracks' : 'river', today, 0);
+    const hasToday = !!dailyRecipe(mode, today, 0);
     if (hasToday) {
       const { link, saved, status } = progress(today);
       $('#play').href = link;
@@ -182,7 +259,7 @@ function route() {
         played(saved) ? 'Weiterspielen' : 'Jetzt spielen';
       $('#difficulty').textContent = status;
     } else {
-      $('#play').href = archiveLink;
+      $('#play').href = meta.archive;
       $('#play span').textContent = 'Zum Archiv';
       $('#difficulty').textContent = 'Für heute wurde noch kein Spiel generiert.';
     }
@@ -251,13 +328,20 @@ function drawRiver(hint) {
   return solved;
 }
 
-const winBadgeMarkup = () => railway
-  ? `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="8" width="17" height="10" rx="4" fill="#e45132"/><rect x="15" y="4" width="11" height="14" rx="2.5" fill="#119a90"/><rect x="14" y="2.5" width="13" height="3" rx="1.5" fill="#214460"/><rect x="7" y="4" width="4" height="5" rx="1" fill="#153651"/><circle cx="9" cy="19" r="3" fill="#153651"/><circle cx="16" cy="19" r="3" fill="#153651"/><circle cx="23" cy="19" r="3" fill="#153651"/><circle cx="9" cy="19" r="1.3" fill="#ffcf64"/><circle cx="16" cy="19" r="1.3" fill="#ffcf64"/><circle cx="23" cy="19" r="1.3" fill="#ffcf64"/></svg><span>Freie Fahrt!</span>`
-  : `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M27 12c-3-5.5-9.5-7.5-15.5-4.2L5 4.5 7.5 12 5 19.5l6.5-3.3C17.5 19.5 24 17.5 27 12Z" fill="#ff7338"/><path d="M22 8.8c-3-1.2-6-.6-7.5 1.2 1.8 1.5 4.8 1.5 7.5-1.2Z" fill="#fff7dc"/><circle cx="22.2" cy="10.8" r="1.4" fill="#123450"/></svg><span>Im Fluss!</span>`;
+const winBadgeMarkup = () => {
+  if (mode === 'tracks') {
+    return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="8" width="17" height="10" rx="4" fill="#e45132"/><rect x="15" y="4" width="11" height="14" rx="2.5" fill="#119a90"/><rect x="14" y="2.5" width="13" height="3" rx="1.5" fill="#214460"/><rect x="7" y="4" width="4" height="5" rx="1" fill="#153651"/><circle cx="9" cy="19" r="3" fill="#153651"/><circle cx="16" cy="19" r="3" fill="#153651"/><circle cx="23" cy="19" r="3" fill="#153651"/><circle cx="9" cy="19" r="1.3" fill="#ffcf64"/><circle cx="16" cy="19" r="1.3" fill="#ffcf64"/><circle cx="23" cy="19" r="1.3" fill="#ffcf64"/></svg><span>Freie Fahrt!</span>`;
+  }
+  if (mode === 'fields') {
+    return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><ellipse cx="11" cy="9" rx="7" ry="5" fill="#ff9e44"/><ellipse cx="21" cy="9" rx="7" ry="5" fill="#ff9e44"/><ellipse cx="12" cy="16" rx="4.8" ry="4" fill="#ffd260"/><ellipse cx="20" cy="16" rx="4.8" ry="4" fill="#ffd260"/><rect x="14.5" y="5" width="3" height="14" rx="1.5" fill="#123450"/></svg><span>Aufgeblüht!</span>`;
+  }
+  return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M27 12c-3-5.5-9.5-7.5-15.5-4.2L5 4.5 7.5 12 5 19.5l6.5-3.3C17.5 19.5 24 17.5 27 12Z" fill="#ff7338"/><path d="M22 8.8c-3-1.2-6-.6-7.5 1.2 1.8 1.5 4.8 1.5 7.5-1.2Z" fill="#fff7dc"/><circle cx="22.2" cy="10.8" r="1.4" fill="#123450"/></svg><span>Im Fluss!</span>`;
+};
 
 function playWinAnimation() {
   if (!state?.solved || !grid) return;
-  if (railway) startTrackWinAnimation($('#railway'), grid);
+  if (mode === 'tracks') startTrackWinAnimation($('#railway'), grid);
+  else if (mode === 'fields') startFieldsWinAnimation($('#fieldGrid'), grid);
   else startRiverWinAnimation(board, grid);
 }
 
@@ -272,7 +356,11 @@ function draw(message = '', hint = null) {
       return item;
     }));
   }
-  state.solved = railway ? drawTracks(grid, state.tiles, hint) : drawRiver(hint);
+  state.solved = mode === 'tracks'
+    ? drawTracks(grid, state.tiles, hint)
+    : mode === 'fields'
+      ? drawFields(grid, state.cells, hint)
+      : drawRiver(hint);
   $('#palette').hidden = state.solved;
   $('#game').classList.toggle('solved', state.solved);
   $('#winBadge').hidden = !state.solved;
@@ -282,7 +370,7 @@ function draw(message = '', hint = null) {
   if (state.solved) {
     pause();
     timer();
-    message = railway ? 'Geschafft! Die Strecke ist frei.' : 'Geschafft! Dein Fluss fließt im Kreis.';
+    message = GAME_META[mode].winText;
     $('#winBadge').innerHTML = winBadgeMarkup();
     $('#winTime b').textContent = $('#timer').textContent;
     $('#winLevel').textContent = `${levels[level].name} · ${levels[level].w} × ${levels[level].h}`;
@@ -303,8 +391,7 @@ function draw(message = '', hint = null) {
     $('#nextLevel').hidden = true;
     $('#more').className = 'primary';
   }
-  $('#feedback').textContent = message || (railway ? 'Wähle ein Werkzeug und tippe auf ein Feld.' :
-    'Ziehe von Feld zu Feld. Tippe auf eine Grenze für ×.');
+  $('#feedback').textContent = message || GAME_META[mode].prompt;
   $('#controls').hidden = state.solved;
   $('#more').hidden = !state.solved;
   $('#restart').hidden = state.solved;
@@ -317,6 +404,27 @@ function placeTrack(cell, piece) {
   state.tiles = { ...state.tiles };
   if (!piece || state.tiles[cell] === piece) delete state.tiles[cell];
   else state.tiles[cell] = piece;
+  draw();
+  save();
+  if (state.solved) streak();
+}
+
+const FIELD_CYCLE = ['', 'G', 'B'];
+function toggleField(cell, action = 1) {
+  if (state.solved || grid.clues.some(c => c.cell === cell)) return;
+  const current = state.cells[cell] ?? '';
+  let next;
+  if (typeof action === 'number') {
+    const idx = FIELD_CYCLE.indexOf(current);
+    next = FIELD_CYCLE[(idx + action + FIELD_CYCLE.length) % FIELD_CYCLE.length];
+  } else {
+    next = action;
+  }
+  if (next === current) return;
+  history.push({ cells: state.cells });
+  state.cells = { ...state.cells };
+  if (!next) delete state.cells[cell];
+  else state.cells[cell] = next;
   draw();
   save();
   if (state.solved) streak();
@@ -422,8 +530,12 @@ function error() {
   return state.paths.find(id => !grid.solution.has(id)) || state.marks.find(id => grid.solution.has(id));
 }
 function verify() {
-  if (railway) {
+  if (mode === 'tracks') {
     const conflict = trackError(grid, state.tiles);
+    return draw(conflict?.message || 'Bisher stimmt alles!', conflict);
+  }
+  if (mode === 'fields') {
+    const conflict = fieldsError(grid, state.cells);
     return draw(conflict?.message || 'Bisher stimmt alles!', conflict);
   }
   const id = error();
@@ -433,12 +545,19 @@ function verify() {
 }
 $('#verify').onclick = verify;
 $('#giveHint').onclick = () => {
-  if (railway) {
+  if (mode === 'tracks') {
     const conflict = trackError(grid, state.tiles);
     if (conflict) return draw(conflict.message, conflict);
     const hint = trackHint(grid, Object.assign(grid.given.slice(), state.tiles));
     if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
     return draw(`${hint.reason} Vorschlag: ${pieces[hint.piece]}${hint.piece.length === 1 ? ` (${hint.piece})` : ''}.`, hint);
+  }
+  if (mode === 'fields') {
+    const conflict = fieldsError(grid, state.cells);
+    if (conflict) return draw(conflict.message, conflict);
+    const hint = fieldHint(grid, state.cells);
+    if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
+    return draw(`${hint.reason} Vorschlag: ${fieldColors[hint.color]}.`, hint);
   }
   if (error()) return verify();
   const hint = suggestEdge(grid, state);
@@ -447,8 +566,8 @@ $('#giveHint').onclick = () => {
 };
 $('#replayWin').onclick = () => {
   if (!state?.solved || !grid) return;
-  if (railway) {
-    const el = $('#railway');
+  if (mode === 'tracks' || mode === 'fields') {
+    const el = $(mode === 'tracks' ? '#railway' : '#fieldGrid');
     el.classList.remove('solved');
     void el.offsetWidth;
     el.classList.add('solved');

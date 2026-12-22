@@ -33,21 +33,24 @@
   </header>
   <main>
     <div id="games" role="group" aria-label="Spiel auswählen">
-      <a href="#heute"><svg viewBox="0 0 24 24"><path d="M2 8q5-4 10 0t10 0M2 15q5-4 10 0t10 0"/></svg>Flussschleife</a>
-      <a href="#gleiswechsel"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M9 14h.1m5.9 0h.1M9 18l-3 3m9-3 3 3"/></svg>Gleiswechsel</a>
+      <a href="#heute" data-game="river"><svg viewBox="0 0 24 24"><path d="M2 8q5-4 10 0t10 0M2 15q5-4 10 0t10 0"/></svg>Flussschleife</a>
+      <a href="#gleiswechsel" data-game="tracks"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M9 14h.1m5.9 0h.1M9 18l-3 3m9-3 3 3"/></svg>Gleiswechsel</a>
+      <a href="#farbfelder" data-game="fields"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Farbfelder</a>
     </div>
     <section id="home">
       <div class="hero">
         <div class="copy">
           <span class="badge"><svg><use href="#sun"/></svg> Spiel des Tages</span>
           <h1>Flussschleife</h1>
-          <p>Zeichne einen Fluss durch alle freien Felder und schließe ihn zu einer Schleife.</p>
-          <p hidden>Verbinde die beiden Streckenenden. Die Zahlen am Rand verraten, wie viele Gleise du brauchst.</p>
+          <p data-game="river">Zeichne einen Fluss durch alle freien Felder und schließe ihn zu einer Schleife.</p>
+          <p data-game="tracks" hidden>Verbinde die beiden Streckenenden. Die Zahlen am Rand verraten, wie viele Gleise du brauchst.</p>
+          <p data-game="fields" hidden>Färbe jedes Feld grün oder blau, sodass passende Farbfelder entstehen, die sich nicht berühren.</p>
           <div class="meta"><span id="difficulty"></span><span><svg><use href="#clock"/></svg>5–10 Min.</span></div>
           <a id="play" class="primary"><span></span><svg><use href="#arrow"/></svg></a>
         </div>
-        <img src="/src/river.svg" alt="">
-        <img src="/src/train.svg" alt="" hidden>
+        <img src="/src/river.svg" data-game="river" alt="">
+        <img src="/src/train.svg" data-game="tracks" alt="" hidden>
+        <img src="/src/fields.svg" data-game="fields" alt="" hidden>
       </div>
     </section>
     <section id="archive">
@@ -69,6 +72,9 @@
       <div id="tracks" hidden>
         <div id="railway" role="group" aria-label="Gleisplan"></div>
         <div id="palette" role="group" aria-label="Werkzeug auswählen"></div>
+      </div>
+      <div id="fields" hidden>
+        <div id="fieldGrid" role="group" aria-label="Farbfelder-Spielfeld"></div>
       </div>
       <div id="controls">
         <button id="undoMove"><svg><use href="#undo"/></svg>Zurück</button>
@@ -115,6 +121,13 @@
       <p><strong>Gleise legen:</strong> Wähle eine Gerade oder Kurve und tippe auf ein Feld. Erneutes Antippen mit demselben Werkzeug entfernt das Stück.</p>
       <p><strong>Notizen:</strong> Die graue Kreuzung mit ? merkt ein Gleis vor, dessen Form noch offen ist. Sie zählt für die Randzahlen, ist aber kein fertiges Gleis. Ein × markiert ein leeres Feld. Leere Felder müssen nicht markiert werden. Der Radierer entfernt deine Eingaben.</p>
       <p><strong>Tipp:</strong> Das umrandete Feld und die Erklärung zeigen den nächsten Schritt. Du setzt ihn selbst um.</p>
+    </div>
+    <div id="fieldsGuide" hidden>
+      <p>Färbe jedes Feld <strong>grün oder blau</strong>, sodass zusammenhängende Farbfelder in der richtigen Größe entstehen.</p>
+      <p><strong>Zahlen:</strong> Jedes Feld hat genau eine vorgegebene Zahl (oder ein <strong>?</strong>). Die Zahl zeigt, aus wie vielen waagerecht und senkrecht verbundenen Feldern dieses Farbfeld besteht.</p>
+      <p><strong>Rätselfelder (?):</strong> Ein ? steht für ein Farbfeld unbekannter Größe (mindestens 1 Feld). Seine Größe ergibt sich logisch aus den Nachbarn.</p>
+      <p><strong>Farbtrennung:</strong> Zwei verschiedene Felder derselben Farbe dürfen sich nicht an einer Kante berühren – nur diagonal über Ecken.</p>
+      <p><strong>Steuerung:</strong> Tippe einmal für Grün, zweimal für Blau und dreimal zum Leeren (Rechtsklick wechselt rückwärts). Mit <strong>Tipp</strong> siehst du den nächsten rein logischen Schritt.</p>
     </div>
     <p>Jeden Tag gibt es drei Stufen. Du kannst oben wechseln, ohne deinen Fortschritt zu verlieren. Für die Flamme reicht eine gelöste Stufe pro Tag. Deine Spielstände bleiben in diesem Browser.</p>
     <form method="dialog"><button class="primary">Alles klar</button></form>

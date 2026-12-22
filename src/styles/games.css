@@ -409,8 +409,125 @@ button:disabled { opacity: .5; cursor: default; }
   0% { opacity: 0; transform: translateY(10px) scale(.96); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* Farbfelder (Fields) board */
+#fields { margin: 14px auto 15px; }
+#fieldGrid {
+  position: relative;
+  display: grid;
+  container-type: inline-size;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  aspect-ratio: var(--cols) / var(--rows);
+  width: min(100%, calc(max(360px, 52vh) * (var(--cols) / var(--rows))));
+  margin: auto;
+  background: white;
+  border: 4px solid var(--ink);
+  border-radius: 13px;
+  overflow: hidden;
+  user-select: none;
+}
+#fieldGrid button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  background: white;
+  color: var(--ink);
+  font-size: min(26px, calc(58cqw / var(--cols)));
+  font-weight: 950;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px #c7d9d8;
+  touch-action: manipulation;
+  transition: background-color .16s ease, color .16s ease, transform .12s ease, box-shadow .2s ease;
+}
+#fieldGrid button:disabled { opacity: 1; cursor: default; }
+#fieldGrid button:enabled:hover { background: #eff8f6; }
+#fieldGrid button.color-g {
+  background: #0d9268;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px #0a7452;
+}
+#fieldGrid button.color-g:enabled:hover { background: #10a274; }
+#fieldGrid button.color-b {
+  background: #7cdcf9;
+  color: #123450;
+  box-shadow: inset 0 0 0 1px #52bce0;
+}
+#fieldGrid button.color-b:enabled:hover { background: #90e3fb; }
+#fieldGrid button.clue::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 6px;
+  border: 2px solid currentColor;
+  opacity: .26;
+  pointer-events: none;
+}
+#fieldGrid button.clue.complete::after {
+  opacity: .55;
+  border-style: solid;
+}
+#fieldGrid button.clue.excess {
+  box-shadow: inset 0 0 0 3px #d94126;
+}
+#fieldGrid button.suggested {
+  outline: 3px dashed #bf5700;
+  outline-offset: -3px;
+  z-index: 2;
+}
+#fieldGrid button.hint-target.hint-g {
+  background: #c8f3e2;
+  color: #0b6e4f;
+}
+#fieldGrid button.hint-target.hint-b {
+  background: #dcf6ff;
+  color: #123450;
+}
+#fieldGrid.solved {
+  border-color: #0b8a82;
+  box-shadow: 0 0 0 6px #18b8a829, 0 12px 28px #0d5e7a1f;
+  transition: border-color .4s ease, box-shadow .5s ease;
+}
+#fieldGrid.solved button {
+  animation: fieldBloom .55s ease-out both;
+  animation-delay: calc(var(--step, 0) * 45ms);
+}
+#fieldGrid .fields-win-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+.fields-win-borders {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: .8;
+}
+.fields-sparkle {
+  fill: #fff8cc;
+  opacity: .9;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkleFade 1s ease-out forwards;
+}
+@keyframes fieldBloom {
+  0% { filter: brightness(1); }
+  45% { filter: brightness(1.13); }
+  100% { filter: brightness(1); }
+}
+@keyframes sparkleFade {
+  0% { transform: scale(.6); opacity: .95; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   #railway.solved button.route-cell,
+  #fieldGrid.solved button,
   .track-win-shimmer,
   #board .river-win-current,
   #game.solved #winBox {
