@@ -1,0 +1,568 @@
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const OPPOSITE = { N: 'S', E: 'W', S: 'N', W: 'E' };
+const DIR_VEC = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  return el;
+}
+
+/**
+ * Extracts the ordered track route from one boundary exit to the other.
+ * Returns { route: Array<{ cell, from, to, piece }>, cells: number[], pathD: string, motionD: string }.
+ */
+export function buildTrackRoute(grid) {
+  const { w, h, solution } = grid;
+  const exits = [];
+  for (let i = 0; i < solution.length; i++) {
+    const piece = solution[i];
+    if (!piece) continue;
+    const cx = i % w;
+    const cy = Math.floor(i / w);
+    for (const dir of piece) {
+      const [dx, dy] = DIR_VEC[dir];
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || nx >= w || ny < 0 || ny >= h) {
+        exits.push({ cell: i, dir, score: cx + cy });
+      }
+    }
+  }
+  if (exits.length < 2) return null;
+
+  // Prefer starting at the top-left-most exit so the train travels naturally across the board.
+  exits.sort((a, b) => a.score - b.score || a.cell - b.cell);
+  const start = exits[0];
+
+  const route = [];
+  const visited = new Set();
+  let cell = start.cell;
+  let from = start.dir;
+
+  while (cell !== undefined && !visited.has(cell)) {
+    const piece = solution[cell];
+    if (!piece) break;
+    visited.add(cell);
+    const to = piece[0] === from ? piece[1] : piece[0];
+    route.push({ cell, from, to, piece });
+    const cx = cell % w;
+    const cy = Math.floor(cell / w);
+    const [dx, dy] = DIR_VEC[to];
+    const nx = cx + dx;
+    const ny = cy + dy;
+    if (nx < 0 || nx >= w || ny < 0 || ny >= h) break;
+    cell = ny * w + nx;
+    from = OPPOSITE[to];
+  }
+
+  if (!route.length) return null;
+
+  const portPoint = (idx, dir) => {
+    const x0 = (idx % w) * 48;
+    const y0 = Math.floor(idx / w) * 48;
+    switch (dir) {
+      case 'N': return [x0 + 24, y0];
+      case 'E': return [x0 + 48, y0 + 24];
+      case 'S': return [x0 + 24, y0 + 48];
+      case 'W': return [x0, y0 + 24];
+    }
+  };
+
+  const [sx, sy] = portPoint(route[0].cell, route[0].from);
+  const segments = [`M${sx} ${sy}`];
+
+  for (const step of route) {
+    const [ex, ey] = portPoint(step.cell, step.to);
+    if (OPPOSITE[step.from] === step.to) {
+      segments.push(`L${ex} ${ey}`);
+    } else {
+      const [fx, fy] = DIR_VEC[step.from];
+      const inX = -fx, inY = -fy;
+      const [outX, outY] = DIR_VEC[step.to];
+      const cross = inX * outY - inY * outX;
+      const sweep = cross > 0 ? 1 : 0;
+      segments.push(`A24 24 0 0 ${sweep} ${ex} ${ey}`);
+    }
+  }
+
+  const pathD = segments.join(' ');
+
+  // Extend the motion path slightly past both board edges so the locomotive enters and exits smoothly.
+  const lead = 26;
+  const [inDx, inDy] = DIR_VEC[route[0].from];
+  const [exStart, eyStart] = [sx + inDx * lead, sy + inDy * lead];
+  const last = route.at(-1);
+  const [lx, ly] = portPoint(last.cell, last.to);
+  const [outDx, outDy] = DIR_VEC[last.to];
+  const [exEnd, eyEnd] = [lx + outDx * lead, ly + outDy * lead];
+  const motionD = `M${exStart} ${eyStart} L${sx} ${sy} ${segments.slice(1).join(' ')} L${exEnd} ${eyEnd}`;
+
+  return {
+    route,
+    cells: route.map(step => step.cell),
+    pathD,
+    motionD,
+  };
+}
+
+/**
+ * Extracts the ordered closed cycle of cells for the river puzzle and builds
+ * a smooth rounded-corner SVG path for the highlight flow and swimming fish.
+ */
+export function buildRiverCycle(grid) {
+  const { w, cells, islands, solution } = grid;
+  const active = cells.filter(i => !islands.has(i));
+  if (!active.length || !solution?.size) return null;
+
+  const adj = new Map();
+  for (const id of solution) {
+    const [a, b] = id.split(':').map(Number);
+    if (!adj.has(a)) adj.set(a, []);
+    if (!adj.has(b)) adj.set(b, []);
+    adj.get(a).push(b);
+    adj.get(b).push(a);
+  }
+
+  const start = active[0];
+  const startNeighbors = adj.get(start);
+  if (!startNeighbors?.length) return null;
+
+  // Prefer moving East first for a natural clockwise flow from the top-left cell.
+  const firstNext = startNeighbors.includes(start + 1) ? start + 1 : startNeighbors[0];
+  const order = [start];
+  let prev = start;
+  let cur = firstNext;
+  while (cur !== undefined && cur !== start && order.length <= active.length) {
+    order.push(cur);
+    const next = adj.get(cur)?.find(n => n !== prev);
+    prev = cur;
+    cur = next;
+  }
+
+  if (order.length < 4) return null;
+
+  const center = idx => [(idx % w) * 50 + 25, Math.floor(idx / w) * 50 + 25];
+  const pts = order.map(center);
+  const n = pts.length;
+  const radius = 16;
+
+  // Build a closed path with smooth quadratic Bezier corners at every 90-degree turn.
+  const cmds = [];
+  for (let i = 0; i < n; i++) {
+    const pPrev = pts[(i - 1 + n) % n];
+    const pCurr = pts[i];
+    const pNext = pts[(i + 1) % n];
+
+    const d1x = Math.sign(pCurr[0] - pPrev[0]);
+    const d1y = Math.sign(pCurr[1] - pPrev[1]);
+    const d2x = Math.sign(pNext[0] - pCurr[0]);
+    const d2y = Math.sign(pNext[1] - pCurr[1]);
+
+    const isTurn = d1x !== d2x || d1y !== d2y;
+    if (!isTurn) {
+      if (i === 0) cmds.push(`M${pCurr[0]} ${pCurr[1]}`);
+      else cmds.push(`L${pCurr[0]} ${pCurr[1]}`);
+    } else {
+      const inX = pCurr[0] - d1x * radius;
+      const inY = pCurr[1] - d1y * radius;
+      const outX = pCurr[0] + d2x * radius;
+      const outY = pCurr[1] + d2y * radius;
+      if (i === 0) {
+        cmds.push(`M${inX} ${inY}`);
+      } else {
+        cmds.push(`L${inX} ${inY}`);
+      }
+      cmds.push(`Q${pCurr[0]} ${pCurr[1]} ${outX} ${outY}`);
+    }
+  }
+  cmds.push('Z');
+
+  return {
+    order,
+    pathD: cmds.join(' '),
+  };
+}
+
+let activeStop = null;
+
+export function stopWinAnimation() {
+  if (activeStop) {
+    activeStop();
+    activeStop = null;
+  }
+}
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+function sampleTangent(pathEl, dist, total, closed = false) {
+  const eps = 2;
+  let d1 = dist - eps;
+  let d2 = dist + eps;
+  if (closed) {
+    d1 = ((d1 % total) + total) % total;
+    d2 = ((d2 % total) + total) % total;
+  } else {
+    d1 = Math.max(0, d1);
+    d2 = Math.min(total, d2);
+  }
+  const p = pathEl.getPointAtLength(closed ? ((dist % total) + total) % total : Math.max(0, Math.min(total, dist)));
+  const p1 = pathEl.getPointAtLength(d1);
+  const p2 = pathEl.getPointAtLength(d2);
+  const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * (180 / Math.PI);
+  return { x: p.x, y: p.y, angle };
+}
+
+function createLocomotiveMarkup() {
+  // Top-down steam locomotive facing +X, centered at (0, 0), scaled for 48px tiles.
+  return `
+    <g class="loco-body">
+      <ellipse cx="-1" cy="2" rx="18" ry="11.5" fill="#123450" opacity=".26"/>
+      <!-- Warm headlight beam -->
+      <path d="M16 -4 L38 -13 A24 24 0 0 1 38 13 L16 4 Z" fill="#ffdf7a" opacity=".32"/>
+      <!-- Cowcatcher & front buffers -->
+      <path d="M13 -8 L20 -5 L20 5 L13 8 Z" fill="#153651"/>
+      <circle cx="19" cy="-5.5" r="2.2" fill="#ffcf64"/>
+      <circle cx="19" cy="5.5" r="2.2" fill="#ffcf64"/>
+      <!-- Chassis -->
+      <rect x="-18" y="-10" width="32" height="20" rx="5" fill="#153651"/>
+      <!-- Boiler -->
+      <rect x="-5" y="-8.2" width="20" height="16.4" rx="7" fill="#e45132"/>
+      <rect x="-3" y="-5.2" width="16" height="6.5" rx="3.2" fill="#ff8543"/>
+      <!-- Brass boiler bands -->
+      <rect x="0" y="-8.2" width="2.4" height="16.4" fill="#ffd06a"/>
+      <rect x="7" y="-8.2" width="2.4" height="16.4" fill="#ffd06a"/>
+      <!-- Steam dome & chimney -->
+      <circle cx="2" cy="0" r="3.8" fill="#ffb545" stroke="#153651" stroke-width="1"/>
+      <circle cx="10.5" cy="0" r="4.2" fill="#153651"/>
+      <circle cx="10.5" cy="0" r="2.6" fill="#ef6536"/>
+      <circle cx="10.5" cy="0" r="1.4" fill="#153651"/>
+      <!-- Headlight -->
+      <circle cx="15.5" cy="0" r="2.3" fill="#fff6c7"/>
+      <!-- Cab -->
+      <rect x="-17" y="-9.2" width="12.5" height="18.4" rx="3" fill="#119a90"/>
+      <rect x="-15.5" y="-7.5" width="9.5" height="15" rx="2.2" fill="#214460"/>
+      <rect x="-13.5" y="-5.2" width="5.5" height="10.4" rx="1.5" fill="#fff0c3" opacity=".85"/>
+    </g>
+  `;
+}
+
+function createTenderMarkup() {
+  // Compact coal tender car following behind the locomotive.
+  return `
+    <g class="loco-tender">
+      <ellipse cx="0" cy="2" rx="11.5" ry="9" fill="#123450" opacity=".22"/>
+      <rect x="-10" y="-8.2" width="20" height="16.4" rx="3.5" fill="#153651"/>
+      <rect x="-8.5" y="-6.8" width="17" height="13.6" rx="2.5" fill="#ffb244"/>
+      <rect x="-6.5" y="-4.8" width="13" height="9.6" rx="2" fill="#24435c"/>
+      <circle cx="-2.5" cy="-1.2" r="2.2" fill="#3a5f78"/>
+      <circle cx="2.2" cy="1.2" r="2.4" fill="#3a5f78"/>
+      <circle cx="1.5" cy="-2" r="1.8" fill="#173044"/>
+    </g>
+  `;
+}
+
+function createFishMarkup() {
+  // Top-down vibrant koi fish facing +X, centered at (0, 0), scaled for 50px cells.
+  return `
+    <g class="fish-sprite">
+      <ellipse cx="-1" cy="3.5" rx="15" ry="7.5" fill="#094f75" opacity=".26"/>
+      <!-- Pectoral fins -->
+      <g class="fish-fins">
+        <path d="M2 -5 C-2 -14, -9 -14, -7 -5 Z" fill="#ff9e47" opacity=".92"/>
+        <path d="M2 5 C-2 14, -9 14, -7 5 Z" fill="#ff9e47" opacity=".92"/>
+      </g>
+      <!-- Animated tail fin -->
+      <g class="fish-tail" transform="translate(-10 0)">
+        <path d="M2 0 C-4 -2, -10 -10, -14 -9 C-11 -4, -11 4, -14 9 C-10 10, -4 2, 2 0 Z" fill="#ff6b35"/>
+        <path d="M0 0 C-4 -1, -8 -6, -11 -5 C-9 -2, -9 2, -11 5 C-8 6, -4 1, 0 0 Z" fill="#ffcf64" opacity=".65"/>
+      </g>
+      <!-- Sleek body -->
+      <path d="M16 0 C14 -6.8, 4 -8.2, -4 -5.5 C-9 -3.8, -12 -1.8, -12 0 C-12 1.8, -9 3.8, -4 5.5 C4 8.2, 14 6.8, 16 0 Z" fill="#ff7338"/>
+      <!-- Warm sunlit markings -->
+      <path d="M9 -4.5 C4 -6, -2 -4.8, -4 -2 C-1 0.5, 4 0.5, 9 -4.5 Z" fill="#fff7dc" opacity=".88"/>
+      <ellipse cx="-3" cy="2.2" rx="3.4" ry="2.1" fill="#ffcf64" opacity=".9"/>
+      <path d="M7 0 C2 -1.2, -4 -1.2, -8 0" stroke="#e04f24" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".7"/>
+      <!-- Eyes -->
+      <circle cx="10.5" cy="-3.2" r="1.7" fill="#123450"/>
+      <circle cx="10.5" cy="3.2" r="1.7" fill="#123450"/>
+      <circle cx="11.1" cy="-3.6" r=".6" fill="white"/>
+      <circle cx="11.1" cy="2.8" r=".6" fill="white"/>
+    </g>
+  `;
+}
+
+/**
+ * Starts the track win animation: golden highlight wave along the route,
+ * followed by a steam locomotive + coal tender chugging from start to end.
+ */
+export function startTrackWinAnimation(railwayEl, grid) {
+  stopWinAnimation();
+  const data = buildTrackRoute(grid);
+  if (!data || !railwayEl) return;
+
+  const { w, h } = grid;
+  railwayEl.querySelector('.win-overlay')?.remove();
+
+  const overlay = svgEl('svg', {
+    class: 'win-overlay track-win-overlay',
+    viewBox: `0 0 ${w * 48} ${h * 48}`,
+    'aria-hidden': 'true',
+  });
+
+  const defs = svgEl('defs');
+  defs.innerHTML = `
+    <filter id="trackGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  `;
+  overlay.append(defs);
+
+  const glowPath = svgEl('path', {
+    class: 'track-win-glow',
+    d: data.pathD,
+    filter: 'url(#trackGlow)',
+  });
+  const shimmerPath = svgEl('path', {
+    class: 'track-win-shimmer',
+    d: data.pathD,
+  });
+  const motionPath = svgEl('path', {
+    class: 'win-motion-path',
+    d: data.motionD,
+  });
+  const steamLayer = svgEl('g', { class: 'steam-layer' });
+  const tenderGroup = svgEl('g', { class: 'train-car', opacity: '0' });
+  tenderGroup.innerHTML = createTenderMarkup();
+  const locoGroup = svgEl('g', { class: 'train-loco', opacity: '0' });
+  locoGroup.innerHTML = createLocomotiveMarkup();
+
+  overlay.append(glowPath, shimmerPath, motionPath, steamLayer, tenderGroup, locoGroup);
+  railwayEl.append(overlay);
+
+  if (typeof glowPath.getTotalLength !== 'function') return;
+
+  const trackLen = glowPath.getTotalLength();
+  const motionLen = motionPath.getTotalLength();
+
+  // Prepare draw-in animation on the highlight path.
+  glowPath.style.strokeDasharray = `${trackLen}`;
+  glowPath.style.strokeDashoffset = `${trackLen}`;
+
+  if (prefersReducedMotion()) {
+    glowPath.style.strokeDashoffset = '0';
+    const mid = sampleTangent(motionPath, motionLen * 0.5, motionLen, false);
+    locoGroup.setAttribute('transform', `translate(${mid.x} ${mid.y}) rotate(${mid.angle})`);
+    locoGroup.setAttribute('opacity', '1');
+    return;
+  }
+
+  let rafId = 0;
+  let stopped = false;
+  let lastPuffAt = 0;
+  const startTime = performance.now();
+
+  const highlightDuration = Math.min(1300, Math.max(700, data.cells.length * 26));
+  const trainDelay = highlightDuration * 0.55;
+  // Consistent visual speed (~155 SVG units/sec ≈ 3.2 tiles/sec).
+  const driveDuration = Math.max(3200, (motionLen / 155) * 1000);
+  const pauseBetweenLoops = 1600;
+  const tenderOffset = 31;
+
+  const spawnSteam = (x, y) => {
+    const puff = svgEl('circle', {
+      class: 'steam-puff',
+      cx: x.toFixed(1),
+      cy: y.toFixed(1),
+      r: (3.2 + Math.random() * 2.2).toFixed(1),
+    });
+    steamLayer.append(puff);
+    puff.addEventListener('animationend', () => puff.remove(), { once: true });
+    if (steamLayer.childElementCount > 18) steamLayer.firstChild?.remove();
+  };
+
+  const tick = now => {
+    if (stopped) return;
+    const elapsed = now - startTime;
+
+    // Phase 1: Highlight sweep along the track.
+    const hProgress = Math.min(1, elapsed / highlightDuration);
+    const easedH = 1 - Math.pow(1 - hProgress, 3);
+    glowPath.style.strokeDashoffset = String(trackLen * (1 - easedH));
+
+    // Phase 2: Locomotive + tender drive smoothly from start to end, then loop after a pause.
+    if (elapsed >= trainDelay) {
+      const cycleElapsed = (elapsed - trainDelay) % (driveDuration + pauseBetweenLoops);
+      if (cycleElapsed <= driveDuration) {
+        const t = cycleElapsed / driveDuration;
+        // Gentle ease-in at departure and ease-out at exit.
+        const dist = t * motionLen;
+        const loco = sampleTangent(motionPath, dist, motionLen, false);
+        const fade = Math.min(1, dist / 24, (motionLen - dist) / 24);
+        locoGroup.setAttribute('transform', `translate(${loco.x.toFixed(2)} ${loco.y.toFixed(2)}) rotate(${loco.angle.toFixed(1)})`);
+        locoGroup.setAttribute('opacity', Math.max(0, fade).toFixed(2));
+
+        const tenderDist = dist - tenderOffset;
+        if (tenderDist >= 0 && tenderDist <= motionLen) {
+          const tender = sampleTangent(motionPath, tenderDist, motionLen, false);
+          const tenderFade = Math.min(1, tenderDist / 20, (motionLen - tenderDist) / 20);
+          tenderGroup.setAttribute('transform', `translate(${tender.x.toFixed(2)} ${tender.y.toFixed(2)}) rotate(${tender.angle.toFixed(1)})`);
+          tenderGroup.setAttribute('opacity', Math.max(0, tenderFade).toFixed(2));
+        } else {
+          tenderGroup.setAttribute('opacity', '0');
+        }
+
+        if (fade > 0.5 && now - lastPuffAt > 190) {
+          lastPuffAt = now;
+          const rad = (loco.angle * Math.PI) / 180;
+          const chimneyX = loco.x + Math.cos(rad) * 10.5;
+          const chimneyY = loco.y + Math.sin(rad) * 10.5;
+          spawnSteam(chimneyX, chimneyY);
+        }
+      } else {
+        locoGroup.setAttribute('opacity', '0');
+        tenderGroup.setAttribute('opacity', '0');
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
+  };
+
+  rafId = requestAnimationFrame(tick);
+  activeStop = () => {
+    stopped = true;
+    cancelAnimationFrame(rafId);
+  };
+}
+
+/**
+ * Starts the river win animation: luminous flowing water highlight around the closed loop,
+ * followed by a koi fish swimming continuously along the river with ripples and tail wiggle.
+ */
+export function startRiverWinAnimation(boardEl, grid) {
+  stopWinAnimation();
+  const data = buildRiverCycle(grid);
+  if (!data || !boardEl) return;
+
+  boardEl.querySelector('.river-win-layer')?.remove();
+
+  const layer = svgEl('g', { class: 'river-win-layer', 'aria-hidden': 'true' });
+
+  const defs = svgEl('defs');
+  defs.innerHTML = `
+    <filter id="riverGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  `;
+
+  const glowPath = svgEl('path', {
+    class: 'river-win-glow',
+    d: data.pathD,
+    filter: 'url(#riverGlow)',
+  });
+  const currentPath = svgEl('path', {
+    class: 'river-win-current',
+    d: data.pathD,
+  });
+  const rippleLayer = svgEl('g', { class: 'ripple-layer' });
+  const fishGroup = svgEl('g', { class: 'river-fish', opacity: '0' });
+  fishGroup.innerHTML = createFishMarkup();
+
+  layer.append(defs, glowPath, currentPath, rippleLayer, fishGroup);
+  boardEl.append(layer);
+
+  if (typeof glowPath.getTotalLength !== 'function') return;
+
+  const loopLen = glowPath.getTotalLength();
+  const tailEl = fishGroup.querySelector('.fish-tail');
+
+  glowPath.style.strokeDasharray = `${loopLen}`;
+  glowPath.style.strokeDashoffset = `${loopLen}`;
+
+  if (prefersReducedMotion()) {
+    glowPath.style.strokeDashoffset = '0';
+    const pose = sampleTangent(glowPath, 0, loopLen, true);
+    fishGroup.setAttribute('transform', `translate(${pose.x} ${pose.y}) rotate(${pose.angle})`);
+    fishGroup.setAttribute('opacity', '1');
+    return;
+  }
+
+  let rafId = 0;
+  let stopped = false;
+  let lastRippleAt = 0;
+  const startTime = performance.now();
+
+  const highlightDuration = Math.min(1300, Math.max(700, data.order.length * 24));
+  const fishDelay = highlightDuration * 0.45;
+  // Consistent swim speed (~115 SVG units/sec ≈ 2.3 cells/sec).
+  const lapDuration = Math.max(4500, (loopLen / 115) * 1000);
+
+  const spawnRipple = (x, y) => {
+    const ring = svgEl('circle', {
+      class: 'water-ripple',
+      cx: x.toFixed(1),
+      cy: y.toFixed(1),
+      r: '3',
+    });
+    rippleLayer.append(ring);
+    ring.addEventListener('animationend', () => ring.remove(), { once: true });
+    if (rippleLayer.childElementCount > 16) rippleLayer.firstChild?.remove();
+  };
+
+  const tick = now => {
+    if (stopped) return;
+    const elapsed = now - startTime;
+
+    // Phase 1: Luminous highlight wave sweeps around the completed river loop.
+    const hProgress = Math.min(1, elapsed / highlightDuration);
+    const easedH = 1 - Math.pow(1 - hProgress, 3);
+    glowPath.style.strokeDashoffset = String(loopLen * (1 - easedH));
+
+    // Phase 2: Fish fades in and swims smoothly around the loop forever.
+    if (elapsed >= fishDelay) {
+      const swimElapsed = elapsed - fishDelay;
+      const fishFade = Math.min(1, swimElapsed / 450);
+      const dist = ((swimElapsed % lapDuration) / lapDuration) * loopLen;
+      const pose = sampleTangent(glowPath, dist, loopLen, true);
+
+      // Gentle swimming body sway + faster tail wiggle.
+      const sway = Math.sin(swimElapsed * 0.011) * 4.5;
+      const tailWag = Math.sin(swimElapsed * 0.018) * 22;
+
+      fishGroup.setAttribute(
+        'transform',
+        `translate(${pose.x.toFixed(2)} ${pose.y.toFixed(2)}) rotate(${(pose.angle + sway).toFixed(1)})`
+      );
+      fishGroup.setAttribute('opacity', fishFade.toFixed(2));
+      if (tailEl) tailEl.setAttribute('transform', `translate(-10 0) rotate(${tailWag.toFixed(1)})`);
+
+      if (fishFade > 0.6 && now - lastRippleAt > 240) {
+        lastRippleAt = now;
+        const rad = (pose.angle * Math.PI) / 180;
+        const wakeX = pose.x - Math.cos(rad) * 12;
+        const wakeY = pose.y - Math.sin(rad) * 12;
+        spawnRipple(wakeX, wakeY);
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
+  };
+
+  rafId = requestAnimationFrame(tick);
+  activeStop = () => {
+    stopped = true;
+    cancelAnimationFrame(rafId);
+  };
+}

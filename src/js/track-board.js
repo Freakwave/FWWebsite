@@ -1,4 +1,5 @@
 import { countLine, pieces } from './tracks.js';
+import { buildTrackRoute } from './win-animation.js';
 
 const railway = document.querySelector('#railway');
 const palette = document.querySelector('#palette');
@@ -30,6 +31,7 @@ function tile(piece) {
 }
 
 export function setupTracks({ w: n, h, given, lines }, place) {
+  railway.classList.remove('solved');
   railway.style.setProperty('--size', n);
   railway.style.setProperty('--rows', h);
   railway.replaceChildren();
@@ -67,7 +69,8 @@ export function setupTracks({ w: n, h, given, lines }, place) {
   });
 }
 
-export function drawTracks({ w: n, lines, given, solution }, entries, hint) {
+export function drawTracks(grid, entries, hint) {
+  const { w: n, lines, given, solution } = grid;
   const tiles = Object.assign(given.slice(), entries);
   const involved = new Set(hint?.cells ?? [hint?.cell]);
   const edgeCells = new Set(hint?.edge ? [hint.edge.a, hint.edge.b] : []);
@@ -84,6 +87,9 @@ export function drawTracks({ w: n, lines, given, solution }, entries, hint) {
     </svg>`;
   };
   const solved = solution.every((piece, i) => piece ? piece === tiles[i] : !tiles[i] || tiles[i] === '×');
+  const routeOrder = solved ? new Map(buildTrackRoute(grid)?.cells.map((cell, idx) => [cell, idx]) ?? []) : null;
+  railway.classList.toggle('solved', solved);
+  if (!solved) railway.querySelector('.win-overlay')?.remove();
   lines.forEach((line, i) => {
     const count = countLine(line, tiles);
     const clue = railway.children[i];
@@ -92,9 +98,14 @@ export function drawTracks({ w: n, lines, given, solution }, entries, hint) {
   });
   tiles.forEach((piece, i) => {
     const button = railway.children[lines.length + i];
+    const step = routeOrder?.get(i);
     button.disabled = solved || !!given[i];
     button.classList.toggle('suggested', involved.has(i));
     button.classList.toggle('hint-edge', edgeCells.has(i));
+    button.classList.toggle('route-cell', solved && step !== undefined);
+    button.classList.toggle('off-route', solved && step === undefined);
+    if (solved && step !== undefined) button.style.setProperty('--step', String(step));
+    else button.style.removeProperty('--step');
     button.dataset.hintRule = involved.has(i) ? hint.rule ?? '' : '';
     button.setAttribute('aria-label', `${position(i, n)}: ${piece ? pieces[piece] : 'frei'}${given[i] ? ', vorgegeben' : ''}`);
     button.innerHTML = (piece ? tile(piece) : '') + overlay(i);
