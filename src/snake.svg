@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#92dcf6"/><stop offset=".58" stop-color="#fff4ce"/>
+    </linearGradient>
+    <linearGradient id="meadow" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#98dc7a"/><stop offset=".5" stop-color="#58b970"/><stop offset="1" stop-color="#228d64"/>
+    </linearGradient>
+    <linearGradient id="snakeBody" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#25b87e"/><stop offset=".55" stop-color="#158f63"/><stop offset="1" stop-color="#0d6b4a"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#dff6f5"/><stop offset=".35" stop-color="#dff6f5" stop-opacity="0"/>
+    </linearGradient>
+    <path id="cloud" d="M0 0q3-14 23-13c4-29 46-40 59-6q22-9 29 10Q132-9 137 0Z" fill="#fffef3"/>
+    <g id="stone">
+      <path fill="#7b9da3" d="M0 0q14-30 42-18l16 18Z"/>
+      <path fill="#b2ccd0" d="M2-1q14-27 38-16l-15 2-11 14Z"/>
+    </g>
+    <g id="grass" fill="#1e7d5e">
+      <path d="M0 0q-4-15-16-22Q-3-18 1-9q1-20 6-22L6-9q8-14 17-12Q11-13 9 0Z"/>
+    </g>
+    <g id="flower">
+      <path d="M0 0v-14" stroke="#36885b" stroke-width="2"/>
+      <circle cy="-15" r="5" fill="#fffce6"/>
+      <circle cy="-15" r="2.2" fill="#ffb140"/>
+    </g>
+    <g id="bush">
+      <circle cx="0" cy="-16" r="18" fill="#238867"/>
+      <circle cx="-13" cy="-11" r="12" fill="#2ea077"/>
+      <circle cx="14" cy="-10" r="12" fill="#187255"/>
+    </g>
+  </defs>
+
+  <!-- Sky & warm sun -->
+  <path fill="url(#sky)" d="M0 0h740v440H0z"/>
+  <circle cx="525" cy="102" r="70" fill="#fffdd2" opacity=".38"/>
+  <circle cx="525" cy="102" r="54" fill="#ffda72"/>
+  <use href="#cloud" x="200" y="86"/>
+  <use href="#cloud" transform="translate(580 68) scale(.56)"/>
+  <use href="#cloud" transform="translate(405 124) scale(.64)"/>
+
+  <!-- Distant hills -->
+  <path fill="#88c7cc" d="M70 198 220 116l110 56 84-42 96 44 102-60 128 60v120H70Z"/>
+  <path fill="#64b79d" d="M0 178Q175 118 355 174T740 148V440H0Z"/>
+  <use href="#bush" transform="translate(310 194) scale(.72)"/>
+  <use href="#bush" transform="translate(656 186) scale(.85)"/>
+
+  <!-- Sunlit rolling meadow -->
+  <path fill="url(#meadow)" d="M0 220Q195 166 378 214T740 186V440H0Z"/>
+  <path fill="#3da36c" d="M0 302Q220 260 440 318T740 288V440H0Z"/>
+
+  <!-- Warm sunlit clearing stone pad under the coiled snake -->
+  <ellipse cx="478" cy="304" rx="188" ry="86" fill="#d8efc0" opacity=".62"/>
+  <ellipse cx="482" cy="312" rx="164" ry="70" fill="#217859" opacity=".2"/>
+
+  <!-- Subtle Slitherlink dot-grid accents in the meadow clearing -->
+  <g fill="#123450" opacity=".22">
+    <circle cx="350" cy="240" r="3.5"/><circle cx="435" cy="240" r="3.5"/><circle cx="520" cy="240" r="3.5"/><circle cx="605" cy="240" r="3.5"/>
+    <circle cx="350" cy="305" r="3.5"/><circle cx="435" cy="305" r="3.5"/><circle cx="520" cy="305" r="3.5"/><circle cx="605" cy="305" r="3.5"/>
+    <circle cx="350" cy="370" r="3.5"/><circle cx="435" cy="370" r="3.5"/><circle cx="520" cy="370" r="3.5"/><circle cx="605" cy="370" r="3.5"/>
+  </g>
+
+  <!-- Coiled emerald snake forming an almost-closed Ouroboros loop chasing its golden tail tip -->
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Ground contact shadow -->
+    <path d="M518 232 C588 214, 650 250, 640 306 C630 362, 558 386, 480 384 C396 382, 326 350, 324 298 C322 250, 378 224, 444 234"
+          stroke="#0d4a3a" stroke-width="34" opacity=".22" transform="translate(0 9)"/>
+    <!-- Dark forest-green outer contour -->
+    <path d="M518 232 C588 214, 650 250, 640 306 C630 362, 558 386, 480 384 C396 382, 326 350, 324 298 C322 250, 378 224, 444 234"
+          stroke="#0c5d42" stroke-width="34"/>
+    <!-- Vibrant emerald body -->
+    <path d="M518 232 C588 214, 650 250, 640 306 C630 362, 558 386, 480 384 C396 382, 326 350, 324 298 C322 250, 378 224, 444 234"
+          stroke="url(#snakeBody)" stroke-width="26"/>
+    <!-- Sunlit lime-emerald dorsal sheen -->
+    <path d="M518 232 C588 214, 650 250, 640 306 C630 362, 558 386, 480 384 C396 382, 326 350, 324 298 C322 250, 378 224, 444 234"
+          stroke="#4bd692" stroke-width="8" opacity=".42" transform="translate(0 -3)"/>
+    <!-- Golden-amber dorsal scale diamonds along the loop -->
+    <path d="M518 232 C588 214, 650 250, 640 306 C630 362, 558 386, 480 384 C396 382, 326 350, 324 298 C322 250, 378 224, 444 234"
+          stroke="#f6cf58" stroke-width="9" stroke-dasharray="1 24" opacity=".92"/>
+    <path d="M518 232 C588 214, 650 250, 640 306 C630 362, 558 386, 480 384 C396 382, 326 350, 324 298 C322 250, 378 224, 444 234"
+          stroke="#0c5d42" stroke-width="5" stroke-dasharray="1 24" stroke-dashoffset="12" opacity=".7"/>
+  </g>
+
+  <!-- Tapered golden tail tip curling ahead of the snake's head -->
+  <g transform="translate(518 232) rotate(-14)">
+    <path d="M6 -11 Q-16 -9 -32 0 Q-16 9 6 11 Z" fill="#0c5d42"/>
+    <path d="M4 -8 Q-14 -6.5 -27 0 Q-14 6.5 4 8 Z" fill="#189e6e"/>
+    <path d="M-9 -4.5 Q-19 -3.2 -28 0 Q-19 3.2 -9 4.5 Z" fill="#f6c952"/>
+    <circle cx="-26" cy="0" r="2.6" fill="#ffe68c"/>
+  </g>
+
+  <!-- Expressive friendly snake head chasing the tail tip -->
+  <g transform="translate(446 234) rotate(8)">
+    <!-- Playful coral-red forked tongue -->
+    <path d="M24 0 L39 0 M39 0 L47 -6 M39 0 L47 6" stroke="#e8553a" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <!-- Head contour & emerald fill -->
+    <path d="M-16 -17 Q6 -23 24 -9 Q30 0 24 9 Q6 23 -16 17 Q-22 0 -16 -17 Z" fill="#0c5d42"/>
+    <path d="M-13 -14 Q6 -19 21 -7 Q26 0 21 7 Q6 19 -13 14 Q-18 0 -13 -14 Z" fill="#1cb079"/>
+    <!-- Golden crown mark -->
+    <path d="M-8 0 L-1 -5 L6 0 L-1 5 Z" fill="#f6cf58" opacity=".9"/>
+    <!-- Bright golden eyes with crisp pupils -->
+    <circle cx="8" cy="-8.5" r="5.2" fill="#ffe270" stroke="#0c5d42" stroke-width="1.4"/>
+    <circle cx="9.6" cy="-8.5" r="2.5" fill="#123450"/>
+    <circle cx="10.4" cy="-9.5" r=".9" fill="#ffffff"/>
+    <circle cx="8" cy="8.5" r="5.2" fill="#ffe270" stroke="#0c5d42" stroke-width="1.4"/>
+    <circle cx="9.6" cy="8.5" r="2.5" fill="#123450"/>
+    <circle cx="10.4" cy="7.5" r=".9" fill="#ffffff"/>
+    <!-- Tiny nostrils -->
+    <circle cx="19" cy="-3" r="1.2" fill="#0c5d42"/>
+    <circle cx="19" cy="3" r="1.2" fill="#0c5d42"/>
+  </g>
+
+  <!-- Foreground stones, grass tufts, and wildflowers -->
+  <use href="#stone" transform="translate(626 382) scale(.85)"/>
+  <use href="#stone" transform="translate(260 368) scale(.7)"/>
+  <use href="#grass" transform="translate(668 412) scale(1.5)"/>
+  <use href="#grass" transform="translate(300 404) scale(1.2)"/>
+  <use href="#grass" transform="translate(566 420) scale(1.1)"/>
+  <use href="#flower" x="284" y="346"/><use href="#flower" x="302" y="355"/>
+  <use href="#flower" x="650" y="358"/><use href="#flower" x="676" y="370"/>
+
+  <!-- Left fade for hero text legibility -->
+  <path fill="url(#fade)" d="M0 0h740v440H0z"/>
+</svg>

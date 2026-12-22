@@ -3,7 +3,13 @@ import dailyPuzzles from '../../src/js/daily-puzzles.json' with { type: 'json' }
 import { puzzle } from '../../src/js/river.js';
 import { trackPuzzle } from '../../src/js/tracks.js';
 import { fieldsPuzzle } from '../../src/js/fields.js';
-import { buildFieldsRegions, buildRiverCycle, buildTrackRoute } from '../../src/js/win-animation.js';
+import { snakePuzzle } from '../../src/js/snake.js';
+import {
+  buildFieldsRegions,
+  buildRiverCycle,
+  buildSnakeLoop,
+  buildTrackRoute,
+} from '../../src/js/win-animation.js';
 
 const sampleDate = Object.keys(dailyPuzzles).sort()[0];
 
@@ -64,12 +70,38 @@ describe('win-animation route geometry', () => {
       expect(data.waterCells.length).toBeGreaterThan(0);
     }
   });
+
+  it('traces a closed Schlangenring vertex loop with rounded corners across all levels', () => {
+    for (const level of [0, 1, 2]) {
+      const grid = snakePuzzle(sampleDate, level);
+      const data = buildSnakeLoop(grid);
+      expect(data).toBeTruthy();
+      expect(data.order).toHaveLength(grid.solution.size);
+      expect(new Set(data.order).size).toBe(grid.solution.size);
+      expect(data.pathD.startsWith('M')).toBe(true);
+      expect(data.pathD.endsWith('Z')).toBe(true);
+      expect(data.pathD).toContain('Q');
+      // Every consecutive vertex pair (including wrap-around) must be orthogonally adjacent.
+      for (let i = 0; i < data.order.length; i++) {
+        const a = data.order[i];
+        const b = data.order[(i + 1) % data.order.length];
+        const cols = grid.w + 1;
+        const dist = Math.abs((a % cols) - (b % cols)) +
+          Math.abs(Math.floor(a / cols) - Math.floor(b / cols));
+        expect(dist).toBe(1);
+      }
+    }
+  });
 });
 
 describe('win-animation sprite markup', () => {
-  it('renders train coupler lines, locomotive, carriage, and paper boat sail', async () => {
-    const { startFieldsWinAnimation, startRiverWinAnimation, startTrackWinAnimation } =
-      await import('../../src/js/win-animation.js');
+  it('renders train coupler lines, locomotive, carriage, paper boat sail, and Ouroboros snake sprites', async () => {
+    const {
+      startFieldsWinAnimation,
+      startRiverWinAnimation,
+      startSnakeWinAnimation,
+      startTrackWinAnimation,
+    } = await import('../../src/js/win-animation.js');
 
     const railway = document.createElement('div');
     startTrackWinAnimation(railway, trackPuzzle(sampleDate, 0));
@@ -88,5 +120,13 @@ describe('win-animation sprite markup', () => {
     const fieldGrid = document.createElement('div');
     startFieldsWinAnimation(fieldGrid, fieldsPuzzle(sampleDate, 0));
     expect(fieldGrid.querySelector('.fields-win-overlay')).toBeTruthy();
+
+    const snakeBoard = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    startSnakeWinAnimation(snakeBoard, snakePuzzle(sampleDate, 0));
+    const snakeLayer = snakeBoard.querySelector('.snake-win-layer');
+    expect(snakeLayer).toBeTruthy();
+    expect(snakeLayer.querySelector('.snake-head .snake-tongue')).toBeTruthy();
+    expect(snakeLayer.querySelector('.snake-tail .snake-tail-sprite')).toBeTruthy();
+    expect(snakeLayer.querySelector('.snake-chase-body')).toBeTruthy();
   });
 });

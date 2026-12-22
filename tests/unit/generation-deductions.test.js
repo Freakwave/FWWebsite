@@ -2,8 +2,10 @@ import { expect, it } from 'vitest';
 import { riverCandidate } from '../../src/js/river.js';
 import { trackCandidate } from '../../src/js/tracks.js';
 import { fieldsCandidate } from '../../src/js/fields.js';
+import { snakeCandidate } from '../../src/js/snake.js';
 import { deduce, model, resolved } from '../../src/js/deductions.js';
 import { deduceFields, fieldsModel } from '../../src/js/fields-deductions.js';
+import { deduceSnake, snakeModel } from '../../src/js/snake-deductions.js';
 
 it('fully certifies 24 generated puzzles with deterministic varied seeds', () => {
   for (let index = 0; index < 24; index++) {
@@ -51,3 +53,26 @@ it('fully certifies 9 generated Farbfelder puzzles across all levels', () => {
   }
   expect(certified).toBe(9);
 }, 15000);
+
+it('fully certifies 9 generated Schlangenring puzzles across all levels', () => {
+  let certified = 0;
+  for (let index = 0; certified < 9 && index < 40; index++) {
+    const level = certified % 3;
+    const seed = Math.imul(index + 201, 2654435761) >>> 0;
+    const candidate = snakeCandidate(seed, level);
+    if (!candidate) continue;
+    expect(candidate.rating.horizontal).toBeGreaterThanOrEqual(.35);
+    expect(candidate.rating.horizontal).toBeLessThanOrEqual(.65);
+    const board = snakeModel(candidate);
+    const result = deduceSnake(board);
+    expect(result.contradiction).toBeUndefined();
+    expect(result.stuck).toBe(false);
+    for (let e = 0; e < candidate.geom.edgeCount; e++) {
+      expect(board.edges[e]).toBe(candidate.solution.has(e) ? 1 : -1);
+    }
+    expect(Object.values(candidate.rating.rules).reduce((sum, count) => sum + count, 0))
+      .toBeGreaterThan(0);
+    certified++;
+  }
+  expect(certified).toBe(9);
+}, 20000);

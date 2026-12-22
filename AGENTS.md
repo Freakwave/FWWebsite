@@ -23,6 +23,7 @@
   - Gleiswechsel (`src/train.svg`): red-orange steam locomotive with golden brass bands, teal cab, and golden-yellow passenger carriage chugging along the solved track.
   - Flussschleife (`src/river.svg`): the folded orange-and-cream origami paper boat sailing along the completed river loop with water ripples.
   - Farbfelder (`src/fields.svg`): golden wheat sprouting and swaying gently in the wind on green fields while blue fields turn into gently moving water.
+  - Schlangenring (`src/snake.svg`): emerald-and-gold coiled snake whose head and tapered golden tail tip emerge on the solved loop and continuously chase each other along the path.
 - Follow the pattern in `src/js/win-animation.js` for any new game:
   1. Highlight the completed solution on the board with a smooth animated reveal while softly receding unused cells or exclusion marks.
   2. Play a game-themed animation over the solved board that directly echoes the motif and palette of the game's start screen illustration.

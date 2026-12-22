@@ -4,14 +4,21 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { riverCandidate, riverFromRecipe } from '../src/js/river.js';
 import { trackCandidate, trackFromRecipe } from '../src/js/tracks.js';
 import { fieldsCandidate, fieldsFromRecipe } from '../src/js/fields.js';
+import { snakeCandidate, snakeFromRecipe } from '../src/js/snake.js';
 import { orient } from '../src/js/calendar.js';
 import { deduce, model, resolved } from '../src/js/deductions.js';
 import { deduceFields, fieldsModel } from '../src/js/fields-deductions.js';
+import { deduceSnake, snakeModel } from '../src/js/snake-deductions.js';
 import { levels } from '../src/js/levels.js';
 
 const days = 366;
 const maxAttempts = 100;
-const games = { river: riverCandidate, tracks: trackCandidate, fields: fieldsCandidate };
+const games = {
+  river: riverCandidate,
+  tracks: trackCandidate,
+  fields: fieldsCandidate,
+  snake: snakeCandidate,
+};
 const startDate = new Date().toISOString().slice(0, 10);
 const startIndex = Date.parse(`${startDate}T00:00:00Z`) / 86400000;
 const dayCount = 7;
@@ -19,6 +26,7 @@ const limits = {
   river: [[.50, .70], [.30, .50], [.15, .45]],
   tracks: [[.20, .26], [.10, .20], [.05, .24]],
   fields: [[.18, .38], [.16, .34], [.14, .32]],
+  snake: [[.36, .62], [.30, .56], [.26, .52]],
 };
 
 // Mirroring changes deduction order; solve from visible clues, then validate
@@ -34,6 +42,19 @@ function verify(game, level, recipe) {
       if (result.contradiction || result.stuck) return null;
       for (let i = 0; i < board.n; i++) {
         if (board.colors[i] !== (grid.solution[i] === 'G' ? 1 : 2)) return null;
+      }
+      for (const [rule, count] of Object.entries(result.rules)) {
+        rules[rule] = (rules[rule] ?? 0) + count;
+      }
+      continue;
+    }
+    if (game === 'snake') {
+      const grid = snakeFromRecipe(layout, level);
+      const board = snakeModel(grid);
+      const result = deduceSnake(board);
+      if (result.contradiction || result.stuck) return null;
+      for (let e = 0; e < grid.geom.edgeCount; e++) {
+        if (board.edges[e] !== (grid.solution.has(e) ? 1 : -1)) return null;
       }
       for (const [rule, count] of Object.entries(result.rules)) {
         rules[rule] = (rules[rule] ?? 0) + count;
@@ -69,6 +90,13 @@ function select(game, level, index) {
     if (game === 'fields') {
       if (grid.rating.greenRatio < .38 || grid.rating.greenRatio > .62) continue;
       const recipe = [seed, ...grid.clueCodes];
+      const rules = verify(game, level, recipe);
+      if (rules) return { recipe, rules };
+      continue;
+    }
+    if (game === 'snake') {
+      if (grid.rating.horizontal < .35 || grid.rating.horizontal > .65) continue;
+      const recipe = [seed, ...grid.keptCells];
       const rules = verify(game, level, recipe);
       if (rules) return { recipe, rules };
       continue;

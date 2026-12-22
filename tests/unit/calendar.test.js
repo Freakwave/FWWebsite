@@ -9,7 +9,7 @@ it('keeps a complete, date-keyed recipe for every game and level', () => {
   expect(firstGeneratedDay).toBe(dates[0]);
 
   for (const date of dates) {
-    for (const game of ['river', 'tracks', 'fields']) {
+    for (const game of ['river', 'tracks', 'fields', 'snake']) {
       expect(dailyPuzzles[date][game]).toHaveLength(levels.length);
       for (let level = 0; level < levels.length; level++) {
         const recipe = dailyPuzzles[date][game][level];
@@ -25,4 +25,5 @@ it('keeps a complete, date-keyed recipe for every game and level', () => {
   expect(dailyRecipe('river', '2020-01-01', 0)).toBeNull();
   expect(dailyRecipe('tracks', '2020-01-01', 0)).toBeNull();
   expect(dailyRecipe('fields', '2020-01-01', 0)).toBeNull();
+  expect(dailyRecipe('snake', '2020-01-01', 0)).toBeNull();
 });

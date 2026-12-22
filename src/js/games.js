@@ -6,9 +6,12 @@ import { pieces, trackPuzzle, trackHint } from './tracks.js';
 import { drawTracks, setupTracks, trackError } from './track-board.js';
 import { fieldColors, fieldHint, fieldsError, fieldsPuzzle } from './fields.js';
 import { drawFields, setupFields } from './fields-board.js';
+import { snakeError, snakeHint, snakePuzzle } from './snake.js';
+import { drawSnake, setupSnake } from './snake-board.js';
 import {
   startFieldsWinAnimation,
   startRiverWinAnimation,
+  startSnakeWinAnimation,
   startTrackWinAnimation,
   stopWinAnimation,
 } from './win-animation.js';
@@ -48,6 +51,16 @@ const GAME_META = {
     winText: 'Geschafft! Alle Farbfelder passen perfekt.',
     prompt: 'Tippe auf ein Feld: 1× Grün, 2× Blau, 3× Leer.',
   },
+  snake: {
+    storage: 'schlangenring',
+    title: 'Schlangenring',
+    home: '#schlangenring',
+    archive: '#schlangenarchiv',
+    play: '#schlange',
+    guide: '#snakeGuide',
+    winText: 'Geschafft! Die Schlange hat ihren Kreis geschlossen.',
+    prompt: 'Tippe oder ziehe entlang der Kanten, um die Schlange zu legen.',
+  },
 };
 
 let mode = 'river', level = 0;
@@ -73,6 +86,7 @@ const displayDate = (day, year = false) => new Date(day).toLocaleDateString('de-
 function detectMode(hash) {
   if (hash.startsWith('#gleis')) return 'tracks';
   if (hash.startsWith('#farbfelder') || hash.startsWith('#felder')) return 'fields';
+  if (hash.startsWith('#schlang')) return 'snake';
   return 'river';
 }
 
@@ -135,15 +149,21 @@ function thumbnail(date) {
          <g stroke="#f6cf55" stroke-width="2.4" stroke-linecap="round" fill="none">
            <path d="M12 76 14 54M22 77 25 56M32 78 34 59"/>
          </g>`
-      : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`;
+      : mode === 'snake'
+        ? `<path fill="none" stroke="#0c5d42" stroke-width="8.5" stroke-linecap="round" d="M46 47c14-4 22 4 20 14-2 9-14 13-26 12-12-1-22-7-22-15 0-7 8-11 16-10"/>
+           <path fill="none" stroke="#1cb079" stroke-width="5.5" stroke-linecap="round" d="M46 47c14-4 22 4 20 14-2 9-14 13-26 12-12-1-22-7-22-15 0-7 8-11 16-10"/>
+           <path fill="none" stroke="#f6cf58" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 9" d="M46 47c14-4 22 4 20 14-2 9-14 13-26 12-12-1-22-7-22-15 0-7 8-11 16-10"/>
+           <circle cx="35" cy="48" r="4.2" fill="#1cb079" stroke="#0c5d42" stroke-width="1.3"/>
+           <circle cx="36.5" cy="46.8" r="1.2" fill="#ffe270"/>`
+        : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`;
   return `<svg class="thumb t${n % 6}" viewBox="0 0 80 80" aria-hidden="true">
     <g transform="${n % 2 ? 'translate(80 0) scale(-1 1)' : ''}">
       <circle cx="54" cy="20" r="10" fill="var(--sun)"/>
       <path fill="currentColor" opacity=".45" d="M0 33 19 10 43 35 61 23 80 39V80H0Z"/>
       <path fill="currentColor" d="M0 30Q35 48 80 30V80H0Z"/>
       ${motif}
-      ${mode === 'fields' ? '' : '<path fill="var(--tree)" d="M11 52h18l-5-9h3l-7-15-7 15h3ZM56 50h12l-6-17Z"/>'}
-      ${mode === 'fields' ? '' : '<path stroke="white" opacity=".8" stroke-width="2" stroke-linecap="round" d="M39 70h9m-6-5h4M29 47h5"/>'}
+      ${mode === 'fields' || mode === 'snake' ? '' : '<path fill="var(--tree)" d="M11 52h18l-5-9h3l-7-15-7 15h3ZM56 50h12l-6-17Z"/>'}
+      ${mode === 'fields' || mode === 'snake' ? '' : '<path stroke="white" opacity=".8" stroke-width="2" stroke-linecap="round" d="M39 70h9m-6-5h4M29 47h5"/>'}
     </g></svg>`;
 }
 
@@ -206,7 +226,9 @@ function route() {
       ? trackPuzzle(day, level)
       : mode === 'fields'
         ? fieldsPuzzle(day, level)
-        : puzzle(day, level);
+        : mode === 'snake'
+          ? snakePuzzle(day, level)
+          : puzzle(day, level);
     selector.value = String(level);
     history.length = 0;
     gesture = null;
@@ -217,6 +239,7 @@ function route() {
       board.setAttribute('hidden', '');
       $('#tracks').hidden = true;
       $('#fields').hidden = true;
+      $('#snake').hidden = true;
       $('#controls').hidden = true;
       $('#restart').hidden = true;
       $('#proof').hidden = true;
@@ -239,8 +262,10 @@ function route() {
     board.toggleAttribute('hidden', mode !== 'river');
     $('#tracks').hidden = mode !== 'tracks';
     $('#fields').hidden = mode !== 'fields';
+    $('#snake').hidden = mode !== 'snake';
     if (mode === 'tracks') setupTracks(grid, placeTrack);
     else if (mode === 'fields') setupFields(grid, toggleField);
+    else if (mode === 'snake') setupSnake(grid, toggleSnakeEdge);
     else {
       cursor = grid.cells.find(i => !grid.islands.has(i));
       board.style.setProperty('--ratio', grid.w / grid.h);
@@ -333,6 +358,9 @@ const winBadgeMarkup = () => {
   if (mode === 'fields') {
     return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M5 19q5-3 11 0t11 0" fill="none" stroke="#39b6e6" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17V6" fill="none" stroke="#0d9268" stroke-width="2" stroke-linecap="round"/><ellipse cx="13" cy="11" rx="2.4" ry="3.8" transform="rotate(-26 13 11)" fill="#f4c245"/><ellipse cx="19" cy="10" rx="2.4" ry="3.8" transform="rotate(26 19 10)" fill="#f9d666"/><ellipse cx="16" cy="5.8" rx="2.1" ry="3.6" fill="#ffe585"/></svg><span>Erntezeit!</span>`;
   }
+  if (mode === 'snake') {
+    return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M19 6c6-1 9 3 8 8-1 5-7 7-13 6-6-1-10-4-9-9 1-4 4-6 8-5" fill="none" stroke="#0c5d42" stroke-width="4.4" stroke-linecap="round"/><path d="M19 6c6-1 9 3 8 8-1 5-7 7-13 6-6-1-10-4-9-9 1-4 4-6 8-5" fill="none" stroke="#1cb079" stroke-width="2.8" stroke-linecap="round"/><path d="M19 6c6-1 9 3 8 8-1 5-7 7-13 6-6-1-10-4-9-9 1-4 4-6 8-5" fill="none" stroke="#f6cf58" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="1 4.5"/><circle cx="13.5" cy="6.5" r="2.7" fill="#1cb079" stroke="#0c5d42" stroke-width=".9"/><circle cx="14.2" cy="5.8" r=".85" fill="#ffe270"/><path d="M16.2 6.5h2.4l1-1m-1 1 1 1" fill="none" stroke="#e8553a" stroke-width=".9" stroke-linecap="round"/></svg><span>Ring frei!</span>`;
+  }
   return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><ellipse cx="16" cy="19.5" rx="11" ry="2.2" fill="#167eb2" opacity=".32"/><path d="M3 13 15 16 29 13 16 20Z" fill="#e95c32"/><path d="M8 17 16 4 24 17Z" fill="#fff9df"/><path d="M16 4 24 17 16 19Z" fill="#ffda91"/><path d="M3 13 23 20H9Z" fill="#ffad33"/><path d="M9 20 29 13 23 20Z" fill="#ff7839"/></svg><span>Im Fluss!</span>`;
 };
 
@@ -340,6 +368,7 @@ function playWinAnimation() {
   if (!state?.solved || !grid) return;
   if (mode === 'tracks') startTrackWinAnimation($('#railway'), grid);
   else if (mode === 'fields') startFieldsWinAnimation($('#fieldGrid'), grid);
+  else if (mode === 'snake') startSnakeWinAnimation($('#snakeBoard'), grid);
   else startRiverWinAnimation(board, grid);
 }
 
@@ -358,7 +387,9 @@ function draw(message = '', hint = null) {
     ? drawTracks(grid, state.tiles, hint)
     : mode === 'fields'
       ? drawFields(grid, state.cells, hint)
-      : drawRiver(hint);
+      : mode === 'snake'
+        ? drawSnake(grid, state, hint)
+        : drawRiver(hint);
   $('#palette').hidden = state.solved;
   $('#game').classList.toggle('solved', state.solved);
   $('#winBadge').hidden = !state.solved;
@@ -425,6 +456,45 @@ function toggleField(cell, action = 1) {
   draw();
   save();
   if (state.solved) streak();
+}
+
+function toggleSnakeEdge(edgeIndex, tool = 'path', forcedAction = null) {
+  if (state.solved) return null;
+  const { paths, marks } = state;
+  const hasPath = paths.includes(edgeIndex);
+  const hasMark = marks.includes(edgeIndex);
+  const remove = list => list.filter(item => item !== edgeIndex);
+
+  if (tool === 'mark') {
+    const action = forcedAction ?? (hasMark ? 'remove' : 'add');
+    if (action === 'add' && hasMark) return null;
+    if (action === 'remove' && !hasMark) return null;
+    history.push({ paths, marks });
+    if (action === 'add') {
+      state.paths = remove(paths);
+      state.marks = [...marks, edgeIndex];
+    } else {
+      state.marks = remove(marks);
+    }
+    draw();
+    save();
+    return action;
+  }
+
+  const action = forcedAction ?? (hasPath ? 'remove' : 'add');
+  if (action === 'add' && hasPath) return null;
+  if (action === 'remove' && !hasPath) return null;
+  history.push({ paths, marks });
+  if (action === 'add') {
+    state.paths = [...paths, edgeIndex];
+    state.marks = remove(marks);
+  } else {
+    state.paths = remove(paths);
+  }
+  draw();
+  save();
+  if (state.solved) streak();
+  return action;
 }
 
 function change(id, mark = false) {
@@ -535,6 +605,10 @@ function verify() {
     const conflict = fieldsError(grid, state.cells);
     return draw(conflict?.message || 'Bisher stimmt alles!', conflict);
   }
+  if (mode === 'snake') {
+    const conflict = snakeError(grid, state);
+    return draw(conflict?.message || 'Bisher stimmt alles!', conflict);
+  }
   const id = error();
   if (!id) return draw('Bisher stimmt alles!');
   const a = Number(id.split(':')[0]);
@@ -555,6 +629,13 @@ $('#giveHint').onclick = () => {
     const hint = fieldHint(grid, state.cells);
     if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
     return draw(`${hint.reason} Vorschlag: ${fieldColors[hint.color]}.`, hint);
+  }
+  if (mode === 'snake') {
+    const conflict = snakeError(grid, state);
+    if (conflict) return draw(conflict.message, conflict);
+    const hint = snakeHint(grid, state);
+    if (!hint) return draw('Derzeit lässt sich keine Kante rein deduktiv ableiten.');
+    return draw(`${hint.reason} Vorschlag: ${hint.include ? 'Schlange legen' : 'mit × ausschließen'}.`, hint);
   }
   if (error()) return verify();
   const hint = suggestEdge(grid, state);
