@@ -4,6 +4,7 @@ import { dailyRecipe, firstGeneratedDay } from './calendar.js';
 import { dayKey, edge, puzzle, suggestEdge } from './river.js';
 import { pieces, trackPuzzle, trackHint } from './tracks.js';
 import { drawTracks, setupTracks, trackError } from './track-board.js';
+import { startRiverWinAnimation, startTrackWinAnimation, stopWinAnimation } from './win-animation.js';
 
 const $ = selector => document.querySelector(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
@@ -99,6 +100,9 @@ selector.onchange = () => { location.hash = playLink(day, Number(selector.value)
 
 function route() {
   pause();
+  stopWinAnimation();
+  $('#game').classList.remove('solved');
+  board.classList.remove('solved');
   today = dayKey();
   const archiveStart = firstGeneratedDay ?? today;
   const archiveLength = Math.max(0, Math.floor((Date.parse(today) - Date.parse(archiveStart)) / 86400000));
@@ -143,7 +147,13 @@ function route() {
       $('#restart').hidden = true;
       $('#proof').hidden = true;
       $('#timer').hidden = true;
+      $('#winBadge').hidden = true;
+      $('#winMeta').hidden = true;
+      $('#winActions').hidden = false;
+      $('#nextLevel').hidden = true;
+      $('#replayWin').hidden = true;
       $('#feedback').textContent = 'Für diesen Tag wurde noch kein Spiel generiert.';
+      $('#more').className = 'primary';
       $('#more').hidden = false;
       window.scrollTo(0, 0);
       return;
@@ -236,7 +246,19 @@ function drawRiver(hint) {
   }
   parts.push(`<rect class="cursor" x="${x(cursor)-21}" y="${y(cursor)-21}" width="42" height="42" rx="9"/>`);
   board.innerHTML = parts.join('');
-  return state.paths.length === solution.size && state.paths.every(id => solution.has(id));
+  const solved = state.paths.length === solution.size && state.paths.every(id => solution.has(id));
+  board.classList.toggle('solved', solved);
+  return solved;
+}
+
+const winBadgeMarkup = () => railway
+  ? `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="8" width="17" height="10" rx="4" fill="#e45132"/><rect x="15" y="4" width="11" height="14" rx="2.5" fill="#119a90"/><rect x="14" y="2.5" width="13" height="3" rx="1.5" fill="#214460"/><rect x="7" y="4" width="4" height="5" rx="1" fill="#153651"/><circle cx="9" cy="19" r="3" fill="#153651"/><circle cx="16" cy="19" r="3" fill="#153651"/><circle cx="23" cy="19" r="3" fill="#153651"/><circle cx="9" cy="19" r="1.3" fill="#ffcf64"/><circle cx="16" cy="19" r="1.3" fill="#ffcf64"/><circle cx="23" cy="19" r="1.3" fill="#ffcf64"/></svg><span>Freie Fahrt!</span>`
+  : `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M27 12c-3-5.5-9.5-7.5-15.5-4.2L5 4.5 7.5 12 5 19.5l6.5-3.3C17.5 19.5 24 17.5 27 12Z" fill="#ff7338"/><path d="M22 8.8c-3-1.2-6-.6-7.5 1.2 1.8 1.5 4.8 1.5 7.5-1.2Z" fill="#fff7dc"/><circle cx="22.2" cy="10.8" r="1.4" fill="#123450"/></svg><span>Im Fluss!</span>`;
+
+function playWinAnimation() {
+  if (!state?.solved || !grid) return;
+  if (railway) startTrackWinAnimation($('#railway'), grid);
+  else startRiverWinAnimation(board, grid);
 }
 
 function draw(message = '', hint = null) {
@@ -252,10 +274,34 @@ function draw(message = '', hint = null) {
   }
   state.solved = railway ? drawTracks(grid, state.tiles, hint) : drawRiver(hint);
   $('#palette').hidden = state.solved;
+  $('#game').classList.toggle('solved', state.solved);
+  $('#winBadge').hidden = !state.solved;
+  $('#winMeta').hidden = !state.solved;
+  $('#winActions').hidden = !state.solved;
+  $('#replayWin').hidden = !state.solved;
   if (state.solved) {
     pause();
     timer();
     message = railway ? 'Geschafft! Die Strecke ist frei.' : 'Geschafft! Dein Fluss fließt im Kreis.';
+    $('#winBadge').innerHTML = winBadgeMarkup();
+    $('#winTime b').textContent = $('#timer').textContent;
+    $('#winLevel').textContent = `${levels[level].name} · ${levels[level].w} × ${levels[level].h}`;
+    const nextIndex = levels.findIndex((_, i) => i > level && !load(key(day, i)).solved);
+    const nextBtn = $('#nextLevel');
+    if (nextIndex >= 0) {
+      nextBtn.href = playLink(day, nextIndex);
+      nextBtn.querySelector('span').textContent = `${levels[nextIndex].name} spielen`;
+      nextBtn.hidden = false;
+      $('#more').className = 'secondary';
+    } else {
+      nextBtn.hidden = true;
+      $('#more').className = 'primary';
+    }
+    playWinAnimation();
+  } else {
+    stopWinAnimation();
+    $('#nextLevel').hidden = true;
+    $('#more').className = 'primary';
   }
   $('#feedback').textContent = message || (railway ? 'Wähle ein Werkzeug und tippe auf ein Feld.' :
     'Ziehe von Feld zu Feld. Tippe auf eine Grenze für ×.');
@@ -398,6 +444,16 @@ $('#giveHint').onclick = () => {
   const hint = suggestEdge(grid, state);
   if (!hint) return draw('Derzeit lässt sich keine Kante rein deduktiv ableiten.');
   draw(hint.message, hint);
+};
+$('#replayWin').onclick = () => {
+  if (!state?.solved || !grid) return;
+  if (railway) {
+    const el = $('#railway');
+    el.classList.remove('solved');
+    void el.offsetWidth;
+    el.classList.add('solved');
+  }
+  playWinAnimation();
 };
 $('#rules').onclick = () => {
   pause();

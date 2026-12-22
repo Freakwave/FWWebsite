@@ -75,13 +75,26 @@
         <button id="verify"><svg><use href="#check"/></svg>Prüfen</button>
         <button id="giveHint"><svg><use href="#hint"/></svg>Tipp</button>
       </div>
-      <p id="feedback" role="status"></p>
+      <div id="winBox">
+        <div id="winBadge" hidden aria-hidden="true"></div>
+        <p id="feedback" role="status"></p>
+        <div id="winMeta" hidden>
+          <span id="winTime"><svg><use href="#clock"/></svg><b></b></span>
+          <span id="winLevel"></span>
+        </div>
+        <div id="winActions" hidden>
+          <a id="nextLevel" class="primary" hidden><span>Nächste Stufe</span><svg><use href="#arrow"/></svg></a>
+          <a id="more" href="#archiv" class="primary" hidden>Weiter zum Archiv <svg><use href="#arrow"/></svg></a>
+          <button id="replayWin" type="button" aria-label="Animation nochmal abspielen" title="Animation nochmal abspielen">
+            <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V7m0 5h5"/></svg>
+          </button>
+        </div>
+      </div>
       <details id="proof" hidden>
         <summary>Herleitung anzeigen</summary>
         <ol></ol>
       </details>
       <button id="restart">Neu starten</button>
-      <a id="more" href="#archiv" class="primary" hidden>Weiter zum Archiv <svg><use href="#arrow"/></svg></a>
     </section>
     <p id="warning" role="alert"></p>
   </main>

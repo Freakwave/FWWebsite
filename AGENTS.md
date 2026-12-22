@@ -16,6 +16,15 @@
 - Regenerate weekly recipes with `npm run puzzles:week` after changing solver or generation behavior; `src/js/daily-puzzles.json` is generated output (there is no static fallback pool).
 - Track clue-ratio bands are recalibrated for fully deductive puzzles in `build/generate-puzzles.js`. Keep the corresponding checks in `tests/unit/tracks.test.js` synchronized if these bands change; if generation approaches its attempt cap, inspect candidate acceptance rates before raising the cap.
 
+## Win screens & animations
+
+- Every puzzle game should provide clear, joyful visual feedback directly on the solved board rather than only showing a status line underneath.
+- Follow the pattern in `src/js/win-animation.js` for any new game:
+  1. Highlight the completed solution on the board with a smooth animated reveal while softly receding unused cells or exclusion marks.
+  2. Play a game-themed animation over the solved board (matching the existing examples: locomotive with steam along the track in Gleiswechsel, swimming fish with ripples along the loop in Flussschleife).
+  3. Reuse the shared celebratory win card (`#winBox`, `#winBadge` with a game-specific icon and label, `#feedback`, `#winMeta`, `#nextLevel`, `#more`, and `#replayWin`) in `src/js/games.js`, cancel active loops via `stopWinAnimation()` on route/level changes, and respect `prefers-reduced-motion: reduce`.
+  4. Keep existing accessibility and E2E selectors intact (e.g. `#feedback[role="status"]` containing `Geschafft`, `#more` visible when solved, and unchanged board cell/edge counts) and cover any new path/geometry helpers in `tests/unit/win-animation.test.js`.
+
 ## Validation
 
 - Always run `npm test` and verify every test passes before committing changes or opening a pull request. If a test fails, fix the cause instead of assuming it is unrelated (note that `src/js/tracks.js` imports `riverCycle()` from `src/js/river.js`, so river layout changes also affect track candidates and tests).
