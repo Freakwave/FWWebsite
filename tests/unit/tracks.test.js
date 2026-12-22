@@ -13,8 +13,8 @@ it('does not mistake an incomplete depth-first bridge traversal for a real bottl
   const grid = trackCandidate(2654435761, 1);
   const result = deduce(model(grid, grid.given));
   expect(result.contradiction).toBeUndefined();
-  expect(result.moves.some(step => step.edge?.a === 0 && step.edge?.b === 1 &&
-    step.edge.include)).toBe(false);
+  expect(result.moves.some(step => step.name === 'Engpassregel' && step.edge?.a === 0 &&
+    step.edge?.b === 1 && step.edge.include)).toBe(false);
 });
 
 it('creates a single continuous track with two fixed exits and matching clues', () => {

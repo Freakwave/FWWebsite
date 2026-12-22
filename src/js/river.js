@@ -101,19 +101,175 @@ function cycleShape(solution, cells, w) {
   runs.push(length);
   if (directions[0] === directions.at(-1) && runs.length > 1) runs[0] += runs.pop();
   const horizontal = directions.filter(direction => direction < 3).length;
+  const meander = runs.filter((len, i) => len === 1 && runs[(i + 1) % runs.length] === 1).length;
   return {
     turns: runs.length, longest: Math.max(...runs),
     horizontal: horizontal / directions.length,
     balance: Math.abs(horizontal / directions.length - .5),
+    twoRuns: runs.filter(length => length === 2).length,
     threeRuns: runs.filter(length => length === 3).length,
+    longRuns: runs.filter(length => length >= 3).length,
+    meander,
   };
 }
 
+function neighborsOf(cell, w, h) {
+  const x = cell % w;
+  const y = Math.floor(cell / w);
+  const list = [];
+  if (x > 0) list.push(cell - 1);
+  if (x < w - 1) list.push(cell + 1);
+  if (y > 0) list.push(cell - w);
+  if (y < h - 1) list.push(cell + w);
+  return list;
+}
+
+function areAdjacent(a, b, w) {
+  const dx = Math.abs((a % w) - (b % w));
+  const dy = Math.abs(Math.floor(a / w) - Math.floor(b / w));
+  return dx + dy === 1;
+}
+
+function rewireCycle(solution, w, h, cells, shuffle, nextRand) {
+  const count = w * h;
+  const n0 = new Int16Array(count).fill(-1);
+  const n1 = new Int16Array(count).fill(-1);
+  for (const id of solution) {
+    const [a, b] = id.split(':').map(Number);
+    if (n0[a] === -1) n0[a] = b; else n1[a] = b;
+    if (n0[b] === -1) n0[b] = a; else n1[b] = a;
+  }
+
+  // Extract ordered cycle into a path array (breaking one random edge).
+  const start = Math.floor(nextRand() * count);
+  const path = new Int16Array(count);
+  const pos = new Int16Array(count);
+  let prev = -1;
+  let cur = start;
+  for (let i = 0; i < count; i++) {
+    path[i] = cur;
+    pos[cur] = i;
+    const next = n0[cur] === prev ? n1[cur] : n0[cur];
+    prev = cur;
+    cur = next;
+  }
+
+  const adj = cells.map(c => neighborsOf(c, w, h));
+  const reverse = (lo, hi) => {
+    while (lo < hi) {
+      const a = path[lo];
+      const b = path[hi];
+      path[lo] = b;
+      path[hi] = a;
+      pos[b] = lo;
+      pos[a] = hi;
+      lo++;
+      hi--;
+    }
+  };
+
+  // Backbite moves break the rigid 2x2 spanning-tree parity across the whole grid.
+  const warmup = count * 5;
+  const maxSteps = count * 28;
+  let closed = false;
+  let bestPath = null;
+  let bestMeander = -1;
+  for (let step = 0; step < maxSteps; step++) {
+    if (nextRand() < .5) {
+      const end = path[count - 1];
+      const options = adj[end].filter(nb => pos[nb] < count - 2);
+      if (options.length) {
+        const wCell = options[Math.floor(nextRand() * options.length)];
+        reverse(pos[wCell] + 1, count - 1);
+      }
+    } else {
+      const startCell = path[0];
+      const options = adj[startCell].filter(nb => pos[nb] > 1);
+      if (options.length) {
+        const wCell = options[Math.floor(nextRand() * options.length)];
+        reverse(0, pos[wCell] - 1);
+      }
+    }
+    if (step >= warmup && areAdjacent(path[0], path[count - 1], w)) {
+      closed = true;
+      // Prefer a closed cycle with genuine alternating 1-edge turns (meandering).
+      let prevDir = -1, runLen = 0;
+      const runs = [];
+      for (let i = 0; i < count; i++) {
+        const a = path[i];
+        const b = path[(i + 1) % count];
+        const d = b - a;
+        if (d === prevDir) runLen++;
+        else { if (prevDir !== -1) runs.push(runLen); prevDir = d; runLen = 1; }
+      }
+      runs.push(runLen);
+      if (runs.length > 1 && (path[1] - path[0]) === (path[0] - path[count - 1])) {
+        runs[0] += runs.pop();
+      }
+      const meander = runs.filter((len, i) => len === 1 && runs[(i + 1) % runs.length] === 1).length;
+      if (!bestPath || meander > bestMeander) {
+        bestMeander = meander;
+        bestPath = path.slice();
+      }
+      if (step >= warmup + count * 8 && bestPath) break;
+    }
+  }
+
+  if (closed && bestPath) {
+    solution.clear();
+    for (let i = 0; i < count; i++) {
+      solution.add(edge(bestPath[i], bestPath[(i + 1) % count]));
+    }
+  }
+
+  // Also run a pass of single-cycle 2x2 flips across all coordinates (even and odd).
+  n0.fill(-1);
+  n1.fill(-1);
+  for (const id of solution) {
+    const [a, b] = id.split(':').map(Number);
+    if (n0[a] === -1) n0[a] = b; else n1[a] = b;
+    if (n0[b] === -1) n0[b] = a; else n1[b] = a;
+  }
+  const has = (u, v) => n0[u] === v || n1[u] === v;
+  const swap = (u, oldV, newV) => { if (n0[u] === oldV) n0[u] = newV; else n1[u] = newV; };
+  const singleCycle = (startCell, avoid, targetA, targetB) => {
+    let p = startCell;
+    let c = n0[startCell] === avoid ? n1[startCell] : n0[startCell];
+    while (c !== targetA && c !== targetB) {
+      const next = n0[c] === p ? n1[c] : n0[c];
+      p = c;
+      c = next;
+    }
+    return c === targetB;
+  };
+  const squares = [];
+  for (let y = 0; y < h - 1; y++) {
+    for (let x = 0; x < w - 1; x++) squares.push(y * w + x);
+  }
+  for (const a of shuffle(squares)) {
+    const b = a + 1, c = a + w, d = c + 1;
+    const ab = has(a, b), cd = has(c, d), ac = has(a, c), bd = has(b, d);
+    if (ab && cd && !ac && !bd && singleCycle(a, b, c, d)) {
+      swap(a, b, c); swap(b, a, d); swap(c, d, a); swap(d, c, b);
+    } else if (ac && bd && !ab && !cd && singleCycle(a, c, b, d)) {
+      swap(a, c, b); swap(c, a, d); swap(b, d, a); swap(d, b, c);
+    }
+  }
+  solution.clear();
+  for (let u = 0; u < count; u++) {
+    solution.add(edge(u, n0[u]));
+    solution.add(edge(u, n1[u]));
+  }
+}
+
 function riverLayout(seed, level) {
+  function nextRand() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
   function shuffle(items) {
     for (let i = items.length - 1; i > 0; i--) {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      const j = Math.floor(seed / 4294967296 * (i + 1));
+      const j = Math.floor(nextRand() * (i + 1));
       [items[i], items[j]] = [items[j], items[i]];
     }
     return items;
@@ -121,10 +277,11 @@ function riverLayout(seed, level) {
 
   const { w, h } = levels[level];
   const cells = Array.from({ length: w * h }, (_, i) => i);
+  const maxRun = Math.ceil(Math.max(w, h) * .65);
+  const minTurns = Math.ceil((w * h - 2) / 2) + 2;
   const solution = new Set();
   const joins = [];
-  const groups = cells.slice();
-  // Join disjoint 2x2 loops while preserving as many turns as possible.
+  // Join disjoint 2x2 loops to build an initial spanning cycle.
   for (let y = 0; y < h; y += 2) {
     for (let x = 0; x < w; x += 2) {
       const a = y * w + x;
@@ -135,8 +292,10 @@ function riverLayout(seed, level) {
     }
   }
   const loops = new Set(solution);
+  const shapeScore = s => s.meander * 2 + s.turns - s.twoRuns * 1.5 - s.longRuns * 3;
+  const isValidShape = s => s.balance <= .15 && s.longest <= maxRun && s.turns >= minTurns;
   let bestShape, bestSolution;
-  for (let attempt = 0; attempt < 16; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
     const candidate = new Set(loops);
     const groups = cells.slice();
     for (let joined = 1; joined < w * h / 4; joined++) {
@@ -167,13 +326,15 @@ function riverLayout(seed, level) {
       candidate.add(edge(a, c));
       candidate.add(edge(a + along, c + along));
     }
+    // Break the aligned 2x2 macro-grid with backbite rewiring and 2x2 flips across all coordinates.
+    rewireCycle(candidate, w, h, cells, shuffle, nextRand);
     const shape = cycleShape(candidate, cells, w);
-    if (!bestShape || shape.balance < bestShape.balance ||
-        (shape.balance === bestShape.balance && shape.turns > bestShape.turns) ||
-        (shape.balance === bestShape.balance && shape.turns === bestShape.turns &&
-          shape.longest < bestShape.longest) ||
-        (shape.balance === bestShape.balance && shape.turns === bestShape.turns &&
-          shape.longest === bestShape.longest && shape.threeRuns < bestShape.threeRuns)) {
+    const valid = isValidShape(shape);
+    const bestValid = bestShape && isValidShape(bestShape);
+    if (!bestShape || (valid && !bestValid) ||
+        (valid === bestValid && shapeScore(shape) > shapeScore(bestShape)) ||
+        (valid === bestValid && shapeScore(shape) === shapeScore(bestShape) &&
+          shape.balance < bestShape.balance)) {
       bestShape = shape;
       bestSolution = candidate;
     }

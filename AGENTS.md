@@ -18,6 +18,7 @@
 
 ## Validation
 
+- Always run `npm test` and verify every test passes before committing changes or opening a pull request. If a test fails, fix the cause instead of assuming it is unrelated (note that `src/js/tracks.js` imports `riverCycle()` from `src/js/river.js`, so river layout changes also affect track candidates and tests).
 - `npm test` runs the unit, API, and browser-independent tests.
 - `tests/unit/deductions.test.js` contains focused positive and negative examples for each deduction stage.
 - `tests/unit/generation-deductions.test.js` certifies 24 generated puzzles with varied deterministic seeds across both games and all levels.
