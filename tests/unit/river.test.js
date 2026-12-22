@@ -39,6 +39,27 @@ it('can explain every step from the visible board without consulting the solutio
   }
 });
 
+it('prefers direct connections and non-trivial deductions over degree-2 exclusion marks', () => {
+  const { solution, ...board } = puzzle(archiveDates[0], 2);
+  const paths = [];
+  const marks = [];
+  for (let i = 0; i < board.edges.length + solution.size && paths.length < solution.size; i++) {
+    const { cell, next, rule, include } = suggestEdge(board, { paths, marks });
+    const id = edge(cell, next);
+    if (include === false) {
+      if (rule === 'Lokale Knotendeduktion') {
+        const degA = board.links[cell].filter(link => paths.includes(link)).length;
+        const degB = board.links[next].filter(link => paths.includes(link)).length;
+        expect(Math.max(degA, degB)).toBeLessThan(2);
+      }
+      marks.push(id);
+    } else {
+      paths.push(id);
+    }
+  }
+  expect(new Set(paths)).toEqual(solution);
+});
+
 it('limits immediately visible river edges and requires stronger inferences beyond easy', () => {
   for (const [level, min, max] of [[0, .5, .7], [1, .3, .53], [2, .15, .58]]) {
     for (const date of archiveDates) {

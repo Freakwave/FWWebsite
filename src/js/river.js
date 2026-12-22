@@ -9,7 +9,18 @@ export function suggestEdge(grid, { paths, marks }) {
   const board = model(grid, { paths, marks });
   const { moves, contradiction } = deduce(board);
   if (contradiction) return;
+  const degrees = new Uint8Array(grid.cells.length);
+  for (const id of paths) {
+    const [a, b] = id.split(':').map(Number);
+    degrees[a]++;
+    degrees[b]++;
+  }
+  const hasPath = new Set(paths);
+  const hasMark = new Set(marks);
+  let localExclude;
+  let trivialExclude;
   for (const step of moves) {
+    if (step.rule > 0 && localExclude) return localExclude;
     const candidates = step.edge
       ? [grid.edges.find(({ a, b }) => a === step.edge.a && b === step.edge.b)]
       : grid.edges.filter(({ a, b }) => a === (step.cell ?? step.cells?.[0]) ||
@@ -26,36 +37,39 @@ export function suggestEdge(grid, { paths, marks }) {
         if (!forcedPort(step.mask, direction)) continue;
         include = true;
       }
-      if ((include && paths.includes(id)) || (!include && marks.includes(id))) continue;
-      const direction = b === a + 1 ? 1 : 2;
-      const side = direction === 1 ? 'rechts' : 'unten';
-      const rule = step.name;
-      return {
-        cell: a, next: b, cells: [a, b], edge: { a, b, include }, include, rule,
-        steps: [`${rule}: ${include ? 'Die Verbindung' : 'Der Ausschluss'} zwischen ${position(a, w)} und ${position(b, w)} ist erzwungen.`],
-        message: `${rule}: ${include ? `Verbinde Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side}` :
-          `Schließe die Verbindung von Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side} mit × aus`}.`,
-      };
+      if ((include && hasPath.has(id)) || (!include && hasMark.has(id))) continue;
+      const hint = hintFromEdge(a, b, include, step.name, w);
+      if (include || step.rule > 0) return hint;
+      if (degrees[a] >= 2 || degrees[b] >= 2) trivialExclude ??= hint;
+      else localExclude ??= hint;
     }
   }
+  if (localExclude) return localExclude;
   for (const { a, b, id } of grid.edges) {
-    if (grid.walls.has(id) || paths.includes(id) || marks.includes(id)) continue;
+    if (grid.walls.has(id) || hasPath.has(id) || hasMark.has(id)) continue;
     const direction = b === a + 1 ? 1 : 2;
     const include = forcedPort(board.masks[a], direction) &&
       forcedPort(board.masks[b], direction ^ 2);
     const exclude = !possible(board.masks[a], direction) ||
       !possible(board.masks[b], direction ^ 2);
     if (!include && !exclude) continue;
-    const side = direction === 1 ? 'rechts' : 'unten';
-    const rule = 'Lokale Knotendeduktion';
-    return {
-      cell: a, next: b, cells: [a, b], edge: { a, b, include }, include, rule,
-      steps: [`${rule}: ${include ? 'Die Verbindung' : 'Der Ausschluss'} zwischen ${position(a, w)} und ${position(b, w)} ist erzwungen.`],
-      message: `${rule}: ${include ? `Verbinde Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side}` :
-        `Schließe die Verbindung von Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side} mit × aus`}.`,
-    };
+    const hint = hintFromEdge(a, b, include, 'Lokale Knotendeduktion', w);
+    if (include) return hint;
+    if (degrees[a] >= 2 || degrees[b] >= 2) trivialExclude ??= hint;
+    else localExclude ??= hint;
   }
+  return localExclude || trivialExclude;
 }
+
+const hintFromEdge = (a, b, include, rule, w) => {
+  const side = b === a + 1 ? 'rechts' : 'unten';
+  return {
+    cell: a, next: b, cells: [a, b], edge: { a, b, include }, include, rule,
+    steps: [`${rule}: ${include ? 'Die Verbindung' : 'Der Ausschluss'} zwischen ${position(a, w)} und ${position(b, w)} ist erzwungen.`],
+    message: `${rule}: ${include ? `Verbinde Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side}` :
+      `Schließe die Verbindung von Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side} mit × aus`}.`,
+  };
+};
 
 const position = (cell, w) => `Z${Math.floor(cell / w) + 1}/S${cell % w + 1}`;
 
