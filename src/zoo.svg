@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#96dff7"/><stop offset=".6" stop-color="#fff4ce"/>
+    </linearGradient>
+    <linearGradient id="park" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#a5df7f"/><stop offset=".55" stop-color="#58b970"/><stop offset="1" stop-color="#278d64"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#dff6f5"/><stop offset=".35" stop-color="#dff6f5" stop-opacity="0"/>
+    </linearGradient>
+    <path id="cloud" d="M0 0q3-14 23-13c4-29 46-40 59-6q22-9 29 10Q132-9 137 0Z" fill="#fffef3"/>
+    <g id="tree">
+      <rect x="-6" y="-22" width="12" height="34" rx="4" fill="#8b5a34"/>
+      <circle cx="0" cy="-42" r="26" fill="#238867"/>
+      <circle cx="-18" cy="-32" r="18" fill="#2ea077"/>
+      <circle cx="18" cy="-30" r="17" fill="#187255"/>
+    </g>
+    <g id="fencePost">
+      <rect x="-5" y="-44" width="10" height="44" rx="3" fill="#b77743"/>
+      <rect x="-5" y="-44" width="4" height="44" rx="2" fill="#d4955d"/>
+    </g>
+  </defs>
+
+  <!-- Sky & warm sun -->
+  <path fill="url(#sky)" d="M0 0h740v440H0z"/>
+  <circle cx="536" cy="96" r="68" fill="#fffdd2" opacity=".4"/>
+  <circle cx="536" cy="96" r="50" fill="#ffda72"/>
+  <use href="#cloud" x="210" y="88"/>
+  <use href="#cloud" transform="translate(592 64) scale(.56)"/>
+  <use href="#cloud" transform="translate(412 126) scale(.62)"/>
+
+  <!-- Rolling zoo park hills -->
+  <path fill="#88c7cc" d="M80 205 225 128l115 52 96-42 110 46 92-54 102 52v120H80Z"/>
+  <path fill="url(#park)" d="M0 212Q180 162 380 206T740 176V440H0Z"/>
+  <path fill="#3ea36d" d="M0 308Q230 264 460 318T740 286V440H0Z"/>
+
+  <!-- Background trees -->
+  <use href="#tree" transform="translate(312 224) scale(.78)"/>
+  <use href="#tree" transform="translate(668 214) scale(.95)"/>
+  <use href="#tree" transform="translate(432 210) scale(.62)"/>
+
+  <!-- Subtle sunlit zoo path & enclosure pad -->
+  <ellipse cx="496" cy="340" rx="205" ry="64" fill="#f2e6bc" opacity=".52"/>
+
+  <!-- Wooden zoo fence behind the animals -->
+  <g transform="translate(0 284)">
+    <rect x="275" y="-34" width="430" height="7" rx="3" fill="#c9874f"/>
+    <rect x="275" y="-16" width="430" height="7" rx="3" fill="#b77743"/>
+    <use href="#fencePost" x="295"/>
+    <use href="#fencePost" x="375"/>
+    <use href="#fencePost" x="455"/>
+    <use href="#fencePost" x="535"/>
+    <use href="#fencePost" x="615"/>
+    <use href="#fencePost" x="690"/>
+  </g>
+
+  <!-- Friendly Giraffe peering over the fence -->
+  <g transform="translate(394 252)">
+    <rect x="-13" y="-74" width="26" height="86" rx="12" fill="#f7c852"/>
+    <circle cx="-4" cy="-38" r="5" fill="#c47e1c" opacity=".65"/>
+    <circle cx="5" cy="-16" r="6" fill="#c47e1c" opacity=".65"/>
+    <path d="M-9 -94v-16m18 16v-16" stroke="#b87816" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-9" cy="-112" r="5" fill="#8f5612"/><circle cx="9" cy="-112" r="5" fill="#8f5612"/>
+    <ellipse cx="-24" cy="-84" rx="10" ry="5" transform="rotate(-22 -24 -84)" fill="#f0b63a"/>
+    <ellipse cx="24" cy="-84" rx="10" ry="5" transform="rotate(22 24 -84)" fill="#f0b63a"/>
+    <rect x="-24" y="-96" width="48" height="46" rx="22" fill="#f7c852"/>
+    <ellipse cx="0" cy="-62" rx="19" ry="11" fill="#fff0c4"/>
+    <circle cx="-10" cy="-76" r="4" fill="#123450"/><circle cx="10" cy="-76" r="4" fill="#123450"/>
+    <circle cx="-8.5" cy="-77.5" r="1.4" fill="#fff"/><circle cx="11.5" cy="-77.5" r="1.4" fill="#fff"/>
+    <circle cx="-5" cy="-63" r="2.2" fill="#7a4c16"/><circle cx="5" cy="-63" r="2.2" fill="#7a4c16"/>
+  </g>
+
+  <!-- Playful Elephant -->
+  <g transform="translate(566 306)">
+    <ellipse cx="-44" cy="-12" rx="22" ry="32" fill="#5b95c4"/>
+    <ellipse cx="-42" cy="-12" rx="13" ry="20" fill="#c7e2f5"/>
+    <ellipse cx="44" cy="-12" rx="22" ry="32" fill="#5b95c4"/>
+    <ellipse cx="42" cy="-12" rx="13" ry="20" fill="#c7e2f5"/>
+    <circle cx="0" cy="-12" r="36" fill="#6ba3cf"/>
+    <path d="M-8 0q-2 36 16 38q12 1 10-9q-8 0-8-29z" fill="#5b95c4"/>
+    <circle cx="-14" cy="-18" r="4.5" fill="#123450"/><circle cx="14" cy="-18" r="4.5" fill="#123450"/>
+    <circle cx="-12.5" cy="-19.5" r="1.5" fill="#fff"/><circle cx="15.5" cy="-19.5" r="1.5" fill="#fff"/>
+    <path d="M-18 10l-7 13m36-13l7 13" stroke="#fff7df" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Clever Fox in the foreground left -->
+  <g transform="translate(348 344)">
+    <path d="M-34 -16L-28 -52l24 24z" fill="#d9542b"/><path d="M-28 -22l3-20 14 14z" fill="#ffe1c4"/>
+    <path d="M34 -16L28 -52l-24 24z" fill="#d9542b"/><path d="M28 -22l-3-20-14 14z" fill="#ffe1c4"/>
+    <path d="M-38 -4q38-34 76 0l-16 34q-22 10-44 0z" fill="#e65f32"/>
+    <path d="M-38 -4q22 6 38 36q-16 2-22-2z" fill="#fff5e8"/>
+    <path d="M38 -4q-22 6-38 36q16 2 22-2z" fill="#fff5e8"/>
+    <circle cx="-14" cy="-4" r="4.2" fill="#123450"/><circle cx="14" cy="-4" r="4.2" fill="#123450"/>
+    <circle cx="-12.5" cy="-5.5" r="1.4" fill="#fff"/><circle cx="15.5" cy="-5.5" r="1.4" fill="#fff"/>
+    <circle cx="0" cy="22" r="6" fill="#123450"/>
+  </g>
+
+  <!-- Pippa the Penguin with the golden apple -->
+  <g transform="translate(476 348)">
+    <ellipse cx="0" cy="40" rx="34" ry="9" fill="#1b6b4d" opacity=".28"/>
+    <ellipse cx="-14" cy="36" rx="11" ry="5" fill="#ff9e2c"/>
+    <ellipse cx="14" cy="36" rx="11" ry="5" fill="#ff9e2c"/>
+    <ellipse cx="0" cy="4" rx="32" ry="38" fill="#253b54"/>
+    <ellipse cx="0" cy="10" rx="22" ry="28" fill="#ffffff"/>
+    <circle cx="-10" cy="-8" r="4" fill="#123450"/><circle cx="10" cy="-8" r="4" fill="#123450"/>
+    <circle cx="-8.8" cy="-9.2" r="1.3" fill="#fff"/><circle cx="11.2" cy="-9.2" r="1.3" fill="#fff"/>
+    <path d="M-8 0h16l-8 11z" fill="#ff9e2c"/>
+    <!-- Golden Apple -->
+    <g transform="translate(36 8)">
+      <circle cx="0" cy="0" r="14" fill="#ffca3a" stroke="#d48a10" stroke-width="2.5"/>
+      <ellipse cx="-4.5" cy="-4.5" rx="3.5" ry="5.5" transform="rotate(-24 -4.5 -4.5)" fill="#fff6c4" opacity=".85"/>
+      <path d="M0-14q2-7 8-9" fill="none" stroke="#6e421f" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="7" cy="-16" rx="6" ry="3.2" transform="rotate(-22 7 -16)" fill="#2fa36b"/>
+    </g>
+  </g>
+
+  <!-- Left fade for hero text legibility -->
+  <path fill="url(#fade)" d="M0 0h740v440H0z"/>
+</svg>

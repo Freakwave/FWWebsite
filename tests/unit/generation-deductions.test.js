@@ -3,9 +3,11 @@ import { riverCandidate } from '../../src/js/river.js';
 import { trackCandidate } from '../../src/js/tracks.js';
 import { fieldsCandidate } from '../../src/js/fields.js';
 import { snakeCandidate } from '../../src/js/snake.js';
+import { zoodokuCandidate } from '../../src/js/zoodoku.js';
 import { deduce, model, resolved } from '../../src/js/deductions.js';
 import { deduceFields, fieldsModel } from '../../src/js/fields-deductions.js';
 import { deduceSnake, snakeModel } from '../../src/js/snake-deductions.js';
+import { deduceZoodoku, zoodokuModel } from '../../src/js/zoodoku-deductions.js';
 
 it('fully certifies 24 generated puzzles with deterministic varied seeds', () => {
   for (let index = 0; index < 24; index++) {
@@ -76,3 +78,24 @@ it('fully certifies 9 generated Schlangenring puzzles across all levels', () => 
   }
   expect(certified).toBe(9);
 }, 20000);
+
+it('fully certifies 9 generated Zoodoku puzzles across all levels', () => {
+  let certified = 0;
+  for (let index = 0; certified < 9 && index < 30; index++) {
+    const level = certified % 3;
+    const seed = Math.imul(index + 301, 2654435761) >>> 0;
+    const candidate = zoodokuCandidate(seed, level);
+    if (!candidate) continue;
+    const board = zoodokuModel(candidate);
+    const result = deduceZoodoku(board);
+    expect(result.contradiction).toBeUndefined();
+    expect(result.stuck).toBe(false);
+    for (let a = 0; a < candidate.animals.length; a++) {
+      expect(board.placed[a]).toBe(candidate.solution[a]);
+    }
+    expect(Object.values(candidate.rating.rules).reduce((sum, count) => sum + count, 0))
+      .toBeGreaterThan(0);
+    certified++;
+  }
+  expect(certified).toBe(9);
+}, 15000);

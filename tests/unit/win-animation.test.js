@@ -4,11 +4,13 @@ import { puzzle } from '../../src/js/river.js';
 import { trackPuzzle } from '../../src/js/tracks.js';
 import { fieldsPuzzle } from '../../src/js/fields.js';
 import { snakePuzzle } from '../../src/js/snake.js';
+import { zoodokuPuzzle } from '../../src/js/zoodoku.js';
 import {
   buildFieldsRegions,
   buildRiverCycle,
   buildSnakeLoop,
   buildTrackRoute,
+  buildZoodokuWinData,
 } from '../../src/js/win-animation.js';
 
 const sampleDate = Object.keys(dailyPuzzles).sort()[0];
@@ -92,15 +94,26 @@ describe('win-animation route geometry', () => {
       }
     }
   });
+  it('extracts solved Zoodoku culprit enclosure and animal positions across all levels', () => {
+    for (const level of [0, 1, 2]) {
+      const grid = zoodokuPuzzle(sampleDate, level);
+      const data = buildZoodokuWinData(grid);
+      expect(data).toBeTruthy();
+      expect(data.animalCells).toHaveLength(grid.size);
+      expect(data.roomBox.w).toBeGreaterThan(0);
+      expect(data.roomBox.h).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe('win-animation sprite markup', () => {
-  it('renders train coupler lines, locomotive, carriage, paper boat sail, and Ouroboros snake sprites', async () => {
+  it('renders train coupler lines, locomotive, carriage, paper boat sail, Ouroboros snake, and Zoodoku apple sprites', async () => {
     const {
       startFieldsWinAnimation,
       startRiverWinAnimation,
       startSnakeWinAnimation,
       startTrackWinAnimation,
+      startZoodokuWinAnimation,
     } = await import('../../src/js/win-animation.js');
 
     const railway = document.createElement('div');
@@ -128,5 +141,12 @@ describe('win-animation sprite markup', () => {
     expect(snakeLayer.querySelector('.snake-head .snake-tongue')).toBeTruthy();
     expect(snakeLayer.querySelector('.snake-tail .snake-tail-sprite')).toBeTruthy();
     expect(snakeLayer.querySelector('.snake-chase-body')).toBeTruthy();
+
+    const zooBoard = document.createElement('div');
+    startZoodokuWinAnimation(zooBoard, zoodokuPuzzle(sampleDate, 0));
+    const zooOverlay = zooBoard.querySelector('.zoo-win-overlay');
+    expect(zooOverlay).toBeTruthy();
+    expect(zooOverlay.querySelector('.zoo-win-frame')).toBeTruthy();
+    expect(zooOverlay.querySelector('.zoo-win-apple')).toBeTruthy();
   });
 });

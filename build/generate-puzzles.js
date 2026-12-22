@@ -5,10 +5,12 @@ import { riverCandidate, riverFromRecipe } from '../src/js/river.js';
 import { trackCandidate, trackFromRecipe } from '../src/js/tracks.js';
 import { fieldsCandidate, fieldsFromRecipe } from '../src/js/fields.js';
 import { snakeCandidate, snakeFromRecipe } from '../src/js/snake.js';
+import { zoodokuCandidate, zoodokuFromRecipe } from '../src/js/zoodoku.js';
 import { orient } from '../src/js/calendar.js';
 import { deduce, model, resolved } from '../src/js/deductions.js';
 import { deduceFields, fieldsModel } from '../src/js/fields-deductions.js';
 import { deduceSnake, snakeModel } from '../src/js/snake-deductions.js';
+import { deduceZoodoku, zoodokuModel } from '../src/js/zoodoku-deductions.js';
 import { levels } from '../src/js/levels.js';
 
 const days = 366;
@@ -18,6 +20,7 @@ const games = {
   tracks: trackCandidate,
   fields: fieldsCandidate,
   snake: snakeCandidate,
+  zoodoku: zoodokuCandidate,
 };
 const startDate = new Date().toISOString().slice(0, 10);
 const startIndex = Date.parse(`${startDate}T00:00:00Z`) / 86400000;
@@ -27,12 +30,28 @@ const limits = {
   tracks: [[.20, .26], [.10, .20], [.05, .24]],
   fields: [[.18, .38], [.16, .34], [.14, .32]],
   snake: [[.36, .62], [.30, .56], [.26, .52]],
+  zoodoku: [[.20, 1.0], [.20, 1.0], [.20, 1.0]],
 };
 
 // Mirroring changes deduction order; solve from visible clues, then validate
 // the derived result against the generated answer.
 function verify(game, level, recipe) {
   const rules = {};
+  if (game === 'zoodoku') {
+    const layout = orient(recipe, level, 0);
+    const grid = zoodokuFromRecipe(layout, level);
+    if (!grid) return null;
+    const board = zoodokuModel(grid);
+    const result = deduceZoodoku(board);
+    if (result.contradiction || result.stuck) return null;
+    for (let a = 0; a < grid.animals.length; a++) {
+      if (board.placed[a] !== grid.solution[a]) return null;
+    }
+    for (const [rule, count] of Object.entries(result.rules)) {
+      rules[rule] = (rules[rule] ?? 0) + count;
+    }
+    return rules;
+  }
   for (let cycle = 0; cycle < 4; cycle++) {
     const layout = orient(recipe, level, cycle);
     if (game === 'fields') {
@@ -84,6 +103,12 @@ function select(game, level, index) {
     const seed = Math.imul(index + days * attempt + 1, 2654435761) >>> 0;
     const grid = games[game](seed, level);
     if (!grid) continue;
+    if (game === 'zoodoku') {
+      const recipe = [seed];
+      const rules = verify(game, level, recipe);
+      if (rules) return { recipe, rules };
+      continue;
+    }
     const { direct, fraction } = grid.rating;
     const ratio = direct ?? fraction;
     if (ratio < min || ratio > max) continue;

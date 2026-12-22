@@ -8,11 +8,14 @@ import { fieldColors, fieldHint, fieldsError, fieldsPuzzle } from './fields.js';
 import { drawFields, setupFields } from './fields-board.js';
 import { nextSnakeEdgeState, snakeError, snakeHint, snakePuzzle } from './snake.js';
 import { drawSnake, setupSnake } from './snake-board.js';
+import { zoodokuError, zoodokuHint, zoodokuLevels, zoodokuPuzzle } from './zoodoku.js';
+import { drawZoodoku, setupZoodoku } from './zoodoku-board.js';
 import {
   startFieldsWinAnimation,
   startRiverWinAnimation,
   startSnakeWinAnimation,
   startTrackWinAnimation,
+  startZoodokuWinAnimation,
   stopWinAnimation,
 } from './win-animation.js';
 import {
@@ -67,6 +70,16 @@ const GAME_META = {
     winText: 'Geschafft! Die Schlange hat ihren Kreis geschlossen.',
     prompt: 'Tippe auf eine Kante: 1× Schlange, 2× ×, 3× Leer.',
   },
+  zoodoku: {
+    storage: 'zoodoku',
+    title: 'Zoodoku',
+    home: '#zoodoku',
+    archive: '#zooarchiv',
+    play: '#zoo',
+    guide: '#zoodokuGuide',
+    winText: 'Geschafft! Alle Tiere stehen am richtigen Platz.',
+    prompt: 'Tier auswählen, tippen für Notiz, halten oder „Setzen“ zum Platzieren.',
+  },
 };
 
 let mode = 'river', level = 0;
@@ -74,7 +87,13 @@ const saveVersion = 5;
 const key = (date, index, version = saveVersion) => `${GAME_META[mode].storage}:${version}:${date}:${index}`;
 const playLink = (date, index) => `${GAME_META[mode].play}/${date}${index ? `/${index}` : ''}`;
 const freshState = () => ({
-  ...(mode === 'tracks' ? { tiles: {} } : mode === 'fields' ? { cells: {} } : { paths: [], marks: [] }),
+  ...(mode === 'tracks'
+    ? { tiles: {} }
+    : mode === 'fields'
+      ? { cells: {} }
+      : mode === 'zoodoku'
+        ? { placements: {}, notes: {}, marks: [] }
+        : { paths: [], marks: [] }),
   seconds: 0,
   solved: false,
 });
@@ -83,7 +102,9 @@ const played = saved => (
     ? Object.keys(saved.tiles ?? {}).length
     : mode === 'fields'
       ? Object.keys(saved.cells ?? {}).length
-      : (saved.paths?.length || saved.marks?.length || 0)
+      : mode === 'zoodoku'
+        ? (Object.keys(saved.placements ?? {}).length || Object.keys(saved.notes ?? {}).length || saved.marks?.length || 0)
+        : (saved.paths?.length || saved.marks?.length || 0)
 );
 const displayDate = (day, year = false) => new Date(day).toLocaleDateString('de-DE', {
   timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', ...(year && { year: 'numeric' }),
@@ -93,6 +114,7 @@ function detectMode(hash) {
   if (hash.startsWith('#gleis')) return 'tracks';
   if (hash.startsWith('#farbfelder') || hash.startsWith('#felder')) return 'fields';
   if (hash.startsWith('#schlang')) return 'snake';
+  if (hash.startsWith('#zoo')) return 'zoodoku';
   return 'river';
 }
 
@@ -161,15 +183,24 @@ function thumbnail(date) {
            <path fill="none" stroke="#f6cf58" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 9" d="M46 47c14-4 22 4 20 14-2 9-14 13-26 12-12-1-22-7-22-15 0-7 8-11 16-10"/>
            <circle cx="35" cy="48" r="4.2" fill="#1cb079" stroke="#0c5d42" stroke-width="1.3"/>
            <circle cx="36.5" cy="46.8" r="1.2" fill="#ffe270"/>`
-        : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`;
+        : mode === 'zoodoku'
+          ? `<rect x="10" y="54" width="60" height="4" rx="2" fill="#b77743"/>
+             <rect x="10" y="64" width="60" height="4" rx="2" fill="#9c6134"/>
+             <rect x="20" y="48" width="5" height="32" rx="2" fill="#b77743"/>
+             <rect x="55" y="48" width="5" height="32" rx="2" fill="#b77743"/>
+             <circle cx="40" cy="54" r="10" fill="#253b54"/>
+             <ellipse cx="40" cy="56" rx="6.5" ry="7.5" fill="#fff"/>
+             <path d="M37 54h6l-3 4.5z" fill="#ff9e2c"/>
+             <circle cx="53" cy="59" r="5" fill="#ffca3a" stroke="#c87d0d" stroke-width="1.2"/>`
+          : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`;
   return `<svg class="thumb t${n % 6}" viewBox="0 0 80 80" aria-hidden="true">
     <g transform="${n % 2 ? 'translate(80 0) scale(-1 1)' : ''}">
       <circle cx="54" cy="20" r="10" fill="var(--sun)"/>
       <path fill="currentColor" opacity=".45" d="M0 33 19 10 43 35 61 23 80 39V80H0Z"/>
       <path fill="currentColor" d="M0 30Q35 48 80 30V80H0Z"/>
       ${motif}
-      ${mode === 'fields' || mode === 'snake' ? '' : '<path fill="var(--tree)" d="M11 52h18l-5-9h3l-7-15-7 15h3ZM56 50h12l-6-17Z"/>'}
-      ${mode === 'fields' || mode === 'snake' ? '' : '<path stroke="white" opacity=".8" stroke-width="2" stroke-linecap="round" d="M39 70h9m-6-5h4M29 47h5"/>'}
+      ${mode === 'fields' || mode === 'snake' || mode === 'zoodoku' ? '' : '<path fill="var(--tree)" d="M11 52h18l-5-9h3l-7-15-7 15h3ZM56 50h12l-6-17Z"/>'}
+      ${mode === 'fields' || mode === 'snake' || mode === 'zoodoku' ? '' : '<path stroke="white" opacity=".8" stroke-width="2" stroke-linecap="round" d="M39 70h9m-6-5h4M29 47h5"/>'}
     </g></svg>`;
 }
 
@@ -184,14 +215,17 @@ const board = $('#board');
 let today, day, grid, state, started, gesture, cursor;
 const history = [];
 const selector = $('#level');
-levels.forEach(({ name, w, h }, i) => selector.add(new Option(`${name} · ${w} × ${h}`, i)));
+const levelLabel = i => mode === 'zoodoku'
+  ? `${zoodokuLevels[i].name} · ${zoodokuLevels[i].size} × ${zoodokuLevels[i].size}`
+  : `${levels[i].name} · ${levels[i].w} × ${levels[i].h}`;
+levels.forEach((_, i) => selector.add(new Option(levelLabel(i), i)));
 selector.onchange = () => { location.hash = playLink(day, Number(selector.value)); };
 
 function route() {
   pause();
   stopWinAnimation();
   cancelRiverGesture();
-  $('#game').classList.remove('solved');
+  $('#game').classList.remove('solved', 'mode-zoodoku');
   board.classList.remove('solved');
   today = dayKey();
   const archiveStart = firstGeneratedDay ?? today;
@@ -202,6 +236,7 @@ function route() {
   const archive = location.hash === meta.archive;
   level = Number(location.hash.split('/')[2] ?? 0);
   day = levels[level] && dates.find(date => location.hash === playLink(date, level));
+  levels.forEach((_, i) => { selector.options[i].textContent = levelLabel(i); });
 
   $('#game h1').textContent = $('.copy h1').textContent = meta.title;
   $('#guideTitle').textContent = `So geht ${meta.title}`;
@@ -224,6 +259,7 @@ function route() {
   $('#home').hidden = archive || !!day;
   $('#archive').hidden = !!day;
   $('#game').hidden = !day;
+  $('#game').classList.toggle('mode-zoodoku', mode === 'zoodoku');
   const past = archive || (!!day && day !== today);
   $('nav [aria-current]')?.removeAttribute('aria-current');
   $(past ? 'nav a:last-child' : 'nav a:first-child').setAttribute('aria-current', 'page');
@@ -235,7 +271,9 @@ function route() {
         ? fieldsPuzzle(day, level)
         : mode === 'snake'
           ? snakePuzzle(day, level)
-          : puzzle(day, level);
+          : mode === 'zoodoku'
+            ? zoodokuPuzzle(day, level)
+            : puzzle(day, level);
     selector.value = String(level);
     history.length = 0;
     gesture = null;
@@ -247,6 +285,7 @@ function route() {
       $('#tracks').hidden = true;
       $('#fields').hidden = true;
       $('#snake').hidden = true;
+      $('#zoodoku').hidden = true;
       $('#controls').hidden = true;
       $('#restart').hidden = true;
       $('#proof').hidden = true;
@@ -270,9 +309,11 @@ function route() {
     $('#tracks').hidden = mode !== 'tracks';
     $('#fields').hidden = mode !== 'fields';
     $('#snake').hidden = mode !== 'snake';
+    $('#zoodoku').hidden = mode !== 'zoodoku';
     if (mode === 'tracks') setupTracks(grid, placeTrack);
     else if (mode === 'fields') setupFields(grid, toggleField);
     else if (mode === 'snake') setupSnake(grid, toggleSnakeEdge);
+    else if (mode === 'zoodoku') setupZoodoku(grid, handleZoodokuAction);
     else {
       cursor = grid.cells.find(i => !grid.islands.has(i));
       board.style.setProperty('--ratio', grid.w / grid.h);
@@ -407,6 +448,9 @@ const winBadgeMarkup = () => {
   if (mode === 'snake') {
     return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M19 6c6-1 9 3 8 8-1 5-7 7-13 6-6-1-10-4-9-9 1-4 4-6 8-5" fill="none" stroke="#0c5d42" stroke-width="4.4" stroke-linecap="round"/><path d="M19 6c6-1 9 3 8 8-1 5-7 7-13 6-6-1-10-4-9-9 1-4 4-6 8-5" fill="none" stroke="#1cb079" stroke-width="2.8" stroke-linecap="round"/><path d="M19 6c6-1 9 3 8 8-1 5-7 7-13 6-6-1-10-4-9-9 1-4 4-6 8-5" fill="none" stroke="#f6cf58" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="1 4.5"/><circle cx="13.5" cy="6.5" r="2.7" fill="#1cb079" stroke="#0c5d42" stroke-width=".9"/><circle cx="14.2" cy="5.8" r=".85" fill="#ffe270"/><path d="M16.2 6.5h2.4l1-1m-1 1 1 1" fill="none" stroke="#e8553a" stroke-width=".9" stroke-linecap="round"/></svg><span>Ring frei!</span>`;
   }
+  if (mode === 'zoodoku') {
+    return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><circle cx="16" cy="14" r="7.5" fill="#ffca3a" stroke="#c87d0d" stroke-width="1.6"/><ellipse cx="13.5" cy="11.5" rx="2" ry="3.2" transform="rotate(-24 13.5 11.5)" fill="#fff7cc"/><path d="M16 6.5q1.5-4 5.5-5" fill="none" stroke="#6e421f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="20.5" cy="5.2" rx="3.8" ry="2" transform="rotate(-20 20.5 5.2)" fill="#2fa36b"/></svg><span>Fall gelöst!</span>`;
+  }
   return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><ellipse cx="16" cy="19.5" rx="11" ry="2.2" fill="#167eb2" opacity=".32"/><path d="M3 13 15 16 29 13 16 20Z" fill="#e95c32"/><path d="M8 17 16 4 24 17Z" fill="#fff9df"/><path d="M16 4 24 17 16 19Z" fill="#ffda91"/><path d="M3 13 23 20H9Z" fill="#ffad33"/><path d="M9 20 29 13 23 20Z" fill="#ff7839"/></svg><span>Im Fluss!</span>`;
 };
 
@@ -415,6 +459,7 @@ function playWinAnimation() {
   if (mode === 'tracks') startTrackWinAnimation($('#railway'), grid);
   else if (mode === 'fields') startFieldsWinAnimation($('#fieldGrid'), grid);
   else if (mode === 'snake') startSnakeWinAnimation($('#snakeBoard'), grid);
+  else if (mode === 'zoodoku') startZoodokuWinAnimation($('#zooBoard'), grid);
   else startRiverWinAnimation(board, grid);
 }
 
@@ -435,7 +480,9 @@ function draw(message = '', hint = null) {
       ? drawFields(grid, state.cells, hint)
       : mode === 'snake'
         ? drawSnake(grid, state, hint)
-        : drawRiver(hint);
+        : mode === 'zoodoku'
+          ? drawZoodoku(grid, state, hint)
+          : drawRiver(hint);
   $('#palette').hidden = state.solved;
   $('#game').classList.toggle('solved', state.solved);
   $('#winBadge').hidden = !state.solved;
@@ -444,10 +491,16 @@ function draw(message = '', hint = null) {
   if (state.solved) {
     pause();
     timer();
-    message = GAME_META[mode].winText;
+    if (mode === 'zoodoku') {
+      const culprit = grid.animals[grid.culprit];
+      const room = grid.roomInfo[grid.culpritRoom];
+      message = `Geschafft! ${culprit.name} (${culprit.species}) war allein mit Pippa ${room.dativ} – der Nasch-Dieb ist überführt!`;
+    } else {
+      message = GAME_META[mode].winText;
+    }
     $('#winBadge').innerHTML = winBadgeMarkup();
     $('#winTime b').textContent = $('#timer').textContent;
-    $('#winLevel').textContent = `${levels[level].name} · ${levels[level].w} × ${levels[level].h}`;
+    $('#winLevel').textContent = levelLabel(level);
     const nextIndex = levels.findIndex((_, i) => i > level && !load(key(day, i)).solved);
     const nextBtn = $('#nextLevel');
     if (nextIndex >= 0) {
@@ -470,6 +523,91 @@ function draw(message = '', hint = null) {
   $('#more').hidden = !state.solved;
   $('#restart').hidden = state.solved;
   $('#undoMove').disabled = !history.length;
+}
+
+function cloneZoodokuState() {
+  return {
+    placements: { ...(state.placements ?? {}) },
+    notes: Object.fromEntries(Object.entries(state.notes ?? {}).map(([k, v]) => [k, [...v]])),
+    marks: [...(state.marks ?? [])],
+  };
+}
+
+function handleZoodokuAction(action) {
+  if (state.solved) return;
+  const prev = cloneZoodokuState();
+  const next = cloneZoodokuState();
+  let changed = false;
+
+  if (action.type === 'togglePlace') {
+    const { animal, cell } = action;
+    if (next.placements[animal] === cell) {
+      delete next.placements[animal];
+      changed = true;
+    } else {
+      // Remove any other animal currently occupying this cell
+      for (const [aStr, c] of Object.entries(next.placements)) {
+        if (c === cell) delete next.placements[aStr];
+      }
+      next.placements[animal] = cell;
+      delete next.notes[cell];
+      next.marks = next.marks.filter(m => m !== cell);
+      changed = true;
+    }
+  } else if (action.type === 'toggleNote' || action.type === 'setNote') {
+    const { animal, cell } = action;
+    const occupied = Object.values(next.placements).includes(cell);
+    if (!occupied) {
+      const list = next.notes[cell] ?? [];
+      const has = list.includes(animal);
+      const want = action.type === 'setNote' ? action.value : !has;
+      if (want && !has) {
+        next.notes[cell] = [...list, animal];
+        next.marks = next.marks.filter(m => m !== cell);
+        changed = true;
+      } else if (!want && has) {
+        const filtered = list.filter(id => id !== animal);
+        if (filtered.length) next.notes[cell] = filtered;
+        else delete next.notes[cell];
+        changed = true;
+      }
+    }
+  } else if (action.type === 'toggleMark' || action.type === 'setMark') {
+    const { cell } = action;
+    const occupied = Object.values(next.placements).includes(cell);
+    if (!occupied) {
+      const has = next.marks.includes(cell);
+      const want = action.type === 'setMark' ? action.value : !has;
+      if (want && !has) {
+        next.marks.push(cell);
+        delete next.notes[cell];
+        changed = true;
+      } else if (!want && has) {
+        next.marks = next.marks.filter(m => m !== cell);
+        changed = true;
+      }
+    }
+  } else if (action.type === 'eraseCell') {
+    const { cell } = action;
+    for (const [aStr, c] of Object.entries(next.placements)) {
+      if (c === cell) { delete next.placements[aStr]; changed = true; }
+    }
+    if (next.notes[cell]?.length) { delete next.notes[cell]; changed = true; }
+    if (next.marks.includes(cell)) { next.marks = next.marks.filter(m => m !== cell); changed = true; }
+  } else if (action.type === 'clearAllNotes') {
+    if (Object.keys(next.notes).length || next.marks.length) {
+      next.notes = {};
+      next.marks = [];
+      changed = true;
+    }
+  }
+
+  if (!changed) return;
+  history.push(prev);
+  Object.assign(state, next);
+  draw();
+  save();
+  if (state.solved) streak();
 }
 
 function placeTrack(cell, piece) {
@@ -682,6 +820,10 @@ function verify() {
     const conflict = snakeError(grid, state);
     return draw(conflict?.message || 'Bisher stimmt alles!', conflict);
   }
+  if (mode === 'zoodoku') {
+    const conflict = zoodokuError(grid, state);
+    return draw(conflict?.message || 'Bisher stimmt alles!', conflict);
+  }
   const id = error();
   if (!id) return draw('Bisher stimmt alles!');
   const a = Number(id.split(':')[0]);
@@ -709,6 +851,13 @@ $('#giveHint').onclick = () => {
     const hint = snakeHint(grid, state);
     if (!hint) return draw('Derzeit lässt sich keine Kante rein deduktiv ableiten.');
     return draw(`${hint.reason} Vorschlag: ${hint.include ? 'Schlange legen' : 'mit × ausschließen'}.`, hint);
+  }
+  if (mode === 'zoodoku') {
+    const conflict = zoodokuError(grid, state);
+    if (conflict) return draw(conflict.message, conflict);
+    const hint = zoodokuHint(grid, state);
+    if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
+    return draw(hint.message, hint);
   }
   if (error()) return verify();
   const hint = suggestEdge(grid, state);

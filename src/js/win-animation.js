@@ -1099,5 +1099,100 @@ export function startSnakeWinAnimation(boardEl, grid) {
   };
 }
 
+/**
+ * Extracts solved Zoodoku geometry: culprit enclosure bounding box, animal cells,
+ * and sparkle coordinates for the celebratory overlay.
+ */
+export function buildZoodokuWinData(grid) {
+  if (!grid?.roomInfo || grid.culpritRoom === undefined) return null;
+  const room = grid.roomInfo[grid.culpritRoom];
+  if (!room) return null;
+  const { size, solution, culprit, victim } = grid;
+  const cellSize = 48;
+  const rect = room.rect;
+  const culpritCell = solution[culprit];
+  const victimCell = solution[victim];
+  const centerOf = cell => ({
+    x: (cell % size) * cellSize + cellSize / 2,
+    y: Math.floor(cell / size) * cellSize + cellSize / 2,
+  });
+
+  return {
+    viewW: size * cellSize,
+    viewH: size * cellSize,
+    roomBox: {
+      x: rect.x * cellSize,
+      y: rect.y * cellSize,
+      w: rect.w * cellSize,
+      h: rect.h * cellSize,
+    },
+    culpritPos: centerOf(culpritCell),
+    victimPos: centerOf(victimCell),
+    animalCells: solution.slice(),
+  };
+}
+
+/**
+ * Plays a celebratory golden-apple & culprit-enclosure glow animation over the solved Zoodoku board.
+ */
+export function startZoodokuWinAnimation(boardEl, grid) {
+  stopWinAnimation();
+  if (!boardEl || !grid) return;
+
+  const data = buildZoodokuWinData(grid);
+  if (!data) return;
+
+  boardEl.querySelector('.win-overlay')?.remove();
+
+  // Stagger a celebratory pop across placed animals.
+  const cellStep = new Map();
+  data.animalCells.forEach((cell, idx) => cellStep.set(cell, idx));
+  for (const btn of boardEl.querySelectorAll('button.zoo-cell')) {
+    const cell = Number(btn.dataset.cell);
+    if (cellStep.has(cell)) {
+      btn.style.setProperty('--step', String(cellStep.get(cell)));
+    }
+  }
+
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const overlay = svgEl('svg', {
+    class: `win-overlay zoo-win-overlay${reduced ? ' paused' : ''}`,
+    viewBox: `0 0 ${data.viewW} ${data.viewH}`,
+    'aria-hidden': 'true',
+  });
+
+  const { roomBox, culpritPos, victimPos } = data;
+  const frame = svgEl('rect', {
+    class: 'zoo-win-frame',
+    x: roomBox.x + 2,
+    y: roomBox.y + 2,
+    width: Math.max(0, roomBox.w - 4),
+    height: Math.max(0, roomBox.h - 4),
+    rx: 8,
+  });
+
+  // Floating golden apple right between Pippa and the culprit!
+  const midX = (culpritPos.x + victimPos.x) / 2;
+  const midY = (culpritPos.y + victimPos.y) / 2;
+  const apple = svgEl('g', {
+    class: 'zoo-win-apple',
+    transform: `translate(${midX.toFixed(1)} ${midY.toFixed(1)})`,
+  });
+  apple.innerHTML = `
+    <circle cx="0" cy="0" r="16" fill="#ffca3a" opacity=".28"/>
+    <circle cx="0" cy="1" r="10.5" fill="#ffca3a" stroke="#c87d0d" stroke-width="2"/>
+    <ellipse cx="-3.4" cy="-2.5" rx="2.6" ry="4" transform="rotate(-24 -3.4 -2.5)" fill="#fff7cc" opacity=".9"/>
+    <path d="M0-9.5q1.5-5 6-6.5" fill="none" stroke="#6e421f" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="5.2" cy="-11" rx="4.5" ry="2.4" transform="rotate(-22 5.2 -11)" fill="#2fa36b"/>
+  `;
+
+  overlay.append(frame, apple);
+  boardEl.append(overlay);
+
+  activeStop = () => {
+    overlay.remove();
+  };
+}
+
 
 
