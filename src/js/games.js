@@ -297,7 +297,7 @@ function renderOverview(currentDay) {
       const cls = saved.solved ? 'is-solved' : playedFor(id, saved) ? 'is-started' : '';
       return `<span class="level-pill ${cls}" title="${lvl.name}">${lvl.name}</span>`;
     }).join('');
-    return `<a class="game-card${prog.complete ? ' is-complete' : ''}" role="listitem" href="${meta.home}" data-game="${id}">
+    return `<a class="game-card${prog.complete ? ' is-complete' : ''}" href="${meta.home}" data-game="${id}">
       <div class="game-card-art" style="--card-tint:${meta.tint}">
         <img src="${meta.art}" alt="" loading="lazy">
         <span class="game-card-status ${statusClass}">${statusLabel}</span>
