@@ -210,50 +210,139 @@ function setEdge(board, a, d, include) {
   return masks[a] !== beforeA || masks[b] !== beforeB;
 }
 
-function requiredComponent(board, edges, start, ignored = -1) {
-  const adjacent = Array.from({ length: board.masks.length }, () => []);
-  for (const [index, e] of edges.entries()) {
-    if (index !== ignored && e.required) {
-      adjacent[e.a].push(e.b);
-      adjacent[e.b].push(e.a);
+const regionCache = new Map();
+
+function regions({ w, h }) {
+  const key = w * 10000 + h;
+  let result = regionCache.get(key);
+  if (result) return result;
+  const raw = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    raw.push([y * w + x]);
+    if (x + 1 < w) raw.push([y * w + x, y * w + x + 1]);
+    if (y + 1 < h) raw.push([y * w + x, (y + 1) * w + x]);
+    if (x + 1 < w && y + 1 < h) {
+      raw.push([y * w + x, y * w + x + 1, (y + 1) * w + x, (y + 1) * w + x + 1]);
     }
   }
-  const seen = new Set([start]), queue = [start];
-  for (let i = 0; i < queue.length; i++) {
-    for (const next of adjacent[queue[i]]) if (!seen.has(next)) {
-      seen.add(next);
-      queue.push(next);
+  for (let y = 0; y < h; y++) raw.push(Array.from({ length: w }, (_, x) => y * w + x));
+  for (let x = 0; x < w; x++) raw.push(Array.from({ length: h }, (_, y) => y * w + x));
+  const mark = new Int32Array(w * h);
+  let stamp = 0;
+  result = raw.map(cells => {
+    stamp++;
+    for (let i = 0; i < cells.length; i++) mark[cells[i]] = stamp;
+    const border = [];
+    for (let i = 0; i < cells.length; i++) {
+      const cell = cells[i];
+      const x = cell % w, y = Math.floor(cell / w);
+      if (y > 0 && mark[cell - w] !== stamp) border.push({ a: cell - w, b: cell, d: 2 });
+      if (x > 0 && mark[cell - 1] !== stamp) border.push({ a: cell - 1, b: cell, d: 1 });
+      if (x + 1 < w && mark[cell + 1] !== stamp) border.push({ a: cell, b: cell + 1, d: 1 });
+      if (y + 1 < h && mark[cell + w] !== stamp) border.push({ a: cell, b: cell + w, d: 2 });
+    }
+    // Sort in the exact order graphEdges() emits edges: ascending (a, d).
+    border.sort((u, v) => u.a - v.a || u.d - v.d);
+    const outsidePorts = [];
+    for (let i = 0; i < cells.length; i++) {
+      const cell = cells[i];
+      const x = cell % w, y = Math.floor(cell / w);
+      if (y === 0) outsidePorts.push(cell * 4);
+      if (x === w - 1) outsidePorts.push(cell * 4 + 1);
+      if (y === h - 1) outsidePorts.push(cell * 4 + 2);
+      if (x === 0) outsidePorts.push(cell * 4 + 3);
+    }
+    return { cells, border, outsidePorts };
+  });
+  regionCache.set(key, result);
+  return result;
+}
+
+function countRegionCrossings(board, border, outsidePorts) {
+  const { adj, masks } = board;
+  let fixed = 0, openCount = 0, firstOpen;
+  for (let i = 0; i < border.length; i++) {
+    const e = border[i];
+    if (adj[e.a * 4 + e.d] !== e.b) continue;
+    const ma = masks[e.a], mb = masks[e.b];
+    if (!possible(ma, e.d) || !possible(mb, e.d ^ 2)) continue;
+    if (forcedPort(ma, e.d) && forcedPort(mb, e.d ^ 2)) fixed++;
+    else {
+      if (openCount === 0) firstOpen = e;
+      openCount++;
     }
   }
-  return seen;
+  let endpoints = 0;
+  if (board.railway) {
+    for (let i = 0; i < outsidePorts.length; i++) {
+      const idx = outsidePorts[i];
+      if (adj[idx] < 0 && forcedPort(masks[idx >> 2], idx & 3)) endpoints++;
+    }
+  }
+  return { fixed, openCount, firstOpen, endpoints };
 }
 
 function cycleMove(board, edges) {
-  for (const [index, e] of edges.entries()) {
+  const n = board.masks.length;
+  const parent = new Int32Array(n);
+  const size = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    parent[i] = i;
+    size[i] = 1;
+  }
+  const find = x => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  for (let i = 0; i < edges.length; i++) {
+    const e = edges[i];
+    if (!e.required) continue;
+    let ra = find(e.a), rb = find(e.b);
+    if (ra === rb) continue;
+    if (size[ra] < size[rb]) { const tmp = ra; ra = rb; rb = tmp; }
+    parent[rb] = ra;
+    size[ra] += size[rb];
+  }
+  for (let i = 0; i < edges.length; i++) {
+    const e = edges[i];
     if (e.required) continue;
-    const component = requiredComponent(board, edges, e.a);
-    if (component.has(e.b) && (board.railway || component.size < board.target) &&
+    const ra = find(e.a);
+    if (ra === find(e.b) && (board.railway || size[ra] < board.target) &&
         setEdge(board, e.a, e.d, false)) {
-      return { rule: 1, edge: { a: e.a, b: e.b, include: false }, cells: [...component] };
+      const cells = [];
+      for (let c = 0; c < n; c++) if (find(c) === ra) cells.push(c);
+      return { rule: 1, edge: { a: e.a, b: e.b, include: false }, cells };
     }
   }
 }
 
 function bridgeMove(board, edges) {
-  const adjacent = Array.from({ length: board.masks.length }, () => []);
-  edges.forEach((e, id) => {
+  const n = board.masks.length;
+  const adjacent = Array.from({ length: n }, () => []);
+  for (let id = 0; id < edges.length; id++) {
+    const e = edges[id];
     adjacent[e.a].push([e.b, id]);
     adjacent[e.b].push([e.a, id]);
-  });
+  }
   let time = 0;
-  const seen = new Int32Array(board.masks.length).fill(-1);
-  const low = new Int32Array(board.masks.length);
-  const parentEdge = new Int32Array(board.masks.length).fill(-1);
-  const subtree = new Int32Array(board.masks.length);
-  const mandatory = board.masks.map(mask => !(mask & empty));
-  const component = new Int32Array(board.masks.length).fill(-1);
+  const seen = new Int32Array(n).fill(-1);
+  const low = new Int32Array(n);
+  const parentEdge = new Int32Array(n).fill(-1);
+  const subtree = new Int32Array(n);
+  const mandatory = new Uint8Array(n);
+  let totalMandatory = 0;
+  for (let i = 0; i < n; i++) {
+    if (!(board.masks[i] & empty)) {
+      mandatory[i] = 1;
+      totalMandatory++;
+    }
+  }
+  const component = new Int32Array(n).fill(-1);
   const componentTotals = [];
-  for (let start = 0; start < board.masks.length; start++) {
+  for (let start = 0; start < n; start++) {
     if (component[start] >= 0) continue;
     const id = componentTotals.length;
     let total = 0;
@@ -273,7 +362,7 @@ function bridgeMove(board, edges) {
   let found;
   function visit(cell) {
     seen[cell] = low[cell] = time++;
-    subtree[cell] = mandatory[cell] ? 1 : 0;
+    subtree[cell] = mandatory[cell];
     for (const [next, id] of adjacent[cell]) {
       if (id === parentEdge[cell]) continue;
       if (seen[next] < 0) {
@@ -296,28 +385,20 @@ function bridgeMove(board, edges) {
       if (found) return;
     }
   }
-  for (let cell = 0; cell < board.masks.length && !found; cell++) {
+  for (let cell = 0; cell < n && !found; cell++) {
     if (seen[cell] < 0) visit(cell);
   }
-  if (!found) {
-    for (const cells of regions(board)) {
-      const inside = new Set(cells);
-      if (!cells.some(cell => mandatory[cell]) ||
-          !mandatory.some((isMandatory, cell) => isMandatory && !inside.has(cell))) continue;
-      const crossings = edges.filter(e => inside.has(e.a) !== inside.has(e.b));
-      const fixed = crossings.filter(e => e.required).length;
-      const open = crossings.filter(e => !e.required);
-      let endpoints = 0;
-      if (board.railway) {
-        for (const cell of cells) {
-          for (let d = 0; d < 4; d++) {
-            if (board.adj[cell * 4 + d] < 0 && forcedPort(board.masks[cell], d)) endpoints++;
-          }
-        }
-      }
-      const edge = open.length === 1 && (fixed + endpoints) % 2 === 1
-        ? open[0]
-        : open.length === 2 && fixed === 0 && endpoints % 2 === 0 ? open[0] : undefined;
+  if (!found && totalMandatory > 0) {
+    for (const { cells, border, outsidePorts } of regions(board)) {
+      let insideMandatory = 0;
+      for (let i = 0; i < cells.length; i++) insideMandatory += mandatory[cells[i]];
+      if (insideMandatory === 0 || insideMandatory === totalMandatory) continue;
+      const { fixed, openCount, firstOpen, endpoints } = countRegionCrossings(
+        board, border, outsidePorts,
+      );
+      const edge = openCount === 1 && (fixed + endpoints) % 2 === 1
+        ? firstOpen
+        : openCount === 2 && fixed === 0 && endpoints % 2 === 0 ? firstOpen : undefined;
       if (edge && setEdge(board, edge.a, edge.d, true)) {
         return { rule: 2, edge: { a: edge.a, b: edge.b, include: true }, cells };
       }
@@ -331,38 +412,14 @@ function bridgeMove(board, edges) {
   } else return { rule: 2, edge: { a: found.a, b: found.b, include: false }, cells: [found.a, found.b] };
 }
 
-function regions({ w, h }) {
-  const result = [];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    result.push([y * w + x]);
-    if (x + 1 < w) result.push([y * w + x, y * w + x + 1]);
-    if (y + 1 < h) result.push([y * w + x, (y + 1) * w + x]);
-    if (x + 1 < w && y + 1 < h) {
-      result.push([y * w + x, y * w + x + 1, (y + 1) * w + x, (y + 1) * w + x + 1]);
-    }
-  }
-  for (let y = 0; y < h; y++) result.push(Array.from({ length: w }, (_, x) => y * w + x));
-  for (let x = 0; x < w; x++) result.push(Array.from({ length: h }, (_, y) => y * w + x));
-  return result;
-}
-
-function boundaryMove(board, edges) {
-  for (const cells of regions(board)) {
-    const inside = new Set(cells);
-    const crossings = edges.filter(e => inside.has(e.a) !== inside.has(e.b));
-    const fixed = crossings.filter(e => e.required).length;
-    const open = crossings.filter(e => !e.required);
-    let endpoints = 0;
-    if (board.railway) {
-      for (const cell of cells) {
-        for (let d = 0; d < 4; d++) {
-          if (board.adj[cell * 4 + d] < 0 && forcedPort(board.masks[cell], d)) endpoints++;
-        }
-      }
-    }
+function boundaryMove(board) {
+  for (const { cells, border, outsidePorts } of regions(board)) {
+    const { fixed, openCount, firstOpen, endpoints } = countRegionCrossings(
+      board, border, outsidePorts,
+    );
     const mismatch = (fixed + endpoints) % 2 === 1;
-    if (open.length === 1 && setEdge(board, open[0].a, open[0].d, mismatch)) {
-      return { rule: 3, edge: { a: open[0].a, b: open[0].b, include: mismatch }, cells };
+    if (openCount === 1 && setEdge(board, firstOpen.a, firstOpen.d, mismatch)) {
+      return { rule: 3, edge: { a: firstOpen.a, b: firstOpen.b, include: mismatch }, cells };
     }
   }
 }
@@ -420,25 +477,33 @@ function moveFromChange(board, before, rule = 0) {
 // Purely deductive: no trials, branching, answer key, or contradiction fallback.
 export function deduce(board, { stop } = {}) {
   const { masks } = board;
+  const n = masks.length;
+  const before = new Uint8Array(n);
   const counts = Array(ruleNames.length).fill(0);
   const moves = [];
   let contradiction;
   for (;;) {
     let move;
-    const before = masks.slice();
+    before.set(masks);
     contradiction = propagate(board, masks, false, true);
     if (contradiction) break;
-    if (masks.some(mask => !mask)) {
-      contradiction = `Zelle ${position(masks.findIndex(mask => !mask), board.w)} hat keine mögliche Form.`;
+    let emptyCell = -1;
+    let changed = false;
+    for (let i = 0; i < n; i++) {
+      if (!masks[i]) { emptyCell = i; break; }
+      if (masks[i] !== before[i]) changed = true;
+    }
+    if (emptyCell >= 0) {
+      contradiction = `Zelle ${position(emptyCell, board.w)} hat keine mögliche Form.`;
       break;
     }
-    if (masks.some((mask, i) => mask !== before[i])) {
+    if (changed) {
       move = moveFromChange(board, before);
     }
     if (!move) {
       const edges = graphEdges(board, masks);
       move = cycleMove(board, edges) || bridgeMove(board, edges) ||
-        boundaryMove(board, edges) || checkerboardMove(board);
+        boundaryMove(board) || checkerboardMove(board);
     }
     if (move?.contradiction) {
       contradiction = move.contradiction;

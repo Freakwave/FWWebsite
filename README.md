@@ -12,18 +12,17 @@ Spiellogik und den Server, `npm run test:e2e` die Browserinteraktionen.
 
 ## Rätselauswahl
 
-`npm run puzzles` erzeugt den 366-Tage-Vorlagenkatalog in `src/js/puzzles.js`.
-`npm run puzzles:week` erzeugt deterministisch Rätsel für heute und die
-folgenden sechs Tage und ergänzt `src/js/daily-puzzles.json`, ohne ältere
-Einträge zu entfernen. GitHub Actions führt diesen Schritt sonntags um 00:17 UTC
-aus, prüft und baut die Seite und veröffentlicht den neuen Stand. Der
-Workflow kann für den initialen Start mit `generate_puzzles` manuell gestartet
-werden. Datierte Tagesrätsel werden bevorzugt; fehlende Daten verwenden
-weiterhin den Vorlagenkatalog.
-Bei Änderungen an den Layout-Generatoren den Katalog neu erzeugen und bei
+`npm run puzzles:week` (bzw. `npm run puzzles`) erzeugt deterministisch Rätsel
+für heute und die folgenden sechs Tage und ergänzt `src/js/daily-puzzles.json`,
+ohne ältere Einträge zu entfernen. GitHub Actions führt diesen Schritt sonntags
+um 00:17 UTC aus, prüft und baut die Seite und veröffentlicht den neuen Stand.
+Der Workflow kann für den initialen Start mit `generate_puzzles` manuell
+gestartet werden. Wenn für einen Tag noch kein Spiel generiert wurde, zeigt die
+Seite einen entsprechenden Hinweis mit Link zum Archiv.
+Bei Änderungen an den Layout-Generatoren die Tagesrätsel neu erzeugen und bei
 geänderten Tagesrätseln die Spielstandsversion anpassen. Die neue
 Spielstandsversion ignoriert frühere lokale Spielstände und Serien; bestehende
-Rätsel im Katalog werden nicht gelöscht.
+Rätsel im Archiv werden nicht gelöscht.
 Flussrouten bevorzugen ausgeglichene horizontale und vertikale Strecken sowie
 viele Richtungswechsel statt langer Geraden.
 

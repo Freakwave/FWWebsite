@@ -13,11 +13,11 @@
 
 - `trackCandidate()` and `riverCandidate()` generate deterministic candidates. A candidate is retained only when the pure solver resolves every cell and its result matches the generated answer.
 - `build/generate-puzzles.js` verifies all four mirrored orientations and caps candidate selection at 100 deterministic seeds. It logs the aggregate count of rule applications by game and level.
-- Regenerate the checked-in daily recipes with `npm run puzzles` after changing solver or generation behavior; `src/js/puzzles.js` is generated output.
+- Regenerate weekly recipes with `npm run puzzles:week` after changing solver or generation behavior; `src/js/daily-puzzles.json` is generated output (there is no static fallback pool).
 - Track clue-ratio bands are recalibrated for fully deductive puzzles in `build/generate-puzzles.js`. Keep the corresponding checks in `tests/unit/tracks.test.js` synchronized if these bands change; if generation approaches its attempt cap, inspect candidate acceptance rates before raising the cap.
 
 ## Validation
 
 - `npm test` runs the unit, API, and browser-independent tests.
 - `tests/unit/deductions.test.js` contains focused positive and negative examples for each deduction stage.
-- `tests/unit/generation-deductions.test.js` certifies 200 generated puzzles with varied deterministic seeds; retain this coverage when changing the generator.
+- `tests/unit/generation-deductions.test.js` certifies 24 generated puzzles with varied deterministic seeds across both games and all levels.
