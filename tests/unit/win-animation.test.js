@@ -65,3 +65,51 @@ describe('win-animation route geometry', () => {
     }
   });
 });
+
+describe('win-animation force-motion & sprite markup', () => {
+  it('adds force-motion class when replaying explicitly and renders train coupler lines', async () => {
+    const { startFieldsWinAnimation, startRiverWinAnimation, startTrackWinAnimation } =
+      await import('../../src/js/win-animation.js');
+
+    const trackGrid = trackPuzzle(sampleDate, 0);
+    const railway = document.createElement('div');
+    startTrackWinAnimation(railway, trackGrid, { force: true });
+    const trackOverlay = railway.querySelector('.track-win-overlay');
+    expect(trackOverlay).toBeTruthy();
+    expect(trackOverlay.classList.contains('force-motion')).toBe(true);
+    expect(trackOverlay.querySelector('.train-coupler')).toBeTruthy();
+    expect(trackOverlay.querySelector('.train-loco')).toBeTruthy();
+    expect(trackOverlay.querySelector('.train-car')).toBeTruthy();
+
+    const riverGrid = puzzle(sampleDate, 0);
+    const board = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    startRiverWinAnimation(board, riverGrid, { force: true });
+    const riverLayer = board.querySelector('.river-win-layer');
+    expect(riverLayer).toBeTruthy();
+    expect(riverLayer.classList.contains('force-motion')).toBe(true);
+    expect(riverLayer.querySelector('.river-boat .boat-sail')).toBeTruthy();
+
+    const fieldGrid = document.createElement('div');
+    startFieldsWinAnimation(fieldGrid, fieldsPuzzle(sampleDate, 0), { force: true });
+    const fieldsOverlay = fieldGrid.querySelector('.fields-win-overlay');
+    expect(fieldsOverlay).toBeTruthy();
+    expect(fieldsOverlay.classList.contains('force-motion')).toBe(true);
+  });
+
+  it('omits force-motion class on automatic win animation', async () => {
+    const { startFieldsWinAnimation, startRiverWinAnimation, startTrackWinAnimation } =
+      await import('../../src/js/win-animation.js');
+
+    const railway = document.createElement('div');
+    startTrackWinAnimation(railway, trackPuzzle(sampleDate, 0));
+    expect(railway.querySelector('.track-win-overlay')?.classList.contains('force-motion')).toBe(false);
+
+    const board = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    startRiverWinAnimation(board, puzzle(sampleDate, 0));
+    expect(board.querySelector('.river-win-layer')?.classList.contains('force-motion')).toBe(false);
+
+    const fieldGrid = document.createElement('div');
+    startFieldsWinAnimation(fieldGrid, fieldsPuzzle(sampleDate, 0));
+    expect(fieldGrid.querySelector('.fields-win-overlay')?.classList.contains('force-motion')).toBe(false);
+  });
+});

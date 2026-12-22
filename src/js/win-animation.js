@@ -218,77 +218,131 @@ function sampleTangent(pathEl, dist, total, closed = false) {
 }
 
 function createLocomotiveMarkup() {
-  // Top-down steam locomotive matching src/train.svg (red-orange boiler, brass bands,
-  // amber steam dome, orange-rimmed funnel, navy smokebox, red cowcatcher, teal cab).
+  // Top-down steam locomotive matching src/train.svg (pointed red-orange cowcatcher,
+  // buffers, navy smokebox, cylindrical red-orange boiler, brass bands, amber steam dome,
+  // round chimney, teal cab with overhanging navy roof & hatch).
   return `
     <g class="loco-body">
-      <ellipse cx="-1" cy="2" rx="19" ry="11.5" fill="#123450" opacity=".26"/>
+      <ellipse cx="0" cy="2.6" rx="22" ry="9.5" fill="#123450" opacity=".26"/>
       <!-- Warm headlight beam -->
-      <path d="M17 -4 L39 -13 A24 24 0 0 1 39 13 L17 4 Z" fill="#ffdf7a" opacity=".32"/>
-      <!-- Red-orange cowcatcher matching train.svg -->
-      <path d="M13 -7.5 L21 -4.5 L21 4.5 L13 7.5 Z" fill="#e35635"/>
-      <path d="M15 -6 L20 -3.5 M15 0 H21 M15 6 L20 3.5" stroke="#193954" stroke-width="1.1"/>
-      <!-- Chassis -->
-      <rect x="-18" y="-10" width="33" height="20" rx="5" fill="#193954"/>
-      <!-- Navy smokebox nose + golden headlight -->
-      <rect x="11" y="-8" width="6.2" height="16" rx="3" fill="#23465d"/>
-      <circle cx="16.4" cy="0" r="2.4" fill="#ffce57"/>
-      <circle cx="16.8" cy="0" r="1.2" fill="#fff7d1"/>
-      <!-- Boiler & sunlit highlight -->
-      <rect x="-5.5" y="-8.2" width="18" height="16.4" rx="6" fill="#e45132"/>
-      <rect x="-3.5" y="-5.6" width="14.5" height="6.5" rx="3" fill="#ff8543"/>
-      <!-- Brass boiler bands -->
-      <rect x="-1" y="-8.2" width="2.4" height="16.4" fill="#ffd06a"/>
-      <rect x="5.5" y="-8.2" width="2.4" height="16.4" fill="#ffd06a"/>
-      <!-- Amber steam dome & orange-rimmed chimney -->
-      <circle cx="2.5" cy="0" r="3.6" fill="#ffb545" stroke="#193954" stroke-width=".9"/>
-      <circle cx="10.2" cy="0" r="4.3" fill="#ef6536"/>
-      <circle cx="10.2" cy="0" r="2.9" fill="#193954"/>
-      <circle cx="10.2" cy="0" r="1.5" fill="#0d2234"/>
-      <!-- Teal cab with navy roof & warm cream window -->
-      <rect x="-17.5" y="-9.4" width="12.8" height="18.8" rx="3" fill="#119a90"/>
-      <rect x="-16" y="-7.6" width="9.8" height="15.2" rx="2.2" fill="#214460"/>
-      <rect x="-13.8" y="-5.4" width="5.4" height="10.8" rx="1.6" fill="#fff0c3" opacity=".9"/>
+      <path d="M18 -3.5 L48 -14 A30 30 0 0 1 48 14 L18 3.5 Z" fill="#ffdf7a" opacity=".28"/>
+      <!-- Pointed red-orange cowcatcher (Schienenräumer) -->
+      <path d="M14.5 -7.5 L24.5 0 L14.5 7.5 Z" fill="#c94326"/>
+      <path d="M15 -6.5 L23.5 0 L15 6.5 Z" fill="#e85836"/>
+      <path d="M15.5 -4.2 L20.5 0 M15.5 0 H23 M15.5 4.2 L20.5 0" stroke="#193954" stroke-width="1"/>
+      <!-- Front buffer beam + round buffers -->
+      <rect x="13.5" y="-9.2" width="2.8" height="18.4" rx="1" fill="#193954"/>
+      <rect x="15.8" y="-8.2" width="2.6" height="2.6" rx="1" fill="#2c4e66"/>
+      <rect x="15.8" y="5.6" width="2.6" height="2.6" rx="1" fill="#2c4e66"/>
+      <!-- Rear coupler -->
+      <rect x="-21.5" y="-2.2" width="3" height="4.4" rx="1" fill="#193954"/>
+      <!-- Dark running boards / chassis frame -->
+      <rect x="-19" y="-8.8" width="33.5" height="17.6" rx="2.8" fill="#193954"/>
+      <!-- Cylindrical red-orange boiler with 3D top shading -->
+      <rect x="-6.5" y="-7.4" width="20.5" height="14.8" rx="4.5" fill="#bf3b22"/>
+      <rect x="-6.2" y="-6.6" width="19.8" height="13.2" rx="4" fill="#e65332"/>
+      <rect x="-5.5" y="-4.6" width="18.4" height="5.4" rx="2.6" fill="#ff8947"/>
+      <rect x="-4.5" y="-3.2" width="16.5" height="2.2" rx="1.1" fill="#ffb880" opacity=".7"/>
+      <!-- Golden brass boiler bands -->
+      <rect x="-1.2" y="-7.2" width="2" height="14.4" fill="#ffd06a"/>
+      <rect x="5.4" y="-7.2" width="2" height="14.4" fill="#ffd06a"/>
+      <!-- Navy smokebox nose -->
+      <rect x="10.2" y="-7.4" width="5.2" height="14.8" rx="2" fill="#1d3c52"/>
+      <rect x="10.8" y="-6.4" width="4" height="5" rx="1.4" fill="#355f7a" opacity=".7"/>
+      <!-- Golden headlight -->
+      <rect x="14.4" y="-2.6" width="2.6" height="5.2" rx="1.2" fill="#ffb845"/>
+      <circle cx="16.2" cy="0" r="1.9" fill="#ffe785"/>
+      <circle cx="16.6" cy="0" r="1" fill="#fffdf0"/>
+      <!-- Side handrails -->
+      <line x1="-5" y1="-7.6" x2="10" y2="-7.6" stroke="#ffd885" stroke-width=".9" stroke-linecap="round"/>
+      <line x1="-5" y1="7.6" x2="10" y2="7.6" stroke="#ffd885" stroke-width=".9" stroke-linecap="round"/>
+      <!-- Amber steam dome -->
+      <circle cx="2.5" cy="0" r="3.4" fill="#d98c24"/>
+      <circle cx="2.5" cy="-.2" r="2.9" fill="#ffbd4d"/>
+      <ellipse cx="1.8" cy="-1.2" rx="1.3" ry=".8" fill="#fff0be" opacity=".85"/>
+      <!-- Prominent round chimney / funnel -->
+      <circle cx="11.2" cy="0" r="4.1" fill="#ef6536" stroke="#193954" stroke-width=".9"/>
+      <circle cx="11.2" cy="0" r="2.7" fill="#193954"/>
+      <circle cx="11.2" cy="0" r="1.6" fill="#0d2234"/>
+      <!-- Teal driver's cab -->
+      <rect x="-19.8" y="-9.6" width="14" height="19.2" rx="2.4" fill="#0e847b"/>
+      <rect x="-19.2" y="-9" width="12.8" height="18" rx="2" fill="#14a499"/>
+      <!-- Side cab window strips -->
+      <rect x="-16" y="-9.6" width="6.2" height="1.8" rx=".6" fill="#fff2cc"/>
+      <rect x="-16" y="7.8" width="6.2" height="1.8" rx=".6" fill="#fff2cc"/>
+      <!-- Overhanging navy cab roof with ridge & vent hatch -->
+      <rect x="-20.4" y="-8.2" width="14.4" height="16.4" rx="2" fill="#1f3f57"/>
+      <rect x="-19.4" y="-6.8" width="12.4" height="13.6" rx="1.5" fill="#2c5470"/>
+      <rect x="-18.6" y="-3" width="10.8" height="4.4" rx="1.2" fill="#447392" opacity=".65"/>
+      <rect x="-14.8" y="-3.2" width="4.4" height="6.4" rx="1" fill="#19364a" stroke="#6d99b3" stroke-width=".6"/>
     </g>
   `;
 }
 
 function createTenderMarkup() {
-  // Golden-yellow passenger carriage matching src/train.svg (amber body, navy roof, two cream windows).
+  // Elongated golden-yellow passenger carriage matching src/train.svg (amber body,
+  // 3 cream side-window strips per side, curved navy roof with 3 ventilators & end gangways).
   return `
     <g class="loco-tender">
-      <ellipse cx="0" cy="2" rx="12.5" ry="9.5" fill="#123450" opacity=".22"/>
-      <rect x="-11" y="-8.8" width="22" height="17.6" rx="3.4" fill="#ffb244"/>
-      <!-- Cream window strips visible along both carriage sides -->
-      <rect x="-7.5" y="-8.8" width="5.5" height="2.3" rx="1" fill="#fff3cf"/>
-      <rect x="2" y="-8.8" width="5.5" height="2.3" rx="1" fill="#fff3cf"/>
-      <rect x="-7.5" y="6.5" width="5.5" height="2.3" rx="1" fill="#fff3cf"/>
-      <rect x="2" y="6.5" width="5.5" height="2.3" rx="1" fill="#fff3cf"/>
-      <!-- Navy carriage roof -->
-      <rect x="-9.6" y="-6.2" width="19.2" height="12.4" rx="2.6" fill="#254760"/>
-      <rect x="-7.2" y="-3.6" width="5.6" height="7.2" rx="1.4" fill="#fff3cf" opacity=".78"/>
-      <rect x="1.6" y="-3.6" width="5.6" height="7.2" rx="1.4" fill="#fff3cf" opacity=".78"/>
+      <rect x="-15" y="-6.8" width="30" height="17" rx="4" fill="#123450" opacity=".24"/>
+      <!-- End gangway bellows & rear buffers -->
+      <rect x="14.5" y="-4" width="2.4" height="8" rx="1" fill="#193954"/>
+      <rect x="-16.9" y="-4" width="2.4" height="8" rx="1" fill="#193954"/>
+      <rect x="-17.5" y="-7.2" width="2.5" height="2.4" rx="1" fill="#193954"/>
+      <rect x="-17.5" y="4.8" width="2.5" height="2.4" rx="1" fill="#193954"/>
+      <!-- Golden-amber carriage body -->
+      <rect x="-15" y="-8.8" width="30" height="17.6" rx="2.6" fill="#f29f33"/>
+      <rect x="-14.4" y="-8.2" width="28.8" height="16.4" rx="2.2" fill="#ffb84d"/>
+      <!-- Crisp cream side window strips (3 per side) -->
+      <rect x="-10.8" y="-8.8" width="5.4" height="1.9" rx=".6" fill="#fff6d6"/>
+      <rect x="-2.7" y="-8.8" width="5.4" height="1.9" rx=".6" fill="#fff6d6"/>
+      <rect x="5.4" y="-8.8" width="5.4" height="1.9" rx=".6" fill="#fff6d6"/>
+      <rect x="-10.8" y="6.9" width="5.4" height="1.9" rx=".6" fill="#fff6d6"/>
+      <rect x="-2.7" y="6.9" width="5.4" height="1.9" rx=".6" fill="#fff6d6"/>
+      <rect x="5.4" y="6.9" width="5.4" height="1.9" rx=".6" fill="#fff6d6"/>
+      <!-- Curved navy roof with longitudinal highlight & 3 vents -->
+      <rect x="-14" y="-6.6" width="28" height="13.2" rx="2.2" fill="#21425b"/>
+      <rect x="-13.2" y="-5.2" width="26.4" height="10.4" rx="1.8" fill="#2d5673"/>
+      <rect x="-12.5" y="-2.8" width="25" height="4.2" rx="1.4" fill="#467594" opacity=".65"/>
+      <line x1="-13" y1="0" x2="13" y2="0" stroke="#183247" stroke-width=".7" opacity=".45"/>
+      <circle cx="-8.5" cy="0" r="1.7" fill="#1b374d" stroke="#6d99b3" stroke-width=".6"/>
+      <circle cx="0" cy="0" r="1.7" fill="#1b374d" stroke="#6d99b3" stroke-width=".6"/>
+      <circle cx="8.5" cy="0" r="1.7" fill="#1b374d" stroke="#6d99b3" stroke-width=".6"/>
     </g>
   `;
 }
 
 function createPaperBoatMarkup() {
-  // Top-down origami paper boat matching src/river.svg (orange/amber hull + cream/gold folded sail).
+  // Top-down origami paper boat matching src/river.svg: curved orange/amber hull,
+  // hollow dark interior cavity, 3D shaded cream/gold central peak, and V-shaped bow wake.
   return `
     <g class="boat-sprite">
-      <ellipse cx="-1" cy="3.5" rx="16.5" ry="8.5" fill="#167eb2" opacity=".36"/>
-      <!-- Outer pointed origami hull -->
-      <path d="M18 0 L6 -9.5 L-17 0 L6 9.5 Z" fill="#e95c32"/>
-      <path d="M18 0 L4 -8.8 L-17 0 Z" fill="#ffad33"/>
-      <path d="M18 0 L4 8.8 L-17 0 Z" fill="#ff7839"/>
-      <!-- Inner hull fold & rim highlights -->
-      <path d="M13 0 L2 -5.8 L-12 0 L2 5.8 Z" fill="#e95c32" opacity=".55"/>
-      <path d="M-16 0 L17 0" stroke="#ffcd60" stroke-width="1.2" opacity=".8"/>
-      <!-- Raised central folded paper sail -->
+      <!-- Crisp V-shaped bow wake streaking behind the pointed prow -->
+      <path d="M19 -1.5 Q4 -9.5 -24 -14" fill="none" stroke="#b6f7ff" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>
+      <path d="M19 1.5 Q4 9.5 -24 14" fill="none" stroke="#b6f7ff" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>
+      <path d="M18 -1 Q4 -8.2 -20 -12" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".9"/>
+      <path d="M18 1 Q4 8.2 -20 12" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".9"/>
+      <!-- Soft water shadow -->
+      <ellipse cx="-1" cy="3.8" rx="19" ry="9" fill="#0c5c8a" opacity=".32"/>
+      <!-- Curved pointed boat hull (gunwales bow-to-stern) -->
+      <path d="M21 0 Q10 -10.2 -2 -9.8 Q-14 -9.4 -21 0 Q-14 9.4 -2 9.8 Q10 10.2 21 0 Z" fill="#d94e26"/>
+      <path d="M21 0 Q10 -10.2 -2 -9.8 Q-14 -9.4 -21 0 L-16.5 0 Q-10 -6.4 -2 -6.6 Q8 -6.8 16 0 Z" fill="#ff9f38"/>
+      <path d="M21 0 Q10 10.2 -2 9.8 Q-14 9.4 -21 0 L-16.5 0 Q-10 6.4 -2 6.6 Q8 6.8 16 0 Z" fill="#f06b30"/>
+      <!-- Hollow recessed interior cavity of the folded paper boat -->
+      <path d="M15.8 0 Q7.5 -6.6 -2 -6.4 Q-10.5 -6.2 -15.8 0 Q-10.5 6.2 -2 6.4 Q7.5 6.6 15.8 0 Z" fill="#9c3219"/>
+      <!-- Cast shadow inside hull from raised central paper sail -->
+      <path d="M9.5 0 L-2 6 L-11 2.2 L-4 -1 Z" fill="#6e1e0d" opacity=".48"/>
+      <!-- Folded bow & stern crease ribs -->
+      <path d="M15.8 0 L21 0 M-15.8 0 L-21 0" stroke="#ffd87a" stroke-width="1.3" stroke-linecap="round"/>
+      <!-- Sunlit gunwale rim highlight -->
+      <path d="M20.5 0 Q10 -9.8 -2 -9.4 Q-13.5 -9 -20.2 0" fill="none" stroke="#ffdf8a" stroke-width="1" stroke-linecap="round" opacity=".92"/>
+      <!-- Raised central folded cream/gold origami peak -->
       <g class="boat-sail">
-        <path d="M9 0 L-2 -7.4 L-8 0 Z" fill="#fff9df"/>
-        <path d="M9 0 L-2 7.4 L-8 0 Z" fill="#ffda91"/>
-        <path d="M9 0 L-8 0" stroke="#fffef5" stroke-width="1.1" opacity=".85"/>
+        <path d="M10.5 0 L-1.5 -8.2 L-9 0 Z" fill="#fffbe3"/>
+        <path d="M10.5 0 L-1.5 8.2 L-9 0 Z" fill="#ffd98a"/>
+        <path d="M10.5 0 L-1.5 -1.4 L-9 0 L-1.5 1.4 Z" fill="#fffdf5" opacity=".75"/>
+        <path d="M-9 0 L10.5 0" stroke="#e6ab55" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
+        <path d="M-1.5 -8.2 L-1.5 8.2" stroke="#f0c06c" stroke-width=".7" opacity=".45"/>
       </g>
     </g>
   `;
@@ -298,7 +352,7 @@ function createPaperBoatMarkup() {
  * Starts the track win animation: golden highlight wave along the route,
  * followed by the steam locomotive + golden passenger carriage from src/train.svg.
  */
-export function startTrackWinAnimation(railwayEl, grid) {
+export function startTrackWinAnimation(railwayEl, grid, { force = false } = {}) {
   stopWinAnimation();
   const data = buildTrackRoute(grid);
   if (!data || !railwayEl) return;
@@ -307,7 +361,7 @@ export function startTrackWinAnimation(railwayEl, grid) {
   railwayEl.querySelector('.win-overlay')?.remove();
 
   const overlay = svgEl('svg', {
-    class: 'win-overlay track-win-overlay',
+    class: `win-overlay track-win-overlay${force ? ' force-motion' : ''}`,
     viewBox: `0 0 ${w * 48} ${h * 48}`,
     'aria-hidden': 'true',
   });
@@ -338,12 +392,26 @@ export function startTrackWinAnimation(railwayEl, grid) {
     d: data.motionD,
   });
   const steamLayer = svgEl('g', { class: 'steam-layer' });
+  const couplerOuter = svgEl('line', {
+    class: 'train-coupler',
+    stroke: '#193954',
+    'stroke-width': '4',
+    'stroke-linecap': 'round',
+    opacity: '0',
+  });
+  const couplerInner = svgEl('line', {
+    class: 'train-coupler-pin',
+    stroke: '#607b8c',
+    'stroke-width': '1.6',
+    'stroke-linecap': 'round',
+    opacity: '0',
+  });
   const tenderGroup = svgEl('g', { class: 'train-car', opacity: '0' });
   tenderGroup.innerHTML = createTenderMarkup();
   const locoGroup = svgEl('g', { class: 'train-loco', opacity: '0' });
   locoGroup.innerHTML = createLocomotiveMarkup();
 
-  overlay.append(glowPath, shimmerPath, motionPath, steamLayer, tenderGroup, locoGroup);
+  overlay.append(glowPath, shimmerPath, motionPath, steamLayer, couplerOuter, couplerInner, tenderGroup, locoGroup);
   railwayEl.append(overlay);
 
   if (typeof glowPath.getTotalLength !== 'function') return;
@@ -355,7 +423,7 @@ export function startTrackWinAnimation(railwayEl, grid) {
   glowPath.style.strokeDasharray = `${trackLen}`;
   glowPath.style.strokeDashoffset = `${trackLen}`;
 
-  if (prefersReducedMotion()) {
+  if (!force && prefersReducedMotion()) {
     glowPath.style.strokeDashoffset = '0';
     const mid = sampleTangent(motionPath, motionLen * 0.5, motionLen, false);
     locoGroup.setAttribute('transform', `translate(${mid.x} ${mid.y}) rotate(${mid.angle})`);
@@ -373,7 +441,17 @@ export function startTrackWinAnimation(railwayEl, grid) {
   // Consistent visual speed (~155 SVG units/sec ≈ 3.2 tiles/sec).
   const driveDuration = Math.max(3200, (motionLen / 155) * 1000);
   const pauseBetweenLoops = 1600;
-  const tenderOffset = 31;
+  const tenderOffset = 42;
+
+  const setCoupler = (x1, y1, x2, y2, opacity) => {
+    for (const el of [couplerOuter, couplerInner]) {
+      el.setAttribute('x1', x1.toFixed(2));
+      el.setAttribute('y1', y1.toFixed(2));
+      el.setAttribute('x2', x2.toFixed(2));
+      el.setAttribute('y2', y2.toFixed(2));
+      el.setAttribute('opacity', opacity.toFixed(2));
+    }
+  };
 
   const spawnSteam = (x, y) => {
     const puff = svgEl('circle', {
@@ -389,7 +467,7 @@ export function startTrackWinAnimation(railwayEl, grid) {
 
   const tick = now => {
     if (stopped) return;
-    const elapsed = now - startTime;
+    const elapsed = Math.max(0, now - startTime);
 
     // Phase 1: Highlight sweep along the track.
     const hProgress = Math.min(1, elapsed / highlightDuration);
@@ -401,33 +479,47 @@ export function startTrackWinAnimation(railwayEl, grid) {
       const cycleElapsed = (elapsed - trainDelay) % (driveDuration + pauseBetweenLoops);
       if (cycleElapsed <= driveDuration) {
         const t = cycleElapsed / driveDuration;
-        // Gentle ease-in at departure and ease-out at exit.
         const dist = t * motionLen;
         const loco = sampleTangent(motionPath, dist, motionLen, false);
         const fade = Math.min(1, dist / 24, (motionLen - dist) / 24);
+        const locoOpacity = Math.max(0, fade);
         locoGroup.setAttribute('transform', `translate(${loco.x.toFixed(2)} ${loco.y.toFixed(2)}) rotate(${loco.angle.toFixed(1)})`);
-        locoGroup.setAttribute('opacity', Math.max(0, fade).toFixed(2));
+        locoGroup.setAttribute('opacity', locoOpacity.toFixed(2));
 
+        const locoRad = (loco.angle * Math.PI) / 180;
         const tenderDist = dist - tenderOffset;
         if (tenderDist >= 0 && tenderDist <= motionLen) {
           const tender = sampleTangent(motionPath, tenderDist, motionLen, false);
           const tenderFade = Math.min(1, tenderDist / 20, (motionLen - tenderDist) / 20);
+          const tenderOpacity = Math.max(0, tenderFade);
           tenderGroup.setAttribute('transform', `translate(${tender.x.toFixed(2)} ${tender.y.toFixed(2)}) rotate(${tender.angle.toFixed(1)})`);
-          tenderGroup.setAttribute('opacity', Math.max(0, tenderFade).toFixed(2));
+          tenderGroup.setAttribute('opacity', tenderOpacity.toFixed(2));
+
+          const tenderRad = (tender.angle * Math.PI) / 180;
+          setCoupler(
+            loco.x - Math.cos(locoRad) * 19,
+            loco.y - Math.sin(locoRad) * 19,
+            tender.x + Math.cos(tenderRad) * 14.5,
+            tender.y + Math.sin(tenderRad) * 14.5,
+            Math.min(locoOpacity, tenderOpacity)
+          );
         } else {
           tenderGroup.setAttribute('opacity', '0');
+          couplerOuter.setAttribute('opacity', '0');
+          couplerInner.setAttribute('opacity', '0');
         }
 
         if (fade > 0.5 && now - lastPuffAt > 190) {
           lastPuffAt = now;
-          const rad = (loco.angle * Math.PI) / 180;
-          const chimneyX = loco.x + Math.cos(rad) * 10.5;
-          const chimneyY = loco.y + Math.sin(rad) * 10.5;
+          const chimneyX = loco.x + Math.cos(locoRad) * 11.2;
+          const chimneyY = loco.y + Math.sin(locoRad) * 11.2;
           spawnSteam(chimneyX, chimneyY);
         }
       } else {
         locoGroup.setAttribute('opacity', '0');
         tenderGroup.setAttribute('opacity', '0');
+        couplerOuter.setAttribute('opacity', '0');
+        couplerInner.setAttribute('opacity', '0');
       }
     }
 
@@ -445,14 +537,17 @@ export function startTrackWinAnimation(railwayEl, grid) {
  * Starts the river win animation: luminous flowing water highlight around the closed loop,
  * followed by a koi fish swimming continuously along the river with ripples and tail wiggle.
  */
-export function startRiverWinAnimation(boardEl, grid) {
+export function startRiverWinAnimation(boardEl, grid, { force = false } = {}) {
   stopWinAnimation();
   const data = buildRiverCycle(grid);
   if (!data || !boardEl) return;
 
   boardEl.querySelector('.river-win-layer')?.remove();
 
-  const layer = svgEl('g', { class: 'river-win-layer', 'aria-hidden': 'true' });
+  const layer = svgEl('g', {
+    class: `river-win-layer${force ? ' force-motion' : ''}`,
+    'aria-hidden': 'true',
+  });
 
   const defs = svgEl('defs');
   defs.innerHTML = `
@@ -488,7 +583,7 @@ export function startRiverWinAnimation(boardEl, grid) {
   glowPath.style.strokeDasharray = `${loopLen}`;
   glowPath.style.strokeDashoffset = `${loopLen}`;
 
-  if (prefersReducedMotion()) {
+  if (!force && prefersReducedMotion()) {
     glowPath.style.strokeDashoffset = '0';
     const pose = sampleTangent(glowPath, 0, loopLen, true);
     boatGroup.setAttribute('transform', `translate(${pose.x} ${pose.y}) rotate(${pose.angle})`);
@@ -520,7 +615,7 @@ export function startRiverWinAnimation(boardEl, grid) {
 
   const tick = now => {
     if (stopped) return;
-    const elapsed = now - startTime;
+    const elapsed = Math.max(0, now - startTime);
 
     // Phase 1: Luminous highlight wave sweeps around the completed river loop.
     const hProgress = Math.min(1, elapsed / highlightDuration);
@@ -547,8 +642,8 @@ export function startRiverWinAnimation(boardEl, grid) {
       if (boatFade > 0.6 && now - lastRippleAt > 250) {
         lastRippleAt = now;
         const rad = (pose.angle * Math.PI) / 180;
-        const wakeX = pose.x - Math.cos(rad) * 14;
-        const wakeY = pose.y - Math.sin(rad) * 14;
+        const wakeX = pose.x - Math.cos(rad) * 19;
+        const wakeY = pose.y - Math.sin(rad) * 19;
         spawnRipple(wakeX, wakeY);
       }
     }
@@ -661,7 +756,7 @@ function createWheatStalkMarkup(scale = 1, lean = 0) {
  * Starts the Farbfelder win animation: golden wheat sprouts out of every green
  * field and sways gently in the wind while blue fields become gently moving water.
  */
-export function startFieldsWinAnimation(gridEl, grid) {
+export function startFieldsWinAnimation(gridEl, grid, { force = false } = {}) {
   stopWinAnimation();
   const data = buildFieldsRegions(grid);
   if (!data || !gridEl) return;
@@ -672,7 +767,7 @@ export function startFieldsWinAnimation(gridEl, grid) {
   gridEl.querySelector('.win-overlay')?.remove();
 
   const overlay = svgEl('svg', {
-    class: 'win-overlay fields-win-overlay',
+    class: `win-overlay fields-win-overlay${force ? ' force-motion' : ''}`,
     viewBox: `0 0 ${W} ${H}`,
     'aria-hidden': 'true',
   });
