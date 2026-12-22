@@ -23,12 +23,18 @@ import {
   LONG_PRESS_MS,
   findRiverSegment,
 } from './segment-highlight.js';
+import riverArt from '../river.svg';
+import trainArt from '../train.svg';
+import fieldsArt from '../fields.svg';
+import snakeArt from '../snake.svg';
+import zooArt from '../zoo.svg';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const memory = new Map();
+const GAME_ORDER = ['river', 'tracks', 'fields', 'snake', 'zoodoku'];
 const GAME_META = {
   river: {
     storage: 'flussschleife',
@@ -37,6 +43,10 @@ const GAME_META = {
     archive: '#archiv',
     play: '#spiel',
     guide: '#riverGuide',
+    art: riverArt,
+    tint: '#dff6f5',
+    summary: 'Zeichne einen Fluss durch alle freien Felder und schließe ihn zu einer Schleife.',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q5-4 10 0t10 0M2 15q5-4 10 0t10 0"/></svg>',
     winText: 'Geschafft! Dein Fluss fließt im Kreis.',
     prompt: 'Ziehe von Feld zu Feld. Tippe auf eine Grenze für ×.',
   },
@@ -47,6 +57,10 @@ const GAME_META = {
     archive: '#gleisarchiv',
     play: '#gleis',
     guide: '#trackGuide',
+    art: trainArt,
+    tint: '#e6f5f0',
+    summary: 'Verbinde beide Streckenenden anhand der Randzahlen zu einer durchgehenden Bahnlinie.',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M9 14h.1m5.9 0h.1M9 18l-3 3m9-3 3 3"/></svg>',
     winText: 'Geschafft! Die Strecke ist frei.',
     prompt: 'Wähle ein Werkzeug und tippe auf ein Feld.',
   },
@@ -57,6 +71,10 @@ const GAME_META = {
     archive: '#felderarchiv',
     play: '#felder',
     guide: '#fieldsGuide',
+    art: fieldsArt,
+    tint: '#dff4ec',
+    summary: 'Färbe jedes Feld grün oder blau, sodass passende Regionen entstehen, die sich nicht berühren.',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
     winText: 'Geschafft! Alle Farbfelder passen perfekt.',
     prompt: 'Tippe auf ein Feld: 1× Grün, 2× Blau, 3× Leer.',
   },
@@ -67,6 +85,10 @@ const GAME_META = {
     archive: '#schlangenarchiv',
     play: '#schlange',
     guide: '#snakeGuide',
+    art: snakeArt,
+    tint: '#e2f5ec',
+    summary: 'Lege eine geschlossene Schlange entlang der Punkte passend zu allen Zahlenfeldern.',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15c0-6 4-10 9-10 4 0 6 3 6 6s-2 6-6 6c-3 0-5-2-5-4.5S11 9 13.5 9"/><circle cx="14.5" cy="9" r="1"/></svg>',
     winText: 'Geschafft! Die Schlange hat ihren Kreis geschlossen.',
     prompt: 'Tippe auf eine Kante: 1× Schlange, 2× ×, 3× Leer.',
   },
@@ -77,6 +99,10 @@ const GAME_META = {
     archive: '#zooarchiv',
     play: '#zoo',
     guide: '#zoodokuGuide',
+    art: zooArt,
+    tint: '#fdf2dc',
+    summary: 'Platziere jedes Tier im Zoo und finde mit den Hinweisen heraus, wer allein mit Pippa war.',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9.5" r="2"/><circle cx="12" cy="6.5" r="2"/><circle cx="17" cy="9.5" r="2"/><path d="M8.5 16.5c0-2.5 1.8-4 3.5-4s3.5 1.5 3.5 4c0 1.8-1.4 2.8-3.5 2.8s-3.5-1-3.5-2.8z"/></svg>',
     winText: 'Geschafft! Alle Tiere stehen am richtigen Platz.',
     prompt: 'Tier auswählen, tippen für Notiz, halten oder „Setzen“ zum Platzieren.',
   },
@@ -84,31 +110,41 @@ const GAME_META = {
 
 let mode = 'river', level = 0;
 const saveVersion = 5;
-const key = (date, index, version = saveVersion) => `${GAME_META[mode].storage}:${version}:${date}:${index}`;
-const playLink = (date, index) => `${GAME_META[mode].play}/${date}${index ? `/${index}` : ''}`;
-const freshState = () => ({
-  ...(mode === 'tracks'
+const keyFor = (gameMode, date, index, version = saveVersion) =>
+  `${GAME_META[gameMode].storage}:${version}:${date}:${index}`;
+const key = (date, index, version = saveVersion) => keyFor(mode, date, index, version);
+const playLinkFor = (gameMode, date, index) =>
+  `${GAME_META[gameMode].play}/${date}${index ? `/${index}` : ''}`;
+const playLink = (date, index) => playLinkFor(mode, date, index);
+const freshStateFor = gameMode => ({
+  ...(gameMode === 'tracks'
     ? { tiles: {} }
-    : mode === 'fields'
+    : gameMode === 'fields'
       ? { cells: {} }
-      : mode === 'zoodoku'
+      : gameMode === 'zoodoku'
         ? { placements: {}, notes: {}, marks: [] }
         : { paths: [], marks: [] }),
   seconds: 0,
   solved: false,
 });
-const played = saved => (
-  mode === 'tracks'
+const freshState = () => freshStateFor(mode);
+const playedFor = (gameMode, saved) => (
+  gameMode === 'tracks'
     ? Object.keys(saved.tiles ?? {}).length
-    : mode === 'fields'
+    : gameMode === 'fields'
       ? Object.keys(saved.cells ?? {}).length
-      : mode === 'zoodoku'
+      : gameMode === 'zoodoku'
         ? (Object.keys(saved.placements ?? {}).length || Object.keys(saved.notes ?? {}).length || saved.marks?.length || 0)
         : (saved.paths?.length || saved.marks?.length || 0)
 );
+const played = saved => playedFor(mode, saved);
 const displayDate = (day, year = false) => new Date(day).toLocaleDateString('de-DE', {
   timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', ...(year && { year: 'numeric' }),
 });
+
+function isOverviewHash(hash) {
+  return !hash || hash === '#' || hash === '#start';
+}
 
 function detectMode(hash) {
   if (hash.startsWith('#gleis')) return 'tracks';
@@ -118,7 +154,7 @@ function detectMode(hash) {
   return 'river';
 }
 
-function load(id) {
+function load(id, gameMode = mode) {
   if (memory.has(id)) return memory.get(id);
   try {
     const saved = JSON.parse(localStorage.getItem(id));
@@ -130,7 +166,11 @@ function load(id) {
     console.error(error);
     $('#warning').textContent = 'Der Spielstand konnte nicht geladen werden.';
   }
-  return freshState();
+  return freshStateFor(gameMode);
+}
+
+function loadFor(gameMode, date, index) {
+  return load(keyFor(gameMode, date, index), gameMode);
 }
 
 function save() {
@@ -146,23 +186,37 @@ function save() {
   }
 }
 
-function streak() {
-  const solved = date => levels.some((_, i) => load(key(date, i)).solved);
+function streak(overview = false) {
+  const solved = overview
+    ? date => GAME_ORDER.some(m => levels.some((_, i) => loadFor(m, date, i).solved))
+    : date => levels.some((_, i) => loadFor(mode, date, i).solved);
   let days = 0;
   const start = solved(dayKey()) ? 0 : 1;
   while (solved(dayKey(start + days))) days++;
   $('#streak b').textContent = `${days} ${days === 1 ? 'Tag' : 'Tage'}`;
 }
 
-function progress(date) {
-  const saves = levels.map((_, i) => load(key(date, i)));
+function progressFor(gameMode, date) {
+  const saves = levels.map((_, i) => loadFor(gameMode, date, i));
   const completed = saves.filter(saved => saved.solved).length;
   const latest = saves.reduce((best, saved, i) =>
-    !saved.solved && played(saved) && saved.updated > (saves[best]?.updated ?? 0) ? i : best, -1);
+    !saved.solved && playedFor(gameMode, saved) && saved.updated > (saves[best]?.updated ?? 0) ? i : best, -1);
   const index = latest >= 0 ? latest : Math.max(0, saves.findIndex(saved => !saved.solved));
   const status = completed ? `${completed} von ${levels.length} gelöst` :
     latest >= 0 ? `${levels[index].name} begonnen` : `${levels.length} Stufen`;
-  return { link: playLink(date, index), saved: saves[index], status, complete: completed === levels.length };
+  return {
+    link: playLinkFor(gameMode, date, index),
+    saved: saves[index],
+    saves,
+    completed,
+    started: latest >= 0,
+    status,
+    complete: completed === levels.length,
+  };
+}
+
+function progress(date) {
+  return progressFor(mode, date);
 }
 
 function thumbnail(date) {
@@ -211,6 +265,86 @@ function archiveCard(date) {
     <small>${status}</small></div>${icon(complete ? 'check' : 'arrow')}</a>`;
 }
 
+function renderOverview(currentDay) {
+  $('#overviewDate').textContent = displayDate(currentDay, true);
+  let solvedGames = 0;
+  const dots = [];
+  const cards = GAME_ORDER.map(id => {
+    const meta = GAME_META[id];
+    const hasToday = !!dailyRecipe(id, currentDay, 0);
+    const prog = progressFor(id, currentDay);
+    if (prog.completed > 0) solvedGames++;
+    dots.push(`<span class="summary-dot${prog.complete ? ' is-all' : prog.completed > 0 ? ' is-done' : prog.started ? ' is-started' : ''}" title="${meta.title}: ${prog.status}"></span>`);
+    const statusClass = prog.complete ? 'is-complete' : prog.completed > 0 ? 'is-progress' : prog.started ? 'is-started' : '';
+    const statusLabel = !hasToday
+      ? 'Archiv'
+      : prog.complete
+        ? `${icon('check')}Alle gelöst`
+        : prog.completed > 0
+          ? `${prog.completed} von ${levels.length} gelöst`
+          : prog.started
+            ? 'Begonnen'
+            : `${levels.length} Stufen`;
+    const ctaText = !hasToday
+      ? 'Zum Archiv'
+      : prog.complete
+        ? 'Ansehen'
+        : prog.started || prog.completed > 0
+          ? 'Weiterspielen'
+          : 'Zum Spiel';
+    const levelDots = levels.map((lvl, i) => {
+      const saved = prog.saves[i];
+      const cls = saved.solved ? 'is-solved' : playedFor(id, saved) ? 'is-started' : '';
+      return `<span class="level-pill ${cls}" title="${lvl.name}">${lvl.name}</span>`;
+    }).join('');
+    return `<a class="game-card${prog.complete ? ' is-complete' : ''}" role="listitem" href="${meta.home}" data-game="${id}">
+      <div class="game-card-art" style="--card-tint:${meta.tint}">
+        <img src="${meta.art}" alt="" loading="lazy">
+        <span class="game-card-status ${statusClass}">${statusLabel}</span>
+      </div>
+      <div class="game-card-body">
+        <div class="game-card-title">${meta.icon}<h2>${meta.title}</h2></div>
+        <p>${meta.summary}</p>
+        <div class="game-card-foot">
+          <div class="level-dots" aria-hidden="true">${levelDots}</div>
+          <span class="game-card-cta">${ctaText}${icon('arrow')}</span>
+        </div>
+      </div>
+    </a>`;
+  });
+  $('#dailySummary').innerHTML = `<div class="summary-label">Heute gelöst: <b>${solvedGames} / ${GAME_ORDER.length}</b></div><div class="summary-dots" aria-hidden="true">${dots.join('')}</div>`;
+  $('#gameCards').innerHTML = cards.join('');
+}
+
+function renderWinNextGames(currentDay) {
+  const others = GAME_ORDER.filter(id => id !== mode).map(id => {
+    const meta = GAME_META[id];
+    const hasDay = !!dailyRecipe(id, currentDay, 0);
+    const prog = progressFor(id, currentDay);
+    const rank = !hasDay ? 3 : prog.complete ? 2 : prog.completed > 0 ? 1 : 0;
+    return { id, meta, hasDay, prog, rank };
+  });
+  others.sort((a, b) => a.rank - b.rank);
+  $('#winGameList').innerHTML = others.map(({ id, meta, hasDay, prog }) => {
+    const href = hasDay ? prog.link : meta.home;
+    const cls = prog.complete ? 'is-done' : prog.completed > 0 ? 'is-partial' : '';
+    const sub = !hasDay
+      ? 'Zur Spielseite'
+      : prog.complete
+        ? 'Alle gelöst'
+        : prog.completed > 0
+          ? `${prog.completed}/${levels.length} gelöst`
+          : prog.started
+            ? 'Weiterspielen'
+            : 'Jetzt spielen';
+    return `<a class="win-game-chip ${cls}" href="${href}" data-game="${id}">
+      ${meta.icon}
+      <span class="win-game-info"><strong>${meta.title}</strong><small>${sub}</small></span>
+      ${icon(prog.complete ? 'check' : 'arrow')}
+    </a>`;
+  }).join('');
+}
+
 const board = $('#board');
 let today, day, grid, state, started, gesture, cursor, activeHint = null, riverHighlightActive = false;
 const history = [];
@@ -229,6 +363,26 @@ function route() {
   $('#game').classList.remove('solved', 'mode-zoodoku');
   board.classList.remove('solved');
   today = dayKey();
+  const overview = isOverviewHash(location.hash);
+  if (overview) {
+    day = null;
+    $('#overview').hidden = false;
+    $('#games').hidden = true;
+    $('#home').hidden = true;
+    $('#archive').hidden = true;
+    $('#game').hidden = true;
+    $('nav').hidden = true;
+    $('#guideTitle').textContent = 'So funktioniert Giemsa';
+    $('#overviewGuide').hidden = false;
+    for (const info of Object.values(GAME_META)) {
+      $(info.guide).hidden = true;
+    }
+    streak(true);
+    renderOverview(today);
+    window.scrollTo(0, 0);
+    return;
+  }
+
   const archiveStart = firstGeneratedDay ?? today;
   const archiveLength = Math.max(0, Math.floor((Date.parse(today) - Date.parse(archiveStart)) / 86400000));
   const dates = Array.from({ length: archiveLength + 1 }, (_, i) => dayKey(i));
@@ -239,6 +393,9 @@ function route() {
   day = levels[level] && dates.find(date => location.hash === playLink(date, level));
   levels.forEach((_, i) => { selector.options[i].textContent = levelLabel(i); });
 
+  $('#overview').hidden = true;
+  $('#overviewGuide').hidden = true;
+  $('nav').hidden = false;
   $('#game h1').textContent = $('.copy h1').textContent = meta.title;
   $('#guideTitle').textContent = `So geht ${meta.title}`;
   for (const [id, info] of Object.entries(GAME_META)) {
@@ -248,8 +405,8 @@ function route() {
   for (const el of $$('.copy p[data-game], .hero img[data-game]')) {
     el.hidden = el.dataset.game !== mode;
   }
-  $('nav a:first-child').href = meta.home;
-  $('nav a:last-child').href = $('#archive .row a').href = $('#more').href = meta.archive;
+  $('#navToday').href = meta.home;
+  $('#navArchive').href = $('#archive .row a').href = $('#more').href = meta.archive;
   $('#games').hidden = !!day;
   for (const tab of $$('#games a[data-game]')) {
     const tabMeta = GAME_META[tab.dataset.game];
@@ -263,8 +420,8 @@ function route() {
   $('#game').classList.toggle('mode-zoodoku', mode === 'zoodoku');
   const past = archive || (!!day && day !== today);
   $('nav [aria-current]')?.removeAttribute('aria-current');
-  $(past ? 'nav a:last-child' : 'nav a:first-child').setAttribute('aria-current', 'page');
-  streak();
+  $(past ? '#navArchive' : '#navToday').setAttribute('aria-current', 'page');
+  streak(false);
   if (day) {
     grid = mode === 'tracks'
       ? trackPuzzle(day, level)
@@ -294,6 +451,7 @@ function route() {
       $('#winBadge').hidden = true;
       $('#winMeta').hidden = true;
       $('#winActions').hidden = false;
+      $('#winNextGames').hidden = true;
       $('#nextLevel').hidden = true;
       $('#feedback').textContent = 'Für diesen Tag wurde noch kein Spiel generiert.';
       $('#more').className = 'primary';
@@ -501,6 +659,7 @@ function draw(message = '', hint = null, { isHint = false } = {}) {
   $('#winBadge').hidden = !state.solved;
   $('#winMeta').hidden = !state.solved;
   $('#winActions').hidden = !state.solved;
+  $('#winNextGames').hidden = !state.solved;
   if (state.solved) {
     pause();
     timer();
@@ -525,6 +684,7 @@ function draw(message = '', hint = null, { isHint = false } = {}) {
       nextBtn.hidden = true;
       $('#more').className = 'primary';
     }
+    renderWinNextGames(day);
     playWinAnimation();
   } else {
     stopWinAnimation();

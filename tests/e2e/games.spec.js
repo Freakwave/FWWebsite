@@ -5,8 +5,21 @@ import { gameDate } from './date.js';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
+test('start page displays cards for all games and navigates to each game page', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#overview')).toBeVisible();
+  await expect(page.locator('#gameCards .game-card')).toHaveCount(5);
+  await expect(page.locator('#dailySummary')).toContainText('0 / 5');
+  await page.locator('#gameCards .game-card[data-game="zoodoku"]').tap();
+  await expect(page.locator('#home')).toBeVisible();
+  await expect(page.locator('#home h1')).toHaveText('Zoodoku');
+  await page.locator('#navStart').tap();
+  await expect(page.locator('#overview')).toBeVisible();
+});
+
 test('draws, erases, marks and resumes each day separately', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#gameCards .game-card[data-game="river"]').tap();
   await page.locator('#play').tap();
   await expect(page.locator('#board')).toBeVisible();
   const { solution, w } = puzzle(page.url().split('/').pop());
@@ -43,7 +56,7 @@ test('draws, erases, marks and resumes each day separately', async ({ page }) =>
 });
 
 test('hints explain the next edge without drawing it, and the player completes the loop', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#heute');
   await page.locator('#play').tap();
   await expect(page.locator('#board')).toBeVisible();
   const { solution, edges } = puzzle(page.url().split('/').pop());
@@ -90,7 +103,12 @@ test('hints explain the next edge without drawing it, and the player completes t
   }
   await expect(page.locator('.stream')).toHaveCount(solution.size);
   await expect(page.getByRole('status')).toContainText('Geschafft');
+  await expect(page.locator('#winNextGames')).toBeVisible();
+  await expect(page.locator('#winGameList .win-game-chip')).toHaveCount(4);
   await page.reload();
   await expect(page.locator('#streak')).toHaveText('1 Tag');
   await expect(page.locator('#more')).toBeVisible();
+  await page.locator('#winGameList .win-game-chip[data-game="tracks"]').tap();
+  await expect(page.locator('#game h1')).toHaveText('Gleiswechsel');
+  await expect(page.locator('#railway')).toBeVisible();
 });

@@ -32,7 +32,7 @@ test('keeps train notes separate from river saves and archived days', async ({ p
     await page.goto('/#gleiswechsel');
   }
   await page.getByRole('link', { name: 'Flussschleife' }).tap();
-  await page.locator('nav a').first().tap();
+  await page.locator('#navToday').tap();
   await expect(page.locator('#play')).toContainText('Jetzt spielen');
   await page.getByRole('link', { name: 'Gleiswechsel' }).tap();
   await expect(page.locator('#play')).toContainText('Weiterspielen');

@@ -101,6 +101,230 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
 }
 .primary:hover { background: #185478; }
 .primary:active { transform: translateY(2px); }
+
+/* Start page overview & game cards */
+.overview-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 32px;
+  margin-bottom: 26px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #dff6f5 0%, #f3fbf5 56%, #fff8e2 100%);
+  border: 1px solid #d4eae6;
+}
+.overview-copy h1 {
+  font-size: clamp(32px, 4.3vw, 50px);
+  margin: 12px 0 8px;
+}
+.overview-copy p {
+  font-size: 17px;
+  line-height: 1.48;
+  max-width: 560px;
+  color: #37566a;
+}
+#dailySummary {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: #ffffffd9;
+  border: 1px solid var(--border);
+  box-shadow: 0 3px 0 #1432470a;
+}
+.summary-label {
+  font-size: 14px;
+  color: #416074;
+  font-weight: 800;
+}
+.summary-label b {
+  color: var(--ink);
+  font-weight: 950;
+}
+.summary-dots {
+  display: flex;
+  gap: 7px;
+}
+.summary-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #e4ecea;
+  border: 2px solid #c9dad6;
+}
+.summary-dot.is-started {
+  background: #ffe299;
+  border-color: #e6a825;
+}
+.summary-dot.is-done {
+  background: #14a68b;
+  border-color: #0b7a68;
+}
+.summary-dot.is-all {
+  background: #0d8a63;
+  border-color: #075c42;
+  box-shadow: 0 0 0 2px #ffcf56;
+}
+#gameCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.game-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  border: 1.5px solid var(--border);
+  background: white;
+  overflow: hidden;
+  box-shadow: 0 4px 0 #1432470a;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: #5bc2b3;
+  box-shadow: 0 12px 26px #0f3f5814, 0 4px 0 #1432470f;
+}
+.game-card:focus-visible {
+  outline: 3px solid #f59824;
+  outline-offset: 2px;
+}
+.game-card.is-complete {
+  border-color: #8fd6c3;
+}
+.game-card-art {
+  position: relative;
+  height: 168px;
+  background: var(--card-tint, #dff6f5);
+  overflow: hidden;
+  border-bottom: 1px solid #e6efec;
+}
+.game-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 82% center;
+  display: block;
+  transition: transform .35s ease;
+}
+.game-card:hover .game-card-art img {
+  transform: scale(1.04);
+}
+.game-card-status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #ffffffeb;
+  border: 1px solid #d4e3e0;
+  color: #365568;
+  font-size: 12.5px;
+  font-weight: 900;
+  backdrop-filter: blur(4px);
+}
+.game-card-status svg {
+  width: 1em;
+  height: 1em;
+}
+.game-card-status.is-started {
+  background: #fff5d6;
+  border-color: #f0c766;
+  color: #8c5400;
+}
+.game-card-status.is-progress {
+  background: #d9f5ec;
+  border-color: #7dceb8;
+  color: #00695e;
+}
+.game-card-status.is-complete {
+  background: #0d8a63;
+  border-color: #0d8a63;
+  color: white;
+}
+.game-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 18px 20px 18px;
+  gap: 10px;
+}
+.game-card-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.game-card-title svg {
+  color: var(--teal);
+  width: 22px;
+  height: 22px;
+}
+.game-card-title h2 {
+  font-size: 23px;
+  letter-spacing: -.03em;
+}
+.game-card-body p {
+  font-size: 14.5px;
+  line-height: 1.46;
+  font-weight: 650;
+  color: #446073;
+  flex: 1;
+}
+.game-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid #edf2f0;
+}
+.level-dots {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.level-pill {
+  font-size: 11px;
+  font-weight: 850;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #f2f6f5;
+  color: #67808f;
+}
+.level-pill.is-started {
+  background: #fff1c7;
+  color: #8f5600;
+}
+.level-pill.is-solved {
+  background: #d7f4eb;
+  color: #00695e;
+}
+.game-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--teal);
+  white-space: nowrap;
+}
+.game-card-cta svg {
+  width: 1.1em;
+  height: 1.1em;
+  transition: transform .18s ease;
+}
+.game-card:hover .game-card-cta svg {
+  transform: translateX(3px);
+}
+
 #archive { margin-top: 40px; }
 h2 { font-size: 30px; }
 .row a { color: var(--teal); }
@@ -381,6 +605,98 @@ button:disabled { opacity: .5; cursor: default; }
   transition: transform .15s, border-color .15s;
 }
 .secondary:hover { transform: translateY(-2px); border-color: #66c5b6; }
+#winNextGames {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1.5px solid #d5ebe5;
+  text-align: left;
+}
+.win-next-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #3d5d70;
+}
+.win-overview-link {
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 850;
+}
+.win-overview-link:hover {
+  text-decoration: underline;
+}
+#winGameList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.win-game-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: white;
+  border: 1.5px solid var(--border);
+  box-shadow: 0 2px 0 #14324708;
+  transition: transform .14s ease, border-color .14s ease, background-color .14s ease;
+}
+.win-game-chip:hover {
+  transform: translateY(-2px);
+  border-color: #5bc2b3;
+  background: #f6fcfb;
+}
+.win-game-chip > svg:first-child {
+  color: var(--teal);
+  width: 20px;
+  height: 20px;
+}
+.win-game-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.18;
+}
+.win-game-info strong {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.win-game-info small {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #526e80;
+  font-weight: 750;
+}
+.win-game-chip > svg:last-child {
+  margin-left: auto;
+  width: 1em;
+  height: 1em;
+  color: #557487;
+  transition: transform .14s ease;
+}
+.win-game-chip:hover > svg:last-child {
+  transform: translateX(2px);
+  color: var(--teal);
+}
+.win-game-chip.is-partial {
+  border-color: #b7e2d5;
+}
+.win-game-chip.is-done {
+  background: #f4faf7;
+  border-color: #cde7de;
+  opacity: .82;
+}
+.win-game-chip.is-done > svg:last-child {
+  color: #0d8a63;
+}
 
 @keyframes trackTileReveal {
   0% { filter: brightness(1); }
@@ -1226,7 +1542,9 @@ dialog form:first-child { float: right; font-size: 25px; }
   .card strong { font-size: 15px; }
 }
 @media (max-width: 920px) {
-  #days { grid-template-columns: repeat(2, 1fr); }
+  #days, #gameCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview-hero { flex-direction: column; align-items: flex-start; padding: 24px; gap: 16px; }
+  #dailySummary { align-items: flex-start; width: 100%; flex-direction: row; justify-content: space-between; }
   .hero img { right: -10%; height: auto; width: 84%; bottom: 0; top: auto; }
   .copy { padding: 32px 4%; background: linear-gradient(90deg,#dff6f5 33%, transparent 60%); }
   .hero { background: linear-gradient(#92dcf6, #fff4ce); }
@@ -1242,11 +1560,16 @@ dialog form:first-child { float: right; font-size: 25px; }
   #palette { gap: 3px; }
   #palette button { padding: 2px; font-size: 17px; }
   header { height: 122px; padding-bottom: 50px; }
-  nav { bottom: 9px; }
+  nav { bottom: 9px; gap: 4px; }
   .brand svg { width: 36px; }
-  nav a { padding: 9px 20px; }
+  nav a { padding: 8px 13px; font-size: 14px; gap: 6px; }
   #rules, #streak { height: 38px; }
   #rules { width: 38px; padding: 0; }
+  .overview-hero { padding: 20px; border-radius: 22px; margin-bottom: 18px; }
+  .overview-copy h1 { font-size: clamp(28px, 8.5vw, 38px); }
+  .overview-copy p { font-size: 15px; }
+  #gameCards { grid-template-columns: 1fr; gap: 14px; }
+  .game-card-art { height: 154px; }
   .hero { background: #dff6f5; border-radius: 24px; }
   .hero img { position: static; display: block; width: 128%; margin: -28px 0 0 -28%; mask-image: linear-gradient(transparent,black 30%); }
   .copy { padding: 24px 6% 0; background: none; }
@@ -1263,5 +1586,9 @@ dialog form:first-child { float: right; font-size: 25px; }
   footer { font-size: 12px; }
   #controls button { font-size: 14px; padding: 11px 9px; gap: 4px; }
   body:has(#game:not([hidden])) nav { display: none; }
-  body:has(#game:not([hidden])) header { height: 65px; padding-bottom: 0; }
+  body:has(#game:not([hidden])) header,
+  body:has(#overview:not([hidden])) header { height: 65px; padding-bottom: 0; }
+}
+@media (max-width: 420px) {
+  #winGameList { grid-template-columns: 1fr; }
 }

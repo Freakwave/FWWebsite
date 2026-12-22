@@ -5,7 +5,7 @@ test.use({ viewport: { width: 360, height: 800 }, hasTouch: true });
 
 for (const railway of [false, true]) {
   test(`${railway ? 'Gleiswechsel' : 'Flussschleife'} offers all sizes today and in the archive`, async ({ page }) => {
-    await page.goto(railway ? '/#gleiswechsel' : '/');
+    await page.goto(railway ? '/#gleiswechsel' : '/#heute');
     const select = page.getByRole('combobox', { name: 'Schwierigkeitsstufe' });
     const links = [page.locator('#play')];
     if (await page.locator('.card').count()) links.push(page.locator('.card').first());
