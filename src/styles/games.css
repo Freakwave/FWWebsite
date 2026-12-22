@@ -29,13 +29,25 @@ header, footer, .row { justify-content: space-between; }
 header { height: 102px; position: relative; }
 .brand { font-size: 30px; letter-spacing: -1.5px; font-weight: 1000; gap: 7px; }
 .brand svg { width: 46px; height: 46px; }
-#games { display: flex; gap: 10px; margin: 0 0 18px; }
+#games {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 18px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+#games::-webkit-scrollbar { display: none; }
 #games a {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   gap: 7px;
   padding: 10px 17px;
+  white-space: nowrap;
   background: white;
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -590,7 +602,7 @@ dialog form:first-child { float: right; font-size: 25px; }
 @media (max-width: 730px) {
   #level { font-size: 14px; padding: 8px 4px; }
   #board { max-width: 100%; }
-  #games a { flex: 1; padding: 10px 2px; font-size: 14px; }
+  #games a { padding: 10px 14px; font-size: 14px; }
   #games { margin: 4px 0 14px; }
   #palette { gap: 3px; }
   #palette button { padding: 2px; font-size: 17px; }
