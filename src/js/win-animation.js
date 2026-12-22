@@ -568,14 +568,15 @@ export function startRiverWinAnimation(boardEl, grid) {
 }
 
 /**
- * Extracts solved Farbfelder regions, staggered wave order, inter-field border
- * path, and a smooth butterfly flight path across the board.
+ * Extracts solved Farbfelder regions, staggered wave order, inter-field shoreline
+ * border path, and lists of green (wheat) and blue (water) cells.
  */
 export function buildFieldsRegions(grid) {
-  const { w, h, solution } = grid;
+  const { w, h, solution, clues = [] } = grid;
   const n = w * h;
   if (!solution?.length || solution.length !== n) return null;
 
+  const clueCells = new Set(clues.map(c => c.cell));
   const visited = new Uint8Array(n);
   const regions = [];
 
@@ -613,11 +614,19 @@ export function buildFieldsRegions(grid) {
     for (const cell of region.cells) cellStep.set(cell, idx);
   });
 
-  // Build crisp SVG border segments between orthogonally adjacent cells of different colors.
+  // Build shoreline border segments between orthogonally adjacent cells of different colors.
   const borderSegs = [];
+  const wheatCells = [];
+  const waterCells = [];
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
+      const step = cellStep.get(i) ?? 0;
+      if (solution[i] === 'G') {
+        wheatCells.push({ cell: i, x, y, step, isClue: clueCells.has(i) });
+      } else if (solution[i] === 'B') {
+        waterCells.push({ cell: i, x, y, step });
+      }
       if (x + 1 < w && solution[i] !== solution[i + 1]) {
         borderSegs.push(`M${(x + 1) * 48} ${y * 48}V${(y + 1) * 48}`);
       }
@@ -627,47 +636,34 @@ export function buildFieldsRegions(grid) {
     }
   }
 
-  // Smooth closed flight loop across the board for the celebratory butterfly.
-  const W = w * 48;
-  const H = h * 48;
-  const flightPathD = [
-    `M${(W * 0.2).toFixed(1)} ${(H * 0.25).toFixed(1)}`,
-    `C${(W * 0.55).toFixed(1)} ${(H * 0.08).toFixed(1)}, ${(W * 0.88).toFixed(1)} ${(H * 0.22).toFixed(1)}, ${(W * 0.78).toFixed(1)} ${(H * 0.48).toFixed(1)}`,
-    `C${(W * 0.68).toFixed(1)} ${(H * 0.74).toFixed(1)}, ${(W * 0.85).toFixed(1)} ${(H * 0.86).toFixed(1)}, ${(W * 0.52).toFixed(1)} ${(H * 0.82).toFixed(1)}`,
-    `C${(W * 0.18).toFixed(1)} ${(H * 0.78).toFixed(1)}, ${(W * 0.12).toFixed(1)} ${(H * 0.52).toFixed(1)}, ${(W * 0.28).toFixed(1)} ${(H * 0.42).toFixed(1)}`,
-    `C${(W * 0.42).toFixed(1)} ${(H * 0.34).toFixed(1)}, ${(W * 0.08).toFixed(1)} ${(H * 0.34).toFixed(1)}, ${(W * 0.2).toFixed(1)} ${(H * 0.25).toFixed(1)}`,
-    'Z',
-  ].join(' ');
-
   return {
     regions,
     cellStep,
     borderPathD: borderSegs.join(' '),
-    flightPathD,
+    wheatCells,
+    waterCells,
   };
 }
 
-function createButterflyMarkup() {
+function createWheatStalkMarkup(scale = 1, lean = 0) {
   return `
-    <g class="butterfly-sprite">
-      <ellipse cx="0" cy="4" rx="11" ry="6" fill="#123450" opacity=".2"/>
-      <g class="butterfly-wings">
-        <ellipse cx="-6" cy="-7" rx="9" ry="6.5" fill="#ff9d42" stroke="#fff6d6" stroke-width="1"/>
-        <ellipse cx="-6" cy="7" rx="9" ry="6.5" fill="#ff9d42" stroke="#fff6d6" stroke-width="1"/>
-        <ellipse cx="-11" cy="-5" rx="5.5" ry="4.5" fill="#ffd464"/>
-        <ellipse cx="-11" cy="5" rx="5.5" ry="4.5" fill="#ffd464"/>
-        <circle cx="-4" cy="-7" r="2" fill="#fff7da"/>
-        <circle cx="-4" cy="7" r="2" fill="#fff7da"/>
-      </g>
-      <rect x="-9" y="-2" width="16" height="4" rx="2" fill="#123450"/>
-      <circle cx="8" cy="0" r="2.2" fill="#123450"/>
+    <g transform="scale(${scale.toFixed(2)}) rotate(${lean})">
+      <path d="M0 0 Q1.5 -10 0 -22" stroke="#c8d964" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <path d="M0 -8 Q-4.5 -12 -5.5 -16" stroke="#8fd472" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <path d="M0 -11 Q4.5 -15 5 -18.5" stroke="#8fd472" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <ellipse cx="-2.4" cy="-19" rx="2" ry="3.4" transform="rotate(-24 -2.4 -19)" fill="#f3be42"/>
+      <ellipse cx="2.4" cy="-20.5" rx="2" ry="3.4" transform="rotate(24 2.4 -20.5)" fill="#f9d25c"/>
+      <ellipse cx="-2.3" cy="-24" rx="1.9" ry="3.3" transform="rotate(-22 -2.3 -24)" fill="#fad96e"/>
+      <ellipse cx="2.3" cy="-25.5" rx="1.9" ry="3.3" transform="rotate(22 2.3 -25.5)" fill="#ffe484"/>
+      <ellipse cx="0" cy="-29.5" rx="1.7" ry="3.4" fill="#ffeb99"/>
+      <path d="M-1.5 -31 L-3.5 -36 M0 -32.5 L0 -37.5 M1.5 -31 L3.5 -36" stroke="#fff3be" stroke-width=".9" stroke-linecap="round" opacity=".85"/>
     </g>
   `;
 }
 
 /**
- * Starts the Farbfelder win animation: crisp region borders glow into view while
- * a sunlit butterfly flutters gracefully over the completed meadows and ponds.
+ * Starts the Farbfelder win animation: golden wheat sprouts out of every green
+ * field and sways gently in the wind while blue fields become gently moving water.
  */
 export function startFieldsWinAnimation(gridEl, grid) {
   stopWinAnimation();
@@ -675,93 +671,121 @@ export function startFieldsWinAnimation(gridEl, grid) {
   if (!data || !gridEl) return;
 
   const { w, h } = grid;
+  const W = w * 48;
+  const H = h * 48;
   gridEl.querySelector('.win-overlay')?.remove();
 
   const overlay = svgEl('svg', {
     class: 'win-overlay fields-win-overlay',
-    viewBox: `0 0 ${w * 48} ${h * 48}`,
+    viewBox: `0 0 ${W} ${H}`,
     'aria-hidden': 'true',
   });
 
+  // Clip path covering all blue (water) cells so wave motion stays cleanly inside water fields.
+  const defs = svgEl('defs');
+  const waterClip = svgEl('clipPath', { id: 'fieldsWaterClip' });
+  for (const { x, y } of data.waterCells) {
+    waterClip.append(svgEl('rect', { x: x * 48, y: y * 48, width: 48, height: 48 }));
+  }
+  defs.innerHTML = `
+    <linearGradient id="fieldsWaterTint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8be9ff" stop-opacity=".34"/>
+      <stop offset="55%" stop-color="#38b6e6" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#198ec8" stop-opacity=".3"/>
+    </linearGradient>
+  `;
+  defs.append(waterClip);
+
+  // Layer 1: Gentle moving water waves clipped to blue fields.
+  const waterLayer = svgEl('g', {
+    class: 'fields-water-layer',
+    'clip-path': 'url(#fieldsWaterClip)',
+  });
+  waterLayer.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#fieldsWaterTint)' }));
+
+  const buildWaveStrip = (yOffset, stepY, amp, wavelength) => {
+    const segs = [];
+    for (let y = yOffset; y < H + stepY; y += stepY) {
+      let d = `M${-wavelength} ${y}`;
+      for (let x = -wavelength; x < W + wavelength * 2; x += wavelength) {
+        const mid = x + wavelength / 2;
+        const end = x + wavelength;
+        d += ` Q${(x + wavelength * 0.25).toFixed(1)} ${(y - amp).toFixed(1)} ${mid.toFixed(1)} ${y}`;
+        d += ` Q${(x + wavelength * 0.75).toFixed(1)} ${(y + amp).toFixed(1)} ${end.toFixed(1)} ${y}`;
+      }
+      segs.push(d);
+    }
+    return segs.join(' ');
+  };
+
+  const waveSlow = svgEl('path', {
+    class: 'fields-water-wave wave-a',
+    d: buildWaveStrip(13, 24, 3.2, 48),
+  });
+  const waveFast = svgEl('path', {
+    class: 'fields-water-wave wave-b',
+    d: buildWaveStrip(25, 24, 2.4, 48),
+  });
+  const waterGlints = svgEl('g', { class: 'fields-water-glints' });
+  for (const { x, y, step } of data.waterCells) {
+    if ((x + y) % 2 === 0) {
+      const glint = svgEl('path', {
+        class: 'fields-water-glint',
+        d: `M${x * 48 + 11} ${y * 48 + 18} q7 -2.5 14 0`,
+      });
+      glint.style.setProperty('--glint-delay', `${((x * 310 + y * 190 + step * 70) % 2600)}ms`);
+      waterGlints.append(glint);
+    }
+  }
+  waterLayer.append(waveSlow, waveFast, waterGlints);
+
+  // Layer 2: Crisp shoreline borders separating green wheat fields and blue water.
   const borderPath = svgEl('path', {
     class: 'fields-win-borders',
     d: data.borderPathD,
   });
-  const flightPath = svgEl('path', {
-    class: 'win-motion-path',
-    d: data.flightPathD,
-  });
-  const sparkleLayer = svgEl('g', { class: 'sparkle-layer' });
-  const butterflyGroup = svgEl('g', { class: 'fields-butterfly', opacity: '0' });
-  butterflyGroup.innerHTML = createButterflyMarkup();
 
-  overlay.append(borderPath, flightPath, sparkleLayer, butterflyGroup);
+  // Layer 3: Sprouting wheat stalks swaying gently in the wind on every green cell.
+  const wheatLayer = svgEl('g', { class: 'fields-wheat-layer' });
+  const wheatParts = [];
+  for (const { x, y, step, isClue } of data.wheatCells) {
+    const cx = x * 48;
+    const cy = y * 48;
+    // On clue cells, place flanking stalks on the left/right edges so the clue number stays crisp.
+    const stalks = isClue
+      ? [
+          { dx: 9, dy: 45, scale: 0.76, lean: -8 },
+          { dx: 39, dy: 45, scale: 0.76, lean: 8 },
+        ]
+      : [
+          { dx: 12, dy: 45, scale: 0.88, lean: -6 },
+          { dx: 24, dy: 46, scale: 1.0, lean: 0 },
+          { dx: 36, dy: 45, scale: 0.86, lean: 6 },
+        ];
+    for (let s = 0; s < stalks.length; s++) {
+      const { dx, dy, scale, lean } = stalks[s];
+      const growDelay = step * 55 + s * 65;
+      const windDelay = -((x * 210 + y * 130 + s * 110) % 3200);
+      wheatParts.push(
+        `<g transform="translate(${cx + dx} ${cy + dy})">` +
+          `<g class="wheat-sprout" style="--grow-delay:${growDelay}ms">` +
+            `<g class="wheat-sway" style="--wind-delay:${windDelay}ms">` +
+              createWheatStalkMarkup(scale, lean) +
+            `</g>` +
+          `</g>` +
+        `</g>`
+      );
+    }
+  }
+  wheatLayer.innerHTML = wheatParts.join('');
+
+  overlay.append(defs, waterLayer, borderPath, wheatLayer);
   gridEl.append(overlay);
 
-  const canAnimate = !prefersReducedMotion() &&
-    typeof flightPath.getTotalLength === 'function' &&
-    typeof requestAnimationFrame === 'function';
-
-  if (!canAnimate) {
-    butterflyGroup.setAttribute('transform', `translate(${(w * 24).toFixed(1)} ${(h * 24).toFixed(1)})`);
-    butterflyGroup.setAttribute('opacity', '0.92');
-    return;
-  }
-
-  const loopLen = flightPath.getTotalLength();
-  if (!loopLen) return;
-
-  const wingsEl = butterflyGroup.querySelector('.butterfly-wings');
-  const startTime = performance.now();
-  const butterflyDelay = 300;
-  const lapDuration = Math.max(5500, (loopLen / 95) * 1000);
-  let lastSparkleAt = 0;
-  let rafId = 0;
-  let stopped = false;
-
-  const spawnSparkle = (x, y) => {
-    const dot = svgEl('circle', {
-      class: 'fields-sparkle',
-      cx: x.toFixed(1),
-      cy: y.toFixed(1),
-      r: '3.2',
-    });
-    sparkleLayer.append(dot);
-    dot.addEventListener('animationend', () => dot.remove(), { once: true });
-    if (sparkleLayer.childElementCount > 14) sparkleLayer.firstChild?.remove();
-  };
-
-  const tick = now => {
-    if (stopped) return;
-    const elapsed = now - startTime;
-
-    if (elapsed >= butterflyDelay) {
-      const flyElapsed = elapsed - butterflyDelay;
-      const fade = Math.min(1, flyElapsed / 450);
-      const dist = ((flyElapsed % lapDuration) / lapDuration) * loopLen;
-      const pose = sampleTangent(flightPath, dist, loopLen, true);
-      const flap = 0.42 + 0.58 * Math.abs(Math.sin(flyElapsed * 0.015));
-
-      butterflyGroup.setAttribute(
-        'transform',
-        `translate(${pose.x.toFixed(2)} ${pose.y.toFixed(2)}) rotate(${pose.angle.toFixed(1)})`
-      );
-      butterflyGroup.setAttribute('opacity', fade.toFixed(2));
-      if (wingsEl) wingsEl.setAttribute('transform', `scale(1 ${flap.toFixed(3)})`);
-
-      if (fade > 0.6 && now - lastSparkleAt > 300) {
-        lastSparkleAt = now;
-        spawnSparkle(pose.x, pose.y);
-      }
-    }
-
-    rafId = requestAnimationFrame(tick);
-  };
-
-  rafId = requestAnimationFrame(tick);
+  // Clean up overlay cleanly if animation is stopped.
   activeStop = () => {
-    stopped = true;
-    cancelAnimationFrame(rafId);
+    overlay.classList.add('paused');
   };
 }
+
 

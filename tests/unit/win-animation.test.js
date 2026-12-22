@@ -51,7 +51,7 @@ describe('win-animation route geometry', () => {
     }
   });
 
-  it('extracts all solved Farbfelder regions, borders, and flight path across all levels', () => {
+  it('extracts all solved Farbfelder regions, borders, wheat cells, and water cells across all levels', () => {
     for (const level of [0, 1, 2]) {
       const grid = fieldsPuzzle(sampleDate, level);
       const data = buildFieldsRegions(grid);
@@ -59,8 +59,9 @@ describe('win-animation route geometry', () => {
       expect(data.regions).toHaveLength(grid.clues.length);
       expect(data.cellStep.size).toBe(grid.w * grid.h);
       expect(data.borderPathD.startsWith('M')).toBe(true);
-      expect(data.flightPathD.startsWith('M')).toBe(true);
-      expect(data.flightPathD.endsWith('Z')).toBe(true);
+      expect(data.wheatCells.length + data.waterCells.length).toBe(grid.w * grid.h);
+      expect(data.wheatCells.length).toBeGreaterThan(0);
+      expect(data.waterCells.length).toBeGreaterThan(0);
     }
   });
 });
