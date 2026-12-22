@@ -57,6 +57,8 @@ test('explains a move without placing it and accepts the complete track without 
   await expect(page.locator('#railway .suggested')).toHaveCount(1);
   await expect(page.getByRole('status')).toContainText('Vorschlag');
   await expect(page.locator('#undoMove')).toBeDisabled();
+  await page.locator('#giveHint').tap();
+  await expect(page.locator('#railway .suggested')).toHaveCount(0);
   const { given, solution } = trackPuzzle(page.url().split('/').pop());
   for (const [i, piece] of solution.entries()) {
     if (!piece || given[i]) continue;

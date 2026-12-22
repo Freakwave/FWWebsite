@@ -147,17 +147,21 @@ export function findSnakeSegment(geom, paths, startEdge) {
 /**
  * Shared long-press gesture helper for grid-button boards (Gleiswechsel & Farbfelder).
  * Triggers `onActivate(target)` after `delay` ms without moving past `moveTolerance` px.
- * If `onActivate` returns truthy, suppresses the subsequent click and touch contextmenu,
- * and calls `onDeactivate()` on release/cancel/blur.
+ * Once activated, the highlight stays visible after release; the next press on the board
+ * dismisses the highlight (or an external hint via `shouldDismiss`/`onDismiss`) without
+ * executing any board action.
  */
 export function createLongPressController({
   resolveTarget,
   onActivate,
   onDeactivate,
+  shouldDismiss,
+  onDismiss,
   delay = LONG_PRESS_MS,
   moveTolerance = LONG_PRESS_MOVE_TOLERANCE,
 }) {
   let pointerId = null;
+  let dismissingPointerId = null;
   let isTouchHold = false;
   let startX = 0;
   let startY = 0;
@@ -173,19 +177,33 @@ export function createLongPressController({
     }
   };
 
-  const reset = () => {
+  const clearPending = () => {
     clearTimer();
     pointerId = null;
     isTouchHold = false;
-    if (active) {
-      active = false;
-      onDeactivate();
-    }
+  };
+
+  const scheduleSuppressReset = () => {
+    setTimeout(() => {
+      suppressClick = false;
+      suppressContext = false;
+    }, 0);
   };
 
   const onPointerDown = event => {
+    clearPending();
+    if (active || shouldDismiss?.()) {
+      const wasActive = active;
+      active = false;
+      event.preventDefault?.();
+      if (wasActive) onDeactivate();
+      else onDismiss?.();
+      dismissingPointerId = event.pointerId;
+      suppressClick = true;
+      suppressContext = true;
+      return;
+    }
     if (event.button !== 0) return;
-    reset();
     suppressClick = false;
     suppressContext = false;
     const target = resolveTarget(event);
@@ -217,15 +235,17 @@ export function createLongPressController({
   };
 
   const onPointerUp = event => {
+    if (dismissingPointerId === event.pointerId) {
+      dismissingPointerId = null;
+      scheduleSuppressReset();
+      return;
+    }
     if (pointerId !== event.pointerId) return;
-    const wasActive = active;
-    reset();
-    if (wasActive) {
-      // Keep suppressClick for the immediately following synthetic click event.
-      setTimeout(() => {
-        suppressClick = false;
-        suppressContext = false;
-      }, 0);
+    clearPending();
+    if (active) {
+      // Keep the highlight visible after release, but suppress the synthetic click
+      // from releasing the long-press itself.
+      scheduleSuppressReset();
     }
   };
 
@@ -237,7 +257,8 @@ export function createLongPressController({
   };
 
   const onContextMenuCapture = event => {
-    if (!active && !suppressContext && !isTouchHold) return;
+    if (!suppressContext && !isTouchHold) return;
+    suppressContext = false;
     event.preventDefault();
     event.stopPropagation();
   };
@@ -249,10 +270,16 @@ export function createLongPressController({
     onPointerCancel: onPointerUp,
     onClickCapture,
     onContextMenuCapture,
+    cancelPending: clearPending,
     cancel: () => {
+      clearPending();
+      dismissingPointerId = null;
       suppressClick = false;
       suppressContext = false;
-      reset();
+      if (active) {
+        active = false;
+        onDeactivate();
+      }
     },
     isActive: () => active,
   };
@@ -263,7 +290,7 @@ export function createLongPressController({
  */
 export function attachLongPress(element, options) {
   const controller = createLongPressController(options);
-  const onBlur = () => controller.cancel();
+  const onBlur = () => controller.cancelPending();
 
   element.addEventListener('pointerdown', controller.onPointerDown);
   window.addEventListener('pointermove', controller.onPointerMove);

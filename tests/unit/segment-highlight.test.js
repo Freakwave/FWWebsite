@@ -92,17 +92,26 @@ describe('segment-highlight', () => {
     expect(findSnakeSegment(geom, paths, 4)).toBeNull();
   });
 
-  it('activates long-press after delay, suppresses click on release, and cancels on move or quick tap', () => {
+  it('keeps long-press highlight active on release and dismisses on the next press without firing a click', () => {
     vi.useFakeTimers();
     const onActivate = vi.fn(() => true);
     const onDeactivate = vi.fn();
-    const controller = createLongPressController({
+    let hintOpen = false;
+    let controller;
+    const onDismiss = vi.fn(() => {
+      hintOpen = false;
+      // Simulate draw() calling cancel() during hint dismissal.
+      controller.cancel();
+    });
+    controller = createLongPressController({
       resolveTarget: e => e.targetCell,
       onActivate,
       onDeactivate,
+      shouldDismiss: () => hintOpen,
+      onDismiss,
     });
 
-    // 1. Hold for LONG_PRESS_MS activates and suppresses click
+    // 1. Hold for LONG_PRESS_MS activates and stays active after pointerup
     controller.onPointerDown({ button: 0, pointerId: 1, pointerType: 'touch', clientX: 50, clientY: 50, targetCell: 4 });
     vi.advanceTimersByTime(LONG_PRESS_MS - 10);
     expect(onActivate).not.toHaveBeenCalled();
@@ -116,23 +125,31 @@ describe('segment-highlight', () => {
     expect(onActivate).toHaveBeenCalledWith(4);
     expect(controller.isActive()).toBe(true);
 
+    // Releasing the finger keeps the highlight visible and suppresses the release click
     controller.onPointerUp({ pointerId: 1 });
+    expect(onDeactivate).not.toHaveBeenCalled();
+    expect(controller.isActive()).toBe(true);
+
+    const releaseClick = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    controller.onClickCapture(releaseClick);
+    expect(releaseClick.preventDefault).toHaveBeenCalled();
+    expect(releaseClick.stopPropagation).toHaveBeenCalled();
+    vi.runAllTimers();
+
+    // 2. Next press on the board dismisses the sticky highlight and suppresses its click
+    const dismissDown = { button: 0, pointerId: 2, pointerType: 'mouse', clientX: 20, clientY: 20, targetCell: 1, preventDefault: vi.fn() };
+    controller.onPointerDown(dismissDown);
     expect(onDeactivate).toHaveBeenCalledTimes(1);
     expect(controller.isActive()).toBe(false);
+    controller.onPointerUp({ pointerId: 2 });
+    const dismissClick = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    controller.onClickCapture(dismissClick);
+    expect(dismissClick.preventDefault).toHaveBeenCalled();
+    expect(dismissClick.stopPropagation).toHaveBeenCalled();
+    vi.runAllTimers();
 
-    const clickEvent = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
-    controller.onClickCapture(clickEvent);
-    expect(clickEvent.preventDefault).toHaveBeenCalled();
-    expect(clickEvent.stopPropagation).toHaveBeenCalled();
-
-    // 2. Moving beyond tolerance cancels before activation
+    // 3. Subsequent quick tap works normally (no highlight, no click suppression)
     onActivate.mockClear();
-    controller.onPointerDown({ button: 0, pointerId: 2, pointerType: 'mouse', clientX: 10, clientY: 10, targetCell: 2 });
-    controller.onPointerMove({ pointerId: 2, clientX: 30, clientY: 10 });
-    vi.advanceTimersByTime(LONG_PRESS_MS + 100);
-    expect(onActivate).not.toHaveBeenCalled();
-
-    // 3. Quick tap does not activate or suppress click
     controller.onPointerDown({ button: 0, pointerId: 3, pointerType: 'mouse', clientX: 10, clientY: 10, targetCell: 2 });
     vi.advanceTimersByTime(100);
     controller.onPointerUp({ pointerId: 3 });
@@ -142,9 +159,26 @@ describe('segment-highlight', () => {
     controller.onClickCapture(normalClick);
     expect(normalClick.preventDefault).not.toHaveBeenCalled();
 
-    // 4. Desktop right-click (button 2) is not intercepted
+    // 4. Moving beyond tolerance cancels before activation
+    controller.onPointerDown({ button: 0, pointerId: 4, pointerType: 'mouse', clientX: 10, clientY: 10, targetCell: 2 });
+    controller.onPointerMove({ pointerId: 4, clientX: 30, clientY: 10 });
+    vi.advanceTimersByTime(LONG_PRESS_MS + 100);
+    expect(onActivate).not.toHaveBeenCalled();
+
+    // 5. External hint dismissal consumes the next board click even if onDismiss triggers cancel()
+    hintOpen = true;
+    controller.onPointerDown({ button: 0, pointerId: 5, pointerType: 'mouse', clientX: 10, clientY: 10, targetCell: 2, preventDefault: vi.fn() });
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    controller.onPointerUp({ pointerId: 5 });
+    const hintDismissClick = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    controller.onClickCapture(hintDismissClick);
+    expect(hintDismissClick.preventDefault).toHaveBeenCalled();
+    expect(hintDismissClick.stopPropagation).toHaveBeenCalled();
+    vi.runAllTimers();
+
+    // 6. Desktop right-click (button 2) is not intercepted when no highlight/hint is active
     const rightCtx = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
-    controller.onPointerDown({ button: 2, pointerId: 4, pointerType: 'mouse', clientX: 10, clientY: 10, targetCell: 2 });
+    controller.onPointerDown({ button: 2, pointerId: 6, pointerType: 'mouse', clientX: 10, clientY: 10, targetCell: 2 });
     controller.onContextMenuCapture(rightCtx);
     expect(rightCtx.preventDefault).not.toHaveBeenCalled();
   });

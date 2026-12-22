@@ -212,7 +212,7 @@ function archiveCard(date) {
 }
 
 const board = $('#board');
-let today, day, grid, state, started, gesture, cursor;
+let today, day, grid, state, started, gesture, cursor, activeHint = null, riverHighlightActive = false;
 const history = [];
 const selector = $('#level');
 const levelLabel = i => mode === 'zoodoku'
@@ -225,6 +225,7 @@ function route() {
   pause();
   stopWinAnimation();
   cancelRiverGesture();
+  activeHint = null;
   $('#game').classList.remove('solved', 'mode-zoodoku');
   board.classList.remove('solved');
   today = dayKey();
@@ -310,10 +311,11 @@ function route() {
     $('#fields').hidden = mode !== 'fields';
     $('#snake').hidden = mode !== 'snake';
     $('#zoodoku').hidden = mode !== 'zoodoku';
-    if (mode === 'tracks') setupTracks(grid, placeTrack);
-    else if (mode === 'fields') setupFields(grid, toggleField);
-    else if (mode === 'snake') setupSnake(grid, toggleSnakeEdge);
-    else if (mode === 'zoodoku') setupZoodoku(grid, handleZoodokuAction);
+    const boardOptions = { hasHint: () => !!activeHint, onDismissHint: dismissHint };
+    if (mode === 'tracks') setupTracks(grid, placeTrack, boardOptions);
+    else if (mode === 'fields') setupFields(grid, toggleField, boardOptions);
+    else if (mode === 'snake') setupSnake(grid, toggleSnakeEdge, boardOptions);
+    else if (mode === 'zoodoku') setupZoodoku(grid, handleZoodokuAction, boardOptions);
     else {
       cursor = grid.cells.find(i => !grid.islands.has(i));
       board.style.setProperty('--ratio', grid.w / grid.h);
@@ -364,6 +366,7 @@ function resume() {
 }
 
 function clearRiverHighlight() {
+  riverHighlightActive = false;
   board.classList.remove('highlighting');
   board.querySelector('.river-highlight-layer')?.remove();
   for (const el of board.querySelectorAll('.stream.segment-highlight')) {
@@ -393,12 +396,19 @@ function applyRiverHighlight(segment) {
   if (firstStream) board.insertBefore(layer, firstStream);
   else board.append(layer);
   board.classList.add('highlighting');
+  riverHighlightActive = true;
 }
 
-function cancelRiverGesture() {
+function cancelRiverGesture(clearHighlight = true) {
   if (gesture?.timer != null) clearTimeout(gesture.timer);
   gesture = null;
-  clearRiverHighlight();
+  if (clearHighlight) clearRiverHighlight();
+}
+
+function dismissHint() {
+  if (!activeHint) return;
+  activeHint = null;
+  draw();
 }
 
 function drawRiver(hint) {
@@ -463,7 +473,8 @@ function playWinAnimation() {
   else startRiverWinAnimation(board, grid);
 }
 
-function draw(message = '', hint = null) {
+function draw(message = '', hint = null, { isHint = false } = {}) {
+  activeHint = isHint && hint ? hint : null;
   const proof = $('#proof');
   proof.hidden = !hint?.steps?.length;
   proof.open = false;
@@ -483,6 +494,8 @@ function draw(message = '', hint = null) {
         : mode === 'zoodoku'
           ? drawZoodoku(grid, state, hint)
           : drawRiver(hint);
+  if (state.solved) activeHint = null;
+  $('#giveHint').setAttribute('aria-pressed', String(!!activeHint));
   $('#palette').hidden = state.solved;
   $('#game').classList.toggle('solved', state.solved);
   $('#winBadge').hidden = !state.solved;
@@ -698,8 +711,19 @@ board.oncontextmenu = event => {
 };
 
 board.onpointerdown = event => {
+  if (state.solved) return;
+  if (riverHighlightActive) {
+    event.preventDefault();
+    cancelRiverGesture(true);
+    return;
+  }
+  if (activeHint) {
+    event.preventDefault();
+    dismissHint();
+    return;
+  }
   const point = position(event);
-  if (!point || gesture || state.solved || event.button !== 0) return;
+  if (!point || gesture || event.button !== 0) return;
   board.setPointerCapture(event.pointerId);
   const currentGesture = {
     ...point,
@@ -757,7 +781,6 @@ board.onpointerup = event => {
   }
   if (gesture.longPressed) {
     gesture = null;
-    clearRiverHighlight();
     return;
   }
   board.onpointermove(event);
@@ -772,10 +795,10 @@ board.onpointerup = event => {
   if (grid.links[cell].includes(id)) change(id, true);
 };
 board.onpointercancel = event => {
-  if (gesture?.pointer === event.pointerId) cancelRiverGesture();
+  if (gesture?.pointer === event.pointerId) cancelRiverGesture(false);
 };
 board.onlostpointercapture = event => {
-  if (gesture?.pointer === event.pointerId) cancelRiverGesture();
+  if (gesture?.pointer === event.pointerId) cancelRiverGesture(false);
 };
 board.onkeydown = event => {
   const step = { ArrowUp: -grid.w, ArrowDown: grid.w, ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -831,38 +854,42 @@ function verify() {
 }
 $('#verify').onclick = verify;
 $('#giveHint').onclick = () => {
+  if (activeHint) {
+    dismissHint();
+    return;
+  }
   if (mode === 'tracks') {
     const conflict = trackError(grid, state.tiles);
     if (conflict) return draw(conflict.message, conflict);
     const hint = trackHint(grid, Object.assign(grid.given.slice(), state.tiles));
     if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
-    return draw(`${hint.reason} Vorschlag: ${pieces[hint.piece]}${hint.piece.length === 1 ? ` (${hint.piece})` : ''}.`, hint);
+    return draw(`${hint.reason} Vorschlag: ${pieces[hint.piece]}${hint.piece.length === 1 ? ` (${hint.piece})` : ''}.`, hint, { isHint: true });
   }
   if (mode === 'fields') {
     const conflict = fieldsError(grid, state.cells);
     if (conflict) return draw(conflict.message, conflict);
     const hint = fieldHint(grid, state.cells);
     if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
-    return draw(`${hint.reason} Vorschlag: ${fieldColors[hint.color]}.`, hint);
+    return draw(`${hint.reason} Vorschlag: ${fieldColors[hint.color]}.`, hint, { isHint: true });
   }
   if (mode === 'snake') {
     const conflict = snakeError(grid, state);
     if (conflict) return draw(conflict.message, conflict);
     const hint = snakeHint(grid, state);
     if (!hint) return draw('Derzeit lässt sich keine Kante rein deduktiv ableiten.');
-    return draw(`${hint.reason} Vorschlag: ${hint.include ? 'Schlange legen' : 'mit × ausschließen'}.`, hint);
+    return draw(`${hint.reason} Vorschlag: ${hint.include ? 'Schlange legen' : 'mit × ausschließen'}.`, hint, { isHint: true });
   }
   if (mode === 'zoodoku') {
     const conflict = zoodokuError(grid, state);
     if (conflict) return draw(conflict.message, conflict);
     const hint = zoodokuHint(grid, state);
     if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
-    return draw(hint.message, hint);
+    return draw(hint.message, hint, { isHint: true });
   }
   if (error()) return verify();
   const hint = suggestEdge(grid, state);
   if (!hint) return draw('Derzeit lässt sich keine Kante rein deduktiv ableiten.');
-  draw(hint.message, hint);
+  draw(hint.message, hint, { isHint: true });
 };
 $('#rules').onclick = () => {
   pause();

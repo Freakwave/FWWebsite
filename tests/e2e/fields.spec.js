@@ -29,6 +29,8 @@ test('cycles cell colors, undoes, persists, hints, and solves Farbfelder', async
   await page.locator('#giveHint').tap();
   await expect(page.locator('#fieldGrid .hint-target')).toHaveCount(1);
   await expect(page.getByRole('status')).toContainText('Vorschlag');
+  await page.locator('#giveHint').tap();
+  await expect(page.locator('#fieldGrid .hint-target')).toHaveCount(0);
 
   const clueSet = new Set(grid.clues.map(c => c.cell));
   for (let i = 0; i < grid.solution.length; i++) {

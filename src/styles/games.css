@@ -162,6 +162,7 @@ footer { margin: 45px 0 25px; border-top: 1px solid var(--border); padding-top: 
 #board:focus-visible .cursor { stroke: #f59824; stroke-width: 3; }
 #controls { justify-content: center; }
 #controls button { padding: 12px 16px; border-radius: 14px; }
+#controls button[aria-pressed=true] { background: #fff4cc; border-color: #e69516; color: var(--ink); }
 button:disabled { opacity: .5; cursor: default; }
 #tracks { margin: 5px auto 15px; }
 #railway {

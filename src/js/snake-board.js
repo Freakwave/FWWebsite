@@ -14,9 +14,12 @@ const boardEl = document.querySelector('#snakeBoard');
 let currentGrid = null;
 let currentState = null;
 let onChangeCb = null;
+let hintOptions = null;
 let dragState = null;
+let highlightActive = false;
 
 function clearSnakeHighlight() {
+  highlightActive = false;
   boardEl.classList.remove('highlighting');
   boardEl.querySelector('.snake-highlight-layer')?.remove();
   for (const dot of boardEl.querySelectorAll('.snake-dots circle.segment-highlight')) {
@@ -51,13 +54,12 @@ function applySnakeHighlight(segment) {
     dots[v]?.classList.add('segment-highlight');
   }
   boardEl.classList.add('highlighting');
+  highlightActive = true;
 }
 
 function cancelDragState() {
   if (dragState?.timer != null) clearTimeout(dragState.timer);
-  const wasHighlighted = dragState?.longPressed;
   dragState = null;
-  if (wasHighlighted) clearSnakeHighlight();
 }
 
 export function vertexPoint(v, w) {
@@ -107,12 +109,13 @@ function findNearestEdge(event, grid) {
   return bestEdge;
 }
 
-export function setupSnake(grid, onChange) {
+export function setupSnake(grid, onChange, options = {}) {
   cancelDragState();
   clearSnakeHighlight();
   currentGrid = grid;
   currentState = null;
   onChangeCb = onChange;
+  hintOptions = options;
 
   const vbW = grid.w * SNAKE_STEP + SNAKE_PAD * 2;
   const vbH = grid.h * SNAKE_STEP + SNAKE_PAD * 2;
@@ -127,6 +130,18 @@ export function setupSnake(grid, onChange) {
 
   boardEl.onpointerdown = event => {
     if (!currentGrid || !onChangeCb || boardEl.classList.contains('solved')) return;
+    if (highlightActive) {
+      event.preventDefault();
+      cancelDragState();
+      clearSnakeHighlight();
+      return;
+    }
+    if (hintOptions?.hasHint?.()) {
+      event.preventDefault();
+      cancelDragState();
+      hintOptions.onDismissHint?.();
+      return;
+    }
     if (event.button !== 0 && event.button !== 2) return;
     const e = findNearestEdge(event, currentGrid);
     if (e < 0) return;
@@ -210,10 +225,7 @@ export function setupSnake(grid, onChange) {
     const finished = dragState;
     if (finished.timer != null) clearTimeout(finished.timer);
     dragState = null;
-    if (finished.longPressed) {
-      clearSnakeHighlight();
-      return;
-    }
+    if (finished.longPressed) return;
     if (!finished.committed && currentGrid && onChangeCb && !boardEl.classList.contains('solved')) {
       onChangeCb(finished.startEdge, { rightClick: finished.rightClick });
     }

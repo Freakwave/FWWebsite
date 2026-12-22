@@ -51,6 +51,9 @@ test('hints explain the next edge without drawing it, and the player completes t
   await hint.tap();
   await expect(page.getByRole('status')).toContainText('Lokale Knotendeduktion');
   await expect(page.locator('#undoMove')).toBeDisabled();
+  // Tapping Tipp again hides the hint highlight.
+  await hint.tap();
+  await expect(page.locator('.suggestion, .suggestion-exclude')).toHaveCount(0);
   const preview = page.locator('.suggestion');
   for (let attempt = 0; attempt < solution.size + edges.length; attempt++) {
     if (await page.locator('.stream').count() === solution.size) break;
@@ -63,8 +66,10 @@ test('hints explain the next edge without drawing it, and the player completes t
         const center = new DOMPoint(point.x + 6, point.y + 6).matrixTransform(path.getScreenCTM());
         return [center.x, center.y];
       });
+      // First tap on the board dismisses the hint without placing a mark; second tap places ×.
       await page.touchscreen.tap(x, y);
       await expect(excluded).toHaveCount(0);
+      await page.touchscreen.tap(x, y);
       continue;
     }
     await expect(page.locator('.stream')).toHaveCount(count);
@@ -75,6 +80,8 @@ test('hints explain the next edge without drawing it, and the player completes t
         return [point.x, point.y];
       });
     });
+    await hint.tap();
+    await expect(preview).toHaveCount(0);
     await page.mouse.move(...start);
     await page.mouse.down();
     await page.mouse.move(...end);

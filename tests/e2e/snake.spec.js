@@ -37,6 +37,8 @@ test('places snake segments, marks exclusions, undoes, persists, hints, and solv
 
   await page.locator('#giveHint').tap();
   await expect(page.getByRole('status')).toContainText('Vorschlag');
+  await page.locator('#giveHint').tap();
+  await expect(page.locator('#snakeBoard .snake-hint-on, #snakeBoard .snake-hint-off')).toHaveCount(0);
 
   // Remove firstEdge if needed or place the rest of the solution edges.
   for (const e of grid.solution) {

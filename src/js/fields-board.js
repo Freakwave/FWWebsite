@@ -77,7 +77,7 @@ function analyzeClueStatus(grid, colors) {
   return status;
 }
 
-export function setupFields(grid, onToggle) {
+export function setupFields(grid, onToggle, options = {}) {
   const { w, h, clues } = grid;
   const clueMap = new Map(clues.map(c => [c.cell, c]));
   currentGrid = grid;
@@ -141,6 +141,8 @@ export function setupFields(grid, onToggle) {
       return true;
     },
     onDeactivate: clearFieldsHighlight,
+    shouldDismiss: options.hasHint,
+    onDismiss: options.onDismissHint,
   });
 }
 

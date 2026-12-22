@@ -230,7 +230,7 @@ function renderTools() {
   }));
 }
 
-export function setupZoodoku(grid, onAction) {
+export function setupZoodoku(grid, onAction, options = {}) {
   currentGrid = grid;
   actionHandler = onAction;
   selectedAnimal = 0;
@@ -297,6 +297,10 @@ export function setupZoodoku(grid, onAction) {
       btn.oncontextmenu = event => {
         event.preventDefault();
         if (board.classList.contains('solved')) return;
+        if (options.hasHint?.()) {
+          options.onDismissHint?.();
+          return;
+        }
         emitAction({ type: 'togglePlace', animal: selectedAnimal, cell: i });
       };
     }
@@ -307,7 +311,14 @@ export function setupZoodoku(grid, onAction) {
 
   // Pointer interactions on the board for tap, hold-to-place, and drag-to-paint
   board.onpointerdown = event => {
-    if (board.classList.contains('solved') || event.button !== 0) return;
+    if (board.classList.contains('solved')) return;
+    if (options.hasHint?.()) {
+      event.preventDefault();
+      clearPointerGesture();
+      options.onDismissHint?.();
+      return;
+    }
+    if (event.button !== 0) return;
     const cell = resolveCellFromEvent(event);
     if (cell == null) return;
     event.preventDefault();

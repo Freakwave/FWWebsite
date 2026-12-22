@@ -55,7 +55,7 @@ function tile(piece) {
     </g></svg>`;
 }
 
-export function setupTracks(grid, place) {
+export function setupTracks(grid, place, options = {}) {
   const { w: n, h, given, lines } = grid;
   currentGrid = grid;
   currentTiles = given.slice();
@@ -110,6 +110,8 @@ export function setupTracks(grid, place) {
       return true;
     },
     onDeactivate: clearTrackHighlight,
+    shouldDismiss: options.hasHint,
+    onDismiss: options.onDismissHint,
   });
 }
 
