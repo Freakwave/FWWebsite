@@ -333,16 +333,21 @@ export function snakeError(grid, state) {
   return null;
 }
 
-export function snakeEdgeBlocked(grid, paths, edgeIndex) {
+export function snakeEdgeBlocked(grid, paths, edgeIndex, marks = []) {
   const pathSet = paths instanceof Set ? paths : new Set(paths ?? []);
+  const markSet = marks instanceof Set ? marks : new Set(marks ?? []);
   const { geom } = grid;
   const [u, v] = geom.edgeVertices[edgeIndex];
   for (const vert of [u, v]) {
-    let deg = 0;
-    for (const e of geom.vertexEdges[vert]) {
-      if (e !== edgeIndex && pathSet.has(e)) deg++;
+    const incident = geom.vertexEdges[vert];
+    let onCount = 0;
+    let markCount = 0;
+    for (const e of incident) {
+      if (e === edgeIndex) continue;
+      if (pathSet.has(e)) onCount++;
+      else if (markSet.has(e)) markCount++;
     }
-    if (deg >= 2) return true;
+    if (onCount >= 2 || markCount === incident.length - 1) return true;
   }
   return false;
 }
@@ -354,7 +359,7 @@ export function nextSnakeEdgeState(grid, state, edgeIndex, { rightClick = false,
 
   if (forcedTarget) {
     if (forcedTarget === current) return null;
-    if (forcedTarget === 'path' && snakeEdgeBlocked(grid, paths, edgeIndex)) return null;
+    if (forcedTarget === 'path' && snakeEdgeBlocked(grid, paths, edgeIndex, marks)) return null;
     return forcedTarget;
   }
 
@@ -363,7 +368,7 @@ export function nextSnakeEdgeState(grid, state, edgeIndex, { rightClick = false,
   }
 
   if (current === 'empty') {
-    return snakeEdgeBlocked(grid, paths, edgeIndex) ? 'mark' : 'path';
+    return snakeEdgeBlocked(grid, paths, edgeIndex, marks) ? 'mark' : 'path';
   }
   if (current === 'path') return 'mark';
   return 'empty';

@@ -66,11 +66,11 @@ describe('Schlangenring (Slitherlink) puzzles', () => {
     expect(snakeError(grid, { paths: [solutionEdge], marks: [nonSolutionEdge] })).toBeNull();
   });
 
-  it('cycles edges empty -> snake -> mark -> empty and places mark directly at degree-2 vertices', () => {
+  it('cycles edges empty -> snake -> mark -> empty and prioritizes × at full or dead-end vertices', () => {
     const grid = snakePuzzle(sampleDate, 0);
-    // Pick an interior vertex (1, 1) which has 4 incident edges.
+    // Interior vertex (1, 1) has 4 incident edges.
     const interiorVertex = grid.geom.vertex(1, 1);
-    const [e0, e1, e2] = grid.geom.vertexEdges[interiorVertex];
+    const [e0, e1, e2, e3] = grid.geom.vertexEdges[interiorVertex];
 
     // Normal cycle on e0: empty -> path -> mark -> empty.
     expect(nextSnakeEdgeState(grid, { paths: [], marks: [] }, e0)).toBe('path');
@@ -80,9 +80,26 @@ describe('Schlangenring (Slitherlink) puzzles', () => {
     // Once two snake edges meet at interiorVertex, e2 is blocked and jumps directly to mark.
     expect(snakeEdgeBlocked(grid, [e0, e1], e2)).toBe(true);
     expect(nextSnakeEdgeState(grid, { paths: [e0, e1], marks: [] }, e2)).toBe('mark');
-    // Tapping that mark clears it back to empty.
     expect(nextSnakeEdgeState(grid, { paths: [e0, e1], marks: [e2] }, e2)).toBe('empty');
-    // Dragging 'path' skips blocked edges instead of creating a 3-way branch.
     expect(nextSnakeEdgeState(grid, { paths: [e0, e1], marks: [] }, e2, { forcedTarget: 'path' })).toBeNull();
+
+    // 3 × marks at an interior intersection -> remaining 4th edge jumps directly to mark.
+    expect(snakeEdgeBlocked(grid, [], e3, [e0, e1, e2])).toBe(true);
+    expect(nextSnakeEdgeState(grid, { paths: [], marks: [e0, e1, e2] }, e3)).toBe('mark');
+    // 1 snake + 2 × at an interior intersection is NOT blocked (snake must continue on e3).
+    expect(snakeEdgeBlocked(grid, [e0], e3, [e1, e2])).toBe(false);
+    expect(nextSnakeEdgeState(grid, { paths: [e0], marks: [e1, e2] }, e3)).toBe('path');
+
+    // Border vertex (1, 0) has 3 incident edges: 2 × marks -> remaining edge jumps directly to mark.
+    const borderVertex = grid.geom.vertex(1, 0);
+    const [b0, b1, b2] = grid.geom.vertexEdges[borderVertex];
+    expect(snakeEdgeBlocked(grid, [], b2, [b0, b1])).toBe(true);
+    expect(nextSnakeEdgeState(grid, { paths: [], marks: [b0, b1] }, b2)).toBe('mark');
+
+    // Corner vertex (0, 0) has 2 incident edges: 1 × mark -> remaining edge jumps directly to mark.
+    const cornerVertex = grid.geom.vertex(0, 0);
+    const [c0, c1] = grid.geom.vertexEdges[cornerVertex];
+    expect(snakeEdgeBlocked(grid, [], c1, [c0])).toBe(true);
+    expect(nextSnakeEdgeState(grid, { paths: [], marks: [c0] }, c1)).toBe('mark');
   });
 });
