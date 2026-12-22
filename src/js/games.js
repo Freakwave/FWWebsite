@@ -15,7 +15,13 @@ import {
   startTrackWinAnimation,
   stopWinAnimation,
 } from './win-animation.js';
+import {
+  LONG_PRESS_MOVE_TOLERANCE,
+  LONG_PRESS_MS,
+  findRiverSegment,
+} from './segment-highlight.js';
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
@@ -184,6 +190,7 @@ selector.onchange = () => { location.hash = playLink(day, Number(selector.value)
 function route() {
   pause();
   stopWinAnimation();
+  cancelRiverGesture();
   $('#game').classList.remove('solved');
   board.classList.remove('solved');
   today = dayKey();
@@ -315,11 +322,50 @@ function resume() {
   timer();
 }
 
+function clearRiverHighlight() {
+  board.classList.remove('highlighting');
+  board.querySelector('.river-highlight-layer')?.remove();
+  for (const el of board.querySelectorAll('.stream.segment-highlight')) {
+    el.classList.remove('segment-highlight');
+  }
+}
+
+function applyRiverHighlight(segment) {
+  if (!grid || !segment?.edges?.size) return;
+  clearRiverHighlight();
+  const { w } = grid;
+  const x = i => (i % w) * 50 + 25;
+  const y = i => Math.floor(i / w) * 50 + 25;
+  const segLines = [];
+  for (const id of segment.edges) {
+    const [a, b] = id.split(':').map(Number);
+    segLines.push(`M${x(a)} ${y(a)}L${x(b)} ${y(b)}`);
+    board.querySelector(`.stream[data-edge="${id}"]`)?.classList.add('segment-highlight');
+  }
+  const layer = document.createElementNS(SVG_NS, 'g');
+  layer.setAttribute('class', 'river-highlight-layer');
+  const glow = document.createElementNS(SVG_NS, 'path');
+  glow.setAttribute('class', 'river-hl-glow');
+  glow.setAttribute('d', segLines.join(' '));
+  layer.append(glow);
+  const firstStream = board.querySelector('.stream');
+  if (firstStream) board.insertBefore(layer, firstStream);
+  else board.append(layer);
+  board.classList.add('highlighting');
+}
+
+function cancelRiverGesture() {
+  if (gesture?.timer != null) clearTimeout(gesture.timer);
+  gesture = null;
+  clearRiverHighlight();
+}
+
 function drawRiver(hint) {
+  clearRiverHighlight();
   const { w, h, cells, edges, walls, islands, solution } = grid;
   const x = i => (i % w) * 50 + 25;
   const y = i => Math.floor(i / w) * 50 + 25;
-  const line = (a, b, kind) => `<path class="${kind}" d="M${x(a)} ${y(a)}L${x(b)} ${y(b)}"/>`;
+  const line = (a, b, kind, id) => `<path class="${kind}"${id ? ` data-edge="${id}"` : ''} d="M${x(a)} ${y(a)}L${x(b)} ${y(b)}"/>`;
   const parts = [];
   for (const i of cells) {
     if (i % w === 0 && i) parts.push(`<path d="M0 ${y(i)-25}h${w*50}"/>`);
@@ -332,7 +378,7 @@ function drawRiver(hint) {
     const origin = `M${(x(a)+x(b))/2} ${(y(a)+y(b))/2}`;
     if (walls.has(id)) parts.push(`<path class="wall" d="${origin}${b-a === 1 ? 'm0-22v44' : 'm-22 0h44'}"/>`);
     if (state.marks.includes(id)) parts.push(`<path class="mark" d="${origin}m-5-5 10 10m-10 0 10-10"/>`);
-    if (state.paths.includes(id)) parts.push(line(a, b, 'stream'));
+    if (state.paths.includes(id)) parts.push(line(a, b, 'stream', id));
   }
   if (hint) {
     for (const cell of hint.cells ?? [hint.cell]) {
@@ -509,18 +555,49 @@ function position(event) {
   return { x, y, cell: Math.floor(y) * grid.w + Math.floor(x) };
 }
 
+board.oncontextmenu = event => {
+  event.preventDefault();
+};
+
 board.onpointerdown = event => {
   const point = position(event);
   if (!point || gesture || state.solved || event.button !== 0) return;
   board.setPointerCapture(event.pointerId);
-  gesture = { ...point, pointer: event.pointerId, moved: false };
+  const currentGesture = {
+    ...point,
+    clientX: event.clientX,
+    clientY: event.clientY,
+    pointer: event.pointerId,
+    moved: false,
+    longPressed: false,
+    timer: null,
+  };
+  currentGesture.timer = setTimeout(() => {
+    currentGesture.timer = null;
+    if (gesture !== currentGesture || currentGesture.moved || state.solved) return;
+    const segment = findRiverSegment(state.paths, currentGesture.cell);
+    if (!segment) return;
+    currentGesture.longPressed = true;
+    applyRiverHighlight(segment);
+  }, LONG_PRESS_MS);
+  gesture = currentGesture;
   cursor = point.cell;
 };
 
 board.onpointermove = event => {
   if (gesture?.pointer !== event.pointerId || state.solved) return;
+  if (gesture.longPressed) return;
+  if (gesture.timer != null &&
+      Math.hypot(event.clientX - gesture.clientX, event.clientY - gesture.clientY) > LONG_PRESS_MOVE_TOLERANCE) {
+    clearTimeout(gesture.timer);
+    gesture.timer = null;
+  }
   const point = position(event);
   if (!point || point.cell === gesture.cell) return;
+  if (gesture.timer != null) {
+    clearTimeout(gesture.timer);
+    gesture.timer = null;
+  }
   gesture.moved = true;
   const dx = Math.floor(point.x) - gesture.cell % grid.w;
   const dy = Math.floor(point.y) - Math.floor(gesture.cell / grid.w);
@@ -536,6 +613,15 @@ board.onpointermove = event => {
 
 board.onpointerup = event => {
   if (gesture?.pointer !== event.pointerId) return;
+  if (gesture.timer != null) {
+    clearTimeout(gesture.timer);
+    gesture.timer = null;
+  }
+  if (gesture.longPressed) {
+    gesture = null;
+    clearRiverHighlight();
+    return;
+  }
   board.onpointermove(event);
   const { x, y, cell, moved } = gesture;
   gesture = null;
@@ -547,8 +633,11 @@ board.onpointerup = event => {
   const id = edge(cell, next);
   if (grid.links[cell].includes(id)) change(id, true);
 };
+board.onpointercancel = event => {
+  if (gesture?.pointer === event.pointerId) cancelRiverGesture();
+};
 board.onlostpointercapture = event => {
-  if (gesture?.pointer === event.pointerId) gesture = null;
+  if (gesture?.pointer === event.pointerId) cancelRiverGesture();
 };
 board.onkeydown = event => {
   const step = { ArrowUp: -grid.w, ArrowDown: grid.w, ArrowLeft: -1, ArrowRight: 1 }[event.key];

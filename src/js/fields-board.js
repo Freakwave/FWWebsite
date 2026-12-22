@@ -1,8 +1,35 @@
 import { fieldColors, fieldsSolved } from './fields.js';
 import { buildFieldsRegions } from './win-animation.js';
+import { attachLongPress, findFieldRegion } from './segment-highlight.js';
 
 const fieldGrid = document.querySelector('#fieldGrid');
 const position = (cell, w) => `Zeile ${Math.floor(cell / w) + 1}, Spalte ${cell % w + 1}`;
+
+let currentGrid = null;
+let currentColors = null;
+let longPress = null;
+
+function clearFieldsHighlight() {
+  fieldGrid.classList.remove('highlighting');
+  for (const el of fieldGrid.querySelectorAll('button.segment-highlight')) {
+    el.classList.remove('segment-highlight');
+  }
+}
+
+function resolveFieldCell(event) {
+  if (!currentGrid || fieldGrid.classList.contains('solved')) return null;
+  const btn = event.target?.closest?.('button[data-cell]');
+  if (btn && fieldGrid.contains(btn)) return Number(btn.dataset.cell);
+  const rect = fieldGrid.getBoundingClientRect();
+  const innerW = fieldGrid.clientWidth || rect.width;
+  const innerH = fieldGrid.clientHeight || rect.height;
+  if (!innerW || !innerH) return null;
+  const { w, h } = currentGrid;
+  const col = Math.floor(((event.clientX - (rect.left + fieldGrid.clientLeft)) / innerW) * w);
+  const row = Math.floor(((event.clientY - (rect.top + fieldGrid.clientTop)) / innerH) * h);
+  if (col < 0 || col >= w || row < 0 || row >= h) return null;
+  return row * w + col;
+}
 
 function analyzeClueStatus(grid, colors) {
   const { w, h, clues } = grid;
@@ -53,6 +80,10 @@ function analyzeClueStatus(grid, colors) {
 export function setupFields(grid, onToggle) {
   const { w, h, clues } = grid;
   const clueMap = new Map(clues.map(c => [c.cell, c]));
+  currentGrid = grid;
+  currentColors = Array.from({ length: w * h }, (_, i) => clueMap.get(i)?.color ?? '');
+  longPress?.destroy();
+  clearFieldsHighlight();
   fieldGrid.classList.remove('solved');
   fieldGrid.querySelector('.win-overlay')?.remove();
   fieldGrid.style.setProperty('--cols', w);
@@ -97,6 +128,20 @@ export function setupFields(grid, onToggle) {
     }
     fieldGrid.append(button);
   }
+
+  longPress = attachLongPress(fieldGrid, {
+    resolveTarget: resolveFieldCell,
+    onActivate: cell => {
+      const region = findFieldRegion(currentGrid, currentColors, cell);
+      if (!region) return false;
+      fieldGrid.classList.add('highlighting');
+      for (const idx of region.cells) {
+        fieldGrid.children[idx]?.classList.add('segment-highlight');
+      }
+      return true;
+    },
+    onDeactivate: clearFieldsHighlight,
+  });
 }
 
 export function drawFields(grid, entries, hint) {
@@ -104,6 +149,10 @@ export function drawFields(grid, entries, hint) {
   const n = w * h;
   const clueMap = new Map(clues.map(c => [c.cell, c]));
   const colors = Array.from({ length: n }, (_, i) => clueMap.get(i)?.color ?? entries[i] ?? '');
+  currentGrid = grid;
+  currentColors = colors;
+  longPress?.cancel();
+  clearFieldsHighlight();
   const solved = fieldsSolved(grid, entries);
   const clueStatus = analyzeClueStatus(grid, colors);
   const involved = new Set(hint?.cells ?? (hint?.cell !== undefined ? [hint.cell] : []));

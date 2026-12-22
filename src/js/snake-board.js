@@ -1,13 +1,64 @@
 import { snakeSolved } from './snake.js';
+import {
+  LONG_PRESS_MOVE_TOLERANCE,
+  LONG_PRESS_MS,
+  findSnakeSegment,
+} from './segment-highlight.js';
 
 export const SNAKE_STEP = 50;
 export const SNAKE_PAD = 24;
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
 const boardEl = document.querySelector('#snakeBoard');
 
 let currentGrid = null;
+let currentState = null;
 let onChangeCb = null;
 let dragState = null;
+
+function clearSnakeHighlight() {
+  boardEl.classList.remove('highlighting');
+  boardEl.querySelector('.snake-highlight-layer')?.remove();
+  for (const dot of boardEl.querySelectorAll('.snake-dots circle.segment-highlight')) {
+    dot.classList.remove('segment-highlight');
+  }
+}
+
+function applySnakeHighlight(segment) {
+  if (!currentGrid || !segment?.edges?.size) return;
+  clearSnakeHighlight();
+  const { geom } = currentGrid;
+  const segLines = [];
+  for (const e of segment.edges) {
+    const { x1, y1, x2, y2 } = edgeEndpoints(e, geom);
+    segLines.push(`M${x1} ${y1}L${x2} ${y2}`);
+  }
+  const d = segLines.join(' ');
+  const layer = document.createElementNS(SVG_NS, 'g');
+  layer.setAttribute('class', 'snake-highlight-layer');
+  for (const cls of ['snake-hl-glow', 'snake-hl-outline', 'snake-hl-body', 'snake-hl-scales']) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('class', cls);
+    path.setAttribute('d', d);
+    layer.append(path);
+  }
+  const dotsGroup = boardEl.querySelector('.snake-dots');
+  if (dotsGroup) boardEl.insertBefore(layer, dotsGroup);
+  else boardEl.append(layer);
+
+  const dots = boardEl.querySelectorAll('.snake-dots circle');
+  for (const v of segment.vertices) {
+    dots[v]?.classList.add('segment-highlight');
+  }
+  boardEl.classList.add('highlighting');
+}
+
+function cancelDragState() {
+  if (dragState?.timer != null) clearTimeout(dragState.timer);
+  const wasHighlighted = dragState?.longPressed;
+  dragState = null;
+  if (wasHighlighted) clearSnakeHighlight();
+}
 
 export function vertexPoint(v, w) {
   const vx = v % (w + 1);
@@ -57,9 +108,11 @@ function findNearestEdge(event, grid) {
 }
 
 export function setupSnake(grid, onChange) {
+  cancelDragState();
+  clearSnakeHighlight();
   currentGrid = grid;
+  currentState = null;
   onChangeCb = onChange;
-  dragState = null;
 
   const vbW = grid.w * SNAKE_STEP + SNAKE_PAD * 2;
   const vbH = grid.h * SNAKE_STEP + SNAKE_PAD * 2;
@@ -78,39 +131,106 @@ export function setupSnake(grid, onChange) {
     const e = findNearestEdge(event, currentGrid);
     if (e < 0) return;
     event.preventDefault();
-    const target = onChangeCb(e, { rightClick: event.button === 2 });
-    if (target) {
-      boardEl.setPointerCapture?.(event.pointerId);
-      dragState = {
-        pointerId: event.pointerId,
-        target, // 'path' | 'mark' | 'empty'
-        visited: new Set([e]),
-      };
+    cancelDragState();
+    boardEl.setPointerCapture?.(event.pointerId);
+
+    if (event.button === 2) {
+      const target = onChangeCb(e, { rightClick: true });
+      if (target) {
+        dragState = {
+          pointerId: event.pointerId,
+          startEdge: e,
+          startX: event.clientX,
+          startY: event.clientY,
+          rightClick: true,
+          committed: true,
+          target,
+          visited: new Set([e]),
+          longPressed: false,
+          timer: null,
+        };
+      }
+      return;
     }
+
+    const gesture = {
+      pointerId: event.pointerId,
+      startEdge: e,
+      startX: event.clientX,
+      startY: event.clientY,
+      rightClick: false,
+      committed: false,
+      target: null,
+      visited: new Set([e]),
+      longPressed: false,
+      timer: null,
+    };
+    gesture.timer = setTimeout(() => {
+      gesture.timer = null;
+      if (dragState !== gesture || gesture.committed || boardEl.classList.contains('solved')) return;
+      const segment = findSnakeSegment(currentGrid.geom, currentState?.paths, gesture.startEdge);
+      if (!segment) return;
+      gesture.longPressed = true;
+      applySnakeHighlight(segment);
+    }, LONG_PRESS_MS);
+    dragState = gesture;
   };
 
   boardEl.onpointermove = event => {
     if (!dragState || dragState.pointerId !== event.pointerId || !currentGrid || !onChangeCb) return;
     if (boardEl.classList.contains('solved')) {
-      dragState = null;
+      cancelDragState();
       return;
+    }
+    if (dragState.longPressed) return;
+    const moved = Math.hypot(event.clientX - dragState.startX, event.clientY - dragState.startY);
+    if (moved > LONG_PRESS_MOVE_TOLERANCE && dragState.timer != null) {
+      clearTimeout(dragState.timer);
+      dragState.timer = null;
     }
     const e = findNearestEdge(event, currentGrid);
     if (e < 0 || dragState.visited.has(e)) return;
+    if (!dragState.committed) {
+      if (dragState.timer != null) {
+        clearTimeout(dragState.timer);
+        dragState.timer = null;
+      }
+      const target = onChangeCb(dragState.startEdge, { rightClick: dragState.rightClick });
+      dragState.committed = true;
+      dragState.target = target;
+      if (!target || boardEl.classList.contains('solved')) return;
+    }
+    if (!dragState.target) return;
     dragState.visited.add(e);
     onChangeCb(e, { forcedTarget: dragState.target });
   };
 
-  const endDrag = event => {
-    if (dragState?.pointerId === event.pointerId) dragState = null;
+  boardEl.onpointerup = event => {
+    if (dragState?.pointerId !== event.pointerId) return;
+    const finished = dragState;
+    if (finished.timer != null) clearTimeout(finished.timer);
+    dragState = null;
+    if (finished.longPressed) {
+      clearSnakeHighlight();
+      return;
+    }
+    if (!finished.committed && currentGrid && onChangeCb && !boardEl.classList.contains('solved')) {
+      onChangeCb(finished.startEdge, { rightClick: finished.rightClick });
+    }
   };
-  boardEl.onpointerup = endDrag;
-  boardEl.onpointercancel = endDrag;
-  boardEl.onlostpointercapture = endDrag;
+
+  const abortDrag = event => {
+    if (dragState?.pointerId === event.pointerId) cancelDragState();
+  };
+  boardEl.onpointercancel = abortDrag;
+  boardEl.onlostpointercapture = abortDrag;
 }
 
 export function drawSnake(grid, state, hint) {
   const { w, h, geom, clues } = grid;
+  currentGrid = grid;
+  currentState = state;
+  clearSnakeHighlight();
   const pathSet = new Set(state?.paths ?? []);
   const markSet = new Set(state?.marks ?? []);
   const solved = snakeSolved(grid, state);

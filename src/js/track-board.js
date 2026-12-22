@@ -1,9 +1,34 @@
 import { countLine, pieces } from './tracks.js';
 import { buildTrackRoute } from './win-animation.js';
+import { attachLongPress, findTrackSegment } from './segment-highlight.js';
 
 const railway = document.querySelector('#railway');
 const palette = document.querySelector('#palette');
 const position = (cell, n) => `Zeile ${Math.floor(cell / n) + 1}, Spalte ${cell % n + 1}`;
+
+let currentGrid = null;
+let currentTiles = null;
+let longPress = null;
+
+function clearTrackHighlight() {
+  railway.classList.remove('highlighting');
+  for (const el of railway.querySelectorAll('button.segment-highlight')) {
+    el.classList.remove('segment-highlight');
+  }
+}
+
+function resolveTrackCell(event) {
+  if (!currentGrid || railway.classList.contains('solved')) return null;
+  const btn = event.target?.closest?.('button[data-cell]');
+  if (btn && railway.contains(btn)) return Number(btn.dataset.cell);
+  const rect = railway.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  const { w, h } = currentGrid;
+  const col = Math.floor(((event.clientX - rect.left) / rect.width) * (w + 1));
+  const row = Math.floor(((event.clientY - rect.top) / rect.height) * (h + 1));
+  if (col < 0 || col >= w || row < 1 || row > h) return null;
+  return (row - 1) * w + col;
+}
 
 function tile(piece) {
   if (piece === '×') return piece;
@@ -30,7 +55,12 @@ function tile(piece) {
     </g></svg>`;
 }
 
-export function setupTracks({ w: n, h, given, lines }, place) {
+export function setupTracks(grid, place) {
+  const { w: n, h, given, lines } = grid;
+  currentGrid = grid;
+  currentTiles = given.slice();
+  longPress?.destroy();
+  clearTrackHighlight();
   railway.classList.remove('solved');
   railway.style.setProperty('--size', n);
   railway.style.setProperty('--rows', h);
@@ -61,17 +91,35 @@ export function setupTracks({ w: n, h, given, lines }, place) {
   }
   given.forEach((piece, i) => {
     const button = document.createElement('button');
+    button.dataset.cell = String(i);
     button.classList.toggle('given', !!piece);
     button.style.gridColumn = i % n + 1;
     button.style.gridRow = Math.floor(i / n) + 2;
     button.onclick = () => place(i, selected);
     railway.append(button);
   });
+  longPress = attachLongPress(railway, {
+    resolveTarget: resolveTrackCell,
+    onActivate: cell => {
+      const segment = findTrackSegment(currentGrid, currentTiles, cell);
+      if (!segment) return false;
+      railway.classList.add('highlighting');
+      for (const idx of segment.cells) {
+        railway.children[currentGrid.lines.length + idx]?.classList.add('segment-highlight');
+      }
+      return true;
+    },
+    onDeactivate: clearTrackHighlight,
+  });
 }
 
 export function drawTracks(grid, entries, hint) {
   const { w: n, lines, given, solution } = grid;
   const tiles = Object.assign(given.slice(), entries);
+  currentGrid = grid;
+  currentTiles = tiles;
+  longPress?.cancel();
+  clearTrackHighlight();
   const involved = new Set(hint?.cells ?? [hint?.cell]);
   const edgeCells = new Set(hint?.edge ? [hint.edge.a, hint.edge.b] : []);
   const overlay = cell => {
