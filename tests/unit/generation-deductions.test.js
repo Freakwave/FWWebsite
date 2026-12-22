@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
 import { riverCandidate } from '../../src/js/river.js';
 import { trackCandidate } from '../../src/js/tracks.js';
+import { fieldsCandidate } from '../../src/js/fields.js';
 import { deduce, model, resolved } from '../../src/js/deductions.js';
+import { deduceFields, fieldsModel } from '../../src/js/fields-deductions.js';
 
 it('fully certifies 24 generated puzzles with deterministic varied seeds', () => {
   for (let index = 0; index < 24; index++) {
@@ -26,3 +28,26 @@ it('fully certifies 24 generated puzzles with deterministic varied seeds', () =>
       .toBeGreaterThan(0);
   }
 });
+
+it('fully certifies 9 generated Farbfelder puzzles across all levels', () => {
+  let certified = 0;
+  for (let index = 0; certified < 9 && index < 30; index++) {
+    const level = certified % 3;
+    const seed = Math.imul(index + 101, 2654435761) >>> 0;
+    const candidate = fieldsCandidate(seed, level);
+    if (!candidate) continue;
+    expect(candidate.rating.greenRatio).toBeGreaterThanOrEqual(.38);
+    expect(candidate.rating.greenRatio).toBeLessThanOrEqual(.62);
+    const board = fieldsModel(candidate);
+    const result = deduceFields(board);
+    expect(result.contradiction).toBeUndefined();
+    expect(result.stuck).toBe(false);
+    for (let i = 0; i < board.n; i++) {
+      expect(board.colors[i]).toBe(candidate.solution[i] === 'G' ? 1 : 2);
+    }
+    expect(Object.values(candidate.rating.rules).reduce((sum, count) => sum + count, 0))
+      .toBeGreaterThan(0);
+    certified++;
+  }
+  expect(certified).toBe(9);
+}, 15000);

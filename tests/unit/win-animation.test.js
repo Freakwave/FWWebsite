@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import dailyPuzzles from '../../src/js/daily-puzzles.json' with { type: 'json' };
 import { puzzle } from '../../src/js/river.js';
 import { trackPuzzle } from '../../src/js/tracks.js';
-import { buildRiverCycle, buildTrackRoute } from '../../src/js/win-animation.js';
+import { fieldsPuzzle } from '../../src/js/fields.js';
+import { buildFieldsRegions, buildRiverCycle, buildTrackRoute } from '../../src/js/win-animation.js';
 
 const sampleDate = Object.keys(dailyPuzzles).sort()[0];
 
@@ -47,6 +48,19 @@ describe('win-animation route geometry', () => {
           Math.abs(Math.floor(a / grid.w) - Math.floor(b / grid.w));
         expect(dist).toBe(1);
       }
+    }
+  });
+
+  it('extracts all solved Farbfelder regions, borders, and flight path across all levels', () => {
+    for (const level of [0, 1, 2]) {
+      const grid = fieldsPuzzle(sampleDate, level);
+      const data = buildFieldsRegions(grid);
+      expect(data).toBeTruthy();
+      expect(data.regions).toHaveLength(grid.clues.length);
+      expect(data.cellStep.size).toBe(grid.w * grid.h);
+      expect(data.borderPathD.startsWith('M')).toBe(true);
+      expect(data.flightPathD.startsWith('M')).toBe(true);
+      expect(data.flightPathD.endsWith('Z')).toBe(true);
     }
   });
 });

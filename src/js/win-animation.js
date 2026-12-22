@@ -566,3 +566,202 @@ export function startRiverWinAnimation(boardEl, grid) {
     cancelAnimationFrame(rafId);
   };
 }
+
+/**
+ * Extracts solved Farbfelder regions, staggered wave order, inter-field border
+ * path, and a smooth butterfly flight path across the board.
+ */
+export function buildFieldsRegions(grid) {
+  const { w, h, solution } = grid;
+  const n = w * h;
+  if (!solution?.length || solution.length !== n) return null;
+
+  const visited = new Uint8Array(n);
+  const regions = [];
+
+  for (let i = 0; i < n; i++) {
+    if (visited[i] || !solution[i]) continue;
+    const color = solution[i];
+    const queue = [i];
+    visited[i] = 1;
+    const cells = [];
+    while (queue.length) {
+      const cur = queue.pop();
+      cells.push(cur);
+      const x = cur % w;
+      const y = Math.floor(cur / w);
+      if (y > 0 && !visited[cur - w] && solution[cur - w] === color) { visited[cur - w] = 1; queue.push(cur - w); }
+      if (x < w - 1 && !visited[cur + 1] && solution[cur + 1] === color) { visited[cur + 1] = 1; queue.push(cur + 1); }
+      if (y < h - 1 && !visited[cur + w] && solution[cur + w] === color) { visited[cur + w] = 1; queue.push(cur + w); }
+      if (x > 0 && !visited[cur - 1] && solution[cur - 1] === color) { visited[cur - 1] = 1; queue.push(cur - 1); }
+    }
+    const sx = cells.reduce((sum, c) => sum + (c % w), 0) / cells.length;
+    const sy = cells.reduce((sum, c) => sum + Math.floor(c / w), 0) / cells.length;
+    regions.push({
+      color,
+      cells,
+      score: sx + sy,
+      centroid: [(sx + 0.5) * 48, (sy + 0.5) * 48],
+    });
+  }
+
+  if (!regions.length) return null;
+
+  regions.sort((a, b) => a.score - b.score || a.cells[0] - b.cells[0]);
+  const cellStep = new Map();
+  regions.forEach((region, idx) => {
+    for (const cell of region.cells) cellStep.set(cell, idx);
+  });
+
+  // Build crisp SVG border segments between orthogonally adjacent cells of different colors.
+  const borderSegs = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (x + 1 < w && solution[i] !== solution[i + 1]) {
+        borderSegs.push(`M${(x + 1) * 48} ${y * 48}V${(y + 1) * 48}`);
+      }
+      if (y + 1 < h && solution[i] !== solution[i + w]) {
+        borderSegs.push(`M${x * 48} ${(y + 1) * 48}H${(x + 1) * 48}`);
+      }
+    }
+  }
+
+  // Smooth closed flight loop across the board for the celebratory butterfly.
+  const W = w * 48;
+  const H = h * 48;
+  const flightPathD = [
+    `M${(W * 0.2).toFixed(1)} ${(H * 0.25).toFixed(1)}`,
+    `C${(W * 0.55).toFixed(1)} ${(H * 0.08).toFixed(1)}, ${(W * 0.88).toFixed(1)} ${(H * 0.22).toFixed(1)}, ${(W * 0.78).toFixed(1)} ${(H * 0.48).toFixed(1)}`,
+    `C${(W * 0.68).toFixed(1)} ${(H * 0.74).toFixed(1)}, ${(W * 0.85).toFixed(1)} ${(H * 0.86).toFixed(1)}, ${(W * 0.52).toFixed(1)} ${(H * 0.82).toFixed(1)}`,
+    `C${(W * 0.18).toFixed(1)} ${(H * 0.78).toFixed(1)}, ${(W * 0.12).toFixed(1)} ${(H * 0.52).toFixed(1)}, ${(W * 0.28).toFixed(1)} ${(H * 0.42).toFixed(1)}`,
+    `C${(W * 0.42).toFixed(1)} ${(H * 0.34).toFixed(1)}, ${(W * 0.08).toFixed(1)} ${(H * 0.34).toFixed(1)}, ${(W * 0.2).toFixed(1)} ${(H * 0.25).toFixed(1)}`,
+    'Z',
+  ].join(' ');
+
+  return {
+    regions,
+    cellStep,
+    borderPathD: borderSegs.join(' '),
+    flightPathD,
+  };
+}
+
+function createButterflyMarkup() {
+  return `
+    <g class="butterfly-sprite">
+      <ellipse cx="0" cy="4" rx="11" ry="6" fill="#123450" opacity=".2"/>
+      <g class="butterfly-wings">
+        <ellipse cx="-6" cy="-7" rx="9" ry="6.5" fill="#ff9d42" stroke="#fff6d6" stroke-width="1"/>
+        <ellipse cx="-6" cy="7" rx="9" ry="6.5" fill="#ff9d42" stroke="#fff6d6" stroke-width="1"/>
+        <ellipse cx="-11" cy="-5" rx="5.5" ry="4.5" fill="#ffd464"/>
+        <ellipse cx="-11" cy="5" rx="5.5" ry="4.5" fill="#ffd464"/>
+        <circle cx="-4" cy="-7" r="2" fill="#fff7da"/>
+        <circle cx="-4" cy="7" r="2" fill="#fff7da"/>
+      </g>
+      <rect x="-9" y="-2" width="16" height="4" rx="2" fill="#123450"/>
+      <circle cx="8" cy="0" r="2.2" fill="#123450"/>
+    </g>
+  `;
+}
+
+/**
+ * Starts the Farbfelder win animation: crisp region borders glow into view while
+ * a sunlit butterfly flutters gracefully over the completed meadows and ponds.
+ */
+export function startFieldsWinAnimation(gridEl, grid) {
+  stopWinAnimation();
+  const data = buildFieldsRegions(grid);
+  if (!data || !gridEl) return;
+
+  const { w, h } = grid;
+  gridEl.querySelector('.win-overlay')?.remove();
+
+  const overlay = svgEl('svg', {
+    class: 'win-overlay fields-win-overlay',
+    viewBox: `0 0 ${w * 48} ${h * 48}`,
+    'aria-hidden': 'true',
+  });
+
+  const borderPath = svgEl('path', {
+    class: 'fields-win-borders',
+    d: data.borderPathD,
+  });
+  const flightPath = svgEl('path', {
+    class: 'win-motion-path',
+    d: data.flightPathD,
+  });
+  const sparkleLayer = svgEl('g', { class: 'sparkle-layer' });
+  const butterflyGroup = svgEl('g', { class: 'fields-butterfly', opacity: '0' });
+  butterflyGroup.innerHTML = createButterflyMarkup();
+
+  overlay.append(borderPath, flightPath, sparkleLayer, butterflyGroup);
+  gridEl.append(overlay);
+
+  const canAnimate = !prefersReducedMotion() &&
+    typeof flightPath.getTotalLength === 'function' &&
+    typeof requestAnimationFrame === 'function';
+
+  if (!canAnimate) {
+    butterflyGroup.setAttribute('transform', `translate(${(w * 24).toFixed(1)} ${(h * 24).toFixed(1)})`);
+    butterflyGroup.setAttribute('opacity', '0.92');
+    return;
+  }
+
+  const loopLen = flightPath.getTotalLength();
+  if (!loopLen) return;
+
+  const wingsEl = butterflyGroup.querySelector('.butterfly-wings');
+  const startTime = performance.now();
+  const butterflyDelay = 300;
+  const lapDuration = Math.max(5500, (loopLen / 95) * 1000);
+  let lastSparkleAt = 0;
+  let rafId = 0;
+  let stopped = false;
+
+  const spawnSparkle = (x, y) => {
+    const dot = svgEl('circle', {
+      class: 'fields-sparkle',
+      cx: x.toFixed(1),
+      cy: y.toFixed(1),
+      r: '3.2',
+    });
+    sparkleLayer.append(dot);
+    dot.addEventListener('animationend', () => dot.remove(), { once: true });
+    if (sparkleLayer.childElementCount > 14) sparkleLayer.firstChild?.remove();
+  };
+
+  const tick = now => {
+    if (stopped) return;
+    const elapsed = now - startTime;
+
+    if (elapsed >= butterflyDelay) {
+      const flyElapsed = elapsed - butterflyDelay;
+      const fade = Math.min(1, flyElapsed / 450);
+      const dist = ((flyElapsed % lapDuration) / lapDuration) * loopLen;
+      const pose = sampleTangent(flightPath, dist, loopLen, true);
+      const flap = 0.42 + 0.58 * Math.abs(Math.sin(flyElapsed * 0.015));
+
+      butterflyGroup.setAttribute(
+        'transform',
+        `translate(${pose.x.toFixed(2)} ${pose.y.toFixed(2)}) rotate(${pose.angle.toFixed(1)})`
+      );
+      butterflyGroup.setAttribute('opacity', fade.toFixed(2));
+      if (wingsEl) wingsEl.setAttribute('transform', `scale(1 ${flap.toFixed(3)})`);
+
+      if (fade > 0.6 && now - lastSparkleAt > 300) {
+        lastSparkleAt = now;
+        spawnSparkle(pose.x, pose.y);
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
+  };
+
+  rafId = requestAnimationFrame(tick);
+  activeStop = () => {
+    stopped = true;
+    cancelAnimationFrame(rafId);
+  };
+}
+
