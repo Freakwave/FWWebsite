@@ -223,6 +223,7 @@ export function trackCandidate(seed, level) {
 
 export function trackPuzzle(date, level = 0) {
   const recipe = dailyRecipe('tracks', date, level);
+  if (!recipe) return null;
   const candidate = trackCandidate(recipe.seed, level);
   const clues = candidate.given.flatMap((piece, cell) => piece ? [cell] : []);
   const grid = trackFromRecipe({ ...recipe, clues }, level);

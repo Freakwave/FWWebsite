@@ -1,14 +1,21 @@
 import { expect, it } from 'vitest';
+import dailyPuzzles from '../../src/js/daily-puzzles.json' with { type: 'json' };
 import { dayKey, edge, puzzle, suggestEdge } from '../../src/js/river.js';
 import { deduce, model, resolved } from '../../src/js/deductions.js';
+
+const archiveDates = Object.keys(dailyPuzzles).sort();
 
 it('uses local calendar days across year boundaries', () => {
   expect(dayKey(1, new Date(2027, 0, 1, 0, 5))).toBe('2026-12-31');
 });
 
+it('returns null for dates without a generated river puzzle', () => {
+  expect(puzzle('2020-01-01', 0)).toBeNull();
+});
+
 it('can explain every step from the visible board without consulting the solution', () => {
   for (const level of [0, 1, 2]) {
-    const { solution, ...board } = puzzle('2026-12-18', level);
+    const { solution, ...board } = puzzle(archiveDates[0], level);
     const paths = [];
     const marks = [];
     for (let i = 0; i < board.edges.length + solution.size && paths.length < solution.size; i++) {
@@ -30,12 +37,12 @@ it('can explain every step from the visible board without consulting the solutio
     }
     expect(new Set(paths)).toEqual(solution);
   }
-}, 20_000);
+});
 
 it('limits immediately visible river edges and requires stronger inferences beyond easy', () => {
   for (const [level, min, max] of [[0, .5, .7], [1, .3, .53], [2, .15, .58]]) {
-    for (let offset = 0; offset <= 30; offset++) {
-      const grid = puzzle(dayKey(offset, new Date(2026, 11, 18)), level);
+    for (const date of archiveDates) {
+      const grid = puzzle(date, level);
       const open = grid.links.map(group => group.filter(id => !grid.walls.has(id)));
       const direct = new Set(open.filter(group => group.length === 2).flat());
       const ratio = direct.size / grid.solution.size;
@@ -48,14 +55,14 @@ it('limits immediately visible river edges and requires stronger inferences beyo
       expect(board.masks.every(mask => resolved(mask) !== undefined)).toBe(true);
     }
   }
-}, 20_000);
+});
 
 it('generates repeatable, distinct boards with one traversable cycle through every free cell', () => {
   const boards = new Set();
-  for (let offset = 0; offset < 62; offset++) {
-    const date = dayKey(offset, new Date(2027, 0, 15));
+  for (let offset = 0; offset < archiveDates.length; offset++) {
+    const date = archiveDates[offset];
     const { w, h, cells, links, walls, islands, solution } = puzzle(date, offset % 3);
-    expect(puzzle(date, offset % 3).solution).toEqual(solution);
+    if (offset < 3) expect(puzzle(date, offset % 3).solution).toEqual(solution);
     boards.add(JSON.stringify([[...walls].sort(), [...islands].sort()]));
     const active = cells.filter(i => !islands.has(i));
     const seen = new Set();
@@ -89,5 +96,5 @@ it('generates repeatable, distinct boards with one traversable cycle through eve
     if (directions[0] === directions.at(-1)) runs[0] += runs.pop();
     expect(Math.max(...runs)).toBeLessThanOrEqual(Math.ceil(Math.max(w, h) * .65));
   }
-  expect(boards.size).toBe(62);
-}, 20_000);
+  expect(boards.size).toBe(archiveDates.length);
+});

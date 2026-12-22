@@ -1,6 +1,6 @@
 import '@fontsource-variable/nunito';
 import { levels } from './levels.js';
-import { firstGeneratedDay } from './calendar.js';
+import { dailyRecipe, firstGeneratedDay } from './calendar.js';
 import { dayKey, edge, puzzle, suggestEdge } from './river.js';
 import { pieces, trackPuzzle, trackHint } from './tracks.js';
 import { drawTracks, setupTracks, trackError } from './track-board.js';
@@ -130,13 +130,29 @@ function route() {
   streak();
   if (day) {
     grid = railway ? trackPuzzle(day, level) : puzzle(day, level);
-    state = load(key(day, level));
     selector.value = String(level);
     history.length = 0;
     gesture = null;
     $('#back').href = past ? archiveLink : homeLink;
     $('#back span').textContent = past ? 'Archiv' : 'Heute';
     $('#date').textContent = displayDate(day, true);
+    if (!grid) {
+      board.setAttribute('hidden', '');
+      $('#tracks').hidden = true;
+      $('#controls').hidden = true;
+      $('#restart').hidden = true;
+      $('#proof').hidden = true;
+      $('#timer').hidden = true;
+      $('#feedback').textContent = 'Für diesen Tag wurde noch kein Spiel generiert.';
+      $('#more').hidden = false;
+      window.scrollTo(0, 0);
+      return;
+    }
+    state = load(key(day, level));
+    $('#controls').hidden = false;
+    $('#restart').hidden = false;
+    $('#timer').hidden = false;
+    $('#feedback').textContent = '';
     board.toggleAttribute('hidden', railway);
     $('#tracks').hidden = !railway;
     if (railway) setupTracks(grid, placeTrack);
@@ -148,11 +164,18 @@ function route() {
     draw();
     resume();
   } else {
-    const { link, saved, status } = progress(today);
-    $('#play').href = link;
-    $('#play span').textContent = saved.solved ? 'Lösung ansehen' :
-      played(saved) ? 'Weiterspielen' : 'Jetzt spielen';
-    $('#difficulty').textContent = status;
+    const hasToday = !!dailyRecipe(railway ? 'tracks' : 'river', today, 0);
+    if (hasToday) {
+      const { link, saved, status } = progress(today);
+      $('#play').href = link;
+      $('#play span').textContent = saved.solved ? 'Lösung ansehen' :
+        played(saved) ? 'Weiterspielen' : 'Jetzt spielen';
+      $('#difficulty').textContent = status;
+    } else {
+      $('#play').href = archiveLink;
+      $('#play span').textContent = 'Zum Archiv';
+      $('#difficulty').textContent = 'Für heute wurde noch kein Spiel generiert.';
+    }
     $('#archive h2').textContent = archive ? 'Archiv · Alle Rätsel' : 'Die letzten Tage';
     $('#archive .row a').hidden = archive;
     $('#days').innerHTML = dates.slice(1, archive ? undefined : 7).map(archiveCard).join('');

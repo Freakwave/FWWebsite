@@ -22,4 +22,6 @@ it('keeps a complete, date-keyed recipe for every game and level', () => {
       }
     }
   }
+  expect(dailyRecipe('river', '2020-01-01', 0)).toBeNull();
+  expect(dailyRecipe('tracks', '2020-01-01', 0)).toBeNull();
 });

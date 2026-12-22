@@ -86,13 +86,13 @@ Der horizontale Anteil der Flussroute muss ebenfalls 35–65 % betragen. Die
 Orientierungsbalance wird bereits beim Vergleich der 16 Schleifen bevorzugt;
 die drei weiteren Formmerkmale sind nachgeordnete Kriterien.
 
-## Kataloge und Archiv
+## Archiv
 
-`npm run puzzles` regeneriert den 366-Tage-Vorlagenkatalog
-`src/js/puzzles.js`. `npm run puzzles:week` erzeugt die Rätsel für heute und
+`npm run puzzles:week` (bzw. `npm run puzzles`) erzeugt die Rätsel für heute und
 die folgenden sechs Tage und ergänzt `src/js/daily-puzzles.json`; vorhandene
 Datumszeilen bleiben erhalten. GitHub Actions führt die wöchentliche
-Generierung aus. Layoutänderungen erfordern die Regenerierung beider
-betroffener Kataloge, da die sichtbaren Hinweispositionen zur jeweiligen
-Routenform gehören. Wenn sich dadurch bereits verfügbare Tagesrätsel ändern,
-muss zusätzlich die Spielstandversion in `src/js/games.js` erhöht werden.
+Generierung aus. Wenn für einen Tag noch kein Rätsel vorhanden ist, zeigt die
+Oberfläche einen Hinweis mit Link zum Archiv. Layoutänderungen erfordern die
+Regenerierung betroffener Tagesrätsel, da die sichtbaren Hinweispositionen zur
+jeweiligen Routenform gehören. Wenn sich dadurch bereits verfügbare Tagesrätsel
+ändern, muss zusätzlich die Spielstandversion in `src/js/games.js` erhöht werden.

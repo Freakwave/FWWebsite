@@ -276,6 +276,7 @@ export function riverCandidate(seed, level) {
 
 export function puzzle(day, level = 0) {
   const recipe = dailyRecipe('river', day, level);
+  if (!recipe) return null;
   return certifyRiver(riverFromRecipe(recipe, level), recipe.seed);
 }
 
