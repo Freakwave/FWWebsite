@@ -19,10 +19,14 @@
 ## Win screens & animations
 
 - Every puzzle game should provide clear, joyful visual feedback directly on the solved board rather than only showing a status line underneath.
+- **Hero-to-win continuity:** Every game's win screen animation and `#winBadge` icon MUST visually tie into its start/hero illustration (`src/*.svg`) so the start screen and solved board feel like one cohesive world:
+  - Gleiswechsel (`src/train.svg`): red-orange steam locomotive with golden brass bands, teal cab, and golden-yellow passenger carriage chugging along the solved track.
+  - Flussschleife (`src/river.svg`): the folded orange-and-cream origami paper boat sailing along the completed river loop with water ripples.
+  - Farbfelder (`src/fields.svg`): golden wheat sprouting and swaying gently in the wind on green fields while blue fields turn into gently moving water.
 - Follow the pattern in `src/js/win-animation.js` for any new game:
   1. Highlight the completed solution on the board with a smooth animated reveal while softly receding unused cells or exclusion marks.
-  2. Play a game-themed animation over the solved board (matching the existing examples: locomotive with steam along the track in Gleiswechsel, swimming fish with ripples along the loop in Flussschleife).
-  3. Reuse the shared celebratory win card (`#winBox`, `#winBadge` with a game-specific icon and label, `#feedback`, `#winMeta`, `#nextLevel`, `#more`, and `#replayWin`) in `src/js/games.js`, cancel active loops via `stopWinAnimation()` on route/level changes, and respect `prefers-reduced-motion: reduce`.
+  2. Play a game-themed animation over the solved board that directly echoes the motif and palette of the game's start screen illustration.
+  3. Reuse the shared celebratory win card (`#winBox`, `#winBadge` with a game-specific icon and label matching the start screen motif, `#feedback`, `#winMeta`, `#nextLevel`, `#more`, and `#replayWin`) in `src/js/games.js`, cancel active loops via `stopWinAnimation()` on route/level changes, and respect `prefers-reduced-motion: reduce`.
   4. Keep existing accessibility and E2E selectors intact (e.g. `#feedback[role="status"]` containing `Geschafft`, `#more` visible when solved, and unchanged board cell/edge counts) and cover any new path/geometry helpers in `tests/unit/win-animation.test.js`.
 
 ## Validation

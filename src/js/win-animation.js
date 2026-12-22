@@ -218,87 +218,85 @@ function sampleTangent(pathEl, dist, total, closed = false) {
 }
 
 function createLocomotiveMarkup() {
-  // Top-down steam locomotive facing +X, centered at (0, 0), scaled for 48px tiles.
+  // Top-down steam locomotive matching src/train.svg (red-orange boiler, brass bands,
+  // amber steam dome, orange-rimmed funnel, navy smokebox, red cowcatcher, teal cab).
   return `
     <g class="loco-body">
-      <ellipse cx="-1" cy="2" rx="18" ry="11.5" fill="#123450" opacity=".26"/>
+      <ellipse cx="-1" cy="2" rx="19" ry="11.5" fill="#123450" opacity=".26"/>
       <!-- Warm headlight beam -->
-      <path d="M16 -4 L38 -13 A24 24 0 0 1 38 13 L16 4 Z" fill="#ffdf7a" opacity=".32"/>
-      <!-- Cowcatcher & front buffers -->
-      <path d="M13 -8 L20 -5 L20 5 L13 8 Z" fill="#153651"/>
-      <circle cx="19" cy="-5.5" r="2.2" fill="#ffcf64"/>
-      <circle cx="19" cy="5.5" r="2.2" fill="#ffcf64"/>
+      <path d="M17 -4 L39 -13 A24 24 0 0 1 39 13 L17 4 Z" fill="#ffdf7a" opacity=".32"/>
+      <!-- Red-orange cowcatcher matching train.svg -->
+      <path d="M13 -7.5 L21 -4.5 L21 4.5 L13 7.5 Z" fill="#e35635"/>
+      <path d="M15 -6 L20 -3.5 M15 0 H21 M15 6 L20 3.5" stroke="#193954" stroke-width="1.1"/>
       <!-- Chassis -->
-      <rect x="-18" y="-10" width="32" height="20" rx="5" fill="#153651"/>
-      <!-- Boiler -->
-      <rect x="-5" y="-8.2" width="20" height="16.4" rx="7" fill="#e45132"/>
-      <rect x="-3" y="-5.2" width="16" height="6.5" rx="3.2" fill="#ff8543"/>
+      <rect x="-18" y="-10" width="33" height="20" rx="5" fill="#193954"/>
+      <!-- Navy smokebox nose + golden headlight -->
+      <rect x="11" y="-8" width="6.2" height="16" rx="3" fill="#23465d"/>
+      <circle cx="16.4" cy="0" r="2.4" fill="#ffce57"/>
+      <circle cx="16.8" cy="0" r="1.2" fill="#fff7d1"/>
+      <!-- Boiler & sunlit highlight -->
+      <rect x="-5.5" y="-8.2" width="18" height="16.4" rx="6" fill="#e45132"/>
+      <rect x="-3.5" y="-5.6" width="14.5" height="6.5" rx="3" fill="#ff8543"/>
       <!-- Brass boiler bands -->
-      <rect x="0" y="-8.2" width="2.4" height="16.4" fill="#ffd06a"/>
-      <rect x="7" y="-8.2" width="2.4" height="16.4" fill="#ffd06a"/>
-      <!-- Steam dome & chimney -->
-      <circle cx="2" cy="0" r="3.8" fill="#ffb545" stroke="#153651" stroke-width="1"/>
-      <circle cx="10.5" cy="0" r="4.2" fill="#153651"/>
-      <circle cx="10.5" cy="0" r="2.6" fill="#ef6536"/>
-      <circle cx="10.5" cy="0" r="1.4" fill="#153651"/>
-      <!-- Headlight -->
-      <circle cx="15.5" cy="0" r="2.3" fill="#fff6c7"/>
-      <!-- Cab -->
-      <rect x="-17" y="-9.2" width="12.5" height="18.4" rx="3" fill="#119a90"/>
-      <rect x="-15.5" y="-7.5" width="9.5" height="15" rx="2.2" fill="#214460"/>
-      <rect x="-13.5" y="-5.2" width="5.5" height="10.4" rx="1.5" fill="#fff0c3" opacity=".85"/>
+      <rect x="-1" y="-8.2" width="2.4" height="16.4" fill="#ffd06a"/>
+      <rect x="5.5" y="-8.2" width="2.4" height="16.4" fill="#ffd06a"/>
+      <!-- Amber steam dome & orange-rimmed chimney -->
+      <circle cx="2.5" cy="0" r="3.6" fill="#ffb545" stroke="#193954" stroke-width=".9"/>
+      <circle cx="10.2" cy="0" r="4.3" fill="#ef6536"/>
+      <circle cx="10.2" cy="0" r="2.9" fill="#193954"/>
+      <circle cx="10.2" cy="0" r="1.5" fill="#0d2234"/>
+      <!-- Teal cab with navy roof & warm cream window -->
+      <rect x="-17.5" y="-9.4" width="12.8" height="18.8" rx="3" fill="#119a90"/>
+      <rect x="-16" y="-7.6" width="9.8" height="15.2" rx="2.2" fill="#214460"/>
+      <rect x="-13.8" y="-5.4" width="5.4" height="10.8" rx="1.6" fill="#fff0c3" opacity=".9"/>
     </g>
   `;
 }
 
 function createTenderMarkup() {
-  // Compact coal tender car following behind the locomotive.
+  // Golden-yellow passenger carriage matching src/train.svg (amber body, navy roof, two cream windows).
   return `
     <g class="loco-tender">
-      <ellipse cx="0" cy="2" rx="11.5" ry="9" fill="#123450" opacity=".22"/>
-      <rect x="-10" y="-8.2" width="20" height="16.4" rx="3.5" fill="#153651"/>
-      <rect x="-8.5" y="-6.8" width="17" height="13.6" rx="2.5" fill="#ffb244"/>
-      <rect x="-6.5" y="-4.8" width="13" height="9.6" rx="2" fill="#24435c"/>
-      <circle cx="-2.5" cy="-1.2" r="2.2" fill="#3a5f78"/>
-      <circle cx="2.2" cy="1.2" r="2.4" fill="#3a5f78"/>
-      <circle cx="1.5" cy="-2" r="1.8" fill="#173044"/>
+      <ellipse cx="0" cy="2" rx="12.5" ry="9.5" fill="#123450" opacity=".22"/>
+      <rect x="-11" y="-8.8" width="22" height="17.6" rx="3.4" fill="#ffb244"/>
+      <!-- Cream window strips visible along both carriage sides -->
+      <rect x="-7.5" y="-8.8" width="5.5" height="2.3" rx="1" fill="#fff3cf"/>
+      <rect x="2" y="-8.8" width="5.5" height="2.3" rx="1" fill="#fff3cf"/>
+      <rect x="-7.5" y="6.5" width="5.5" height="2.3" rx="1" fill="#fff3cf"/>
+      <rect x="2" y="6.5" width="5.5" height="2.3" rx="1" fill="#fff3cf"/>
+      <!-- Navy carriage roof -->
+      <rect x="-9.6" y="-6.2" width="19.2" height="12.4" rx="2.6" fill="#254760"/>
+      <rect x="-7.2" y="-3.6" width="5.6" height="7.2" rx="1.4" fill="#fff3cf" opacity=".78"/>
+      <rect x="1.6" y="-3.6" width="5.6" height="7.2" rx="1.4" fill="#fff3cf" opacity=".78"/>
     </g>
   `;
 }
 
-function createFishMarkup() {
-  // Top-down vibrant koi fish facing +X, centered at (0, 0), scaled for 50px cells.
+function createPaperBoatMarkup() {
+  // Top-down origami paper boat matching src/river.svg (orange/amber hull + cream/gold folded sail).
   return `
-    <g class="fish-sprite">
-      <ellipse cx="-1" cy="3.5" rx="15" ry="7.5" fill="#094f75" opacity=".26"/>
-      <!-- Pectoral fins -->
-      <g class="fish-fins">
-        <path d="M2 -5 C-2 -14, -9 -14, -7 -5 Z" fill="#ff9e47" opacity=".92"/>
-        <path d="M2 5 C-2 14, -9 14, -7 5 Z" fill="#ff9e47" opacity=".92"/>
+    <g class="boat-sprite">
+      <ellipse cx="-1" cy="3.5" rx="16.5" ry="8.5" fill="#167eb2" opacity=".36"/>
+      <!-- Outer pointed origami hull -->
+      <path d="M18 0 L6 -9.5 L-17 0 L6 9.5 Z" fill="#e95c32"/>
+      <path d="M18 0 L4 -8.8 L-17 0 Z" fill="#ffad33"/>
+      <path d="M18 0 L4 8.8 L-17 0 Z" fill="#ff7839"/>
+      <!-- Inner hull fold & rim highlights -->
+      <path d="M13 0 L2 -5.8 L-12 0 L2 5.8 Z" fill="#e95c32" opacity=".55"/>
+      <path d="M-16 0 L17 0" stroke="#ffcd60" stroke-width="1.2" opacity=".8"/>
+      <!-- Raised central folded paper sail -->
+      <g class="boat-sail">
+        <path d="M9 0 L-2 -7.4 L-8 0 Z" fill="#fff9df"/>
+        <path d="M9 0 L-2 7.4 L-8 0 Z" fill="#ffda91"/>
+        <path d="M9 0 L-8 0" stroke="#fffef5" stroke-width="1.1" opacity=".85"/>
       </g>
-      <!-- Animated tail fin -->
-      <g class="fish-tail" transform="translate(-10 0)">
-        <path d="M2 0 C-4 -2, -10 -10, -14 -9 C-11 -4, -11 4, -14 9 C-10 10, -4 2, 2 0 Z" fill="#ff6b35"/>
-        <path d="M0 0 C-4 -1, -8 -6, -11 -5 C-9 -2, -9 2, -11 5 C-8 6, -4 1, 0 0 Z" fill="#ffcf64" opacity=".65"/>
-      </g>
-      <!-- Sleek body -->
-      <path d="M16 0 C14 -6.8, 4 -8.2, -4 -5.5 C-9 -3.8, -12 -1.8, -12 0 C-12 1.8, -9 3.8, -4 5.5 C4 8.2, 14 6.8, 16 0 Z" fill="#ff7338"/>
-      <!-- Warm sunlit markings -->
-      <path d="M9 -4.5 C4 -6, -2 -4.8, -4 -2 C-1 0.5, 4 0.5, 9 -4.5 Z" fill="#fff7dc" opacity=".88"/>
-      <ellipse cx="-3" cy="2.2" rx="3.4" ry="2.1" fill="#ffcf64" opacity=".9"/>
-      <path d="M7 0 C2 -1.2, -4 -1.2, -8 0" stroke="#e04f24" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".7"/>
-      <!-- Eyes -->
-      <circle cx="10.5" cy="-3.2" r="1.7" fill="#123450"/>
-      <circle cx="10.5" cy="3.2" r="1.7" fill="#123450"/>
-      <circle cx="11.1" cy="-3.6" r=".6" fill="white"/>
-      <circle cx="11.1" cy="2.8" r=".6" fill="white"/>
     </g>
   `;
 }
 
 /**
  * Starts the track win animation: golden highlight wave along the route,
- * followed by a steam locomotive + coal tender chugging from start to end.
+ * followed by the steam locomotive + golden passenger carriage from src/train.svg.
  */
 export function startTrackWinAnimation(railwayEl, grid) {
   stopWinAnimation();
@@ -477,16 +475,15 @@ export function startRiverWinAnimation(boardEl, grid) {
     d: data.pathD,
   });
   const rippleLayer = svgEl('g', { class: 'ripple-layer' });
-  const fishGroup = svgEl('g', { class: 'river-fish', opacity: '0' });
-  fishGroup.innerHTML = createFishMarkup();
+  const boatGroup = svgEl('g', { class: 'river-boat', opacity: '0' });
+  boatGroup.innerHTML = createPaperBoatMarkup();
 
-  layer.append(defs, glowPath, currentPath, rippleLayer, fishGroup);
+  layer.append(defs, glowPath, currentPath, rippleLayer, boatGroup);
   boardEl.append(layer);
 
   if (typeof glowPath.getTotalLength !== 'function') return;
 
   const loopLen = glowPath.getTotalLength();
-  const tailEl = fishGroup.querySelector('.fish-tail');
 
   glowPath.style.strokeDasharray = `${loopLen}`;
   glowPath.style.strokeDashoffset = `${loopLen}`;
@@ -494,8 +491,8 @@ export function startRiverWinAnimation(boardEl, grid) {
   if (prefersReducedMotion()) {
     glowPath.style.strokeDashoffset = '0';
     const pose = sampleTangent(glowPath, 0, loopLen, true);
-    fishGroup.setAttribute('transform', `translate(${pose.x} ${pose.y}) rotate(${pose.angle})`);
-    fishGroup.setAttribute('opacity', '1');
+    boatGroup.setAttribute('transform', `translate(${pose.x} ${pose.y}) rotate(${pose.angle})`);
+    boatGroup.setAttribute('opacity', '1');
     return;
   }
 
@@ -505,9 +502,9 @@ export function startRiverWinAnimation(boardEl, grid) {
   const startTime = performance.now();
 
   const highlightDuration = Math.min(1300, Math.max(700, data.order.length * 24));
-  const fishDelay = highlightDuration * 0.45;
-  // Consistent swim speed (~115 SVG units/sec ≈ 2.3 cells/sec).
-  const lapDuration = Math.max(4500, (loopLen / 115) * 1000);
+  const boatDelay = highlightDuration * 0.45;
+  // Consistent sailing speed (~110 SVG units/sec ≈ 2.2 cells/sec).
+  const lapDuration = Math.max(4800, (loopLen / 110) * 1000);
 
   const spawnRipple = (x, y) => {
     const ring = svgEl('circle', {
@@ -530,29 +527,28 @@ export function startRiverWinAnimation(boardEl, grid) {
     const easedH = 1 - Math.pow(1 - hProgress, 3);
     glowPath.style.strokeDashoffset = String(loopLen * (1 - easedH));
 
-    // Phase 2: Fish fades in and swims smoothly around the loop forever.
-    if (elapsed >= fishDelay) {
-      const swimElapsed = elapsed - fishDelay;
-      const fishFade = Math.min(1, swimElapsed / 450);
-      const dist = ((swimElapsed % lapDuration) / lapDuration) * loopLen;
+    // Phase 2: Paper boat fades in and sails smoothly around the river loop forever.
+    if (elapsed >= boatDelay) {
+      const sailElapsed = elapsed - boatDelay;
+      const boatFade = Math.min(1, sailElapsed / 450);
+      const dist = ((sailElapsed % lapDuration) / lapDuration) * loopLen;
       const pose = sampleTangent(glowPath, dist, loopLen, true);
 
-      // Gentle swimming body sway + faster tail wiggle.
-      const sway = Math.sin(swimElapsed * 0.011) * 4.5;
-      const tailWag = Math.sin(swimElapsed * 0.018) * 22;
+      // Gentle buoyant rocking as the paper boat rides the current.
+      const rock = Math.sin(sailElapsed * 0.0085) * 5.5;
+      const bob = 1 + Math.sin(sailElapsed * 0.0065) * 0.04;
 
-      fishGroup.setAttribute(
+      boatGroup.setAttribute(
         'transform',
-        `translate(${pose.x.toFixed(2)} ${pose.y.toFixed(2)}) rotate(${(pose.angle + sway).toFixed(1)})`
+        `translate(${pose.x.toFixed(2)} ${pose.y.toFixed(2)}) rotate(${(pose.angle + rock).toFixed(1)}) scale(${bob.toFixed(3)})`
       );
-      fishGroup.setAttribute('opacity', fishFade.toFixed(2));
-      if (tailEl) tailEl.setAttribute('transform', `translate(-10 0) rotate(${tailWag.toFixed(1)})`);
+      boatGroup.setAttribute('opacity', boatFade.toFixed(2));
 
-      if (fishFade > 0.6 && now - lastRippleAt > 240) {
+      if (boatFade > 0.6 && now - lastRippleAt > 250) {
         lastRippleAt = now;
         const rad = (pose.angle * Math.PI) / 180;
-        const wakeX = pose.x - Math.cos(rad) * 12;
-        const wakeY = pose.y - Math.sin(rad) * 12;
+        const wakeX = pose.x - Math.cos(rad) * 14;
+        const wakeY = pose.y - Math.sin(rad) * 14;
         spawnRipple(wakeX, wakeY);
       }
     }

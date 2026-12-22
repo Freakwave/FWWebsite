@@ -129,13 +129,12 @@ function thumbnail(date) {
   const motif = mode === 'tracks'
     ? `<path fill="none" stroke="var(--tree)" stroke-width="4" d="M40 36 21 80M45 36 60 80M34 45h17M29 55h26M23 69h37"/>`
     : mode === 'fields'
-      ? `<g stroke="white" stroke-width="2" stroke-opacity=".85">
-          <rect x="8" y="42" width="22" height="16" rx="4" fill="#12986e"/>
-          <rect x="30" y="42" width="22" height="16" rx="4" fill="#6ad5f6"/>
-          <rect x="52" y="42" width="20" height="16" rx="4" fill="#12986e"/>
-          <rect x="8" y="58" width="22" height="16" rx="4" fill="#6ad5f6"/>
-          <rect x="30" y="58" width="42" height="16" rx="4" fill="#12986e"/>
-        </g>`
+      ? `<path fill="var(--stream)" d="M0 54Q34 44 64 56T80 54V80H0Z"/>
+         <path stroke="white" opacity=".75" stroke-width="2" stroke-linecap="round" fill="none" d="M12 64q10-3 20 0m18 5q10-3 20 0"/>
+         <path fill="#138d61" d="M0 64Q26 56 44 68V80H0Z"/>
+         <g stroke="#f6cf55" stroke-width="2.4" stroke-linecap="round" fill="none">
+           <path d="M12 76 14 54M22 77 25 56M32 78 34 59"/>
+         </g>`
       : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`;
   return `<svg class="thumb t${n % 6}" viewBox="0 0 80 80" aria-hidden="true">
     <g transform="${n % 2 ? 'translate(80 0) scale(-1 1)' : ''}">
@@ -330,12 +329,12 @@ function drawRiver(hint) {
 
 const winBadgeMarkup = () => {
   if (mode === 'tracks') {
-    return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><rect x="4" y="8" width="17" height="10" rx="4" fill="#e45132"/><rect x="15" y="4" width="11" height="14" rx="2.5" fill="#119a90"/><rect x="14" y="2.5" width="13" height="3" rx="1.5" fill="#214460"/><rect x="7" y="4" width="4" height="5" rx="1" fill="#153651"/><circle cx="9" cy="19" r="3" fill="#153651"/><circle cx="16" cy="19" r="3" fill="#153651"/><circle cx="23" cy="19" r="3" fill="#153651"/><circle cx="9" cy="19" r="1.3" fill="#ffcf64"/><circle cx="16" cy="19" r="1.3" fill="#ffcf64"/><circle cx="23" cy="19" r="1.3" fill="#ffcf64"/></svg><span>Freie Fahrt!</span>`;
+    return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 18h4l1.5-4H4.5Z" fill="#e35635"/><rect x="5" y="9" width="13" height="8" rx="3.5" fill="#e45132"/><rect x="8.5" y="9" width="1.6" height="8" fill="#ffd06a"/><rect x="13" y="9" width="1.6" height="8" fill="#ffd06a"/><rect x="7" y="5" width="3.5" height="4.5" rx="1" fill="#193954"/><rect x="6.2" y="4" width="5" height="1.8" rx=".8" fill="#ef6536"/><rect x="11.8" y="6.5" width="3.2" height="3" rx="1.4" fill="#ffb545"/><rect x="17" y="5" width="7.5" height="12" rx="1.6" fill="#119a90"/><rect x="16.2" y="3.8" width="9" height="2.2" rx="1" fill="#214460"/><rect x="18.6" y="7" width="4.2" height="4.2" rx="1" fill="#fff0c3"/><rect x="25.2" y="7.5" width="5.8" height="9.5" rx="1.4" fill="#ffb244"/><rect x="24.6" y="6.5" width="6.8" height="1.8" rx=".8" fill="#254760"/><rect x="26.8" y="9.2" width="2.6" height="3.2" rx=".8" fill="#fff3cf"/><circle cx="9" cy="18.5" r="2.6" fill="#153651"/><circle cx="15" cy="18.5" r="2.6" fill="#153651"/><circle cx="21" cy="18.5" r="2.6" fill="#153651"/><circle cx="28" cy="18.5" r="2.3" fill="#153651"/><circle cx="9" cy="18.5" r="1.1" fill="#f2ae4e"/><circle cx="15" cy="18.5" r="1.1" fill="#f2ae4e"/><circle cx="21" cy="18.5" r="1.1" fill="#f2ae4e"/><circle cx="28" cy="18.5" r="1" fill="#f2ae4e"/></svg><span>Freie Fahrt!</span>`;
   }
   if (mode === 'fields') {
     return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M5 19q5-3 11 0t11 0" fill="none" stroke="#39b6e6" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17V6" fill="none" stroke="#0d9268" stroke-width="2" stroke-linecap="round"/><ellipse cx="13" cy="11" rx="2.4" ry="3.8" transform="rotate(-26 13 11)" fill="#f4c245"/><ellipse cx="19" cy="10" rx="2.4" ry="3.8" transform="rotate(26 19 10)" fill="#f9d666"/><ellipse cx="16" cy="5.8" rx="2.1" ry="3.6" fill="#ffe585"/></svg><span>Erntezeit!</span>`;
   }
-  return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M27 12c-3-5.5-9.5-7.5-15.5-4.2L5 4.5 7.5 12 5 19.5l6.5-3.3C17.5 19.5 24 17.5 27 12Z" fill="#ff7338"/><path d="M22 8.8c-3-1.2-6-.6-7.5 1.2 1.8 1.5 4.8 1.5 7.5-1.2Z" fill="#fff7dc"/><circle cx="22.2" cy="10.8" r="1.4" fill="#123450"/></svg><span>Im Fluss!</span>`;
+  return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><ellipse cx="16" cy="19.5" rx="11" ry="2.2" fill="#167eb2" opacity=".32"/><path d="M3 13 15 16 29 13 16 20Z" fill="#e95c32"/><path d="M8 17 16 4 24 17Z" fill="#fff9df"/><path d="M16 4 24 17 16 19Z" fill="#ffda91"/><path d="M3 13 23 20H9Z" fill="#ffad33"/><path d="M9 20 29 13 23 20Z" fill="#ff7839"/></svg><span>Im Fluss!</span>`;
 };
 
 function playWinAnimation() {

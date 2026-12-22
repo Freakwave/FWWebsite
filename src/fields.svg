@@ -1,77 +1,104 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
   <defs>
     <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#96e0f7"/><stop offset=".58" stop-color="#fff4cc"/>
+      <stop stop-color="#92dcf6"/><stop offset=".58" stop-color="#fff4ce"/>
+    </linearGradient>
+    <linearGradient id="pond" x1="0" y1="0" x2=".15" y2="1">
+      <stop stop-color="#97ecff"/><stop offset=".5" stop-color="#47c4ec"/><stop offset="1" stop-color="#1e94cc"/>
+    </linearGradient>
+    <linearGradient id="wheatField" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#87cf6e"/><stop offset=".45" stop-color="#4eb16c"/><stop offset="1" stop-color="#1c8b60"/>
+    </linearGradient>
+    <linearGradient id="goldField" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f7da78"/><stop offset=".55" stop-color="#e5b94c"/><stop offset="1" stop-color="#c99535"/>
     </linearGradient>
     <linearGradient id="fade">
-      <stop stop-color="#dff6f5"/><stop offset=".38" stop-color="#dff6f5" stop-opacity="0"/>
+      <stop stop-color="#dff6f5"/><stop offset=".35" stop-color="#dff6f5" stop-opacity="0"/>
     </linearGradient>
-    <path id="cloud" d="M0 0q3-14 23-13c4-29 46-40 59-6q22-9 29 10Q132-9 137 0Z" fill="#fffef4"/>
-    <g id="blossom">
-      <circle cx="0" cy="-5" r="3.5" fill="#fffce8"/>
-      <circle cx="4.8" cy="-1.5" r="3.5" fill="#fffce8"/>
-      <circle cx="3" cy="4" r="3.5" fill="#fffce8"/>
-      <circle cx="-3" cy="4" r="3.5" fill="#fffce8"/>
-      <circle cx="-4.8" cy="-1.5" r="3.5" fill="#fffce8"/>
-      <circle r="3" fill="#ffba3b"/>
+    <path id="cloud" d="M0 0q3-14 23-13c4-29 46-40 59-6q22-9 29 10Q132-9 137 0Z" fill="#fffef3"/>
+    <g id="tree">
+      <path d="M-2 0v-18h4V0" fill="#2b5f58"/>
+      <circle cx="0" cy="-26" r="15" fill="#238867"/>
+      <circle cx="-9" cy="-21" r="10" fill="#2d9d74"/>
+      <circle cx="9" cy="-20" r="10" fill="#1b7459"/>
+    </g>
+    <g id="stalk">
+      <path d="M0 0Q3-16 1-34" stroke="#b5cf58" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <path d="M1-12Q-7-18-9-25" stroke="#74c469" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <path d="M1-16Q8-22 10-28" stroke="#74c469" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <ellipse cx="-3" cy="-28" rx="3" ry="5.2" transform="rotate(-24 -3 -28)" fill="#f2bd3f"/>
+      <ellipse cx="4.5" cy="-30" rx="3" ry="5.2" transform="rotate(24 4.5 -30)" fill="#f9d45c"/>
+      <ellipse cx="-2.5" cy="-36" rx="2.8" ry="5" transform="rotate(-22 -2.5 -36)" fill="#fad96d"/>
+      <ellipse cx="4.5" cy="-38" rx="2.8" ry="5" transform="rotate(22 4.5 -38)" fill="#ffe382"/>
+      <ellipse cx="1.2" cy="-44" rx="2.6" ry="5.2" fill="#ffec9e"/>
+      <path d="M-1-47l-3-8m4-2v-9m3 11 4-8" stroke="#fff4c4" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
+    </g>
+    <g id="sheaf">
+      <use href="#stalk" transform="translate(-14 2) rotate(-10) scale(.86)"/>
+      <use href="#stalk" transform="translate(0 0) rotate(3) scale(1)"/>
+      <use href="#stalk" transform="translate(14 3) rotate(13) scale(.88)"/>
+      <use href="#stalk" transform="translate(26 6) rotate(7) scale(.76)"/>
+    </g>
+    <g id="reeds" stroke="#227b62" stroke-width="2.4" stroke-linecap="round" fill="none">
+      <path d="M0 0q-4-14-10-24M4 0q1-16 0-28M8 0q5-13 11-21"/>
+      <ellipse cx="4" cy="-23" rx="2.4" ry="6" fill="#7a4f34" stroke="none"/>
+      <ellipse cx="-8" cy="-19" rx="2" ry="5" transform="rotate(-18 -8 -19)" fill="#7a4f34" stroke="none"/>
     </g>
   </defs>
+
+  <!-- Sky & sun -->
   <path fill="url(#sky)" d="M0 0h740v440H0z"/>
-  <circle cx="545" cy="96" r="68" fill="#fffbd0" opacity=".4"/>
-  <circle cx="545" cy="96" r="52" fill="#ffda72"/>
-  <use href="#cloud" x="230" y="88"/>
-  <use href="#cloud" transform="translate(598 76) scale(.62)"/>
-  <use href="#cloud" transform="translate(410 132) scale(.55)"/>
-  <!-- Distant soft hills -->
-  <path fill="#7ec9b8" d="M0 198Q145 128 310 185T740 154V440H0Z"/>
-  <path fill="#53b38d" d="M0 228Q210 165 415 215T740 188V440H0Z"/>
-  <!-- Stylized geometric patchwork fields (green meadows & blue ponds) -->
-  <g transform="translate(275 180) skewX(-16)">
-    <rect x="0" y="0" width="94" height="72" rx="14" fill="#0f9169" stroke="#f7fbf7" stroke-width="5"/>
-    <rect x="98" y="0" width="94" height="72" rx="14" fill="#68d6f6" stroke="#f7fbf7" stroke-width="5"/>
-    <rect x="196" y="0" width="94" height="72" rx="14" fill="#17a579" stroke="#f7fbf7" stroke-width="5"/>
-    <rect x="294" y="0" width="140" height="72" rx="14" fill="#7ce0fa" stroke="#f7fbf7" stroke-width="5"/>
-    <rect x="0" y="76" width="94" height="76" rx="14" fill="#68d6f6" stroke="#f7fbf7" stroke-width="5"/>
-    <rect x="98" y="76" width="192" height="76" rx="14" fill="#0d8862" stroke="#f7fbf7" stroke-width="5"/>
-    <rect x="294" y="76" width="140" height="76" rx="14" fill="#52c9ef" stroke="#f7fbf7" stroke-width="5"/>
-    <rect x="0" y="156" width="192" height="84" rx="14" fill="#17a579" stroke="#f7fbf7" stroke-width="5"/>
-    <rect x="196" y="156" width="94" height="84" rx="14" fill="#7ce0fa" stroke="#f7fbf7" stroke-width="5"/>
-    <rect x="294" y="156" width="140" height="84" rx="14" fill="#0f9169" stroke="#f7fbf7" stroke-width="5"/>
-    <!-- Subtle clue numbers on hero patchwork -->
-    <g font-family="Nunito Variable, sans-serif" font-weight="900" font-size="30" text-anchor="middle">
-      <text x="47" y="47" fill="#ffffff" opacity=".9">3</text>
-      <text x="145" y="47" fill="#123450" opacity=".82">2</text>
-      <text x="194" y="124" fill="#ffffff" opacity=".9">5</text>
-      <text x="364" y="124" fill="#123450" opacity=".82">4</text>
-      <text x="96" y="209" fill="#ffffff" opacity=".9">?</text>
-      <text x="243" y="209" fill="#123450" opacity=".82">3</text>
-    </g>
-    <!-- Gentle water shimmer on blue tiles -->
-    <g stroke="#e6fbff" stroke-width="3.5" stroke-linecap="round" opacity=".75">
-      <path d="M118 22h28m8 11h14"/>
-      <path d="M324 26h36m-14 12h20"/>
-      <path d="M22 102h26m10 12h16"/>
-      <path d="M320 100h30"/>
-    </g>
+  <circle cx="536" cy="98" r="70" fill="#fffdd2" opacity=".38"/>
+  <circle cx="536" cy="98" r="54" fill="#ffda72"/>
+  <use href="#cloud" x="215" y="84"/>
+  <use href="#cloud" transform="translate(592 70) scale(.58)"/>
+  <use href="#cloud" transform="translate(415 126) scale(.62)"/>
+
+  <!-- Distant hills -->
+  <path fill="#88c7cc" d="M80 198 228 118l118 58 84-42 96 44 102-62 112 58v120H80Z"/>
+  <path fill="#64b79d" d="M0 176Q165 112 340 172T740 144V440H0Z"/>
+
+  <!-- Midground green & golden rolling wheat hills -->
+  <path fill="#85cf73" d="M0 214Q190 156 365 206T740 172V440H0Z"/>
+  <path fill="url(#goldField)" d="M270 194Q410 162 560 198Q655 218 740 186v86Q590 250 450 254T220 232Z" opacity=".88"/>
+  <g stroke="#fff1b0" stroke-width="2.5" stroke-linecap="round" opacity=".55" fill="none">
+    <path d="M315 204q95-14 190 8M360 218q110-10 215 10M480 202q115 8 225-6"/>
   </g>
-  <!-- Foreground blossoms and butterflies -->
-  <use href="#blossom" x="322" y="388"/>
-  <use href="#blossom" transform="translate(352 406) scale(.75)"/>
-  <use href="#blossom" x="668" y="392"/>
-  <use href="#blossom" transform="translate(696 376) scale(.7)"/>
-  <g transform="translate(476 156) rotate(-14)">
-    <ellipse cx="-10" cy="-6" rx="11" ry="8" fill="#ff9e44"/>
-    <ellipse cx="10" cy="-6" rx="11" ry="8" fill="#ff9e44"/>
-    <ellipse cx="-8" cy="6" rx="7" ry="6" fill="#ffd260"/>
-    <ellipse cx="8" cy="6" rx="7" ry="6" fill="#ffd260"/>
-    <rect x="-2" y="-11" width="4" height="22" rx="2" fill="#123450"/>
+  <use href="#tree" transform="translate(306 200) scale(.72)"/>
+  <use href="#tree" transform="translate(334 205) scale(.56)"/>
+  <use href="#tree" transform="translate(658 188) scale(.78)"/>
+  <use href="#tree" transform="translate(686 196) scale(.6)"/>
+
+  <!-- Shimmering blue water pond nestled between the fields -->
+  <path fill="#d8f2d0" d="M188 266Q335 224 510 248Q640 266 740 240v124Q565 398 370 374T145 318Z"/>
+  <path fill="url(#pond)" d="M204 274Q342 234 506 256Q636 274 740 248v104Q565 384 374 360T164 314Z"/>
+  <!-- Gentle moving water ripples & sunlit reflections -->
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#e8fdff" stroke-width="4" opacity=".82" d="M278 278q38-8 76 0t76 0m62-6q32-7 64 0t64 0"/>
+    <path stroke="#c4f6ff" stroke-width="3.5" opacity=".75" d="M236 306q44-9 88 0t88 0m46 4q38-8 76 0t76 0"/>
+    <path stroke="#fffbe8" stroke-width="3.2" opacity=".85" d="M495 292h44m-24 14h32m74-22h28m-168 38h52"/>
+    <path stroke="#b6f3ff" stroke-width="3" opacity=".68" d="M310 334q40-7 80 0t80 0m54-4q34-6 68 0"/>
   </g>
-  <g transform="translate(612 192) rotate(12) scale(.78)">
-    <ellipse cx="-10" cy="-6" rx="11" ry="8" fill="#ff7d57"/>
-    <ellipse cx="10" cy="-6" rx="11" ry="8" fill="#ff7d57"/>
-    <ellipse cx="-8" cy="6" rx="7" ry="6" fill="#ffe082"/>
-    <ellipse cx="8" cy="6" rx="7" ry="6" fill="#ffe082"/>
-    <rect x="-2" y="-11" width="4" height="22" rx="2" fill="#123450"/>
-  </g>
+
+  <!-- Foreground lush green fields with golden swaying wheat -->
+  <path fill="url(#wheatField)" d="M0 246Q178 228 294 316Q390 388 530 372Q650 358 740 318V440H0Z"/>
+  <path fill="#13895d" d="M0 326Q195 294 376 370T740 356V440H0Z"/>
+  <path fill="#0e7752" d="M430 386Q590 344 740 364V440H390Z"/>
+
+  <!-- Reeds at the water's edge -->
+  <use href="#reeds" x="286" y="324"/>
+  <use href="#reeds" transform="translate(620 346) scale(1.1)"/>
+
+  <!-- Swaying golden wheat clusters rising out of the green fields -->
+  <use href="#sheaf" transform="translate(215 385) scale(.92)"/>
+  <use href="#sheaf" transform="translate(285 404) scale(1.05)"/>
+  <use href="#sheaf" transform="translate(362 422) scale(1.12)"/>
+  <use href="#sheaf" transform="translate(445 430) scale(1.08)"/>
+  <use href="#sheaf" transform="translate(532 422) scale(1.15)"/>
+  <use href="#sheaf" transform="translate(612 406) scale(1.08)"/>
+  <use href="#sheaf" transform="translate(684 396) scale(1.12)"/>
+  <use href="#sheaf" transform="translate(148 396) scale(.86)"/>
+
+  <!-- Left fade for hero text legibility -->
   <path fill="url(#fade)" d="M0 0h740v440H0z"/>
 </svg>
