@@ -4,10 +4,8 @@ export const SNAKE_STEP = 50;
 export const SNAKE_PAD = 24;
 
 const boardEl = document.querySelector('#snakeBoard');
-const toolsEl = document.querySelector('#snakeTools');
 
 let currentGrid = null;
-let currentTool = 'path'; // 'path' | 'mark'
 let onChangeCb = null;
 let dragState = null;
 
@@ -58,30 +56,9 @@ function findNearestEdge(event, grid) {
   return bestEdge;
 }
 
-function renderTools() {
-  if (!toolsEl) return;
-  toolsEl.innerHTML = `
-    <button type="button" data-tool="path" aria-pressed="${currentTool === 'path'}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17C8 17 8 7 12 7s4 10 8 10" stroke="#189e6e" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="19" cy="17" r="2.2" fill="#f6c952" stroke="none"/></svg>
-      Schlange
-    </button>
-    <button type="button" data-tool="mark" aria-pressed="${currentTool === 'mark'}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#d35c40" stroke-width="2.6" stroke-linecap="round"/></svg>
-      × Ausschließen
-    </button>
-  `;
-  for (const btn of toolsEl.querySelectorAll('button')) {
-    btn.onclick = () => {
-      currentTool = btn.dataset.tool;
-      renderTools();
-    };
-  }
-}
-
 export function setupSnake(grid, onChange) {
   currentGrid = grid;
   onChangeCb = onChange;
-  currentTool = 'path';
   dragState = null;
 
   const vbW = grid.w * SNAKE_STEP + SNAKE_PAD * 2;
@@ -90,8 +67,6 @@ export function setupSnake(grid, onChange) {
   boardEl.querySelector('.snake-win-layer')?.remove();
   boardEl.style.setProperty('--ratio', String(vbW / vbH));
   boardEl.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
-
-  renderTools();
 
   boardEl.oncontextmenu = event => {
     event.preventDefault();
@@ -103,14 +78,12 @@ export function setupSnake(grid, onChange) {
     const e = findNearestEdge(event, currentGrid);
     if (e < 0) return;
     event.preventDefault();
-    const isMark = event.button === 2 || currentTool === 'mark';
-    const action = onChangeCb(e, isMark ? 'mark' : 'path', null);
-    if (action) {
+    const target = onChangeCb(e, { rightClick: event.button === 2 });
+    if (target) {
       boardEl.setPointerCapture?.(event.pointerId);
       dragState = {
         pointerId: event.pointerId,
-        mode: isMark ? 'mark' : 'path',
-        action, // 'add' | 'remove'
+        target, // 'path' | 'mark' | 'empty'
         visited: new Set([e]),
       };
     }
@@ -125,7 +98,7 @@ export function setupSnake(grid, onChange) {
     const e = findNearestEdge(event, currentGrid);
     if (e < 0 || dragState.visited.has(e)) return;
     dragState.visited.add(e);
-    onChangeCb(e, dragState.mode, dragState.action);
+    onChangeCb(e, { forcedTarget: dragState.target });
   };
 
   const endDrag = event => {
@@ -232,6 +205,5 @@ export function drawSnake(grid, state, hint) {
 
   boardEl.innerHTML = parts.join('');
   boardEl.classList.toggle('solved', solved);
-  if (toolsEl) toolsEl.hidden = solved;
   return solved;
 }

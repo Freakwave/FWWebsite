@@ -333,6 +333,42 @@ export function snakeError(grid, state) {
   return null;
 }
 
+export function snakeEdgeBlocked(grid, paths, edgeIndex) {
+  const pathSet = paths instanceof Set ? paths : new Set(paths ?? []);
+  const { geom } = grid;
+  const [u, v] = geom.edgeVertices[edgeIndex];
+  for (const vert of [u, v]) {
+    let deg = 0;
+    for (const e of geom.vertexEdges[vert]) {
+      if (e !== edgeIndex && pathSet.has(e)) deg++;
+    }
+    if (deg >= 2) return true;
+  }
+  return false;
+}
+
+export function nextSnakeEdgeState(grid, state, edgeIndex, { rightClick = false, forcedTarget = null } = {}) {
+  const paths = state?.paths ?? [];
+  const marks = state?.marks ?? [];
+  const current = paths.includes(edgeIndex) ? 'path' : marks.includes(edgeIndex) ? 'mark' : 'empty';
+
+  if (forcedTarget) {
+    if (forcedTarget === current) return null;
+    if (forcedTarget === 'path' && snakeEdgeBlocked(grid, paths, edgeIndex)) return null;
+    return forcedTarget;
+  }
+
+  if (rightClick) {
+    return current === 'mark' ? 'empty' : 'mark';
+  }
+
+  if (current === 'empty') {
+    return snakeEdgeBlocked(grid, paths, edgeIndex) ? 'mark' : 'path';
+  }
+  if (current === 'path') return 'mark';
+  return 'empty';
+}
+
 export function snakeHint(grid, state = { paths: [], marks: [] }) {
   const board = snakeModel(grid, state);
   const { moves, contradiction } = deduceSnake(board, { maxSteps: 1 });

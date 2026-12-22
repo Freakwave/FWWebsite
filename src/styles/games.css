@@ -592,8 +592,13 @@ button:disabled { opacity: .5; cursor: default; }
   border-radius: 13px;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   cursor: pointer;
   transition: outline-color .4s ease, box-shadow .5s ease;
+}
+#snakeBoard * {
+  -webkit-tap-highlight-color: transparent;
 }
 #snakeBoard .snake-guides line {
   stroke: #d7e5e4;
@@ -666,31 +671,6 @@ button:disabled { opacity: .5; cursor: default; }
   stroke: transparent;
   stroke-width: 24;
   pointer-events: stroke;
-}
-#snakeTools {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-#snakeTools button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 15px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: white;
-  font-size: 14px;
-  font-weight: 850;
-  color: var(--ink);
-  box-shadow: 0 2px 0 #1432470a;
-  transition: border-color .15s ease, background-color .15s ease;
-}
-#snakeTools button[aria-pressed=true] {
-  background: #d7f4eb;
-  border-color: var(--teal);
-  color: #0b5d54;
 }
 #snakeBoard.solved {
   outline-color: #0d8a63;

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import dailyPuzzles from '../../src/js/daily-puzzles.json' with { type: 'json' };
-import { snakeError, snakeHint, snakePuzzle, snakeSolved } from '../../src/js/snake.js';
+import {
+  nextSnakeEdgeState,
+  snakeEdgeBlocked,
+  snakeError,
+  snakeHint,
+  snakePuzzle,
+  snakeSolved,
+} from '../../src/js/snake.js';
 
 const sampleDate = Object.keys(dailyPuzzles).sort()[0];
 
@@ -57,5 +64,25 @@ describe('Schlangenring (Slitherlink) puzzles', () => {
     expect(snakeError(grid, { paths: [nonSolutionEdge], marks: [] })?.edge).toBe(nonSolutionEdge);
     expect(snakeError(grid, { paths: [], marks: [solutionEdge] })?.edge).toBe(solutionEdge);
     expect(snakeError(grid, { paths: [solutionEdge], marks: [nonSolutionEdge] })).toBeNull();
+  });
+
+  it('cycles edges empty -> snake -> mark -> empty and places mark directly at degree-2 vertices', () => {
+    const grid = snakePuzzle(sampleDate, 0);
+    // Pick an interior vertex (1, 1) which has 4 incident edges.
+    const interiorVertex = grid.geom.vertex(1, 1);
+    const [e0, e1, e2] = grid.geom.vertexEdges[interiorVertex];
+
+    // Normal cycle on e0: empty -> path -> mark -> empty.
+    expect(nextSnakeEdgeState(grid, { paths: [], marks: [] }, e0)).toBe('path');
+    expect(nextSnakeEdgeState(grid, { paths: [e0], marks: [] }, e0)).toBe('mark');
+    expect(nextSnakeEdgeState(grid, { paths: [], marks: [e0] }, e0)).toBe('empty');
+
+    // Once two snake edges meet at interiorVertex, e2 is blocked and jumps directly to mark.
+    expect(snakeEdgeBlocked(grid, [e0, e1], e2)).toBe(true);
+    expect(nextSnakeEdgeState(grid, { paths: [e0, e1], marks: [] }, e2)).toBe('mark');
+    // Tapping that mark clears it back to empty.
+    expect(nextSnakeEdgeState(grid, { paths: [e0, e1], marks: [e2] }, e2)).toBe('empty');
+    // Dragging 'path' skips blocked edges instead of creating a 3-way branch.
+    expect(nextSnakeEdgeState(grid, { paths: [e0, e1], marks: [] }, e2, { forcedTarget: 'path' })).toBeNull();
   });
 });

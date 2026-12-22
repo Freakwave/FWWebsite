@@ -23,10 +23,15 @@ test('places snake segments, marks exclusions, undoes, persists, hints, and solv
   await tapEdge(firstEdge);
   await expect(page.locator('#snakeBoard .snake-seg-body')).toHaveCount(1);
 
-  await page.locator('#undoMove').tap();
-  await expect(page.locator('#snakeBoard .snake-seg-body')).toHaveCount(0);
-
+  // Tapping an existing snake segment turns it into a × mark, third tap clears it.
   await tapEdge(firstEdge);
+  await expect(page.locator('#snakeBoard .snake-seg-body')).toHaveCount(0);
+  await expect(page.locator('#snakeBoard .snake-mark')).toHaveCount(1);
+
+  await page.locator('#undoMove').tap();
+  await expect(page.locator('#snakeBoard .snake-seg-body')).toHaveCount(1);
+  await expect(page.locator('#snakeBoard .snake-mark')).toHaveCount(0);
+
   await page.reload();
   await expect(page.locator('#snakeBoard .snake-seg-body')).toHaveCount(1);
 

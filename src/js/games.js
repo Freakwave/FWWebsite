@@ -6,7 +6,7 @@ import { pieces, trackPuzzle, trackHint } from './tracks.js';
 import { drawTracks, setupTracks, trackError } from './track-board.js';
 import { fieldColors, fieldHint, fieldsError, fieldsPuzzle } from './fields.js';
 import { drawFields, setupFields } from './fields-board.js';
-import { snakeError, snakeHint, snakePuzzle } from './snake.js';
+import { nextSnakeEdgeState, snakeError, snakeHint, snakePuzzle } from './snake.js';
 import { drawSnake, setupSnake } from './snake-board.js';
 import {
   startFieldsWinAnimation,
@@ -59,7 +59,7 @@ const GAME_META = {
     play: '#schlange',
     guide: '#snakeGuide',
     winText: 'Geschafft! Die Schlange hat ihren Kreis geschlossen.',
-    prompt: 'Tippe oder ziehe entlang der Kanten, um die Schlange zu legen.',
+    prompt: 'Tippe auf eine Kante: 1× Schlange, 2× ×, 3× Leer.',
   },
 };
 
@@ -458,43 +458,27 @@ function toggleField(cell, action = 1) {
   if (state.solved) streak();
 }
 
-function toggleSnakeEdge(edgeIndex, tool = 'path', forcedAction = null) {
+function toggleSnakeEdge(edgeIndex, options = {}) {
   if (state.solved) return null;
+  const target = nextSnakeEdgeState(grid, state, edgeIndex, options);
+  if (!target) return null;
   const { paths, marks } = state;
-  const hasPath = paths.includes(edgeIndex);
-  const hasMark = marks.includes(edgeIndex);
   const remove = list => list.filter(item => item !== edgeIndex);
-
-  if (tool === 'mark') {
-    const action = forcedAction ?? (hasMark ? 'remove' : 'add');
-    if (action === 'add' && hasMark) return null;
-    if (action === 'remove' && !hasMark) return null;
-    history.push({ paths, marks });
-    if (action === 'add') {
-      state.paths = remove(paths);
-      state.marks = [...marks, edgeIndex];
-    } else {
-      state.marks = remove(marks);
-    }
-    draw();
-    save();
-    return action;
-  }
-
-  const action = forcedAction ?? (hasPath ? 'remove' : 'add');
-  if (action === 'add' && hasPath) return null;
-  if (action === 'remove' && !hasPath) return null;
   history.push({ paths, marks });
-  if (action === 'add') {
+  if (target === 'path') {
     state.paths = [...paths, edgeIndex];
     state.marks = remove(marks);
+  } else if (target === 'mark') {
+    state.paths = remove(paths);
+    state.marks = [...marks, edgeIndex];
   } else {
     state.paths = remove(paths);
+    state.marks = remove(marks);
   }
   draw();
   save();
   if (state.solved) streak();
-  return action;
+  return target;
 }
 
 function change(id, mark = false) {
