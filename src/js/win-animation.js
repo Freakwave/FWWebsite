@@ -194,11 +194,6 @@ export function stopWinAnimation() {
   }
 }
 
-function prefersReducedMotion() {
-  return typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
-
 function sampleTangent(pathEl, dist, total, closed = false) {
   const eps = 2;
   let d1 = dist - eps;
@@ -352,7 +347,7 @@ function createPaperBoatMarkup() {
  * Starts the track win animation: golden highlight wave along the route,
  * followed by the steam locomotive + golden passenger carriage from src/train.svg.
  */
-export function startTrackWinAnimation(railwayEl, grid, { force = false } = {}) {
+export function startTrackWinAnimation(railwayEl, grid) {
   stopWinAnimation();
   const data = buildTrackRoute(grid);
   if (!data || !railwayEl) return;
@@ -361,7 +356,7 @@ export function startTrackWinAnimation(railwayEl, grid, { force = false } = {}) 
   railwayEl.querySelector('.win-overlay')?.remove();
 
   const overlay = svgEl('svg', {
-    class: `win-overlay track-win-overlay${force ? ' force-motion' : ''}`,
+    class: 'win-overlay track-win-overlay',
     viewBox: `0 0 ${w * 48} ${h * 48}`,
     'aria-hidden': 'true',
   });
@@ -422,14 +417,6 @@ export function startTrackWinAnimation(railwayEl, grid, { force = false } = {}) 
   // Prepare draw-in animation on the highlight path.
   glowPath.style.strokeDasharray = `${trackLen}`;
   glowPath.style.strokeDashoffset = `${trackLen}`;
-
-  if (!force && prefersReducedMotion()) {
-    glowPath.style.strokeDashoffset = '0';
-    const mid = sampleTangent(motionPath, motionLen * 0.5, motionLen, false);
-    locoGroup.setAttribute('transform', `translate(${mid.x} ${mid.y}) rotate(${mid.angle})`);
-    locoGroup.setAttribute('opacity', '1');
-    return;
-  }
 
   let rafId = 0;
   let stopped = false;
@@ -537,17 +524,14 @@ export function startTrackWinAnimation(railwayEl, grid, { force = false } = {}) 
  * Starts the river win animation: luminous flowing water highlight around the closed loop,
  * followed by a koi fish swimming continuously along the river with ripples and tail wiggle.
  */
-export function startRiverWinAnimation(boardEl, grid, { force = false } = {}) {
+export function startRiverWinAnimation(boardEl, grid) {
   stopWinAnimation();
   const data = buildRiverCycle(grid);
   if (!data || !boardEl) return;
 
   boardEl.querySelector('.river-win-layer')?.remove();
 
-  const layer = svgEl('g', {
-    class: `river-win-layer${force ? ' force-motion' : ''}`,
-    'aria-hidden': 'true',
-  });
+  const layer = svgEl('g', { class: 'river-win-layer', 'aria-hidden': 'true' });
 
   const defs = svgEl('defs');
   defs.innerHTML = `
@@ -582,14 +566,6 @@ export function startRiverWinAnimation(boardEl, grid, { force = false } = {}) {
 
   glowPath.style.strokeDasharray = `${loopLen}`;
   glowPath.style.strokeDashoffset = `${loopLen}`;
-
-  if (!force && prefersReducedMotion()) {
-    glowPath.style.strokeDashoffset = '0';
-    const pose = sampleTangent(glowPath, 0, loopLen, true);
-    boatGroup.setAttribute('transform', `translate(${pose.x} ${pose.y}) rotate(${pose.angle})`);
-    boatGroup.setAttribute('opacity', '1');
-    return;
-  }
 
   let rafId = 0;
   let stopped = false;
@@ -756,7 +732,7 @@ function createWheatStalkMarkup(scale = 1, lean = 0) {
  * Starts the Farbfelder win animation: golden wheat sprouts out of every green
  * field and sways gently in the wind while blue fields become gently moving water.
  */
-export function startFieldsWinAnimation(gridEl, grid, { force = false } = {}) {
+export function startFieldsWinAnimation(gridEl, grid) {
   stopWinAnimation();
   const data = buildFieldsRegions(grid);
   if (!data || !gridEl) return;
@@ -767,7 +743,7 @@ export function startFieldsWinAnimation(gridEl, grid, { force = false } = {}) {
   gridEl.querySelector('.win-overlay')?.remove();
 
   const overlay = svgEl('svg', {
-    class: `win-overlay fields-win-overlay${force ? ' force-motion' : ''}`,
+    class: 'win-overlay fields-win-overlay',
     viewBox: `0 0 ${W} ${H}`,
     'aria-hidden': 'true',
   });

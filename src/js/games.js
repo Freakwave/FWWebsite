@@ -225,7 +225,6 @@ function route() {
       $('#winMeta').hidden = true;
       $('#winActions').hidden = false;
       $('#nextLevel').hidden = true;
-      $('#replayWin').hidden = true;
       $('#feedback').textContent = 'Für diesen Tag wurde noch kein Spiel generiert.';
       $('#more').className = 'primary';
       $('#more').hidden = false;
@@ -337,13 +336,11 @@ const winBadgeMarkup = () => {
   return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><ellipse cx="16" cy="19.5" rx="11" ry="2.2" fill="#167eb2" opacity=".32"/><path d="M3 13 15 16 29 13 16 20Z" fill="#e95c32"/><path d="M8 17 16 4 24 17Z" fill="#fff9df"/><path d="M16 4 24 17 16 19Z" fill="#ffda91"/><path d="M3 13 23 20H9Z" fill="#ffad33"/><path d="M9 20 29 13 23 20Z" fill="#ff7839"/></svg><span>Im Fluss!</span>`;
 };
 
-function playWinAnimation({ force = false } = {}) {
+function playWinAnimation() {
   if (!state?.solved || !grid) return;
-  const target = mode === 'tracks' ? $('#railway') : mode === 'fields' ? $('#fieldGrid') : board;
-  target?.classList.toggle('force-motion', force);
-  if (mode === 'tracks') startTrackWinAnimation(target, grid, { force });
-  else if (mode === 'fields') startFieldsWinAnimation(target, grid, { force });
-  else startRiverWinAnimation(target, grid, { force });
+  if (mode === 'tracks') startTrackWinAnimation($('#railway'), grid);
+  else if (mode === 'fields') startFieldsWinAnimation($('#fieldGrid'), grid);
+  else startRiverWinAnimation(board, grid);
 }
 
 function draw(message = '', hint = null) {
@@ -367,7 +364,6 @@ function draw(message = '', hint = null) {
   $('#winBadge').hidden = !state.solved;
   $('#winMeta').hidden = !state.solved;
   $('#winActions').hidden = !state.solved;
-  $('#replayWin').hidden = !state.solved;
   if (state.solved) {
     pause();
     timer();
@@ -389,7 +385,6 @@ function draw(message = '', hint = null) {
     playWinAnimation();
   } else {
     stopWinAnimation();
-    for (const el of [$('#game'), $('#railway'), $('#fieldGrid'), board]) el?.classList.remove('force-motion');
     $('#nextLevel').hidden = true;
     $('#more').className = 'primary';
   }
@@ -565,16 +560,6 @@ $('#giveHint').onclick = () => {
   const hint = suggestEdge(grid, state);
   if (!hint) return draw('Derzeit lässt sich keine Kante rein deduktiv ableiten.');
   draw(hint.message, hint);
-};
-$('#replayWin').onclick = () => {
-  if (!state?.solved || !grid) return;
-  if (mode === 'tracks' || mode === 'fields') {
-    const el = $(mode === 'tracks' ? '#railway' : '#fieldGrid');
-    el.classList.remove('solved');
-    void el.offsetWidth;
-    el.classList.add('solved');
-  }
-  playWinAnimation({ force: true });
 };
 $('#rules').onclick = () => {
   pause();

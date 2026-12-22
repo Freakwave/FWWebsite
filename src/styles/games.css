@@ -367,22 +367,7 @@ button:disabled { opacity: .5; cursor: default; }
   box-shadow: 0 3px 0 #1432470a;
   transition: transform .15s, border-color .15s;
 }
-.secondary:hover, #replayWin:hover { transform: translateY(-2px); border-color: #66c5b6; }
-#replayWin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 15px;
-  background: white;
-  border: 1px solid var(--border);
-  color: var(--teal);
-  box-shadow: 0 3px 0 #1432470a;
-  transition: transform .15s, border-color .15s;
-}
-#replayWin svg { transition: transform .35s ease; }
-#replayWin:hover svg { transform: rotate(-45deg); }
+.secondary:hover { transform: translateY(-2px); border-color: #66c5b6; }
 
 @keyframes trackTileReveal {
   0% { filter: brightness(1); }
@@ -580,19 +565,6 @@ button:disabled { opacity: .5; cursor: default; }
 @keyframes waterGlint {
   0%, 100% { opacity: .18; transform: translateX(-1.5px); }
   50% { opacity: .72; transform: translateX(2px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #railway.solved:not(.force-motion) button.route-cell,
-  #fieldGrid.solved:not(.force-motion) button,
-  .fields-win-overlay:not(.force-motion) .wheat-sprout,
-  .fields-win-overlay:not(.force-motion) .wheat-sway,
-  .fields-win-overlay:not(.force-motion) .fields-water-wave,
-  .fields-win-overlay:not(.force-motion) .fields-water-glint,
-  .track-win-overlay:not(.force-motion) .track-win-shimmer,
-  #board .river-win-layer:not(.force-motion) .river-win-current,
-  #game.solved:not(.force-motion) #winBox {
-    animation: none;
-  }
 }
 dialog { color: var(--ink); width: min(92%, 480px); padding: 28px; }
 dialog::backdrop { background: #102c49aa; }
