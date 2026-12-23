@@ -5,11 +5,13 @@ import { fieldsCandidate } from '../../src/js/fields.js';
 import { snakeCandidate } from '../../src/js/snake.js';
 import { zoodokuCandidate } from '../../src/js/zoodoku.js';
 import { aquariumCandidate } from '../../src/js/aquarium.js';
+import { sunpathCandidate, sunpathLevels } from '../../src/js/sunpath.js';
 import { deduce, model, resolved } from '../../src/js/deductions.js';
 import { deduceFields, fieldsModel } from '../../src/js/fields-deductions.js';
 import { deduceSnake, snakeModel } from '../../src/js/snake-deductions.js';
 import { deduceZoodoku, zoodokuModel } from '../../src/js/zoodoku-deductions.js';
 import { aquariumModel, deduceAquarium } from '../../src/js/aquarium-deductions.js';
+import { bitToObj, deduceSunpath, sunpathModel } from '../../src/js/sunpath-deductions.js';
 
 it('fully certifies 24 generated puzzles with deterministic varied seeds', () => {
   for (let index = 0; index < 24; index++) {
@@ -117,6 +119,30 @@ it('fully certifies 9 generated Aquarium puzzles across all levels', () => {
     expect(result.stuck).toBe(false);
     for (let i = 0; i < board.n; i++) {
       expect(board.cells[i] === 1 ? 1 : 0).toBe(candidate.solution[i]);
+    }
+    expect(Object.values(candidate.rating.rules).reduce((sum, count) => sum + count, 0))
+      .toBeGreaterThan(0);
+    certified++;
+  }
+  expect(certified).toBe(9);
+}, 15000);
+
+it('fully certifies 9 generated Sonnenpfad puzzles across all levels', () => {
+  let certified = 0;
+  for (let index = 0; certified < 9 && index < 30; index++) {
+    const level = certified % 3;
+    const seed = Math.imul(index + 501, 2654435761) >>> 0;
+    const candidate = sunpathCandidate(seed, level);
+    if (!candidate) continue;
+    const cfg = sunpathLevels[level];
+    expect(candidate.w).toBe(cfg.w);
+    expect(candidate.h).toBe(cfg.h);
+    const board = sunpathModel(candidate);
+    const result = deduceSunpath(board);
+    expect(result.contradiction).toBe(false);
+    expect(result.stuck).toBe(false);
+    for (const cell of board.emptyCells) {
+      expect(bitToObj(board.masks[cell])).toBe(candidate.solution[cell]);
     }
     expect(Object.values(candidate.rating.rules).reduce((sum, count) => sum + count, 0))
       .toBeGreaterThan(0);

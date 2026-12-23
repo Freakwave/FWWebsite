@@ -8,8 +8,8 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 test('start page displays cards for all games and navigates to each game page', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#overview')).toBeVisible();
-  await expect(page.locator('#gameCards .game-card')).toHaveCount(6);
-  await expect(page.locator('#dailySummary')).toContainText('0 / 6');
+  await expect(page.locator('#gameCards .game-card')).toHaveCount(7);
+  await expect(page.locator('#dailySummary')).toContainText('0 / 7');
   await page.locator('#gameCards .game-card[data-game="zoodoku"]').tap();
   await expect(page.locator('#home')).toBeVisible();
   await expect(page.locator('#home h1')).toHaveText('Zoodoku');

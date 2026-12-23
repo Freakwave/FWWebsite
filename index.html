@@ -39,7 +39,7 @@
         <div class="overview-copy">
           <span class="badge"><svg><use href="#sun"/></svg><span id="overviewDate"></span></span>
           <h1>Deine tägliche Spielpause</h1>
-          <p>Sechs tägliche Logikrätsel in je drei Stufen – wähle ein Spiel und starte direkt in dein heutiges Rätsel.</p>
+          <p>Sieben tägliche Logikrätsel in je drei Stufen – wähle ein Spiel und starte direkt in dein heutiges Rätsel.</p>
         </div>
         <div id="dailySummary" aria-live="polite"></div>
       </div>
@@ -52,6 +52,7 @@
       <a href="#schlangenring" data-game="snake"><svg viewBox="0 0 24 24"><path d="M5 15c0-6 4-10 9-10 4 0 6 3 6 6s-2 6-6 6c-3 0-5-2-5-4.5S11 9 13.5 9"/><circle cx="14.5" cy="9" r="1"/></svg>Schlangenring</a>
       <a href="#zoodoku" data-game="zoodoku"><svg viewBox="0 0 24 24"><circle cx="7" cy="9.5" r="2"/><circle cx="12" cy="6.5" r="2"/><circle cx="17" cy="9.5" r="2"/><path d="M8.5 16.5c0-2.5 1.8-4 3.5-4s3.5 1.5 3.5 4c0 1.8-1.4 2.8-3.5 2.8s-3.5-1-3.5-2.8z"/></svg>Zoodoku</a>
       <a href="#aquarium" data-game="aquarium"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 12q4.5-2.5 9 0t9 0"/><circle cx="9" cy="16" r="1"/><circle cx="15" cy="15" r="1.2"/></svg>Aquarium</a>
+      <a href="#sonnenpfad" data-game="sunpath"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0M7.5 17a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="6.5" r="2"/></svg>Sonnenpfad</a>
     </div>
     <section id="home" hidden>
       <div class="hero">
@@ -64,6 +65,7 @@
           <p data-game="snake" hidden>Lege eine geschlossene Schlange entlang der Punkte. Jede Zahl verrät, wie viele Kanten um das Feld zur Schlange gehören.</p>
           <p data-game="zoodoku" hidden>Platziere jedes Tier im Zoo – genau eines pro Zeile und Spalte – und finde heraus, wer allein mit Pippa im Gehege war.</p>
           <p data-game="aquarium" hidden>Fülle die Becken mit Wasser passend zu den Randzahlen – die Schwerkraft zieht das Wasser in jedem Becken nach unten.</p>
+          <p data-game="sunpath" hidden>Fülle alle Felder mit Sonnenblumen, Kristallen und Bäumen – Regenwolken lenken Sonnenstrahlen ab und verwandeln sie in Regenbogenlicht.</p>
           <div class="meta"><span id="difficulty"></span><span><svg><use href="#clock"/></svg>5–10 Min.</span></div>
           <a id="play" class="primary"><span></span><svg><use href="#arrow"/></svg></a>
         </div>
@@ -73,6 +75,7 @@
         <img src="/src/snake.svg" data-game="snake" alt="" hidden>
         <img src="/src/zoo.svg" data-game="zoodoku" alt="" hidden>
         <img src="/src/aquarium.svg" data-game="aquarium" alt="" hidden>
+        <img src="/src/sunpath.svg" data-game="sunpath" alt="" hidden>
       </div>
     </section>
     <section id="archive" hidden>
@@ -109,6 +112,11 @@
       </div>
       <div id="aquarium" hidden>
         <div id="aquariumGrid" role="group" aria-label="Aquarium-Spielfeld"></div>
+      </div>
+      <div id="sunpath" hidden>
+        <div id="sunpathInventory" role="group" aria-label="Gesamtinventar"></div>
+        <div id="sunpathBoard" role="group" aria-label="Sonnenpfad-Spielfeld"></div>
+        <div id="sunpathTools" role="group" aria-label="Sonnenpfad-Werkzeuge"></div>
       </div>
       <div id="controls">
         <button id="undoMove"><svg><use href="#undo"/></svg>Zurück</button>
@@ -147,7 +155,7 @@
     <form method="dialog"><button aria-label="Schließen">×</button></form>
     <h2 id="guideTitle">So geht Flussschleife</h2>
     <div id="overviewGuide" hidden>
-      <p>Bei <strong>Giemsa</strong> warten jeden Tag sechs verschiedene Logikrätsel auf dich: <strong>Flussschleife</strong>, <strong>Gleiswechsel</strong>, <strong>Farbfelder</strong>, <strong>Schlangenring</strong>, <strong>Zoodoku</strong> und <strong>Aquarium</strong>.</p>
+      <p>Bei <strong>Giemsa</strong> warten jeden Tag sieben verschiedene Logikrätsel auf dich: <strong>Flussschleife</strong>, <strong>Gleiswechsel</strong>, <strong>Farbfelder</strong>, <strong>Schlangenring</strong>, <strong>Zoodoku</strong>, <strong>Aquarium</strong> und <strong>Sonnenpfad</strong>.</p>
       <p><strong>Direkt loslegen:</strong> Wähle auf der Startseite einfach eine Spielkarte, um zur Seite des Spiels zu gelangen – oder springe nach dem Lösen eines Rätsels direkt zum nächsten Spiel.</p>
       <p><strong>Tipps &amp; Archiv:</strong> Jedes Rätsel lässt sich rein logisch lösen. Im Archiv kannst du außerdem alle bisherigen Tage nachspielen.</p>
     </div>
@@ -189,6 +197,12 @@
       <p><strong>Randzahlen:</strong> Oben steht, wie viele Felder pro Spalte mit Wasser gefüllt sind, rechts die Anzahl pro Zeile. Grün bedeutet erreicht, Rot bedeutet überschritten.</p>
       <p><strong>Schwerkraft:</strong> Innerhalb jedes Beckens sinkt das Wasser nach unten: Ist ein Feld mit Wasser gefüllt, müssen auch alle Felder auf derselben Höhe und darunter im selben Becken gefüllt sein.</p>
       <p><strong>Steuerung:</strong> Tippe einmal für <strong>Wasser</strong>, zweimal für <strong>× (leer)</strong> und dreimal zum Leeren (Rechtsklick wechselt rückwärts). Halte ein Feld kurz gedrückt, um das ganze Becken hervorzuheben. Leere Felder müssen für den Sieg nicht mit × markiert werden.</p>
+    </div>
+    <div id="sunpathGuide" hidden>
+      <p>Fülle alle leeren Felder mit je einem Objekt – <strong>Sonnenblume</strong>, <strong>Kristall</strong> oder <strong>Baum</strong> – passend zum Gesamtinventar über dem Feld und allen Randzahlen.</p>
+      <p><strong>Lichtstrahlen:</strong> Von jeder Randzahl startet ein gelber <strong>Sonnenstrahl</strong> senkrecht ins Feld. Trifft er auf eine schräge <strong>Regenwolke</strong> (/ oder \), wird er im 90°-Winkel umgelenkt und verwandelt sich dauerhaft in einen <strong>Regenbogenstrahl</strong>.</p>
+      <p><strong>Sichtbarkeit:</strong> <strong>Sonnenblumen</strong> zählen nur im direkten Sonnenlicht (vor der ersten Wolke), <strong>Kristalle</strong> nur im Regenbogenlicht (nach mindestens einer Wolke) und <strong>Bäume</strong> zählen immer. Kreuzt ein Strahl ein Feld zweimal, zählt das Objekt bei jedem Durchgang separat.</p>
+      <p><strong>Steuerung:</strong> Tippe auf eine <strong>Randzahl</strong>, um den Lichtstrahl einzublenden. Unten wählst du Objekt, <strong>Notiz-Modus</strong> (Kandidaten) oder <strong>Radierer</strong>. Ist kein Werkzeug aktiv, rotiert mehrfaches Tippen direkt durch alle Objekte.</p>
     </div>
     <p>Jeden Tag gibt es drei Stufen. Du kannst oben wechseln, ohne deinen Fortschritt zu verlieren. Für die Flamme reicht eine gelöste Stufe pro Tag. Deine Spielstände bleiben in diesem Browser.</p>
     <form method="dialog"><button class="primary">Alles klar</button></form>

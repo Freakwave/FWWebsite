@@ -6,11 +6,13 @@ import { fieldsPuzzle } from '../../src/js/fields.js';
 import { snakePuzzle } from '../../src/js/snake.js';
 import { zoodokuPuzzle } from '../../src/js/zoodoku.js';
 import { aquariumPuzzle } from '../../src/js/aquarium.js';
+import { sunpathPuzzle } from '../../src/js/sunpath.js';
 import {
   buildAquariumWinData,
   buildFieldsRegions,
   buildRiverCycle,
   buildSnakeLoop,
+  buildSunpathWinData,
   buildTrackRoute,
   buildZoodokuWinData,
 } from '../../src/js/win-animation.js';
@@ -118,15 +120,26 @@ describe('win-animation route geometry', () => {
       expect(data.swimLane.xMax).toBeGreaterThanOrEqual(data.swimLane.xMin);
     }
   });
+
+  it('extracts solved Sonnenpfad sun-and-rainbow beams across all levels', () => {
+    for (const level of [0, 1, 2]) {
+      const grid = sunpathPuzzle(sampleDate, level);
+      const data = buildSunpathWinData(grid);
+      expect(data).toBeTruthy();
+      expect(data.beams.length).toBeGreaterThan(0);
+      expect(data.beams.some(b => b.sunD && b.rainbowD && b.firstCloudPoint)).toBe(true);
+    }
+  });
 });
 
 describe('win-animation sprite markup', () => {
-  it('renders train coupler lines, locomotive, carriage, paper boat sail, Ouroboros snake, Zoodoku apple, and Aquarium fish sprites', async () => {
+  it('renders train coupler lines, locomotive, carriage, paper boat sail, Ouroboros snake, Zoodoku apple, Aquarium fish, and Sonnenpfad beams', async () => {
     const {
       startAquariumWinAnimation,
       startFieldsWinAnimation,
       startRiverWinAnimation,
       startSnakeWinAnimation,
+      startSunpathWinAnimation,
       startTrackWinAnimation,
       startZoodokuWinAnimation,
     } = await import('../../src/js/win-animation.js');
@@ -171,5 +184,13 @@ describe('win-animation sprite markup', () => {
     expect(aqOverlay.querySelector('.aq-win-surface')).toBeTruthy();
     expect(aqOverlay.querySelector('.aq-win-bubble')).toBeTruthy();
     expect(aqOverlay.querySelector('.aq-win-fish')).toBeTruthy();
+
+    const sunpathBoard = document.createElement('div');
+    startSunpathWinAnimation(sunpathBoard, sunpathPuzzle(sampleDate, 0));
+    const spOverlay = sunpathBoard.querySelector('.sunpath-win-overlay');
+    expect(spOverlay).toBeTruthy();
+    expect(spOverlay.querySelector('.sp-win-ray')).toBeTruthy();
+    expect(spOverlay.querySelector('.sp-beam-sun-band')).toBeTruthy();
+    expect(spOverlay.querySelector('.sp-beam-rainbow-band')).toBeTruthy();
   });
 });

@@ -1374,6 +1374,151 @@ export function startAquariumWinAnimation(boardEl, grid) {
   };
 }
 
+function sunpathEdgePoint(x, y, dir, isEntry) {
+  const cx = x * 100 + 50;
+  const cy = y * 100 + 50;
+  if (isEntry) {
+    if (dir === 'S') return [cx, y * 100];
+    if (dir === 'N') return [cx, y * 100 + 100];
+    if (dir === 'E') return [x * 100, cy];
+    return [x * 100 + 100, cy];
+  }
+  if (dir === 'S') return [cx, y * 100 + 100];
+  if (dir === 'N') return [cx, y * 100];
+  if (dir === 'E') return [x * 100 + 100, cy];
+  return [x * 100, cy];
+}
+
+/**
+ * Extracts solved Sonnenpfad win-animation geometry: up to 4 distinct, visually rich
+ * sun-and-rainbow ray paths (prioritizing rays that reflect off clouds) for sequential reveal.
+ */
+export function buildSunpathWinData(grid) {
+  if (!grid?.rays?.length) return null;
+  const { w, h, rays } = grid;
+
+  // Prefer cloud-refracted rays with the longest paths, avoiding reverse-ray duplicates.
+  const sorted = [...rays].sort((a, b) => {
+    if (a.hasCloud !== b.hasCloud) return a.hasCloud ? -1 : 1;
+    return b.steps.length - a.steps.length;
+  });
+
+  const picked = [];
+  const seenPairs = new Set();
+  for (const ray of sorted) {
+    const pairKey = [ray.id, ray.reverseId].sort().join('|');
+    if (seenPairs.has(pairKey)) continue;
+    seenPairs.add(pairKey);
+    picked.push(ray);
+    if (picked.length >= 4) break;
+  }
+
+  const beams = picked.map((ray, idx) => {
+    const sunPoints = [];
+    const rainbowPoints = [];
+    let firstCloudPoint = null;
+
+    for (const step of ray.steps) {
+      const pIn = sunpathEdgePoint(step.x, step.y, step.inDir, true);
+      const pMid = [step.x * 100 + 50, step.y * 100 + 50];
+      const pOut = sunpathEdgePoint(step.x, step.y, step.outDir, false);
+
+      if (step.isFirstCloud) {
+        if (!sunPoints.length) sunPoints.push(pIn);
+        sunPoints.push(pMid);
+        firstCloudPoint = pMid;
+        rainbowPoints.push(pMid, pOut);
+      } else if (!step.rainbowBefore) {
+        if (!sunPoints.length) sunPoints.push(pIn);
+        sunPoints.push(pOut);
+      } else {
+        if (!rainbowPoints.length) rainbowPoints.push(pIn);
+        if (step.kind === '/' || step.kind === '\\') rainbowPoints.push(pMid);
+        rainbowPoints.push(pOut);
+      }
+    }
+
+    const toD = pts => pts.length >= 2
+      ? pts.map(([px, py], i) => `${i === 0 ? 'M' : 'L'}${px} ${py}`).join(' ')
+      : '';
+
+    return {
+      id: ray.id,
+      sunD: toD(sunPoints),
+      rainbowD: toD(rainbowPoints),
+      firstCloudPoint,
+      delay: (idx * 0.8).toFixed(2),
+    };
+  });
+
+  return {
+    viewW: w * 100,
+    viewH: h * 100,
+    beams,
+  };
+}
+
+/**
+ * Plays a celebratory sequential sun-and-rainbow light-beam animation over the solved Sonnenpfad board.
+ */
+export function startSunpathWinAnimation(boardEl, grid) {
+  stopWinAnimation();
+  if (!boardEl || !grid) return;
+
+  const data = buildSunpathWinData(grid);
+  if (!data?.beams.length) return;
+
+  boardEl.querySelector('.win-overlay')?.remove();
+
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const overlay = svgEl('svg', {
+    class: `win-overlay sunpath-win-overlay${reduced ? ' paused' : ''}`,
+    viewBox: `0 0 ${data.viewW} ${data.viewH}`,
+    'aria-hidden': 'true',
+  });
+
+  const parts = [
+    `<defs>
+      <linearGradient id="sp-win-rainbow" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff8fa3"/>
+        <stop offset="25%" stop-color="#ffd166"/>
+        <stop offset="50%" stop-color="#7ae5b8"/>
+        <stop offset="75%" stop-color="#7cc6fe"/>
+        <stop offset="100%" stop-color="#c39bff"/>
+      </linearGradient>
+    </defs>`,
+  ];
+
+  for (const beam of data.beams) {
+    const inner = [];
+    if (beam.sunD) {
+      inner.push(`<path class="sp-beam-sun-band" d="${beam.sunD}"/>`);
+      inner.push(`<path class="sp-beam-sun-core" d="${beam.sunD}"/>`);
+    }
+    if (beam.rainbowD) {
+      inner.push(`<path class="sp-beam-rainbow-band" stroke="url(#sp-win-rainbow)" d="${beam.rainbowD}"/>`);
+      inner.push(`<path class="sp-beam-rainbow-core" d="${beam.rainbowD}"/>`);
+    }
+    if (beam.firstCloudPoint) {
+      const [fx, fy] = beam.firstCloudPoint;
+      inner.push(`<g class="sp-beam-flash" transform="translate(${fx} ${fy})">
+        <circle r="18" fill="#ffffff" opacity=".75"/>
+        <path d="M0-24 L5-5 L24 0 L5 5 L0 24 L-5 5 L-24 0 L-5-5 Z" fill="#ffffff"/>
+        <circle r="7" fill="#fff7cc"/>
+      </g>`);
+    }
+    parts.push(`<g class="sp-win-ray" style="animation-delay:${beam.delay}s">${inner.join('')}</g>`);
+  }
+
+  overlay.innerHTML = parts.join('');
+  boardEl.append(overlay);
+
+  activeStop = () => {
+    overlay.remove();
+  };
+}
+
+
 
 
 

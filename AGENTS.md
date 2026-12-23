@@ -33,6 +33,7 @@
   - Schlangenring (`src/snake.svg`): emerald-and-gold coiled snake whose head and tapered golden tail tip emerge on the solved loop and continuously chase each other along the path.
   - Zoodoku (`src/zoo.svg`): golden apple and highlighted culprit enclosure tying into Pippa and the zoo animals.
   - Aquarium (`src/aquarium.svg`): shimmering water surfaces, rising air bubbles, and the golden-orange striped fish swimming through the widest filled basin.
+  - Sonnenpfad (`src/sunpath.svg`): sequential sun-and-rainbow light beams sweeping across the solved board with prism starbursts on the angled rainclouds and the rainbow-and-sun badge.
 - Follow the pattern in `src/js/win-animation.js` for any new game:
   1. Highlight the completed solution on the board with a smooth animated reveal while softly receding unused cells or exclusion marks.
   2. Play a game-themed animation over the solved board that directly echoes the motif and palette of the game's start screen illustration.
