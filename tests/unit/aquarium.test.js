@@ -39,18 +39,20 @@ describe('aquarium generator and game helpers', () => {
         }
       }
 
-      // Row and column targets match the solution exactly and leave no row or column empty.
+      // Row and column targets match the solution exactly and leave no row or column empty or full.
       for (let y = 0; y < h; y++) {
         let sum = 0;
         for (let x = 0; x < w; x++) sum += solution[y * w + x];
         expect(sum).toBe(rowTargets[y]);
         expect(rowTargets[y]).toBeGreaterThan(0);
+        expect(rowTargets[y]).toBeLessThan(w);
       }
       for (let x = 0; x < w; x++) {
         let sum = 0;
         for (let y = 0; y < h; y++) sum += solution[y * w + x];
         expect(sum).toBe(colTargets[x]);
         expect(colTargets[x]).toBeGreaterThan(0);
+        expect(colTargets[x]).toBeLessThan(h);
       }
     }
   });

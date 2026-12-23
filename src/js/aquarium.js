@@ -116,7 +116,7 @@ function buildTanks(rng, w, h, level) {
 function buildPuzzleData(seed, level) {
   const { w, h } = levels[level];
   const n = w * h;
-  const maxInnerAttempts = 36;
+  const maxInnerAttempts = 120;
 
   for (let attempt = 0; attempt < maxInnerAttempts; attempt++) {
     const attemptSeed = (seed ^ Math.imul(attempt + 1, 2654435761)) >>> 0;
@@ -153,13 +153,13 @@ function buildPuzzleData(seed, level) {
       for (let x = 0; x < w; x++) sum += solution[y * w + x];
       return sum;
     });
-    if (rowTargets.some(sum => sum === 0)) continue;
+    if (rowTargets.some(sum => sum === 0 || sum === w)) continue;
     const colTargets = Array.from({ length: w }, (_, x) => {
       let sum = 0;
       for (let y = 0; y < h; y++) sum += solution[y * w + x];
       return sum;
     });
-    if (colTargets.some(sum => sum === 0)) continue;
+    if (colTargets.some(sum => sum === 0 || sum === h)) continue;
 
     const grid = {
       w,

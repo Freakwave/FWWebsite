@@ -109,8 +109,8 @@ it('fully certifies 9 generated Aquarium puzzles across all levels', () => {
     const seed = Math.imul(index + 401, 2654435761) >>> 0;
     const candidate = aquariumCandidate(seed, level);
     if (!candidate) continue;
-    expect(candidate.rowTargets.every(target => target > 0)).toBe(true);
-    expect(candidate.colTargets.every(target => target > 0)).toBe(true);
+    expect(candidate.rowTargets.every(target => target > 0 && target < candidate.w)).toBe(true);
+    expect(candidate.colTargets.every(target => target > 0 && target < candidate.h)).toBe(true);
     const board = aquariumModel(candidate);
     const result = deduceAquarium(board);
     expect(result.contradiction).toBeUndefined();
