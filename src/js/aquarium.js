@@ -153,11 +153,13 @@ function buildPuzzleData(seed, level) {
       for (let x = 0; x < w; x++) sum += solution[y * w + x];
       return sum;
     });
+    if (rowTargets.some(sum => sum === 0)) continue;
     const colTargets = Array.from({ length: w }, (_, x) => {
       let sum = 0;
       for (let y = 0; y < h; y++) sum += solution[y * w + x];
       return sum;
     });
+    if (colTargets.some(sum => sum === 0)) continue;
 
     const grid = {
       w,
