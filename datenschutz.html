@@ -6,10 +6,83 @@
   <title>Datenschutz &amp; Kontakt – Giemsa</title>
   <link rel="stylesheet" href="/src/styles/games.css">
   <style>
-    main { max-width: 760px; line-height: 1.6; padding-bottom: 10px; }
+    main { max-width: 760px; line-height: 1.6; padding-bottom: 24px; }
     h1 { font-size: 36px; letter-spacing: -1px; }
     h2 { font-size: 20px; margin-top: 32px; }
     code { background: white; border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
+    .contact-form {
+      margin-top: 16px;
+      padding: 20px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: grid;
+      gap: 14px;
+    }
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: 14px; font-weight: 800; }
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--ink);
+      background: #fafaf5;
+    }
+    .field input:focus,
+    .field textarea:focus {
+      outline: 2px solid var(--teal);
+      outline-offset: 1px;
+      border-color: var(--teal);
+      background: white;
+    }
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .contact-submit {
+      justify-self: start;
+      padding: 11px 22px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: white;
+      font-weight: 850;
+      transition: background 0.15s ease;
+    }
+    .contact-submit:hover { background: var(--teal); }
+    .contact-submit:disabled { opacity: 0.6; cursor: wait; }
+    .contact-status {
+      margin: 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #f4f7f6;
+    }
+    .contact-status[data-state="success"] {
+      background: #d7f4eb;
+      border-color: #9edcc8;
+      color: #005b51;
+    }
+    .contact-status[data-state="error"] {
+      background: #fdecec;
+      border-color: #f3b8b8;
+      color: #8b1e1e;
+    }
+    altcha-widget {
+      --altcha-border-width: 1px;
+      --altcha-border-radius: 10px;
+      --altcha-color-border: var(--border);
+      --altcha-color-base: #fafaf5;
+      --altcha-color-text: var(--ink);
+    }
   </style>
 </head>
 <body>
@@ -21,7 +94,7 @@
 
     <h2>1. Verantwortlicher und Hinweis zum Projekt</h2>
     <p>Diese Website ist ein privates, nicht-kommerzielles Hobbyprojekt ohne Werbeanzeigen und ohne Gewinnerzielungsabsicht. Verantwortlich für die Datenverarbeitung im Sinne der DSGVO ist:</p>
-    <p>[VORNAME NACHNAME]<br>[OPTIONAL: STRASSE HAUSNUMMER, PLZ ORT]<br>E-Mail: [DEINE@EMAIL-ADRESSE.DE]</p>
+    <p>Eric Giemsa</p>
 
     <h2>2. Hosting</h2>
     <p>Diese Website wird auf einem Server der STRATO AG in Deutschland gehostet. Die Datenverarbeitung erfolgt auf Grundlage eines Auftragsverarbeitungsvertrags (AVV) gemäß Art. 28 DSGVO. Rechtsgrundlage für den Betrieb der Infrastruktur ist das berechtigte Interesse an einer sicheren und zuverlässigen Bereitstellung dieser Website (Art. 6 Abs. 1 lit. f DSGVO).</p>
@@ -33,10 +106,33 @@
     <p>Um deinen Spielfortschritt und deine Statistiken zwischen Besuchen zu erhalten, speichert diese Website Daten ausschließlich lokal im <code>localStorage</code> deines Browsers. Diese Daten werden nicht an den Server übertragen und nicht ausgewertet. Es werden keine Cookies gesetzt. Die lokale Speicherung ist technisch erforderlich, um die Spielfunktion bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst die gespeicherten Daten jederzeit über die Einstellungen deines Browsers löschen.</p>
 
     <h2>5. Keine Drittanbieter und kein Tracking</h2>
-    <p>Diese Website bindet keine externen Skripte, Schriftarten, Analyse-Tools oder Werbenetzwerke ein. Es findet keine Weitergabe von Daten an Dritte statt.</p>
+    <p>Diese Website bindet keine externen Skripte, Schriftarten, Analyse-Tools oder Werbenetzwerke ein. Die Bot-Prüfung des Kontaktformulars (ALTCHA) wird vollständig lokal auf diesem Server und in deinem Browser ausgeführt – es werden keine Daten an externe CAPTCHA-Dienste übermittelt.</p>
 
-    <h2>6. Kontaktaufnahme per E-Mail</h2>
-    <p>Wenn du mir eine E-Mail schreibst, werden deine Angaben ausschließlich zur Bearbeitung deiner Anfrage gespeichert (Art. 6 Abs. 1 lit. f DSGVO) und gelöscht, sobald sie für diesen Zweck nicht mehr erforderlich sind.</p>
+    <h2>6. Kontaktformular</h2>
+    <p>Wenn du mir über das folgende Formular schreibst, werden dein Name, deine E-Mail-Adresse und deine Nachricht per SMTP an mein E-Mail-Postfach weitergeleitet und ausschließlich zur Bearbeitung deiner Anfrage verarbeitet (Art. 6 Abs. 1 lit. f DSGVO). Eine dauerhafte Speicherung auf dem Webserver findet nicht statt. Deine Angaben werden gelöscht, sobald sie für die Beantwortung nicht mehr erforderlich sind.</p>
+    <p>Zum Schutz vor automatisiertem Missbrauch nutzt das Formular das selbst gehostete Proof-of-Work-Verfahren ALTCHA, eine einfache Zeitprüfung, ein unsichtbares Honeypot-Feld sowie eine kurzfristige Begrenzung der Anfragen pro IP-Adresse im Arbeitsspeicher.</p>
+
+    <form id="contact-form" class="contact-form" novalidate>
+      <div class="field">
+        <label for="contact-name">Name</label>
+        <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label for="contact-email">E-Mail</label>
+        <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      </div>
+      <div class="field">
+        <label for="contact-message">Nachricht</label>
+        <textarea id="contact-message" name="message" rows="5" minlength="5" maxlength="5000" required></textarea>
+      </div>
+      <div class="hp-field" aria-hidden="true">
+        <label for="contact-website">Website</label>
+        <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <altcha-widget challenge="/api/altcha/challenge" language="de" name="altcha"></altcha-widget>
+      <button id="contact-submit" class="contact-submit" type="submit">Nachricht senden</button>
+      <p id="contact-status" class="contact-status" role="status" aria-live="polite" hidden></p>
+    </form>
 
     <h2>7. Deine Rechte</h2>
     <p>Du hast im Rahmen der DSGVO das Recht auf Auskunft über die zu deiner Person gespeicherten Daten sowie auf Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerspruch. Zudem hast du das Recht, dich bei einer Datenschutzaufsichtsbehörde zu beschweren. Da auf dieser Website außer bei direkter Kontaktaufnahme keine personenbezogenen Daten dauerhaft gespeichert werden, liegen im Regelfall keine personenbezogenen Daten zu dir vor.</p>

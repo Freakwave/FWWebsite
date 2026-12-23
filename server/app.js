@@ -3,16 +3,18 @@ import express from 'express';
 import helmet from 'helmet';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createContactRouter } from './contact.js';
 
 const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(serverDirectory, '..');
 const distDirectory = path.join(projectRoot, 'dist');
 const pageName = 'index.html';
 
-export function createApp({ staticDirectory = distDirectory } = {}) {
+export function createApp({ staticDirectory = distDirectory, contact } = {}) {
   const app = express();
 
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(helmet({
     contentSecurityPolicy: {
       directives: {
@@ -22,6 +24,7 @@ export function createApp({ staticDirectory = distDirectory } = {}) {
         fontSrc: ["'self'", 'data:'],
         imgSrc: ["'self'", 'data:'],
         connectSrc: ["'self'"],
+        workerSrc: ["'self'", 'blob:'],
         objectSrc: ["'none'"],
       },
     },
@@ -29,6 +32,7 @@ export function createApp({ staticDirectory = distDirectory } = {}) {
   }));
   app.use(compression());
   app.get('/healthz', (_request, response) => response.status(200).json({ status: 'ok' }));
+  app.use('/api', createContactRouter(contact));
   app.use(express.static(staticDirectory, {
     index: false,
     maxAge: 0,
