@@ -104,7 +104,7 @@ test('hints explain the next edge without drawing it, and the player completes t
   await expect(page.locator('.stream')).toHaveCount(solution.size);
   await expect(page.getByRole('status')).toContainText('Geschafft');
   await expect(page.locator('#winNextGames')).toBeVisible();
-  await expect(page.locator('#winGameList .win-game-chip')).toHaveCount(5);
+  await expect(page.locator('#winGameList .win-game-chip')).toHaveCount(6);
   await page.reload();
   await expect(page.locator('#streak')).toHaveText('1 Tag');
   await expect(page.locator('#more')).toBeVisible();
