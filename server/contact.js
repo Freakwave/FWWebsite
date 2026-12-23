@@ -11,7 +11,7 @@ const MAX_EMAIL_LENGTH = 254;
 const MIN_MESSAGE_LENGTH = 5;
 const MAX_MESSAGE_LENGTH = 5000;
 const CHALLENGE_TTL_MS = 10 * 60 * 1000;
-const DEFAULT_MIN_SUBMIT_DELAY_MS = 2500;
+const DEFAULT_MIN_SUBMIT_DELAY_MS = 0;
 const DEFAULT_RATE_LIMIT_MAX = 5;
 const DEFAULT_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const DEFAULT_PBKDF2_COST = 5000;
@@ -205,16 +205,6 @@ export function createContactRouter(options = {}) {
       });
     }
 
-    const signature = altchaPayload.challenge.signature;
-    if (typeof signature === 'string' && signature.length > 0) {
-      if (usedSignatures.has(signature)) {
-        return response.status(400).json({
-          error: 'Diese Bot-Prüfung wurde bereits verwendet. Bitte lade sie neu.',
-        });
-      }
-      usedSignatures.set(signature, true);
-    }
-
     const issuedAt = altchaPayload.challenge.parameters?.data?.issuedAt;
     if (typeof issuedAt === 'number' && Date.now() - issuedAt < minSubmitDelayMs) {
       return response.status(400).json({
@@ -222,10 +212,21 @@ export function createContactRouter(options = {}) {
       });
     }
 
+    const signature = altchaPayload.challenge.signature;
+    if (typeof signature === 'string' && signature.length > 0 && usedSignatures.has(signature)) {
+      return response.status(400).json({
+        error: 'Diese Bot-Prüfung wurde bereits verwendet. Bitte lade sie neu.',
+      });
+    }
+
     if (!sendMail) {
       return response.status(503).json({
         error: 'Der E-Mail-Versand ist derzeit noch nicht konfiguriert.',
       });
+    }
+
+    if (typeof signature === 'string' && signature.length > 0) {
+      usedSignatures.set(signature, true);
     }
 
     const safeName = sanitizeHeaderValue(name);
