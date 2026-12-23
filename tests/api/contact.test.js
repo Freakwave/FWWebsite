@@ -66,7 +66,7 @@ describe('Contact API & ALTCHA', () => {
     const mail = sendMail.mock.calls[0][0];
     expect(mail.to).toBe('eric.giemsa@gmail.com');
     expect(mail.replyTo).toBe('max@example.com');
-    expect(mail.subject).toContain('Max Mustermann');
+    expect(mail.subject).toBe('[giemsa.eu] Kontaktaufnahme von Max Mustermann');
     expect(mail.text).toContain('Hallo Eric, tolles Rätsel!');
   });
 

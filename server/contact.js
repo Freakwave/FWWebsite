@@ -237,7 +237,7 @@ export function createContactRouter(options = {}) {
         from: fromEmail,
         to: toEmail,
         replyTo: safeEmail,
-        subject: `Kontaktanfrage von ${safeName}`,
+        subject: `[giemsa.eu] Kontaktaufnahme von ${safeName}`,
         text: [
           'Neue Nachricht über das Kontaktformular auf Giemsa:',
           '',
