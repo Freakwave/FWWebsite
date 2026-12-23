@@ -142,10 +142,27 @@ export function buildRayPaths(ray) {
     ? pts.map(([px, py], idx) => `${idx === 0 ? 'M' : 'L'}${px} ${py}`).join(' ')
     : '';
 
+  let rainbowBounds = null;
+  if (rainbowPoints.length >= 2) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const [px, py] of rainbowPoints) {
+      if (px < minX) minX = px;
+      if (px > maxX) maxX = px;
+      if (py < minY) minY = py;
+      if (py > maxY) maxY = py;
+    }
+    const dx = maxX - minX;
+    const dy = maxY - minY;
+    rainbowBounds = dx >= dy
+      ? { x1: minX, y1: minY, x2: Math.max(maxX, minX + 100), y2: maxY }
+      : { x1: minX, y1: minY, x2: maxX, y2: Math.max(maxY, minY + 100) };
+  }
+
   return {
     sunD: toD(sunPoints),
     rainbowD: toD(rainbowPoints),
     firstCloudPoint,
+    rainbowBounds,
   };
 }
 
@@ -155,16 +172,20 @@ function renderRayOverlay(grid, ray) {
   if (!ray) return;
 
   const { w, h } = grid;
-  const { sunD, rainbowD, firstCloudPoint } = buildRayPaths(ray);
+  const { sunD, rainbowD, firstCloudPoint, rainbowBounds } = buildRayPaths(ray);
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'sp-ray-overlay');
   svg.setAttribute('viewBox', `0 0 ${w * 100} ${h * 100}`);
   svg.setAttribute('aria-hidden', 'true');
 
   const gradId = `sp-rainbow-grad-${ray.id.replace(':', '-')}`;
+  const gx1 = rainbowBounds ? rainbowBounds.x1 : 0;
+  const gy1 = rainbowBounds ? rainbowBounds.y1 : 0;
+  const gx2 = rainbowBounds ? rainbowBounds.x2 : w * 100;
+  const gy2 = rainbowBounds ? rainbowBounds.y2 : h * 100;
   const parts = [
     `<defs>
-      <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}">
         <stop offset="0%" stop-color="#ff8fa3"/>
         <stop offset="25%" stop-color="#ffd166"/>
         <stop offset="50%" stop-color="#7ae5b8"/>
@@ -184,10 +205,12 @@ function renderRayOverlay(grid, ray) {
   }
   if (firstCloudPoint) {
     const [fx, fy] = firstCloudPoint;
-    parts.push(`<g class="sp-beam-flash" transform="translate(${fx} ${fy})">
-      <circle r="18" fill="#ffffff" opacity=".72"/>
-      <path d="M0-24 L5-5 L24 0 L5 5 L0 24 L-5 5 L-24 0 L-5-5 Z" fill="#ffffff"/>
-      <circle r="7" fill="#fff7cc"/>
+    parts.push(`<g transform="translate(${fx} ${fy})">
+      <g class="sp-beam-flash">
+        <circle r="18" fill="#ffffff" opacity=".72"/>
+        <path d="M0-24 L5-5 L24 0 L5 5 L0 24 L-5 5 L-24 0 L-5-5 Z" fill="#ffffff"/>
+        <circle r="7" fill="#fff7cc"/>
+      </g>
     </g>`);
   }
 

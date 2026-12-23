@@ -1479,7 +1479,7 @@ export function startSunpathWinAnimation(boardEl, grid) {
 
   const parts = [
     `<defs>
-      <linearGradient id="sp-win-rainbow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <linearGradient id="sp-win-rainbow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${data.viewW}" y2="${data.viewH}">
         <stop offset="0%" stop-color="#ff8fa3"/>
         <stop offset="25%" stop-color="#ffd166"/>
         <stop offset="50%" stop-color="#7ae5b8"/>
@@ -1501,10 +1501,12 @@ export function startSunpathWinAnimation(boardEl, grid) {
     }
     if (beam.firstCloudPoint) {
       const [fx, fy] = beam.firstCloudPoint;
-      inner.push(`<g class="sp-beam-flash" transform="translate(${fx} ${fy})">
-        <circle r="18" fill="#ffffff" opacity=".75"/>
-        <path d="M0-24 L5-5 L24 0 L5 5 L0 24 L-5 5 L-24 0 L-5-5 Z" fill="#ffffff"/>
-        <circle r="7" fill="#fff7cc"/>
+      inner.push(`<g transform="translate(${fx} ${fy})">
+        <g class="sp-beam-flash">
+          <circle r="18" fill="#ffffff" opacity=".75"/>
+          <path d="M0-24 L5-5 L24 0 L5 5 L0 24 L-5 5 L-24 0 L-5-5 Z" fill="#ffffff"/>
+          <circle r="7" fill="#fff7cc"/>
+        </g>
       </g>`);
     }
     parts.push(`<g class="sp-win-ray" style="animation-delay:${beam.delay}s">${inner.join('')}</g>`);

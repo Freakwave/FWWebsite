@@ -1743,9 +1743,10 @@ button:disabled { opacity: .5; cursor: default; }
 #sunpathBoard {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(26px, .68fr) repeat(var(--cols), minmax(0, 1fr)) minmax(26px, .68fr);
-  grid-template-rows: minmax(26px, .68fr) repeat(var(--rows), minmax(0, 1fr)) minmax(26px, .68fr);
-  gap: 3px;
+  --clue-track: clamp(32px, 8.8vw, 42px);
+  grid-template-columns: var(--clue-track) repeat(var(--cols), minmax(0, 1fr)) var(--clue-track);
+  grid-template-rows: var(--clue-track) repeat(var(--rows), minmax(0, 1fr)) var(--clue-track);
+  gap: 4px;
   width: min(100%, 440px);
   margin: 0 auto;
   padding: 6px;
@@ -1774,16 +1775,18 @@ button:disabled { opacity: .5; cursor: default; }
 .sp-clue {
   display: grid;
   place-items: center;
+  place-self: center;
+  width: var(--clue-track);
+  height: var(--clue-track);
   min-width: 0;
   min-height: 0;
-  aspect-ratio: 1;
   padding: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #dff4f3;
   border: 1.5px solid #a8d8d6;
   color: #134a58;
   font-weight: 800;
-  font-size: clamp(12px, 3.2vw, 16px);
+  font-size: clamp(12px, 3.3vw, 16px);
   font-variant-numeric: tabular-nums;
   z-index: 2;
   transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .12s ease, box-shadow .16s ease;
@@ -1792,19 +1795,22 @@ button:disabled { opacity: .5; cursor: default; }
   background: #c8ecea;
   border-color: #128e94;
 }
-.sp-clue.complete {
+.sp-clue.complete,
+.sp-clue.complete:enabled:hover {
   background: #e1f5ea;
   border-color: #8fd4b0;
   color: #20724d;
   opacity: .76;
 }
-.sp-clue.error {
+.sp-clue.error,
+.sp-clue.error:enabled:hover {
   background: #fde6e3;
   border-color: #e67668;
   color: #a82e21;
   opacity: 1;
 }
-.sp-clue.active {
+.sp-clue.active,
+.sp-clue.active:enabled:hover {
   background: #ffd166;
   border-color: #d98200;
   color: #4d2c00;
@@ -1930,7 +1936,7 @@ button.sp-cell:enabled:hover {
 .sp-beam-sun-band {
   fill: none;
   stroke: #ffd166;
-  stroke-opacity: .36;
+  stroke-opacity: .38;
   stroke-width: 56;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1946,7 +1952,7 @@ button.sp-cell:enabled:hover {
 }
 .sp-beam-rainbow-band {
   fill: none;
-  stroke-opacity: .38;
+  stroke-opacity: .46;
   stroke-width: 56;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1954,7 +1960,7 @@ button.sp-cell:enabled:hover {
 .sp-beam-rainbow-core {
   fill: none;
   stroke: #ffffff;
-  stroke-opacity: .85;
+  stroke-opacity: .88;
   stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1979,7 +1985,7 @@ button.sp-cell:enabled:hover {
 #sunpathTools {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
   margin: 12px auto 0;
   max-width: 440px;
 }
@@ -1989,13 +1995,17 @@ button.sp-cell:enabled:hover {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding: 8px 4px;
+  min-width: 0;
+  padding: 8px 2px;
   border-radius: 14px;
   background: #ffffff;
   border: 2px solid #d5e4e6;
   color: var(--ink);
-  font-size: 11.5px;
+  font-size: clamp(9.5px, 2.5vw, 11.5px);
+  letter-spacing: -.02em;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
   box-shadow: 0 2px 0 #1432470d;
   transition: background-color .14s ease, border-color .14s ease, transform .1s ease, box-shadow .14s ease;
 }
