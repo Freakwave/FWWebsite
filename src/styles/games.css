@@ -2046,37 +2046,56 @@ button.sp-cell:enabled:hover {
 }
 
 /* Sonnenpfad win animation */
+#sunpathBoard button:disabled,
+#sunpathInventory .sp-inv-chip:disabled {
+  opacity: 1;
+  cursor: default;
+}
 #sunpathBoard.solved .sp-cell.filled {
   animation: spCellReveal .45s ease-out both;
   animation-delay: calc(var(--step, 0) * 35ms);
 }
-.sp-win-ray {
-  opacity: 0;
-  animation: spWinRaySweep 3.2s ease-in-out infinite;
+#sunpathBoard .sp-clue.win-lit {
+  background: #ffd166;
+  border-color: #d98200;
+  color: #4d2c00;
+  opacity: 1;
+  transform: scale(1.08);
+  box-shadow: 0 0 0 3px #ffd16666, 0 0 12px #ffd16688;
 }
-.sunpath-win-overlay.paused .sp-win-ray,
-.sunpath-win-overlay.paused .sp-beam-sun-core,
-.sunpath-win-overlay.paused .sp-beam-rainbow-core,
-.sunpath-win-overlay.paused .sp-beam-flash {
+.sunpath-win-overlay .sp-win-sun-band {
+  stroke-opacity: .52;
+  stroke-width: 60;
+}
+.sunpath-win-overlay .sp-win-sun-core {
+  stroke: #fff7cc;
+  stroke-width: 8;
+  animation: none;
+}
+.sunpath-win-overlay .sp-win-rainbow-band {
+  stroke-opacity: .58;
+  stroke-width: 60;
+}
+.sunpath-win-overlay .sp-win-rainbow-core {
+  stroke: #ffffff;
+  stroke-opacity: .92;
+  stroke-width: 7;
+  animation: none;
+}
+.sunpath-win-overlay .sp-beam-flash {
   animation: none;
 }
 .sunpath-win-overlay.paused .sp-win-ray {
-  opacity: .65;
+  opacity: .72;
 }
 @keyframes spCellReveal {
   from { transform: scale(.92); filter: brightness(1.18); }
   to { transform: scale(1); filter: brightness(1); }
 }
-@keyframes spWinRaySweep {
-  0%, 100% { opacity: 0; }
-  18%, 48% { opacity: .92; }
-  68% { opacity: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
   .sp-beam-sun-core,
   .sp-beam-rainbow-core,
   .sp-beam-flash,
-  .sp-win-ray,
   #sunpathBoard.solved .sp-cell.filled {
     animation: none;
   }

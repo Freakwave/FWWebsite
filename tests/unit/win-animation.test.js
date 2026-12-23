@@ -192,5 +192,6 @@ describe('win-animation sprite markup', () => {
     expect(spOverlay.querySelector('.sp-win-ray')).toBeTruthy();
     expect(spOverlay.querySelector('.sp-beam-sun-band')).toBeTruthy();
     expect(spOverlay.querySelector('.sp-beam-rainbow-band')).toBeTruthy();
+    expect(spOverlay.querySelector('.sp-win-orb')).toBeTruthy();
   });
 });
