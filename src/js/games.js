@@ -90,7 +90,7 @@ const GAME_META = {
     play: '#schlange',
     guide: '#snakeGuide',
     art: snakeArt,
-    tint: '#e2f5ec',
+    tint: '#f7eed8',
     summary: 'Lege eine geschlossene Schlange entlang der Punkte passend zu allen Zahlenfeldern.',
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15c0-6 4-10 9-10 4 0 6 3 6 6s-2 6-6 6c-3 0-5-2-5-4.5S11 9 13.5 9"/><circle cx="14.5" cy="9" r="1"/></svg>',
     winText: 'Geschafft! Die Schlange hat ihren Kreis geschlossen.',

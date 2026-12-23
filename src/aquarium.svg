@@ -1,119 +1,159 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
   <defs>
-    <linearGradient id="aqBg" x2="0" y2="1">
-      <stop stop-color="#e3f7fc"/><stop offset=".6" stop-color="#f3fcfe"/><stop offset="1" stop-color="#fff8e6"/>
+    <linearGradient id="ocean" x2="0" y2="1">
+      <stop stop-color="#9cf0fc"/><stop offset=".26" stop-color="#4fd0ee"/><stop offset=".68" stop-color="#2299d1"/><stop offset="1" stop-color="#136ea8"/>
     </linearGradient>
-    <linearGradient id="aqWater" x2="0" y2="1">
-      <stop stop-color="#8de6f8"/><stop offset=".48" stop-color="#38bce3"/><stop offset="1" stop-color="#1785bd"/>
+    <linearGradient id="sunBeam" x2="0" y2="1">
+      <stop stop-color="#fffbe0" stop-opacity=".46"/><stop offset=".65" stop-color="#d4f9ff" stop-opacity=".14"/><stop offset="1" stop-color="#d4f9ff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="aqGlass" x2="1" y2="1">
-      <stop stop-color="#ffffff" stop-opacity=".55"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".08"/><stop offset="1" stop-color="#ffffff" stop-opacity=".28"/>
+    <linearGradient id="sandFar" x2="0" y2="1">
+      <stop stop-color="#f2e2a8"/><stop offset="1" stop-color="#d9be7a"/>
     </linearGradient>
-    <linearGradient id="aqSand" x2="0" y2="1">
-      <stop stop-color="#f7da92"/><stop offset="1" stop-color="#e2b361"/>
+    <linearGradient id="sandNear" x2="0" y2="1">
+      <stop stop-color="#f7df96"/><stop offset=".6" stop-color="#e3ba66"/><stop offset="1" stop-color="#c99848"/>
     </linearGradient>
     <linearGradient id="fade">
-      <stop stop-color="#dff5fb"/><stop offset=".36" stop-color="#dff5fb" stop-opacity="0"/>
+      <stop stop-color="#dff5fb"/><stop offset=".34" stop-color="#dff5fb" stop-opacity="0"/>
     </linearGradient>
+    <g id="kelp">
+      <path d="M0 0q-14-44 6-88 16 42-2 88Z" fill="#179d77"/>
+      <path d="M12 2q16-58-6-114-20 54 2 114Z" fill="#24be8e"/>
+      <path d="M24 0q14-38 4-76-16 34-10 76Z" fill="#117d61"/>
+    </g>
+    <g id="stone">
+      <path fill="#457d91" d="M0 0q14-36 44-18L58 0Z"/>
+      <path fill="#79b3bf" d="M1-1q14-35 43-17l-17 1-13 14Z"/>
+    </g>
+    <g id="coral">
+      <path fill="#f27457" d="M0 0q-6-28-24-42 12-6 21 8 2-28 13-40 9 11 5 36 13-16 24-9-15 19-18 47Z"/>
+      <path fill="#ff9e6d" d="M6-2q4-22 14-34 6 8 2 24 8-9 15-5-10 13-13 32Z" opacity=".65"/>
+    </g>
   </defs>
 
-  <!-- Soft backdrop -->
-  <path fill="url(#aqBg)" d="M0 0h740v440H0z"/>
+  <!-- Full-bleed underwater water gradient -->
+  <path fill="url(#ocean)" d="M0 0h740v440H0z"/>
 
-  <!-- Sunbeams -->
-  <g opacity=".32" fill="#fff9d6">
-    <path d="M415 0h52L390 440h-76Z"/>
-    <path d="M510 0h38l-60 440h-52Z"/>
-    <path d="M610 0h44l-42 440h-60Z"/>
+  <!-- Sunlit shimmering surface from below -->
+  <circle cx="515" cy="24" r="110" fill="#fffcd4" opacity=".32"/>
+  <circle cx="515" cy="18" r="64" fill="#fff5b8" opacity=".52"/>
+  <path fill="#ccf9ff" opacity=".55" d="M0 0h740v34q-92 18-185 4T185 42Q92 52 0 36Z"/>
+  <path fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".78" d="M88 26q48-10 96 0t96 0m66-4q54-12 108 0t108 0m42 2q46-9 92 0"/>
+  <path fill="none" stroke="#d8fcff" stroke-width="3" stroke-linecap="round" opacity=".6" d="M170 46q40-7 80 0m130 4q52-9 104 0m90-6q38-7 76 0"/>
+
+  <!-- Soft diagonal sunbeams piercing down into the water -->
+  <path fill="url(#sunBeam)" d="M430 0h74L340 440H210Z"/>
+  <path fill="url(#sunBeam)" d="M525 0h58L480 440H375Z"/>
+  <path fill="url(#sunBeam)" d="M620 0h66L650 440H540Z"/>
+  <path fill="url(#sunBeam)" d="M290 0h48L150 440H65Z" opacity=".65"/>
+
+  <!-- Distant underwater reef & canyon silhouettes (full width, layered depth) -->
+  <path fill="#1e89bc" opacity=".5" d="M0 245 110 164l98 52 84-62 104 48 92-58 96 46 86-54 70 42v262H0Z"/>
+  <path fill="#1a7eb0" opacity=".68" d="M0 278Q145 205 290 256T575 232Q665 208 740 236V440H0Z"/>
+
+  <!-- Distant silhouettes of tiny fish schools -->
+  <g fill="#126896" opacity=".42">
+    <path d="M242 152q11-7 22 0l9-5-2 10-7-5q-11 7-22 0Z"/>
+    <path d="M276 168q9-5 18 0l7-4-2 8-5-4q-9 5-18 0Z"/>
+    <path d="M260 136q8-4 16 0l6-3-1 6-5-3q-8 4-16 0Z"/>
+    <path d="M612 146q10-6 20 0l8-5-2 9-6-4q-10 6-20 0Z"/>
+    <path d="M642 162q8-5 16 0l6-4-1 8-5-4q-8 5-16 0Z"/>
   </g>
 
-  <!-- Aquarium wooden stand -->
-  <rect x="278" y="388" width="414" height="52" rx="8" fill="#1b4965"/>
-  <rect x="278" y="388" width="414" height="12" rx="4" fill="#2c6684"/>
-
-  <!-- Glass tank back wall -->
-  <rect x="296" y="64" width="378" height="326" rx="18" fill="#eafafe" stroke="#184d6b" stroke-width="7"/>
-
-  <!-- Water body inside tank (clipped visually by tank inner area) -->
-  <path fill="url(#aqWater)" d="M300 132q48-11 94 0t94 0 94 0 88-3v246a14 14 0 0 1-14 14H314a14 14 0 0 1-14-14Z"/>
-
-  <!-- Water surface shimmer -->
-  <path fill="#c8f7ff" opacity=".7" d="M300 132q48-11 94 0t94 0 94 0 88-3v10q-44 6-88 2t-94 0-94 0-94 0Z"/>
-  <path fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity=".82" d="M324 137q32-5 62 0m46 1q38-5 74 0m48-1q34-5 66 0"/>
-
-  <!-- Underwater tank divider accents (subtle Aquarium puzzle nod) -->
-  <g stroke="#0e5b82" stroke-width="3" opacity=".2" fill="none">
-    <path d="M424 132v254M552 132v254M300 226h370M300 310h370"/>
+  <!-- Midground underwater hills & kelp groves -->
+  <g opacity=".65">
+    <use href="#kelp" transform="translate(178 308) scale(.75)"/>
+    <use href="#kelp" transform="translate(310 296) scale(.62)"/>
+    <use href="#kelp" transform="translate(568 292) scale(.72)"/>
+    <use href="#kelp" transform="translate(672 288) scale(.86)"/>
   </g>
 
-  <!-- Sandy bottom & pebbles -->
-  <path fill="url(#aqSand)" d="M300 342q68-14 134 2t136-4q52-8 100 4v32a14 14 0 0 1-14 14H314a14 14 0 0 1-14-14Z"/>
-  <ellipse cx="358" cy="364" rx="22" ry="9" fill="#5e8c99"/>
-  <ellipse cx="355" cy="361" rx="14" ry="5" fill="#89b5bf"/>
-  <ellipse cx="486" cy="369" rx="18" ry="8" fill="#6f9aa6"/>
-  <ellipse cx="614" cy="362" rx="26" ry="10" fill="#4f7c8a"/>
-  <ellipse cx="609" cy="358" rx="15" ry="5" fill="#80adb8"/>
+  <!-- Rolling sunlit sandy seabed (far & near dunes) -->
+  <path fill="url(#sandFar)" d="M0 320Q170 272 355 316T740 290V440H0Z"/>
+  <path fill="url(#sandNear)" d="M0 356Q195 314 395 362T740 338V440H0Z"/>
+  <path fill="#d4a351" opacity=".55" d="M0 404Q220 374 445 410T740 392V440H0Z"/>
 
-  <!-- Swaying aquatic plants -->
-  <g fill="#129972">
-    <path d="M332 356q-18-52 6-102 18 46-2 102Z"/>
-    <path d="M346 358q14-66-8-126-22 60 2 126Z" fill="#1cb889"/>
-    <path d="M362 356q16-42 6-82-18 38-12 82Z" fill="#0d7a5d"/>
-    <path d="M626 356q-16-62 12-122 18 54-6 122Z" fill="#1cb889"/>
-    <path d="M642 358q14-48-4-96-20 44-2 96Z" fill="#129972"/>
+  <!-- Subtle sunlit sand ripples -->
+  <g fill="none" stroke="#fff4c4" stroke-width="3" stroke-linecap="round" opacity=".52">
+    <path d="M235 352q42-7 84 0m98 18q52-8 104 0m74-14q38-6 76 0"/>
+    <path d="M150 384q48-7 96 0m154 22q56-8 112 0"/>
   </g>
 
-  <!-- Warm coral accent -->
-  <path fill="#f36f52" d="M542 356q-6-28-22-42 12-6 20 8 2-26 12-38 8 10 4 34 12-14 22-8-14 18-16 46Z"/>
+  <!-- Midground coral & stones -->
+  <use href="#coral" transform="translate(268 352) scale(.82)"/>
+  <use href="#coral" transform="translate(598 354) scale(1.02)"/>
+  <use href="#stone" transform="translate(202 362) scale(.88)"/>
+  <use href="#stone" transform="translate(534 366) scale(.72)"/>
 
-  <!-- Air bubbles -->
-  <g fill="#e4fbff" stroke="#ffffff" stroke-width="2" opacity=".82">
-    <circle cx="372" cy="242" r="7"/>
-    <circle cx="384" cy="204" r="5"/>
-    <circle cx="368" cy="172" r="9"/>
-    <circle cx="596" cy="236" r="6"/>
-    <circle cx="608" cy="196" r="9"/>
-    <circle cx="590" cy="164" r="4.5"/>
-    <circle cx="496" cy="184" r="6"/>
+  <!-- Foreground lush kelp & reef rocks framing left and right -->
+  <use href="#kelp" transform="translate(88 424) scale(1.32)"/>
+  <use href="#kelp" transform="translate(148 416) scale(.96)"/>
+  <use href="#kelp" transform="translate(652 422) scale(1.38)"/>
+  <use href="#kelp" transform="translate(698 428) scale(1.06)"/>
+  <use href="#stone" transform="translate(604 422) scale(1.18)"/>
+  <use href="#stone" transform="translate(664 426) scale(.76)"/>
+  <use href="#stone" transform="translate(122 424) scale(.84)"/>
+
+  <!-- Little warm starfish on the seabed -->
+  <path fill="#ff8452" d="M446 392l6-11 6 11 12 2-9 8 2 12-11-6-11 6 2-12-9-8Z"/>
+  <circle cx="452" cy="396" r="2.2" fill="#ffd98a"/>
+
+  <!-- Rising translucent air bubbles -->
+  <g fill="#e8fdff" stroke="#ffffff" stroke-width="1.8" opacity=".82">
+    <circle cx="316" cy="252" r="7"/>
+    <circle cx="328" cy="212" r="5"/>
+    <circle cx="312" cy="176" r="9"/>
+    <circle cx="332" cy="138" r="4"/>
+    <circle cx="574" cy="236" r="6"/>
+    <circle cx="588" cy="194" r="8.5"/>
+    <circle cx="572" cy="158" r="4.5"/>
+    <circle cx="496" cy="144" r="6"/>
+    <circle cx="484" cy="112" r="4"/>
   </g>
 
-  <!-- Main hero fish: golden-orange clownfish/goldfish -->
-  <g transform="translate(476 248) rotate(-5)">
+  <!-- Companion yellow-teal reef fish -->
+  <g transform="translate(588 268) scale(.62) rotate(5)">
+    <path fill="#ffbe33" d="M34 0 64-21q-7 21 0 42Z"/>
+    <path fill="#ffca3a" d="M-8-22q12-14 30-6-8 10-4 14Z"/>
+    <ellipse cx="0" cy="0" rx="40" ry="24" fill="#ffd449"/>
+    <path fill="#ffea94" d="M-28-6q26-14 54-4-10-12-27-12t-27 16Z" opacity=".6"/>
+    <path fill="#1cb0a8" d="M-6-23q7 23 0 46h12q7-23 0-46Z"/>
+    <circle cx="-21" cy="-4" r="5.5" fill="#ffffff"/>
+    <circle cx="-22.5" cy="-4" r="3" fill="#123450"/>
+    <circle cx="-23.5" cy="-5.2" r="1.1" fill="#ffffff"/>
+  </g>
+
+  <!-- Main hero fish: golden-orange striped fish (clean flat-vector Giemsa style) -->
+  <g transform="translate(456 232) rotate(-6)">
+    <!-- Soft underwater shadow on seabed -->
+    <ellipse cx="14" cy="132" rx="56" ry="9" fill="#125d8a" opacity=".24" transform="rotate(6)"/>
     <!-- Tail fin -->
-    <path fill="#ff8f2b" stroke="#c94b1e" stroke-width="3" stroke-linejoin="round" d="M44 0 78-24q-8 24 0 48Z"/>
-    <!-- Dorsal & bottom fins -->
-    <path fill="#ff9e36" stroke="#c94b1e" stroke-width="3" stroke-linejoin="round" d="M-12-26q16-20 40-10-10 14-6 20Z"/>
-    <path fill="#ff9e36" stroke="#c94b1e" stroke-width="3" stroke-linejoin="round" d="M4 22q12 16 26 10-4-10-4-16Z"/>
+    <path fill="#f26b29" d="M44 0 84-28q-9 28 0 56Z"/>
+    <path fill="#ffa43b" d="M48 0 76-18q-6 18 0 36Z" opacity=".65"/>
+    <!-- Dorsal & ventral fins -->
+    <path fill="#f78b2d" d="M-14-27q18-22 44-11-11 15-6 22Z"/>
+    <path fill="#f78b2d" d="M4 23q13 17 28 11-5-11-5-17Z"/>
     <!-- Body -->
-    <ellipse cx="0" cy="0" rx="50" ry="30" fill="#ff7d2c" stroke="#c94b1e" stroke-width="3.2"/>
-    <!-- Golden belly glow -->
-    <path fill="#ffbe4a" d="M-38 6q38 22 76 0-12 20-38 20t-38-20Z" opacity=".75"/>
-    <!-- Crisp white stripes -->
-    <path fill="#fffaf0" d="M-14-28q8 28 0 56h13q8-28 0-56Z"/>
-    <path fill="#fffaf0" d="M18-24q7 24 0 48h11q7-24 0-48Z"/>
+    <ellipse cx="0" cy="0" rx="54" ry="32" fill="#ff7d2c"/>
+    <!-- Sunlit top & golden belly shading -->
+    <path fill="#ffa947" d="M-40-10q38-20 76-4-12-15-38-15t-38 19Z" opacity=".55"/>
+    <path fill="#ffcb57" d="M-40 8q40 22 80 0-14 21-40 21t-40-21Z" opacity=".78"/>
+    <!-- Crisp cream-white stripes -->
+    <path fill="#fffaf0" d="M-15-30q9 30 0 60h14q9-30 0-60Z"/>
+    <path fill="#fffaf0" d="M19-26q7 26 0 52h12q7-26 0-52Z"/>
     <!-- Side fin -->
-    <path fill="#ffad3b" stroke="#c94b1e" stroke-width="2.5" stroke-linejoin="round" d="M-2 4q14 18 28 8-6-12-20-12Z"/>
-    <!-- Eye & smile -->
-    <circle cx="-28" cy="-6" r="7" fill="#ffffff"/>
-    <circle cx="-30" cy="-6" r="3.8" fill="#123450"/>
-    <circle cx="-31.5" cy="-7.8" r="1.4" fill="#ffffff"/>
-    <path fill="none" stroke="#9e3512" stroke-width="2.6" stroke-linecap="round" d="M-44 6q8 5 15 1"/>
+    <path fill="#ffad3b" d="M-2 5q15 19 30 9-7-13-22-13Z"/>
+    <!-- Eye & gentle smile -->
+    <circle cx="-30" cy="-6" r="7.2" fill="#ffffff"/>
+    <circle cx="-32" cy="-6" r="3.9" fill="#123450"/>
+    <circle cx="-33.5" cy="-7.8" r="1.4" fill="#ffffff"/>
+    <path fill="none" stroke="#b53d16" stroke-width="2.6" stroke-linecap="round" d="M-47 6q9 5 16 1"/>
   </g>
 
-  <!-- Companion small yellow-teal fish -->
-  <g transform="translate(578 294) scale(.62) rotate(6)">
-    <path fill="#ffca3a" stroke="#c47a10" stroke-width="3.2" stroke-linejoin="round" d="M36 0 64-20q-6 20 0 40Z"/>
-    <ellipse cx="0" cy="0" rx="40" ry="24" fill="#ffd449" stroke="#c47a10" stroke-width="3.2"/>
-    <path fill="#20b2aa" d="M-6-22q6 22 0 44h12q6-22 0-44Z"/>
-    <circle cx="-20" cy="-5" r="5.8" fill="#ffffff"/>
-    <circle cx="-22" cy="-5" r="3" fill="#123450"/>
+  <!-- Subtle water-glint flecks -->
+  <g stroke="#d8fcff" stroke-width="3.5" stroke-linecap="round" opacity=".55" fill="none">
+    <path d="M352 292h30m-14 14h18m134-102h26m78 24h22"/>
   </g>
 
-  <!-- Glass reflection & top rim -->
-  <path fill="url(#aqGlass)" d="M312 72h346a10 10 0 0 1 10 10v296a10 10 0 0 1-10 10H312a10 10 0 0 1-10-10V82a10 10 0 0 1 10-10Z" pointer-events="none"/>
-  <path fill="#ffffff" opacity=".45" d="M316 86h18l-10 280h-14Z"/>
-  <rect x="290" y="56" width="390" height="16" rx="8" fill="#184d6b"/>
-
-  <!-- Left fade into hero card background -->
+  <!-- Left fade for hero text legibility -->
   <path fill="url(#fade)" d="M0 0h740v440H0z"/>
 </svg>
