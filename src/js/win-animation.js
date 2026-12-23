@@ -1194,5 +1194,186 @@ export function startZoodokuWinAnimation(boardEl, grid) {
   };
 }
 
+/**
+ * Extracts solved Aquarium geometry: water surface segments, rising bubble anchors,
+ * and the widest horizontal water swim lane for the celebratory fish animation.
+ */
+export function buildAquariumWinData(grid) {
+  if (!grid?.solution || !grid?.tanks) return null;
+  const { w, h, tanks, solution } = grid;
+  const cellSize = 48;
+  const waterCells = [];
+  const surfaceSegments = [];
+  const bubbles = [];
+
+  for (let i = 0; i < w * h; i++) {
+    if (solution[i] !== 1) continue;
+    const x = i % w;
+    const y = Math.floor(i / w);
+    waterCells.push(i);
+
+    const aboveSameTankWater = y > 0 && tanks[i - w] === tanks[i] && solution[i - w] === 1;
+    if (!aboveSameTankWater) {
+      surfaceSegments.push({
+        x1: x * cellSize + 4,
+        x2: (x + 1) * cellSize - 4,
+        y: y * cellSize + 5,
+      });
+    }
+  }
+
+  if (!waterCells.length) return null;
+
+  // Find the widest contiguous horizontal water run within a single tank for the fish swim lane.
+  let bestRun = null;
+  for (let y = 0; y < h; y++) {
+    let x = 0;
+    while (x < w) {
+      const idx = y * w + x;
+      if (solution[idx] !== 1) { x++; continue; }
+      const tank = tanks[idx];
+      let end = x;
+      while (end + 1 < w && solution[y * w + end + 1] === 1 && tanks[y * w + end + 1] === tank) {
+        end++;
+      }
+      const len = end - x + 1;
+      if (!bestRun || len > bestRun.len) {
+        bestRun = { y, xStart: x, xEnd: end, len };
+      }
+      x = end + 1;
+    }
+  }
+
+  // Pick up to 8 evenly spaced water cells as bubble spawners.
+  const bubbleCount = Math.min(8, waterCells.length);
+  const step = Math.max(1, Math.floor(waterCells.length / bubbleCount));
+  for (let k = 0; k < bubbleCount; k++) {
+    const cell = waterCells[(k * step) % waterCells.length];
+    const cx = (cell % w) * cellSize + 14 + ((k * 13) % 20);
+    const cy = Math.floor(cell / w) * cellSize + cellSize - 10;
+    bubbles.push({
+      x: cx,
+      y: cy,
+      r: 3 + (k % 3) * 1.4,
+      delay: (k * 0.35).toFixed(2),
+    });
+  }
+
+  const swimLane = {
+    xMin: bestRun.xStart * cellSize + 18,
+    xMax: (bestRun.xEnd + 1) * cellSize - 18,
+    y: bestRun.y * cellSize + cellSize * 0.54,
+  };
+
+  return {
+    viewW: w * cellSize,
+    viewH: h * cellSize,
+    waterCells,
+    surfaceSegments,
+    bubbles,
+    swimLane,
+  };
+}
+
+/**
+ * Plays a celebratory aquatic animation over the solved Aquarium board:
+ * shimmering water surfaces, gently rising bubbles, and a golden-orange fish
+ * matching src/aquarium.svg swimming back and forth through the widest basin.
+ */
+export function startAquariumWinAnimation(boardEl, grid) {
+  stopWinAnimation();
+  if (!boardEl || !grid) return;
+
+  const data = buildAquariumWinData(grid);
+  if (!data) return;
+
+  boardEl.querySelector('.win-overlay')?.remove();
+
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const overlay = svgEl('svg', {
+    class: `win-overlay aquarium-win-overlay${reduced ? ' paused' : ''}`,
+    viewBox: `0 0 ${data.viewW} ${data.viewH}`,
+    'aria-hidden': 'true',
+  });
+
+  // Shimmering surface highlights on top of each filled water level.
+  for (const seg of data.surfaceSegments) {
+    const wave = svgEl('path', {
+      class: 'aq-win-surface',
+      d: `M${seg.x1} ${seg.y}Q${(seg.x1 + seg.x2) / 2} ${seg.y - 3} ${seg.x2} ${seg.y}`,
+    });
+    overlay.append(wave);
+  }
+
+  // Rising air bubbles inside filled water cells.
+  for (const b of data.bubbles) {
+    const bubble = svgEl('circle', {
+      class: 'aq-win-bubble',
+      cx: b.x.toFixed(1),
+      cy: b.y.toFixed(1),
+      r: b.r.toFixed(1),
+      style: `animation-delay:${b.delay}s`,
+    });
+    overlay.append(bubble);
+  }
+
+  // Cheerful golden-orange fish matching src/aquarium.svg.
+  const { swimLane } = data;
+  const midX = (swimLane.xMin + swimLane.xMax) / 2;
+  const fish = svgEl('g', {
+    class: 'aq-win-fish',
+    transform: `translate(${midX.toFixed(1)} ${swimLane.y.toFixed(1)})`,
+  });
+  fish.innerHTML = `
+    <path fill="#ff8f2b" stroke="#c94b1e" stroke-width="1.5" stroke-linejoin="round" d="M11 0 21-7q-2.5 7 0 14Z"/>
+    <ellipse cx="0" cy="0" rx="13" ry="8" fill="#ff7d2c" stroke="#c94b1e" stroke-width="1.5"/>
+    <path fill="#fffaf0" d="M-3.5-7.4q2 7.4 0 14.8h3.4q2-7.4 0-14.8Z"/>
+    <path fill="#fffaf0" d="M4.5-6.2q1.8 6.2 0 12.4h2.8q1.8-6.2 0-12.4Z"/>
+    <circle cx="-7.2" cy="-1.6" r="2.2" fill="#ffffff"/>
+    <circle cx="-7.8" cy="-1.6" r="1.2" fill="#123450"/>
+  `;
+  overlay.append(fish);
+  boardEl.append(overlay);
+
+  if (reduced) {
+    activeStop = () => {
+      overlay.remove();
+    };
+    return;
+  }
+
+  let rafId = 0;
+  let stopped = false;
+  const startTime = performance.now();
+  const span = Math.max(12, swimLane.xMax - swimLane.xMin);
+  const period = Math.max(2600, span * 26);
+
+  const tick = now => {
+    if (stopped) return;
+    const elapsed = now - startTime;
+    const phase = (elapsed % period) / period;
+    // Smooth cosine oscillation between xMin and xMax.
+    const t = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
+    const fx = swimLane.xMin + t * (swimLane.xMax - swimLane.xMin);
+    const fy = swimLane.y + Math.sin(elapsed / 280) * 3.2;
+    // Fish faces left by default (head at -x); flip horizontally when moving right.
+    const movingRight = Math.sin(phase * Math.PI * 2) > 0;
+    const scaleX = movingRight ? -1 : 1;
+    fish.setAttribute(
+      'transform',
+      `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) scale(${scaleX} 1)`
+    );
+    rafId = requestAnimationFrame(tick);
+  };
+
+  rafId = requestAnimationFrame(tick);
+  activeStop = () => {
+    stopped = true;
+    cancelAnimationFrame(rafId);
+    overlay.remove();
+  };
+}
+
+
 
 

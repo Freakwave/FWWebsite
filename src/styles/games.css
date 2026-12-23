@@ -1537,6 +1537,156 @@ button:disabled { opacity: .5; cursor: default; }
   .zoo-card-clue { font-size: 12px; padding: 6px 7px; }
 }
 
+/* Aquarium board & win animation */
+#aquariumGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) 1fr;
+  width: min(100%, calc((var(--cols) + 1) * 52px));
+  margin: 0 auto 16px;
+  gap: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#aquariumGrid > * {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+#aquariumGrid .aq-clue {
+  font-weight: 900;
+  font-size: clamp(12px, 2.7vw, 17px);
+  color: var(--ink);
+  margin: 2px;
+  border-radius: 10px;
+}
+#aquariumGrid .aq-clue.complete {
+  color: var(--teal);
+  background: #d7f4eb;
+}
+#aquariumGrid .aq-clue.excess {
+  color: #b43821;
+  background: #ffe1d6;
+}
+#aquariumGrid .aq-cell {
+  position: relative;
+  background: #f9fcfd;
+  border: 1px solid #d5e4ea;
+  font-size: clamp(13px, 2.8vw, 20px);
+  font-weight: 900;
+  color: #6b8899;
+  transition: background-color .22s ease, opacity .35s ease, box-shadow .22s ease;
+}
+#aquariumGrid .aq-cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#aquariumGrid .aq-cell:enabled:hover {
+  background: #eaf7fb;
+}
+#aquariumGrid .aq-cell.wall-n { border-top: 2.8px solid #163e5c; }
+#aquariumGrid .aq-cell.wall-e { border-right: 2.8px solid #163e5c; }
+#aquariumGrid .aq-cell.wall-s { border-bottom: 2.8px solid #163e5c; }
+#aquariumGrid .aq-cell.wall-w { border-left: 2.8px solid #163e5c; }
+#aquariumGrid .aq-cell.water {
+  background: linear-gradient(180deg, #4cc7eb 0%, #249ad6 100%);
+  border-color: rgba(255, 255, 255, .28);
+}
+#aquariumGrid .aq-cell.water.wall-n { border-top-color: #163e5c; }
+#aquariumGrid .aq-cell.water.wall-e { border-right-color: #163e5c; }
+#aquariumGrid .aq-cell.water.wall-s { border-bottom-color: #163e5c; }
+#aquariumGrid .aq-cell.water.wall-w { border-left-color: #163e5c; }
+#aquariumGrid .aq-cell.water:enabled:hover {
+  background: linear-gradient(180deg, #62d2f2 0%, #2ca7e3 100%);
+}
+#aquariumGrid .aq-cell.water-surface::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 3px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .62);
+  pointer-events: none;
+}
+#aquariumGrid .aq-cell.empty-mark {
+  background: #f3f7f9;
+  color: #7c97a8;
+}
+#aquariumGrid .aq-cell.suggested {
+  outline: 3px dashed #bf5700;
+  outline-offset: -3px;
+  z-index: 2;
+}
+#aquariumGrid .aq-cell.hint-target.hint-w {
+  box-shadow: inset 0 0 0 3px #1785bd;
+  background: #d8f4fc;
+}
+#aquariumGrid .aq-cell.hint-target.hint-x {
+  box-shadow: inset 0 0 0 3px #bb5900;
+  background: #fff0e2;
+}
+#aquariumGrid.highlighting .aq-cell {
+  opacity: .42;
+}
+#aquariumGrid.highlighting .aq-cell.segment-highlight {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2.5px #ff9e2c;
+  z-index: 2;
+}
+#aquariumGrid.solved .aq-cell.water {
+  animation: aqWaterReveal .5s ease-out both;
+  animation-delay: calc(var(--step, 0) * 45ms);
+}
+#aquariumGrid.solved .aq-cell.empty-mark {
+  opacity: .35;
+}
+#aquariumGrid .aquarium-win-overlay {
+  grid-column: 1 / span var(--cols);
+  grid-row: 2 / span var(--rows);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+.aq-win-surface {
+  fill: none;
+  stroke: #e9fcff;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  opacity: .85;
+  animation: aqSurfaceShimmer 2.2s ease-in-out infinite;
+}
+.aq-win-bubble {
+  fill: rgba(235, 252, 255, .72);
+  stroke: rgba(255, 255, 255, .92);
+  stroke-width: 1.2;
+  animation: aqBubbleRise 2.8s ease-in-out infinite;
+}
+.aquarium-win-overlay.paused .aq-win-surface,
+.aquarium-win-overlay.paused .aq-win-bubble {
+  animation: none;
+}
+@keyframes aqWaterReveal {
+  from { filter: brightness(1.22); }
+  to { filter: brightness(1); }
+}
+@keyframes aqSurfaceShimmer {
+  0%, 100% { opacity: .55; }
+  50% { opacity: .95; }
+}
+@keyframes aqBubbleRise {
+  0% { transform: translateY(4px) scale(.75); opacity: 0; }
+  25% { opacity: .88; }
+  85% { opacity: .75; }
+  100% { transform: translateY(-28px) scale(1.1); opacity: 0; }
+}
+
 dialog { color: var(--ink); width: min(92%, 480px); padding: 28px; }
 dialog::backdrop { background: #102c49aa; }
 dialog p { margin: 16px 0; line-height: 1.5; }

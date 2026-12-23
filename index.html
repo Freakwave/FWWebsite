@@ -39,7 +39,7 @@
         <div class="overview-copy">
           <span class="badge"><svg><use href="#sun"/></svg><span id="overviewDate"></span></span>
           <h1>Deine tägliche Spielpause</h1>
-          <p>Fünf tägliche Logikrätsel in je drei Stufen – wähle ein Spiel und starte direkt in dein heutiges Rätsel.</p>
+          <p>Sechs tägliche Logikrätsel in je drei Stufen – wähle ein Spiel und starte direkt in dein heutiges Rätsel.</p>
         </div>
         <div id="dailySummary" aria-live="polite"></div>
       </div>
@@ -51,6 +51,7 @@
       <a href="#farbfelder" data-game="fields"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Farbfelder</a>
       <a href="#schlangenring" data-game="snake"><svg viewBox="0 0 24 24"><path d="M5 15c0-6 4-10 9-10 4 0 6 3 6 6s-2 6-6 6c-3 0-5-2-5-4.5S11 9 13.5 9"/><circle cx="14.5" cy="9" r="1"/></svg>Schlangenring</a>
       <a href="#zoodoku" data-game="zoodoku"><svg viewBox="0 0 24 24"><circle cx="7" cy="9.5" r="2"/><circle cx="12" cy="6.5" r="2"/><circle cx="17" cy="9.5" r="2"/><path d="M8.5 16.5c0-2.5 1.8-4 3.5-4s3.5 1.5 3.5 4c0 1.8-1.4 2.8-3.5 2.8s-3.5-1-3.5-2.8z"/></svg>Zoodoku</a>
+      <a href="#aquarium" data-game="aquarium"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 12q4.5-2.5 9 0t9 0"/><circle cx="9" cy="16" r="1"/><circle cx="15" cy="15" r="1.2"/></svg>Aquarium</a>
     </div>
     <section id="home" hidden>
       <div class="hero">
@@ -62,6 +63,7 @@
           <p data-game="fields" hidden>Färbe jedes Feld grün oder blau, sodass passende Farbfelder entstehen, die sich nicht berühren.</p>
           <p data-game="snake" hidden>Lege eine geschlossene Schlange entlang der Punkte. Jede Zahl verrät, wie viele Kanten um das Feld zur Schlange gehören.</p>
           <p data-game="zoodoku" hidden>Platziere jedes Tier im Zoo – genau eines pro Zeile und Spalte – und finde heraus, wer allein mit Pippa im Gehege war.</p>
+          <p data-game="aquarium" hidden>Fülle die Becken mit Wasser passend zu den Randzahlen – die Schwerkraft zieht das Wasser in jedem Becken nach unten.</p>
           <div class="meta"><span id="difficulty"></span><span><svg><use href="#clock"/></svg>5–10 Min.</span></div>
           <a id="play" class="primary"><span></span><svg><use href="#arrow"/></svg></a>
         </div>
@@ -70,6 +72,7 @@
         <img src="/src/fields.svg" data-game="fields" alt="" hidden>
         <img src="/src/snake.svg" data-game="snake" alt="" hidden>
         <img src="/src/zoo.svg" data-game="zoodoku" alt="" hidden>
+        <img src="/src/aquarium.svg" data-game="aquarium" alt="" hidden>
       </div>
     </section>
     <section id="archive" hidden>
@@ -103,6 +106,9 @@
         <div id="zooBoard" role="group" aria-label="Zoodoku-Zooplan"></div>
         <div id="zooTools" role="group" aria-label="Zoodoku-Werkzeuge"></div>
         <div id="zooCards" role="group" aria-label="Tiere und Hinweise"></div>
+      </div>
+      <div id="aquarium" hidden>
+        <div id="aquariumGrid" role="group" aria-label="Aquarium-Spielfeld"></div>
       </div>
       <div id="controls">
         <button id="undoMove"><svg><use href="#undo"/></svg>Zurück</button>
@@ -141,7 +147,7 @@
     <form method="dialog"><button aria-label="Schließen">×</button></form>
     <h2 id="guideTitle">So geht Flussschleife</h2>
     <div id="overviewGuide" hidden>
-      <p>Bei <strong>Giemsa</strong> warten jeden Tag fünf verschiedene Logikrätsel auf dich: <strong>Flussschleife</strong>, <strong>Gleiswechsel</strong>, <strong>Farbfelder</strong>, <strong>Schlangenring</strong> und <strong>Zoodoku</strong>.</p>
+      <p>Bei <strong>Giemsa</strong> warten jeden Tag sechs verschiedene Logikrätsel auf dich: <strong>Flussschleife</strong>, <strong>Gleiswechsel</strong>, <strong>Farbfelder</strong>, <strong>Schlangenring</strong>, <strong>Zoodoku</strong> und <strong>Aquarium</strong>.</p>
       <p><strong>Direkt loslegen:</strong> Wähle auf der Startseite einfach eine Spielkarte, um zur Seite des Spiels zu gelangen – oder springe nach dem Lösen eines Rätsels direkt zum nächsten Spiel.</p>
       <p><strong>Tipps &amp; Archiv:</strong> Jedes Rätsel lässt sich rein logisch lösen. Im Archiv kannst du außerdem alle bisherigen Tage nachspielen.</p>
     </div>
@@ -177,6 +183,12 @@
       <p><strong>Regeln:</strong> Genau <strong>ein Tier pro Zeile und pro Spalte</strong>. Tiere können nur auf freien Feldern stehen (nicht auf Bäumen, Felsen oder Futtertrögen). Heuballen und Baumstümpfe sind begehbar.</p>
       <p><strong>Schlüsselwörter:</strong> <em>neben</em> bedeutet links, rechts, oben oder unten im selben Gehege. <em>Ecke</em> ist ein Feld, an dem zwei Gehegewände zusammentreffen. <em>westlich/östlich/nördlich/südlich</em> gilt für jedes Feld links/rechts/über/unter dem genannten Tier. <em>allein</em> heißt: niemand sonst im Gehege.</p>
       <p><strong>Steuerung:</strong> Tierkarte anklicken zum Auswählen. Tippen setzt/entfernt eine kleine <strong>Notiz</strong> (Ziehen malt über mehrere Felder). <strong>Feld halten</strong>, Rechtsklick oder das Werkzeug <strong>Setzen</strong> platziert das Tier fest. Mit <strong>×</strong> schließt du unmögliche Felder aus; der <strong>Radierer</strong> leert ein Feld (Halten leert alle Notizen &amp; ×).</p>
+    </div>
+    <div id="aquariumGuide" hidden>
+      <p>Das Spielfeld ist durch dicke Wände in abgeschlossene <strong>Becken</strong> unterteilt. Fülle die richtigen Felder mit <strong>Wasser</strong>.</p>
+      <p><strong>Randzahlen:</strong> Oben steht, wie viele Felder pro Spalte mit Wasser gefüllt sind, rechts die Anzahl pro Zeile. Grün bedeutet erreicht, Rot bedeutet überschritten.</p>
+      <p><strong>Schwerkraft:</strong> Innerhalb jedes Beckens sinkt das Wasser nach unten: Ist ein Feld mit Wasser gefüllt, müssen auch alle Felder auf derselben Höhe und darunter im selben Becken gefüllt sein.</p>
+      <p><strong>Steuerung:</strong> Tippe einmal für <strong>Wasser</strong>, zweimal für <strong>× (leer)</strong> und dreimal zum Leeren (Rechtsklick wechselt rückwärts). Halte ein Feld kurz gedrückt, um das ganze Becken hervorzuheben. Leere Felder müssen für den Sieg nicht mit × markiert werden.</p>
     </div>
     <p>Jeden Tag gibt es drei Stufen. Du kannst oben wechseln, ohne deinen Fortschritt zu verlieren. Für die Flamme reicht eine gelöste Stufe pro Tag. Deine Spielstände bleiben in diesem Browser.</p>
     <form method="dialog"><button class="primary">Alles klar</button></form>

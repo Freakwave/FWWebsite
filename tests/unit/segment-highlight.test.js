@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   LONG_PRESS_MS,
   createLongPressController,
+  findAquariumTank,
   findFieldRegion,
   findRiverSegment,
   findSnakeSegment,
@@ -90,6 +91,22 @@ describe('segment-highlight', () => {
     expect([...other.edges]).toEqual([bottomLeftVert]);
 
     expect(findSnakeSegment(geom, paths, 4)).toBeNull();
+  });
+
+  it('finds all cells of an Aquarium tank for long-press highlighting', () => {
+    const grid = {
+      tanks: [0, 0, 1, 0, 1, 1],
+      tankCells: [[0, 1, 3], [2, 4, 5]],
+    };
+    const tank0 = findAquariumTank(grid, 3);
+    expect(tank0.tankId).toBe(0);
+    expect([...tank0.cells].sort((a, b) => a - b)).toEqual([0, 1, 3]);
+
+    const tank1 = findAquariumTank(grid, 5);
+    expect(tank1.tankId).toBe(1);
+    expect([...tank1.cells].sort((a, b) => a - b)).toEqual([2, 4, 5]);
+
+    expect(findAquariumTank(grid, 9)).toBeNull();
   });
 
   it('keeps long-press highlight active on release and dismisses on the next press without firing a click', () => {

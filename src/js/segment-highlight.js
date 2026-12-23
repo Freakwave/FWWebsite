@@ -145,6 +145,20 @@ export function findSnakeSegment(geom, paths, startEdge) {
 }
 
 /**
+ * Find all cells belonging to the same Aquarium tank as `startCell`.
+ * Returns `{ cells: Set<number>, tankId: number }` or `null` if invalid.
+ */
+export function findAquariumTank(grid, startCell) {
+  if (!grid?.tanks || !grid?.tankCells || startCell == null || startCell < 0 || startCell >= grid.tanks.length) {
+    return null;
+  }
+  const tankId = grid.tanks[startCell];
+  const list = grid.tankCells[tankId];
+  if (!list?.length) return null;
+  return { cells: new Set(list), tankId };
+}
+
+/**
  * Shared long-press gesture helper for grid-button boards (Gleiswechsel & Farbfelder).
  * Triggers `onActivate(target)` after `delay` ms without moving past `moveTolerance` px.
  * Once activated, the highlight stays visible after release; the next press on the board

@@ -5,7 +5,9 @@ import { trackPuzzle } from '../../src/js/tracks.js';
 import { fieldsPuzzle } from '../../src/js/fields.js';
 import { snakePuzzle } from '../../src/js/snake.js';
 import { zoodokuPuzzle } from '../../src/js/zoodoku.js';
+import { aquariumPuzzle } from '../../src/js/aquarium.js';
 import {
+  buildAquariumWinData,
   buildFieldsRegions,
   buildRiverCycle,
   buildSnakeLoop,
@@ -104,11 +106,24 @@ describe('win-animation route geometry', () => {
       expect(data.roomBox.h).toBeGreaterThan(0);
     }
   });
+
+  it('extracts solved Aquarium water surfaces, bubbles, and swim lane across all levels', () => {
+    for (const level of [0, 1, 2]) {
+      const grid = aquariumPuzzle(sampleDate, level);
+      const data = buildAquariumWinData(grid);
+      expect(data).toBeTruthy();
+      expect(data.waterCells.length).toBeGreaterThan(0);
+      expect(data.surfaceSegments.length).toBeGreaterThan(0);
+      expect(data.bubbles.length).toBeGreaterThan(0);
+      expect(data.swimLane.xMax).toBeGreaterThanOrEqual(data.swimLane.xMin);
+    }
+  });
 });
 
 describe('win-animation sprite markup', () => {
-  it('renders train coupler lines, locomotive, carriage, paper boat sail, Ouroboros snake, and Zoodoku apple sprites', async () => {
+  it('renders train coupler lines, locomotive, carriage, paper boat sail, Ouroboros snake, Zoodoku apple, and Aquarium fish sprites', async () => {
     const {
+      startAquariumWinAnimation,
       startFieldsWinAnimation,
       startRiverWinAnimation,
       startSnakeWinAnimation,
@@ -148,5 +163,13 @@ describe('win-animation sprite markup', () => {
     expect(zooOverlay).toBeTruthy();
     expect(zooOverlay.querySelector('.zoo-win-frame')).toBeTruthy();
     expect(zooOverlay.querySelector('.zoo-win-apple')).toBeTruthy();
+
+    const aquariumGrid = document.createElement('div');
+    startAquariumWinAnimation(aquariumGrid, aquariumPuzzle(sampleDate, 0));
+    const aqOverlay = aquariumGrid.querySelector('.aquarium-win-overlay');
+    expect(aqOverlay).toBeTruthy();
+    expect(aqOverlay.querySelector('.aq-win-surface')).toBeTruthy();
+    expect(aqOverlay.querySelector('.aq-win-bubble')).toBeTruthy();
+    expect(aqOverlay.querySelector('.aq-win-fish')).toBeTruthy();
   });
 });

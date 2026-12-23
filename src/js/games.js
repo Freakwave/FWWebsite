@@ -10,7 +10,10 @@ import { nextSnakeEdgeState, snakeError, snakeHint, snakePuzzle } from './snake.
 import { drawSnake, setupSnake } from './snake-board.js';
 import { zoodokuError, zoodokuHint, zoodokuLevels, zoodokuPuzzle } from './zoodoku.js';
 import { drawZoodoku, setupZoodoku } from './zoodoku-board.js';
+import { aquariumError, aquariumHint, aquariumPuzzle, aquariumStates } from './aquarium.js';
+import { drawAquarium, setupAquarium } from './aquarium-board.js';
 import {
+  startAquariumWinAnimation,
   startFieldsWinAnimation,
   startRiverWinAnimation,
   startSnakeWinAnimation,
@@ -28,13 +31,14 @@ import trainArt from '../train.svg';
 import fieldsArt from '../fields.svg';
 import snakeArt from '../snake.svg';
 import zooArt from '../zoo.svg';
+import aquariumArt from '../aquarium.svg';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const memory = new Map();
-const GAME_ORDER = ['river', 'tracks', 'fields', 'snake', 'zoodoku'];
+const GAME_ORDER = ['river', 'tracks', 'fields', 'snake', 'zoodoku', 'aquarium'];
 const GAME_META = {
   river: {
     storage: 'flussschleife',
@@ -106,6 +110,20 @@ const GAME_META = {
     winText: 'Geschafft! Alle Tiere stehen am richtigen Platz.',
     prompt: 'Tier auswählen, tippen für Notiz, halten oder „Setzen“ zum Platzieren.',
   },
+  aquarium: {
+    storage: 'aquarium',
+    title: 'Aquarium',
+    home: '#aquarium',
+    archive: '#aquariumarchiv',
+    play: '#becken',
+    guide: '#aquariumGuide',
+    art: aquariumArt,
+    tint: '#dff5fb',
+    summary: 'Fülle abgeschlossene Becken nach den Randzahlen mit Wasser – innerhalb jedes Beckens gilt die Schwerkraft.',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 12q4.5-2.5 9 0t9 0"/><circle cx="9" cy="16" r="1"/><circle cx="15" cy="15" r="1.2"/></svg>',
+    winText: 'Geschafft! Alle Becken sind perfekt gefüllt.',
+    prompt: 'Tippe auf ein Feld: 1× Wasser, 2× × (leer), 3× Offen.',
+  },
 };
 
 let mode = 'river', level = 0;
@@ -119,7 +137,7 @@ const playLink = (date, index) => playLinkFor(mode, date, index);
 const freshStateFor = gameMode => ({
   ...(gameMode === 'tracks'
     ? { tiles: {} }
-    : gameMode === 'fields'
+    : gameMode === 'fields' || gameMode === 'aquarium'
       ? { cells: {} }
       : gameMode === 'zoodoku'
         ? { placements: {}, notes: {}, marks: [] }
@@ -131,7 +149,7 @@ const freshState = () => freshStateFor(mode);
 const playedFor = (gameMode, saved) => (
   gameMode === 'tracks'
     ? Object.keys(saved.tiles ?? {}).length
-    : gameMode === 'fields'
+    : gameMode === 'fields' || gameMode === 'aquarium'
       ? Object.keys(saved.cells ?? {}).length
       : gameMode === 'zoodoku'
         ? (Object.keys(saved.placements ?? {}).length || Object.keys(saved.notes ?? {}).length || saved.marks?.length || 0)
@@ -151,6 +169,7 @@ function detectMode(hash) {
   if (hash.startsWith('#farbfelder') || hash.startsWith('#felder')) return 'fields';
   if (hash.startsWith('#schlang')) return 'snake';
   if (hash.startsWith('#zoo')) return 'zoodoku';
+  if (hash.startsWith('#aquarium') || hash.startsWith('#becken')) return 'aquarium';
   return 'river';
 }
 
@@ -246,15 +265,24 @@ function thumbnail(date) {
              <ellipse cx="40" cy="56" rx="6.5" ry="7.5" fill="#fff"/>
              <path d="M37 54h6l-3 4.5z" fill="#ff9e2c"/>
              <circle cx="53" cy="59" r="5" fill="#ffca3a" stroke="#c87d0d" stroke-width="1.2"/>`
-          : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`;
+          : mode === 'aquarium'
+            ? `<path fill="#32b5e0" d="M0 48Q20 42 40 48T80 48V80H0Z"/>
+               <path stroke="#e8fcff" stroke-width="2.2" stroke-linecap="round" fill="none" d="M10 53q10-3 20 0m22 1q10-3 20 0"/>
+               <circle cx="20" cy="64" r="2.2" fill="#e8fcff" opacity=".85"/>
+               <circle cx="24" cy="56" r="1.5" fill="#e8fcff" opacity=".85"/>
+               <path fill="#ff8f2b" d="M51 64l11-6q-2 6 0 12Z"/>
+               <ellipse cx="44" cy="64" rx="10" ry="6.2" fill="#ff7d2c"/>
+               <path fill="#fffaf0" d="M41 58.2q1.5 5.8 0 11.6h3q1.5-5.8 0-11.6Z"/>
+               <circle cx="38.5" cy="62.8" r="1.4" fill="#123450"/>`
+            : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`;
   return `<svg class="thumb t${n % 6}" viewBox="0 0 80 80" aria-hidden="true">
     <g transform="${n % 2 ? 'translate(80 0) scale(-1 1)' : ''}">
       <circle cx="54" cy="20" r="10" fill="var(--sun)"/>
       <path fill="currentColor" opacity=".45" d="M0 33 19 10 43 35 61 23 80 39V80H0Z"/>
       <path fill="currentColor" d="M0 30Q35 48 80 30V80H0Z"/>
       ${motif}
-      ${mode === 'fields' || mode === 'snake' || mode === 'zoodoku' ? '' : '<path fill="var(--tree)" d="M11 52h18l-5-9h3l-7-15-7 15h3ZM56 50h12l-6-17Z"/>'}
-      ${mode === 'fields' || mode === 'snake' || mode === 'zoodoku' ? '' : '<path stroke="white" opacity=".8" stroke-width="2" stroke-linecap="round" d="M39 70h9m-6-5h4M29 47h5"/>'}
+      ${mode === 'fields' || mode === 'snake' || mode === 'zoodoku' || mode === 'aquarium' ? '' : '<path fill="var(--tree)" d="M11 52h18l-5-9h3l-7-15-7 15h3ZM56 50h12l-6-17Z"/>'}
+      ${mode === 'fields' || mode === 'snake' || mode === 'zoodoku' || mode === 'aquarium' ? '' : '<path stroke="white" opacity=".8" stroke-width="2" stroke-linecap="round" d="M39 70h9m-6-5h4M29 47h5"/>'}
     </g></svg>`;
 }
 
@@ -431,7 +459,9 @@ function route() {
           ? snakePuzzle(day, level)
           : mode === 'zoodoku'
             ? zoodokuPuzzle(day, level)
-            : puzzle(day, level);
+            : mode === 'aquarium'
+              ? aquariumPuzzle(day, level)
+              : puzzle(day, level);
     selector.value = String(level);
     history.length = 0;
     gesture = null;
@@ -444,6 +474,7 @@ function route() {
       $('#fields').hidden = true;
       $('#snake').hidden = true;
       $('#zoodoku').hidden = true;
+      $('#aquarium').hidden = true;
       $('#controls').hidden = true;
       $('#restart').hidden = true;
       $('#proof').hidden = true;
@@ -469,11 +500,13 @@ function route() {
     $('#fields').hidden = mode !== 'fields';
     $('#snake').hidden = mode !== 'snake';
     $('#zoodoku').hidden = mode !== 'zoodoku';
+    $('#aquarium').hidden = mode !== 'aquarium';
     const boardOptions = { hasHint: () => !!activeHint, onDismissHint: dismissHint };
     if (mode === 'tracks') setupTracks(grid, placeTrack, boardOptions);
     else if (mode === 'fields') setupFields(grid, toggleField, boardOptions);
     else if (mode === 'snake') setupSnake(grid, toggleSnakeEdge, boardOptions);
     else if (mode === 'zoodoku') setupZoodoku(grid, handleZoodokuAction, boardOptions);
+    else if (mode === 'aquarium') setupAquarium(grid, toggleAquarium, boardOptions);
     else {
       cursor = grid.cells.find(i => !grid.islands.has(i));
       board.style.setProperty('--ratio', grid.w / grid.h);
@@ -619,6 +652,9 @@ const winBadgeMarkup = () => {
   if (mode === 'zoodoku') {
     return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><circle cx="16" cy="14" r="7.5" fill="#ffca3a" stroke="#c87d0d" stroke-width="1.6"/><ellipse cx="13.5" cy="11.5" rx="2" ry="3.2" transform="rotate(-24 13.5 11.5)" fill="#fff7cc"/><path d="M16 6.5q1.5-4 5.5-5" fill="none" stroke="#6e421f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="20.5" cy="5.2" rx="3.8" ry="2" transform="rotate(-20 20.5 5.2)" fill="#2fa36b"/></svg><span>Fall gelöst!</span>`;
   }
+  if (mode === 'aquarium') {
+    return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M4 19q6-3 12 0t12 0" fill="none" stroke="#39b6e6" stroke-width="2.2" stroke-linecap="round"/><path fill="#ff8f2b" stroke="#c94b1e" stroke-width="1.2" stroke-linejoin="round" d="M21 11 28 6.5q-1.8 4.5 0 9Z"/><ellipse cx="14" cy="11" rx="8.2" ry="5.2" fill="#ff7d2c" stroke="#c94b1e" stroke-width="1.2"/><path fill="#fffaf0" d="M12 6.2q1.2 4.8 0 9.6h2.4q1.2-4.8 0-9.6Z"/><circle cx="9.6" cy="9.8" r="1.4" fill="#ffffff"/><circle cx="9.2" cy="9.8" r=".75" fill="#123450"/><circle cx="5" cy="6" r="1.4" fill="#bff2ff"/><circle cx="7.5" cy="3.8" r="1" fill="#bff2ff"/></svg><span>Fisch im Wasser!</span>`;
+  }
   return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><ellipse cx="16" cy="19.5" rx="11" ry="2.2" fill="#167eb2" opacity=".32"/><path d="M3 13 15 16 29 13 16 20Z" fill="#e95c32"/><path d="M8 17 16 4 24 17Z" fill="#fff9df"/><path d="M16 4 24 17 16 19Z" fill="#ffda91"/><path d="M3 13 23 20H9Z" fill="#ffad33"/><path d="M9 20 29 13 23 20Z" fill="#ff7839"/></svg><span>Im Fluss!</span>`;
 };
 
@@ -628,6 +664,7 @@ function playWinAnimation() {
   else if (mode === 'fields') startFieldsWinAnimation($('#fieldGrid'), grid);
   else if (mode === 'snake') startSnakeWinAnimation($('#snakeBoard'), grid);
   else if (mode === 'zoodoku') startZoodokuWinAnimation($('#zooBoard'), grid);
+  else if (mode === 'aquarium') startAquariumWinAnimation($('#aquariumGrid'), grid);
   else startRiverWinAnimation(board, grid);
 }
 
@@ -651,7 +688,9 @@ function draw(message = '', hint = null, { isHint = false } = {}) {
         ? drawSnake(grid, state, hint)
         : mode === 'zoodoku'
           ? drawZoodoku(grid, state, hint)
-          : drawRiver(hint);
+          : mode === 'aquarium'
+            ? drawAquarium(grid, state.cells, hint)
+            : drawRiver(hint);
   if (state.solved) activeHint = null;
   $('#giveHint').setAttribute('aria-pressed', String(!!activeHint));
   $('#palette').hidden = state.solved;
@@ -802,6 +841,27 @@ function toggleField(cell, action = 1) {
   if (typeof action === 'number') {
     const idx = FIELD_CYCLE.indexOf(current);
     next = FIELD_CYCLE[(idx + action + FIELD_CYCLE.length) % FIELD_CYCLE.length];
+  } else {
+    next = action;
+  }
+  if (next === current) return;
+  history.push({ cells: state.cells });
+  state.cells = { ...state.cells };
+  if (!next) delete state.cells[cell];
+  else state.cells[cell] = next;
+  draw();
+  save();
+  if (state.solved) streak();
+}
+
+const AQUARIUM_CYCLE = ['', 'W', 'X'];
+function toggleAquarium(cell, action = 1) {
+  if (state.solved) return;
+  const current = state.cells[cell] ?? '';
+  let next;
+  if (typeof action === 'number') {
+    const idx = AQUARIUM_CYCLE.indexOf(current);
+    next = AQUARIUM_CYCLE[(idx + action + AQUARIUM_CYCLE.length) % AQUARIUM_CYCLE.length];
   } else {
     next = action;
   }
@@ -1007,6 +1067,10 @@ function verify() {
     const conflict = zoodokuError(grid, state);
     return draw(conflict?.message || 'Bisher stimmt alles!', conflict);
   }
+  if (mode === 'aquarium') {
+    const conflict = aquariumError(grid, state.cells);
+    return draw(conflict?.message || 'Bisher stimmt alles!', conflict);
+  }
   const id = error();
   if (!id) return draw('Bisher stimmt alles!');
   const a = Number(id.split(':')[0]);
@@ -1045,6 +1109,13 @@ $('#giveHint').onclick = () => {
     const hint = zoodokuHint(grid, state);
     if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
     return draw(hint.message, hint, { isHint: true });
+  }
+  if (mode === 'aquarium') {
+    const conflict = aquariumError(grid, state.cells);
+    if (conflict) return draw(conflict.message, conflict);
+    const hint = aquariumHint(grid, state.cells);
+    if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
+    return draw(`${hint.reason} Vorschlag: ${aquariumStates[hint.value]}.`, hint, { isHint: true });
   }
   if (error()) return verify();
   const hint = suggestEdge(grid, state);

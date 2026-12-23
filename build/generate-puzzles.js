@@ -6,11 +6,13 @@ import { trackCandidate, trackFromRecipe } from '../src/js/tracks.js';
 import { fieldsCandidate, fieldsFromRecipe } from '../src/js/fields.js';
 import { snakeCandidate, snakeFromRecipe } from '../src/js/snake.js';
 import { zoodokuCandidate, zoodokuFromRecipe } from '../src/js/zoodoku.js';
+import { aquariumCandidate, aquariumFromRecipe } from '../src/js/aquarium.js';
 import { orient } from '../src/js/calendar.js';
 import { deduce, model, resolved } from '../src/js/deductions.js';
 import { deduceFields, fieldsModel } from '../src/js/fields-deductions.js';
 import { deduceSnake, snakeModel } from '../src/js/snake-deductions.js';
 import { deduceZoodoku, zoodokuModel } from '../src/js/zoodoku-deductions.js';
+import { aquariumModel, deduceAquarium } from '../src/js/aquarium-deductions.js';
 import { levels } from '../src/js/levels.js';
 
 const days = 366;
@@ -21,6 +23,7 @@ const games = {
   fields: fieldsCandidate,
   snake: snakeCandidate,
   zoodoku: zoodokuCandidate,
+  aquarium: aquariumCandidate,
 };
 const startDate = new Date().toISOString().slice(0, 10);
 const startIndex = Date.parse(`${startDate}T00:00:00Z`) / 86400000;
@@ -31,6 +34,7 @@ const limits = {
   fields: [[.18, .38], [.16, .34], [.14, .32]],
   snake: [[.36, .62], [.30, .56], [.26, .52]],
   zoodoku: [[.20, 1.0], [.20, 1.0], [.20, 1.0]],
+  aquarium: [[.36, .66], [.36, .66], [.36, .66]],
 };
 
 // Mirroring changes deduction order; solve from visible clues, then validate
@@ -49,6 +53,24 @@ function verify(game, level, recipe) {
     }
     for (const [rule, count] of Object.entries(result.rules)) {
       rules[rule] = (rules[rule] ?? 0) + count;
+    }
+    return rules;
+  }
+  if (game === 'aquarium') {
+    // Horizontal mirroring (cycles 0 and 1) preserves gravity; vertical mirroring would invert it.
+    for (let cycle = 0; cycle < 2; cycle++) {
+      const layout = orient(recipe, level, cycle);
+      const grid = aquariumFromRecipe(layout, level);
+      if (!grid) return null;
+      const board = aquariumModel(grid);
+      const result = deduceAquarium(board);
+      if (result.contradiction || result.stuck) return null;
+      for (let i = 0; i < board.n; i++) {
+        if ((board.cells[i] === 1 ? 1 : 0) !== grid.solution[i]) return null;
+      }
+      for (const [rule, count] of Object.entries(result.rules)) {
+        rules[rule] = (rules[rule] ?? 0) + count;
+      }
     }
     return rules;
   }
@@ -103,7 +125,7 @@ function select(game, level, index) {
     const seed = Math.imul(index + days * attempt + 1, 2654435761) >>> 0;
     const grid = games[game](seed, level);
     if (!grid) continue;
-    if (game === 'zoodoku') {
+    if (game === 'zoodoku' || game === 'aquarium') {
       const recipe = [seed];
       const rules = verify(game, level, recipe);
       if (rules) return { recipe, rules };
