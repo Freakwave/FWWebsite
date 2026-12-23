@@ -16,6 +16,13 @@
 - Regenerate weekly recipes with `npm run puzzles:week` after changing solver or generation behavior; `src/js/daily-puzzles.json` is generated output (there is no static fallback pool).
 - Track clue-ratio bands are recalibrated for fully deductive puzzles in `build/generate-puzzles.js`. Keep the corresponding checks in `tests/unit/tracks.test.js` synchronized if these bands change; if generation approaches its attempt cap, inspect candidate acceptance rates before raising the cap.
 
+## Hero illustrations
+
+- **Full-bleed panoramic landscapes (`viewBox="0 0 740 440"`):** Every game's hero artwork (`src/*.svg`) must depict a complete, edge-to-edge storybook landscape with layered depth (sky or sunlit water surface, distant ridges/reefs, midground, and foreground framing elements) rather than an isolated object, framed box, or diagram on a plain backdrop.
+- **Build the world around the motif in matching perspective:** Design a distinct, game-specific environment around the focal subject so it is physically grounded in the scene with consistent perspective, contact shadows, and color contrast (e.g., a warm sandstone desert oasis built around the emerald-and-gold snake in `src/snake.svg`, or a panoramic sunlit underwater reef in `src/aquarium.svg`). Avoid slapping a flat top-down game piece onto a generic side-view meadow.
+- **Left-edge fade & card tint harmony:** Place the main focal motif in the center-right and apply a soft left-edge fade (`url(#fade)`) whose stop color matches `GAME_META[id].tint` in `src/js/games.js` so desktop hero text stays legible and overview cards transition smoothly.
+- **Visual inspection:** Render new or updated hero SVGs and visually inspect the rendered image before committing to catch perspective mismatches, stroke-cap seams, or awkward cropping.
+
 ## Win screens & animations
 
 - Every puzzle game should provide clear, joyful visual feedback directly on the solved board rather than only showing a status line underneath.
@@ -24,6 +31,8 @@
   - Flussschleife (`src/river.svg`): the folded orange-and-cream origami paper boat sailing along the completed river loop with water ripples.
   - Farbfelder (`src/fields.svg`): golden wheat sprouting and swaying gently in the wind on green fields while blue fields turn into gently moving water.
   - Schlangenring (`src/snake.svg`): emerald-and-gold coiled snake whose head and tapered golden tail tip emerge on the solved loop and continuously chase each other along the path.
+  - Zoodoku (`src/zoo.svg`): golden apple and highlighted culprit enclosure tying into Pippa and the zoo animals.
+  - Aquarium (`src/aquarium.svg`): shimmering water surfaces, rising air bubbles, and the golden-orange striped fish swimming through the widest filled basin.
 - Follow the pattern in `src/js/win-animation.js` for any new game:
   1. Highlight the completed solution on the board with a smooth animated reveal while softly receding unused cells or exclusion marks.
   2. Play a game-themed animation over the solved board that directly echoes the motif and palette of the game's start screen illustration.
