@@ -1,104 +1,301 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
   <defs>
+    <!-- Fresh morning countryside sky -->
     <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#92dcf6"/><stop offset=".58" stop-color="#fff4ce"/>
+      <stop stop-color="#86d6f0"/>
+      <stop offset=".52" stop-color="#d7f3ec"/>
+      <stop offset="1" stop-color="#fff5d4"/>
     </linearGradient>
-    <linearGradient id="pond" x1="0" y1="0" x2=".15" y2="1">
-      <stop stop-color="#97ecff"/><stop offset=".5" stop-color="#47c4ec"/><stop offset="1" stop-color="#1e94cc"/>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop stop-color="#fff8cc" stop-opacity=".85"/>
+      <stop offset=".5" stop-color="#ffe799" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffe799" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Distant pastoral downs -->
+    <linearGradient id="farRidge" x2="0" y2="1">
+      <stop stop-color="#9ad0be"/>
+      <stop offset="1" stop-color="#75b7a3"/>
     </linearGradient>
-    <linearGradient id="wheatField" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#87cf6e"/><stop offset=".45" stop-color="#4eb16c"/><stop offset="1" stop-color="#1c8b60"/>
+    <linearGradient id="midHills" x2="0" y2="1">
+      <stop stop-color="#87cf84"/>
+      <stop offset="1" stop-color="#48a871"/>
     </linearGradient>
-    <linearGradient id="goldField" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#f7da78"/><stop offset=".55" stop-color="#e5b94c"/><stop offset="1" stop-color="#c99535"/>
+    <!-- Farbfelder patchwork field gradients -->
+    <linearGradient id="greenPlotA" x1="0" y1="0" x2=".2" y2="1">
+      <stop stop-color="#8ed971"/>
+      <stop offset="1" stop-color="#3da868"/>
     </linearGradient>
-    <linearGradient id="fade">
-      <stop stop-color="#dff6f5"/><stop offset=".35" stop-color="#dff6f5" stop-opacity="0"/>
+    <linearGradient id="greenPlotB" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#5ec272"/>
+      <stop offset="1" stop-color="#228f5e"/>
     </linearGradient>
-    <path id="cloud" d="M0 0q3-14 23-13c4-29 46-40 59-6q22-9 29 10Q132-9 137 0Z" fill="#fffef3"/>
-    <g id="tree">
-      <path d="M-2 0v-18h4V0" fill="#2b5f58"/>
-      <circle cx="0" cy="-26" r="15" fill="#238867"/>
-      <circle cx="-9" cy="-21" r="10" fill="#2d9d74"/>
-      <circle cx="9" cy="-20" r="10" fill="#1b7459"/>
+    <linearGradient id="goldPlot" x1="0" y1="0" x2=".2" y2="1">
+      <stop stop-color="#fae07c"/>
+      <stop offset=".55" stop-color="#ebb948"/>
+      <stop offset="1" stop-color="#cf962e"/>
+    </linearGradient>
+    <linearGradient id="waterBasin" x1="0" y1="0" x2=".25" y2="1">
+      <stop stop-color="#8ee8fa"/>
+      <stop offset=".48" stop-color="#3bbde8"/>
+      <stop offset="1" stop-color="#198cc4"/>
+    </linearGradient>
+    <linearGradient id="canalWater" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#7be2f7"/>
+      <stop offset=".55" stop-color="#2eb1df"/>
+      <stop offset="1" stop-color="#1785bd"/>
+    </linearGradient>
+    <linearGradient id="fgMeadow" x2="0" y2="1">
+      <stop stop-color="#3ea667"/>
+      <stop offset=".55" stop-color="#1e8759"/>
+      <stop offset="1" stop-color="#126b48"/>
+    </linearGradient>
+    <!-- Left-edge fade matching GAME_META.fields.tint (#dff4ec) -->
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#dff4ec"/>
+      <stop offset=".26" stop-color="#dff4ec" stop-opacity=".78"/>
+      <stop offset=".52" stop-color="#dff4ec" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Soft windbreak cypress/poplar tree -->
+    <g id="poplar">
+      <ellipse cx="0" cy="2" rx="7" ry="2.2" fill="#156346" opacity=".3"/>
+      <rect x="-1.6" y="-12" width="3.2" height="13" rx="1.2" fill="#5e4934"/>
+      <ellipse cx="0" cy="-24" rx="6.5" ry="15" fill="#238a62"/>
+      <ellipse cx="-2" cy="-25" rx="3.4" ry="11" fill="#3aa874" opacity=".65"/>
     </g>
-    <g id="stalk">
-      <path d="M0 0Q3-16 1-34" stroke="#b5cf58" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-      <path d="M1-12Q-7-18-9-25" stroke="#74c469" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-      <path d="M1-16Q8-22 10-28" stroke="#74c469" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-      <ellipse cx="-3" cy="-28" rx="3" ry="5.2" transform="rotate(-24 -3 -28)" fill="#f2bd3f"/>
-      <ellipse cx="4.5" cy="-30" rx="3" ry="5.2" transform="rotate(24 4.5 -30)" fill="#f9d45c"/>
-      <ellipse cx="-2.5" cy="-36" rx="2.8" ry="5" transform="rotate(-22 -2.5 -36)" fill="#fad96d"/>
-      <ellipse cx="4.5" cy="-38" rx="2.8" ry="5" transform="rotate(22 4.5 -38)" fill="#ffe382"/>
-      <ellipse cx="1.2" cy="-44" rx="2.6" ry="5.2" fill="#ffec9e"/>
-      <path d="M-1-47l-3-8m4-2v-9m3 11 4-8" stroke="#fff4c4" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
+
+    <!-- Rounded orchard tree -->
+    <g id="orchardTree">
+      <ellipse cx="0" cy="2" rx="12" ry="3.2" fill="#156346" opacity=".28"/>
+      <rect x="-2.4" y="-14" width="4.8" height="15" rx="1.5" fill="#704e32"/>
+      <circle cx="0" cy="-22" r="13" fill="#269267"/>
+      <circle cx="-8" cy="-18" r="8.5" fill="#39ae76"/>
+      <circle cx="8" cy="-17" r="8" fill="#1c7856"/>
     </g>
-    <g id="sheaf">
-      <use href="#stalk" transform="translate(-14 2) rotate(-10) scale(.86)"/>
-      <use href="#stalk" transform="translate(0 0) rotate(3) scale(1)"/>
-      <use href="#stalk" transform="translate(14 3) rotate(13) scale(.88)"/>
-      <use href="#stalk" transform="translate(26 6) rotate(7) scale(.76)"/>
+
+    <!-- Organic swaying golden wheat stalk -->
+    <g id="wheatStalk">
+      <path d="M0 0 Q4-26 -2-54" stroke="#b9c94e" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <path d="M1-18 Q-10-28 -14-38" stroke="#68be63" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M2-24 Q12-33 15-42" stroke="#5bb35c" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <!-- Plump wheat ear grains -->
+      <ellipse cx="-5.5" cy="-42" rx="3.2" ry="6" transform="rotate(-26 -5.5 -42)" fill="#ebb134"/>
+      <ellipse cx="2.5" cy="-44" rx="3.2" ry="6" transform="rotate(24 2.5 -44)" fill="#f7cb4d"/>
+      <ellipse cx="-6.2" cy="-51" rx="3" ry="5.8" transform="rotate(-24 -6.2 -51)" fill="#f7cf54"/>
+      <ellipse cx="1.6" cy="-53" rx="3" ry="5.8" transform="rotate(22 1.6 -53)" fill="#ffe074"/>
+      <ellipse cx="-5.6" cy="-59" rx="2.7" ry="5.4" transform="rotate(-18 -5.6 -59)" fill="#ffe27a"/>
+      <ellipse cx="0.6" cy="-61" rx="2.7" ry="5.4" transform="rotate(18 0.6 -61)" fill="#ffec99"/>
+      <ellipse cx="-2.8" cy="-67" rx="2.4" ry="5.2" transform="rotate(-4 -2.8 -67)" fill="#fff2b3"/>
+      <!-- Delicate awns -->
+      <path d="M-5-70 l-4-11 M-2.5-72 l-1-12 M0-69 l4-10" stroke="#fff6cc" stroke-width="1.15" stroke-linecap="round" opacity=".88"/>
     </g>
-    <g id="reeds" stroke="#227b62" stroke-width="2.4" stroke-linecap="round" fill="none">
-      <path d="M0 0q-4-14-10-24M4 0q1-16 0-28M8 0q5-13 11-21"/>
-      <ellipse cx="4" cy="-23" rx="2.4" ry="6" fill="#7a4f34" stroke="none"/>
-      <ellipse cx="-8" cy="-19" rx="2" ry="5" transform="rotate(-18 -8 -19)" fill="#7a4f34" stroke="none"/>
+
+    <!-- Water reeds -->
+    <g id="reeds" fill="none" stroke-linecap="round">
+      <path d="M0 0 q-5-16-11-28 M4 0 q1-19 0-33 M8 0 q6-15 12-25" stroke="#1b7458" stroke-width="2.4"/>
+      <ellipse cx="4" cy="-27" rx="2.4" ry="6.5" fill="#7d4f32" stroke="none"/>
+      <ellipse cx="-8.5" cy="-22" rx="2.1" ry="5.4" transform="rotate(-20 -8.5 -22)" fill="#7d4f32" stroke="none"/>
     </g>
   </defs>
 
-  <!-- Sky & sun -->
+  <!-- 1. Morning sky & soft sun -->
   <path fill="url(#sky)" d="M0 0h740v440H0z"/>
-  <circle cx="536" cy="98" r="70" fill="#fffdd2" opacity=".38"/>
-  <circle cx="536" cy="98" r="54" fill="#ffda72"/>
-  <use href="#cloud" x="215" y="84"/>
-  <use href="#cloud" transform="translate(592 70) scale(.58)"/>
-  <use href="#cloud" transform="translate(415 126) scale(.62)"/>
+  <circle cx="604" cy="84" r="102" fill="url(#sunGlow)"/>
+  <circle cx="604" cy="84" r="38" fill="#ffe17d"/>
+  <circle cx="604" cy="84" r="28" fill="#fff0ab" opacity=".7"/>
 
-  <!-- Distant hills -->
-  <path fill="#88c7cc" d="M80 198 228 118l118 58 84-42 96 44 102-62 112 58v120H80Z"/>
-  <path fill="#64b79d" d="M0 176Q165 112 340 172T740 144V440H0Z"/>
-
-  <!-- Midground green & golden rolling wheat hills -->
-  <path fill="#85cf73" d="M0 214Q190 156 365 206T740 172V440H0Z"/>
-  <path fill="url(#goldField)" d="M270 194Q410 162 560 198Q655 218 740 186v86Q590 250 450 254T220 232Z" opacity=".88"/>
-  <g stroke="#fff1b0" stroke-width="2.5" stroke-linecap="round" opacity=".55" fill="none">
-    <path d="M315 204q95-14 190 8M360 218q110-10 215 10M480 202q115 8 225-6"/>
+  <!-- Soft pastoral clouds -->
+  <g fill="#fffef7" opacity=".86">
+    <path d="M222 78c0-9 8-16 18-16 4 0 8 1 11 4 5-10 15-16 27-16 14 0 26 9 29 22 9 1 16 7 16 15 0 9-8 16-18 16h-65c-10 0-18-7-18-16z"/>
+    <path d="M430 112c0-7 6-12 14-12 3 0 6 1 9 3 4-7 11-12 20-12 10 0 19 6 22 15 7 1 12 5 12 11 0 7-6 12-14 12h-49c-8 0-14-5-14-12z" opacity=".78"/>
+    <path d="M648 64c0-6 5-11 12-11 3 0 6 1 8 3 3-6 10-10 17-10 9 0 16 5 18 13 6 1 10 4 10 9 0 6-5 10-12 10h-41c-7 0-12-4-12-10z" opacity=".82"/>
   </g>
-  <use href="#tree" transform="translate(306 200) scale(.72)"/>
-  <use href="#tree" transform="translate(334 205) scale(.56)"/>
-  <use href="#tree" transform="translate(658 188) scale(.78)"/>
-  <use href="#tree" transform="translate(686 196) scale(.6)"/>
 
-  <!-- Shimmering blue water pond nestled between the fields -->
-  <path fill="#d8f2d0" d="M188 266Q335 224 510 248Q640 266 740 240v124Q565 398 370 374T145 318Z"/>
-  <path fill="url(#pond)" d="M204 274Q342 234 506 256Q636 274 740 248v104Q565 384 374 360T164 314Z"/>
-  <!-- Gentle moving water ripples & sunlit reflections -->
+  <!-- 2. Gentle rolling pastoral horizon (distinct from jagged alpine mountains) -->
+  <path fill="url(#farRidge)" d="M0 176 Q145 138 305 166 Q430 178 518 156 Q620 138 740 154 V320 H0 Z"/>
+
+  <!-- Distant hilltop farmhouse & windmill firmly grounded on the sunlit ridge -->
+  <g transform="translate(516 164)">
+    <!-- Soft hillside base shadow -->
+    <ellipse cx="-8" cy="4" rx="44" ry="4.5" fill="#63a893" opacity=".45"/>
+    <!-- Tiny windmill -->
+    <g transform="translate(-34 0)">
+      <path d="M-4.5 4 L-2-18 L2-18 L4.5 4 Z" fill="#efe6cf"/>
+      <circle cx="0" cy="-18" r="2.2" fill="#a85634"/>
+      <path d="M-12-26 L12-10 M10-28 L-10-8" stroke="#c27a48" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <!-- Red-roofed barn -->
+    <rect x="-18" y="-12" width="24" height="16" rx="1" fill="#f7eed8"/>
+    <polygon points="-21,-11 -6,-23 9,-11" fill="#d96b43"/>
+    <rect x="-12" y="-6" width="5" height="10" fill="#9c5434"/>
+    <!-- Silo -->
+    <rect x="6" y="-19" width="8" height="23" rx="2" fill="#e6dec8"/>
+    <path d="M6-19 a4 4 0 0 1 8 0 Z" fill="#c75d38"/>
+  </g>
+
+  <path fill="#7ec2a6" opacity=".72" d="M0 194 Q180 156 375 186 Q530 166 740 172 V340 H0 Z"/>
+
+  <!-- 3. Sweeping Midground Patchwork Valley (Green Fields, Golden Wheat Plots & Blue Water Basins) -->
+  <!-- Base valley terrain -->
+  <path fill="url(#midHills)" d="M0 200 Q190 166 390 196 T740 178 V440 H0 Z"/>
+
+  <!-- Distant patchwork strips on the back slope -->
+  <path fill="url(#goldPlot)" opacity=".88" d="M225 186 Q340 174 452 190 L424 224 Q315 212 192 218 Z"/>
+  <path fill="url(#greenPlotA)" d="M452 190 Q590 176 740 184 V228 Q595 218 424 224 Z"/>
+  <!-- Soft contour furrow lines on the back plots -->
+  <g fill="none" stroke="#fff2b8" stroke-width="1.8" stroke-linecap="round" opacity=".5">
+    <path d="M220 198 Q330 189 434 202"/>
+    <path d="M206 209 Q320 200 426 214"/>
+  </g>
+  <g fill="none" stroke="#bdf0a8" stroke-width="1.8" stroke-linecap="round" opacity=".45">
+    <path d="M458 202 Q595 190 736 198"/>
+    <path d="M442 214 Q585 204 736 212"/>
+  </g>
+
+  <!-- Distant trees along the upper field boundary -->
+  <use href="#poplar" transform="translate(262 188) scale(.62)"/>
+  <use href="#poplar" transform="translate(274 190) scale(.54)"/>
+  <use href="#orchardTree" transform="translate(454 192) scale(.58)"/>
+  <use href="#orchardTree" transform="translate(628 186) scale(.68)"/>
+  <use href="#poplar" transform="translate(650 188) scale(.64)"/>
+
+  <!-- Midground Left-Center: Shimmering Blue Water Canal / Basin (Upper-Left Patch) -->
+  <!-- Earthy bank lip -->
+  <path fill="#cbe8be" d="M180 226 Q285 214 396 226 L364 282 Q248 274 134 282 Z"/>
+  <path fill="url(#canalWater)" d="M186 232 Q286 222 388 232 L360 278 Q250 270 144 277 Z"/>
+  <!-- Water shimmer lines -->
   <g fill="none" stroke-linecap="round">
-    <path stroke="#e8fdff" stroke-width="4" opacity=".82" d="M278 278q38-8 76 0t76 0m62-6q32-7 64 0t64 0"/>
-    <path stroke="#c4f6ff" stroke-width="3.5" opacity=".75" d="M236 306q44-9 88 0t88 0m46 4q38-8 76 0t76 0"/>
-    <path stroke="#fffbe8" stroke-width="3.2" opacity=".85" d="M495 292h44m-24 14h32m74-22h28m-168 38h52"/>
-    <path stroke="#b6f3ff" stroke-width="3" opacity=".68" d="M310 334q40-7 80 0t80 0m54-4q34-6 68 0"/>
+    <path d="M214 246 q28-4 56 0 m26-2 q26-4 52 0" stroke="#dcfaff" stroke-width="2.6" opacity=".78"/>
+    <path d="M192 262 q32-5 64 0 m24 2 q24-4 48 0" stroke="#b9f3ff" stroke-width="2.2" opacity=".7"/>
   </g>
 
-  <!-- Foreground lush green fields with golden swaying wheat -->
-  <path fill="url(#wheatField)" d="M0 246Q178 228 294 316Q390 388 530 372Q650 358 740 318V440H0Z"/>
-  <path fill="#13895d" d="M0 326Q195 294 376 370T740 356V440H0Z"/>
-  <path fill="#0e7752" d="M430 386Q590 344 740 364V440H390Z"/>
+  <!-- Midground Right-Center: Lush Green & Golden Wheat Field Patch -->
+  <path fill="url(#greenPlotB)" d="M396 226 Q560 212 740 226 V282 Q550 272 364 282 Z"/>
+  <!-- Golden wheat terrace embedded inside the right green parcel -->
+  <path fill="url(#goldPlot)" d="M466 232 Q595 224 740 236 V274 Q585 266 436 274 Z"/>
+  <g fill="none" stroke="#fff3be" stroke-width="2" stroke-linecap="round" opacity=".52">
+    <path d="M468 245 Q600 238 738 248"/>
+    <path d="M454 259 Q590 252 738 262"/>
+  </g>
 
-  <!-- Reeds at the water's edge -->
-  <use href="#reeds" x="286" y="324"/>
-  <use href="#reeds" transform="translate(620 346) scale(1.1)"/>
+  <!-- Hedgerow & trees dividing the midground fields -->
+  <path fill="#1e825a" d="M362 282 Q378 250 398 224 L406 226 Q388 254 374 284 Z" opacity=".75"/>
+  <use href="#orchardTree" transform="translate(410 236) scale(.76)"/>
+  <use href="#orchardTree" transform="translate(436 244) scale(.62)"/>
+  <use href="#poplar" transform="translate(686 234) scale(.9)"/>
+  <use href="#poplar" transform="translate(708 240) scale(.78)"/>
 
-  <!-- Swaying golden wheat clusters rising out of the green fields -->
-  <use href="#sheaf" transform="translate(215 385) scale(.92)"/>
-  <use href="#sheaf" transform="translate(285 404) scale(1.05)"/>
-  <use href="#sheaf" transform="translate(362 422) scale(1.12)"/>
-  <use href="#sheaf" transform="translate(445 430) scale(1.08)"/>
-  <use href="#sheaf" transform="translate(532 422) scale(1.15)"/>
-  <use href="#sheaf" transform="translate(612 406) scale(1.08)"/>
-  <use href="#sheaf" transform="translate(684 396) scale(1.12)"/>
-  <use href="#sheaf" transform="translate(148 396) scale(.86)"/>
+  <!-- 4. Centerpiece Main Blue Water Basin & Connecting Channel -->
+  <!-- Grassy terraced dike rim -->
+  <path fill="#d4efc6" d="M264 282 Q445 266 645 280 Q698 284 740 278 V372 Q540 398 310 374 Q224 364 188 338 Q220 302 264 282 Z"/>
+  <!-- Water surface -->
+  <path fill="url(#waterBasin)" d="M272 289 Q448 274 640 288 Q696 292 740 286 V362 Q540 388 316 365 Q234 356 204 334 Q234 306 272 289 Z"/>
+  <!-- Narrow water channel linking upper-left basin to main basin right under the footbridge -->
+  <path fill="url(#canalWater)" d="M332 272 L364 274 L356 292 L324 292 Z"/>
 
-  <!-- Left fade for hero text legibility -->
-  <path fill="url(#fade)" d="M0 0h740v440H0z"/>
+  <!-- Sunlit reflections & gentle moving water ripples -->
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#e8fdff" stroke-width="3.6" opacity=".84" d="M312 304 q36-6 72 0 t72 0 m58-4 q34-6 68 0 t68 0"/>
+    <path stroke="#c4f6ff" stroke-width="3.2" opacity=".75" d="M268 328 q42-7 84 0 t84 0 m48 4 q38-7 76 0 t76 0"/>
+    <path stroke="#fffbe6" stroke-width="3" opacity=".88" d="M558 308 h42 m-18 12 h28 m62-18 h26 m-144 36 h48"/>
+    <path stroke="#b6f1ff" stroke-width="2.6" opacity=".68" d="M332 350 q38-6 76 0 t76 0 m62-4 q32-5 64 0"/>
+  </g>
+  <!-- Floating lily pads on the calm basin -->
+  <g fill="#2ea86f" opacity=".88">
+    <ellipse cx="298" cy="342" rx="11" ry="4.5"/>
+    <ellipse cx="316" cy="347" rx="7.5" ry="3.2"/>
+    <ellipse cx="642" cy="336" rx="10" ry="4.2"/>
+  </g>
+  <circle cx="299" cy="340" r="2.8" fill="#fff4c4"/>
+
+  <!-- Charming arched wooden footbridge firmly anchored on both green banks across the connecting channel -->
+  <g transform="translate(345 276)">
+    <!-- Bridge shadow on channel water -->
+    <ellipse cx="0" cy="11" rx="30" ry="5.5" fill="#136a9c" opacity=".34"/>
+    <!-- Left & right stone/timber abutments sitting solidly on the green dikes -->
+    <rect x="-42" y="1" width="12" height="10" rx="2" fill="#8f582c"/>
+    <rect x="30" y="1" width="12" height="10" rx="2" fill="#8f582c"/>
+    <!-- Bridge deck arch -->
+    <path d="M-38 5 Q0-14 38 5 L34 12 Q0-5 -34 12 Z" fill="#c78548"/>
+    <path d="M-36 4 Q0-13 36 4" fill="none" stroke="#e6a868" stroke-width="2.8" stroke-linecap="round"/>
+    <!-- Railings & posts -->
+    <path d="M-34 3 V-11 M-16-5 V-19 M2-7 V-21 M20-4 V-18 M34 3 V-11" stroke="#8f582c" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M-36-10 Q0-28 36-10" fill="none" stroke="#b3713b" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-34-3 Q0-20 34-3" fill="none" stroke="#b3713b" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- 5. Foreground Rolling Green Fields Framing the Valley -->
+  <path fill="url(#greenPlotA)" d="M0 278 Q128 266 232 308 Q304 338 364 366 L310 440 H0 Z"/>
+  <path fill="url(#fgMeadow)" d="M0 326 Q172 296 342 358 Q496 406 648 358 Q696 342 740 330 V440 H0 Z"/>
+  <path fill="#106947" d="M372 396 Q542 352 740 368 V440 H330 Z"/>
+
+  <!-- Reeds grounded along the water's edge -->
+  <use href="#reeds" transform="translate(242 340) scale(.95)"/>
+  <use href="#reeds" transform="translate(646 356) scale(1.06)"/>
+  <use href="#reeds" transform="translate(672 350) scale(.84)"/>
+
+  <!-- 6. Organically Layered Swaying Golden Wheat Clusters (Two natural foreground framing sheaves + breathing window) -->
+  <!-- Left-center hillside wheat cluster -->
+  <g opacity=".92">
+    <use href="#wheatStalk" transform="translate(204 406) rotate(-14) scale(.76)"/>
+    <use href="#wheatStalk" transform="translate(222 414) rotate(-5) scale(.88)"/>
+    <use href="#wheatStalk" transform="translate(242 422) rotate(4) scale(.94)"/>
+    <use href="#wheatStalk" transform="translate(262 428) rotate(12) scale(.84)"/>
+    <use href="#wheatStalk" transform="translate(284 434) rotate(-6) scale(.92)"/>
+    <use href="#wheatStalk" transform="translate(306 438) rotate(7) scale(.82)"/>
+  </g>
+
+  <!-- Subtle low meadow wildflowers in the open lower-center breathing window -->
+  <g>
+    <path d="M366 440 q-2-18 3-28" stroke="#1b7852" stroke-width="2" fill="none"/>
+    <circle cx="369" cy="410" r="5" fill="#f05a3e"/>
+    <circle cx="369" cy="410" r="1.8" fill="#2c2530"/>
+
+    <path d="M394 440 q3-14 -2-22" stroke="#1b7852" stroke-width="1.8" fill="none"/>
+    <circle cx="392" cy="416" r="4.4" fill="#4aa8f0"/>
+    <circle cx="392" cy="416" r="1.6" fill="#fff2a8"/>
+
+    <path d="M446 440 q-2-15 3-24" stroke="#1b7852" stroke-width="1.8" fill="none"/>
+    <circle cx="449" cy="415" r="4.6" fill="#f05a3e"/>
+    <circle cx="449" cy="415" r="1.7" fill="#2c2530"/>
+  </g>
+
+  <!-- Lush, dramatic foreground golden wheat sheaf framing the lower-right -->
+  <g>
+    <!-- Back-row golden stalks (slightly smaller, softer lean) -->
+    <use href="#wheatStalk" transform="translate(506 434) rotate(-14) scale(.84)"/>
+    <use href="#wheatStalk" transform="translate(534 432) rotate(-6) scale(.96)"/>
+    <use href="#wheatStalk" transform="translate(566 426) rotate(4) scale(.92)"/>
+    <use href="#wheatStalk" transform="translate(612 420) rotate(-9) scale(.98)"/>
+    <use href="#wheatStalk" transform="translate(656 414) rotate(5) scale(1.02)"/>
+    <!-- Front-row taller foreground stalks -->
+    <use href="#wheatStalk" transform="translate(548 446) rotate(-10) scale(1.12)"/>
+    <use href="#wheatStalk" transform="translate(580 444) rotate(2) scale(1.22)"/>
+    <use href="#wheatStalk" transform="translate(604 446) rotate(12) scale(1.08)"/>
+    <use href="#wheatStalk" transform="translate(640 438) rotate(-5) scale(1.18)"/>
+    <use href="#wheatStalk" transform="translate(674 434) rotate(4) scale(1.28)"/>
+    <use href="#wheatStalk" transform="translate(704 432) rotate(13) scale(1.16)"/>
+  </g>
+
+  <!-- Poppies & cornflowers tucked into the right wheat sheaf -->
+  <g>
+    <path d="M518 440 q3-16 -2-26" stroke="#1b7852" stroke-width="2" fill="none"/>
+    <circle cx="516" cy="412" r="5.2" fill="#f05a3e"/>
+    <circle cx="516" cy="412" r="1.9" fill="#2c2530"/>
+
+    <path d="M624 440 q2-18 -3-28" stroke="#1b7852" stroke-width="2" fill="none"/>
+    <circle cx="621" cy="410" r="5" fill="#4aa8f0"/>
+    <circle cx="621" cy="410" r="1.8" fill="#fff2a8"/>
+  </g>
+
+  <!-- Subtle dark foreground grass blades anchoring the bottom edge -->
+  <g fill="#0c5439" opacity=".75">
+    <path d="M232 440 q-4-20 4-34 q6 16 2 34z"/>
+    <path d="M244 440 q6-24 14-32 q-2 18-6 32z"/>
+    <path d="M476 440 q-4-16 4-28 q5 14 2 28z"/>
+    <path d="M716 440 q-6-26 4-44 q8 20 3 44z"/>
+  </g>
+
+  <!-- 7. Smooth left-edge fade matching GAME_META.fields.tint (#dff4ec) -->
+  <path fill="url(#fade)" d="M0 0h420v440H0z"/>
 </svg>

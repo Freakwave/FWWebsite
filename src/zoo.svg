@@ -1,120 +1,373 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
   <defs>
+    <!-- Warm golden-afternoon zoo sky -->
     <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#96dff7"/><stop offset=".6" stop-color="#fff4ce"/>
+      <stop stop-color="#92d8f4"/>
+      <stop offset=".52" stop-color="#e3f4e8"/>
+      <stop offset="1" stop-color="#fff1c7"/>
     </linearGradient>
-    <linearGradient id="park" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#a5df7f"/><stop offset=".55" stop-color="#58b970"/><stop offset="1" stop-color="#278d64"/>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop stop-color="#fff8d1" stop-opacity=".85"/>
+      <stop offset=".55" stop-color="#ffe085" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#ffe085" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="appleGlow" cx="50%" cy="50%" r="50%">
+      <stop stop-color="#ffe570" stop-opacity=".72"/>
+      <stop offset=".55" stop-color="#ffd046" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#ffd046" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Warm sunlit park & savanna terrain -->
+    <linearGradient id="parkFar" x2="0" y2="1">
+      <stop stop-color="#9bd18a"/>
+      <stop offset="1" stop-color="#68b574"/>
     </linearGradient>
-    <linearGradient id="fade">
-      <stop stop-color="#dff6f5"/><stop offset=".35" stop-color="#dff6f5" stop-opacity="0"/>
+    <linearGradient id="savanna" x2="0" y2="1">
+      <stop stop-color="#e8d489"/>
+      <stop offset=".6" stop-color="#d4b96c"/>
+      <stop offset="1" stop-color="#c29e53"/>
     </linearGradient>
-    <path id="cloud" d="M0 0q3-14 23-13c4-29 46-40 59-6q22-9 29 10Q132-9 137 0Z" fill="#fffef3"/>
-    <g id="tree">
-      <rect x="-6" y="-22" width="12" height="34" rx="4" fill="#8b5a34"/>
-      <circle cx="0" cy="-42" r="26" fill="#238867"/>
-      <circle cx="-18" cy="-32" r="18" fill="#2ea077"/>
-      <circle cx="18" cy="-30" r="17" fill="#187255"/>
+    <linearGradient id="parkMid" x2="0" y2="1">
+      <stop stop-color="#7bc974"/>
+      <stop offset=".55" stop-color="#48a869"/>
+      <stop offset="1" stop-color="#28875b"/>
+    </linearGradient>
+    <linearGradient id="zooPath" x1="0" y1="0" x2=".15" y2="1">
+      <stop stop-color="#faecc9"/>
+      <stop offset=".55" stop-color="#edd59e"/>
+      <stop offset="1" stop-color="#dec081"/>
+    </linearGradient>
+    <linearGradient id="poolWater" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#8fe7fa"/>
+      <stop offset="1" stop-color="#33b0de"/>
+    </linearGradient>
+    <!-- Left-edge fade matching GAME_META.zoodoku.tint (#fdf2dc) -->
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#fdf2dc"/>
+      <stop offset=".26" stop-color="#fdf2dc" stop-opacity=".8"/>
+      <stop offset=".52" stop-color="#fdf2dc" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Stylized flat-topped savanna acacia tree -->
+    <g id="acacia">
+      <ellipse cx="0" cy="3" rx="22" ry="4.5" fill="#7d6834" opacity=".24"/>
+      <path d="M-2 2 Q-1-24 -12-40 M1 2 Q3-22 14-38 M0-16 L0-40" stroke="#7d5332" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M-40-40 Q-26-54 0-52 Q28-54 42-40 Q22-33 0-34 Q-24-33 -40-40 Z" fill="#3a9b62"/>
+      <path d="M-32-42 Q-18-52 0-50 Q18-52 32-42 Q12-45 -12-45 Z" fill="#63bc74" opacity=".68"/>
     </g>
-    <g id="fencePost">
-      <rect x="-5" y="-44" width="10" height="44" rx="3" fill="#b77743"/>
-      <rect x="-5" y="-44" width="4" height="44" rx="2" fill="#d4955d"/>
+
+    <!-- Lush broadleaf zoo park tree -->
+    <g id="parkTree">
+      <ellipse cx="0" cy="4" rx="18" ry="4.5" fill="#1b6b4d" opacity=".26"/>
+      <rect x="-4.5" y="-26" width="9" height="28" rx="3" fill="#855532"/>
+      <circle cx="0" cy="-42" r="24" fill="#2c9665"/>
+      <circle cx="-17" cy="-33" r="16" fill="#46b376"/>
+      <circle cx="17" cy="-31" r="15" fill="#1f7b55"/>
+      <circle cx="-5" cy="-50" r="12" fill="#5cc481" opacity=".55"/>
+    </g>
+
+    <!-- Warm sandstone enclosure boulder -->
+    <g id="boulder">
+      <ellipse cx="26" cy="2" rx="28" ry="6" fill="#7d5c32" opacity=".24"/>
+      <path d="M0 0 Q10-28 32-24 Q50-20 56 0 Z" fill="#c79563"/>
+      <path d="M3-1 Q12-25 31-22 Q41-20 46-8 L18-2 Z" fill="#e2b786"/>
     </g>
   </defs>
 
-  <!-- Sky & warm sun -->
+  <!-- 1. Warm afternoon sky & golden sun -->
   <path fill="url(#sky)" d="M0 0h740v440H0z"/>
-  <circle cx="536" cy="96" r="68" fill="#fffdd2" opacity=".4"/>
-  <circle cx="536" cy="96" r="50" fill="#ffda72"/>
-  <use href="#cloud" x="210" y="88"/>
-  <use href="#cloud" transform="translate(592 64) scale(.56)"/>
-  <use href="#cloud" transform="translate(412 126) scale(.62)"/>
+  <circle cx="628" cy="80" r="98" fill="url(#sunGlow)"/>
+  <circle cx="628" cy="80" r="36" fill="#ffdc73"/>
+  <circle cx="628" cy="80" r="26" fill="#ffefa8" opacity=".68"/>
 
-  <!-- Rolling zoo park hills -->
-  <path fill="#88c7cc" d="M80 205 225 128l115 52 96-42 110 46 92-54 102 52v120H80Z"/>
-  <path fill="url(#park)" d="M0 212Q180 162 380 206T740 176V440H0Z"/>
-  <path fill="#3ea36d" d="M0 308Q230 264 460 318T740 286V440H0Z"/>
-
-  <!-- Background trees -->
-  <use href="#tree" transform="translate(312 224) scale(.78)"/>
-  <use href="#tree" transform="translate(668 214) scale(.95)"/>
-  <use href="#tree" transform="translate(432 210) scale(.62)"/>
-
-  <!-- Subtle sunlit zoo path & enclosure pad -->
-  <ellipse cx="496" cy="340" rx="205" ry="64" fill="#f2e6bc" opacity=".52"/>
-
-  <!-- Wooden zoo fence behind the animals -->
-  <g transform="translate(0 284)">
-    <rect x="275" y="-34" width="430" height="7" rx="3" fill="#c9874f"/>
-    <rect x="275" y="-16" width="430" height="7" rx="3" fill="#b77743"/>
-    <use href="#fencePost" x="295"/>
-    <use href="#fencePost" x="375"/>
-    <use href="#fencePost" x="455"/>
-    <use href="#fencePost" x="535"/>
-    <use href="#fencePost" x="615"/>
-    <use href="#fencePost" x="690"/>
+  <!-- Soft rounded clouds -->
+  <g fill="#fffdf6" opacity=".88">
+    <path d="M210 82c0-9 7-16 17-16 4 0 8 1 11 4 4-9 14-15 25-15 13 0 24 8 27 20 8 1 15 7 15 14 0 8-7 15-16 15h-62c-10 0-17-7-17-15z"/>
+    <path d="M448 106c0-7 6-12 13-12 3 0 6 1 8 3 3-7 10-12 19-12 10 0 18 6 20 15 6 1 11 5 11 10 0 6-5 11-12 11h-47c-7 0-12-5-12-11z" opacity=".8"/>
   </g>
 
-  <!-- Friendly Giraffe peering over the fence -->
-  <g transform="translate(394 252)">
-    <rect x="-13" y="-74" width="26" height="86" rx="12" fill="#f7c852"/>
-    <circle cx="-4" cy="-38" r="5" fill="#c47e1c" opacity=".65"/>
-    <circle cx="5" cy="-16" r="6" fill="#c47e1c" opacity=".65"/>
-    <path d="M-9 -94v-16m18 16v-16" stroke="#b87816" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="-9" cy="-112" r="5" fill="#8f5612"/><circle cx="9" cy="-112" r="5" fill="#8f5612"/>
-    <ellipse cx="-24" cy="-84" rx="10" ry="5" transform="rotate(-22 -24 -84)" fill="#f0b63a"/>
-    <ellipse cx="24" cy="-84" rx="10" ry="5" transform="rotate(22 24 -84)" fill="#f0b63a"/>
-    <rect x="-24" y="-96" width="48" height="46" rx="22" fill="#f7c852"/>
-    <ellipse cx="0" cy="-62" rx="19" ry="11" fill="#fff0c4"/>
-    <circle cx="-10" cy="-76" r="4" fill="#123450"/><circle cx="10" cy="-76" r="4" fill="#123450"/>
-    <circle cx="-8.5" cy="-77.5" r="1.4" fill="#fff"/><circle cx="11.5" cy="-77.5" r="1.4" fill="#fff"/>
-    <circle cx="-5" cy="-63" r="2.2" fill="#7a4c16"/><circle cx="5" cy="-63" r="2.2" fill="#7a4c16"/>
+  <!-- 2. Distant botanical zoo park skyline (warm conservatory pavilion & tree canopy, no alpine mountains) -->
+  <path fill="#a9d4a2" opacity=".76" d="M0 198 Q145 162 290 184 Q415 190 502 172 Q615 158 740 176 V320 H0 Z"/>
+
+  <!-- Storybook Zoo Pavilion / Conservatory Dome firmly seated on the hilltop -->
+  <g transform="translate(500 184)">
+    <!-- Cream sandstone base -->
+    <rect x="-42" y="-14" width="84" height="24" rx="2" fill="#f7ead0"/>
+    <!-- Arched windows -->
+    <path d="M-30 6 V-4 a5 5 0 0 1 10 0 V6 Z M-12 6 V-4 a5 5 0 0 1 10 0 V6 Z M6 6 V-4 a5 5 0 0 1 10 0 V6 Z M24 6 V-4 a5 5 0 0 1 10 0 V6 Z" fill="#8bc9db"/>
+    <!-- Terracotta dome & side roofs -->
+    <path d="M-24-14 Q0-44 24-14 Z" fill="#e07447"/>
+    <path d="M-16-14 Q0-38 16-14 Z" fill="#f0925b" opacity=".55"/>
+    <rect x="-46" y="-16" width="92" height="5" rx="2" fill="#c95f36"/>
+    <!-- Little finial & flag -->
+    <path d="M0-30 V-42" stroke="#8f5432" stroke-width="2" stroke-linecap="round"/>
+    <polygon points="0,-42 13,-38 0,-34" fill="#ffca3a"/>
   </g>
 
-  <!-- Playful Elephant -->
-  <g transform="translate(566 306)">
-    <ellipse cx="-44" cy="-12" rx="22" ry="32" fill="#5b95c4"/>
-    <ellipse cx="-42" cy="-12" rx="13" ry="20" fill="#c7e2f5"/>
-    <ellipse cx="44" cy="-12" rx="22" ry="32" fill="#5b95c4"/>
-    <ellipse cx="42" cy="-12" rx="13" ry="20" fill="#c7e2f5"/>
-    <circle cx="0" cy="-12" r="36" fill="#6ba3cf"/>
-    <path d="M-8 0q-2 36 16 38q12 1 10-9q-8 0-8-29z" fill="#5b95c4"/>
-    <circle cx="-14" cy="-18" r="4.5" fill="#123450"/><circle cx="14" cy="-18" r="4.5" fill="#123450"/>
-    <circle cx="-12.5" cy="-19.5" r="1.5" fill="#fff"/><circle cx="15.5" cy="-19.5" r="1.5" fill="#fff"/>
-    <path d="M-18 10l-7 13m36-13l7 13" stroke="#fff7df" stroke-width="6" stroke-linecap="round"/>
+  <!-- Distant park tree silhouettes -->
+  <path fill="url(#parkFar)" d="M0 212 Q165 178 340 202 Q530 182 740 190 V360 H0 Z"/>
+  <use href="#parkTree" transform="translate(274 206) scale(.66)"/>
+  <use href="#parkTree" transform="translate(588 198) scale(.76)"/>
+  <use href="#parkTree" transform="translate(698 206) scale(.92)"/>
+
+  <!-- 3. Midground Zoo Enclosures in 3/4 Perspective -->
+  <!-- Warm Savanna Paddock extending seamlessly to the left edge (zero cut-off seam) -->
+  <path fill="url(#savanna)" d="M0 232 Q235 202 510 228 Q572 238 614 268 L540 310 Q320 296 0 308 Z"/>
+  <use href="#acacia" transform="translate(306 238) scale(.94)"/>
+  <use href="#acacia" transform="translate(464 232) scale(.72)"/>
+  <use href="#boulder" transform="translate(226 266) scale(.72)"/>
+
+  <!-- Festive Zoo Bunting anchored between a timber park pole and the right park tree -->
+  <rect x="488" y="196" width="5" height="42" rx="2" fill="#8f5a30"/>
+  <circle cx="490.5" cy="196" r="3.5" fill="#d6985e"/>
+  <path d="M490 202 Q584 230 688 200" fill="none" stroke="#8c6846" stroke-width="1.6" opacity=".68"/>
+  <g opacity=".92">
+    <polygon points="508,207 522,211 513,223" fill="#f06449"/>
+    <polygon points="534,213 548,216 540,228" fill="#ffca3a"/>
+    <polygon points="560,217 574,219 567,231" fill="#3bb6d9"/>
+    <polygon points="587,219 601,218 594,231" fill="#52bd76"/>
+    <polygon points="614,217 628,215 622,228" fill="#f06449"/>
+    <polygon points="641,212 655,209 650,222" fill="#ffca3a"/>
   </g>
 
-  <!-- Clever Fox in the foreground left -->
-  <g transform="translate(348 344)">
-    <path d="M-34 -16L-28 -52l24 24z" fill="#d9542b"/><path d="M-28 -22l3-20 14 14z" fill="#ffe1c4"/>
-    <path d="M34 -16L28 -52l-24 24z" fill="#d9542b"/><path d="M28 -22l-3-20-14 14z" fill="#ffe1c4"/>
-    <path d="M-38 -4q38-34 76 0l-16 34q-22 10-44 0z" fill="#e65f32"/>
-    <path d="M-38 -4q22 6 38 36q-16 2-22-2z" fill="#fff5e8"/>
-    <path d="M38 -4q-22 6-38 36q16 2 22-2z" fill="#fff5e8"/>
-    <circle cx="-14" cy="-4" r="4.2" fill="#123450"/><circle cx="14" cy="-4" r="4.2" fill="#123450"/>
-    <circle cx="-12.5" cy="-5.5" r="1.4" fill="#fff"/><circle cx="15.5" cy="-5.5" r="1.4" fill="#fff"/>
-    <circle cx="0" cy="22" r="6" fill="#123450"/>
-  </g>
-
-  <!-- Pippa the Penguin with the golden apple -->
-  <g transform="translate(476 348)">
-    <ellipse cx="0" cy="40" rx="34" ry="9" fill="#1b6b4d" opacity=".28"/>
-    <ellipse cx="-14" cy="36" rx="11" ry="5" fill="#ff9e2c"/>
-    <ellipse cx="14" cy="36" rx="11" ry="5" fill="#ff9e2c"/>
-    <ellipse cx="0" cy="4" rx="32" ry="38" fill="#253b54"/>
-    <ellipse cx="0" cy="10" rx="22" ry="28" fill="#ffffff"/>
-    <circle cx="-10" cy="-8" r="4" fill="#123450"/><circle cx="10" cy="-8" r="4" fill="#123450"/>
-    <circle cx="-8.8" cy="-9.2" r="1.3" fill="#fff"/><circle cx="11.2" cy="-9.2" r="1.3" fill="#fff"/>
-    <path d="M-8 0h16l-8 11z" fill="#ff9e2c"/>
-    <!-- Golden Apple -->
-    <g transform="translate(36 8)">
-      <circle cx="0" cy="0" r="14" fill="#ffca3a" stroke="#d48a10" stroke-width="2.5"/>
-      <ellipse cx="-4.5" cy="-4.5" rx="3.5" ry="5.5" transform="rotate(-24 -4.5 -4.5)" fill="#fff6c4" opacity=".85"/>
-      <path d="M0-14q2-7 8-9" fill="none" stroke="#6e421f" stroke-width="2.6" stroke-linecap="round"/>
-      <ellipse cx="7" cy="-16" rx="6" ry="3.2" transform="rotate(-22 7 -16)" fill="#2fa36b"/>
+  <!-- Gustav the Giraffe standing naturally INSIDE the Savanna paddock, peering over the curved wooden fence -->
+  <g transform="translate(388 264)">
+    <!-- Soft ground shadow inside enclosure -->
+    <ellipse cx="4" cy="24" rx="34" ry="8" fill="#8f7236" opacity=".28"/>
+    <!-- Rounded shoulders / upper body standing behind the fence -->
+    <path d="M-26 24 Q-28-6 0-12 Q28-10 34 24 Z" fill="#f5c249"/>
+    <circle cx="-10" cy="6" r="6" fill="#c77e1e" opacity=".7"/>
+    <circle cx="14" cy="10" r="7" fill="#c77e1e" opacity=".7"/>
+    <!-- Long graceful spotted neck leaning slightly toward the golden apple -->
+    <path d="M-11 -4 Q-12 -52 -4 -92 L18 -90 Q12 -48 16 -2 Z" fill="#f7c852"/>
+    <ellipse cx="1" cy="-34" rx="5.5" ry="7" fill="#c77e1e" opacity=".68"/>
+    <ellipse cx="7" cy="-60" rx="5" ry="6" fill="#c77e1e" opacity=".68"/>
+    <ellipse cx="-2" cy="-76" rx="4" ry="5" fill="#c77e1e" opacity=".65"/>
+    <!-- Mane tufts along back of neck -->
+    <path d="M-10-16 q-5-4-2-9 q-5-4-2-9 q-5-4-2-9 q-4-4-1-9 q-4-4-1-9" fill="none" stroke="#b56c18" stroke-width="4" stroke-linecap="round"/>
+    <!-- Head, ossicones & ears -->
+    <g transform="translate(8 -98) rotate(8)">
+      <path d="M-9 -16 V-31 M9 -16 V-31" stroke="#b57116" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="-9" cy="-32" r="4.6" fill="#874f12"/>
+      <circle cx="9" cy="-32" r="4.6" fill="#874f12"/>
+      <ellipse cx="-24" cy="-12" rx="10" ry="4.8" transform="rotate(-20 -24 -12)" fill="#eda92f"/>
+      <ellipse cx="24" cy="-12" rx="10" ry="4.8" transform="rotate(20 24 -12)" fill="#eda92f"/>
+      <rect x="-21" y="-22" width="42" height="42" rx="20" fill="#f7c852"/>
+      <ellipse cx="0" cy="8" rx="18" ry="11" fill="#fff0c4"/>
+      <circle cx="-9" cy="-4" r="3.8" fill="#123450"/>
+      <circle cx="9" cy="-4" r="3.8" fill="#123450"/>
+      <circle cx="-7.8" cy="-5.2" r="1.3" fill="#ffffff"/>
+      <circle cx="10.2" cy="-5.2" r="1.3" fill="#ffffff"/>
+      <circle cx="-4.5" cy="7" r="2" fill="#7a4c16"/>
+      <circle cx="4.5" cy="7" r="2" fill="#7a4c16"/>
+      <path d="M-5 13 q5 3 10 0" fill="none" stroke="#8f5718" stroke-width="1.8" stroke-linecap="round"/>
     </g>
   </g>
 
-  <!-- Left fade for hero text legibility -->
-  <path fill="url(#fade)" d="M0 0h740v440H0z"/>
+  <!-- 4. Midground Lawn & Right-Side Watering-Hole Enclosure -->
+  <path fill="url(#parkMid)" d="M0 286 Q190 264 385 284 T740 268 V440 H0 Z"/>
+
+  <!-- Curved Wooden Savanna Enclosure Fence grounded cleanly along the lawn border -->
+  <g>
+    <!-- Fence shadow on grass -->
+    <path d="M214 292 Q365 268 518 286" fill="none" stroke="#317347" stroke-width="6" stroke-linecap="round" opacity=".26"/>
+    <!-- Curved rails -->
+    <path d="M214 268 Q365 246 518 264" fill="none" stroke="#cc8a4e" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M214 282 Q365 260 518 278" fill="none" stroke="#b3733c" stroke-width="6.5" stroke-linecap="round"/>
+    <!-- Posts following the gentle curve -->
+    <g fill="#a66835">
+      <rect x="218" y="256" width="9" height="36" rx="2.5"/>
+      <rect x="278" y="249" width="9" height="36" rx="2.5"/>
+      <rect x="338" y="245" width="9" height="36" rx="2.5"/>
+      <rect x="398" y="245" width="9" height="36" rx="2.5"/>
+      <rect x="458" y="250" width="9" height="36" rx="2.5"/>
+      <rect x="512" y="257" width="9" height="36" rx="2.5"/>
+    </g>
+    <g fill="#d6985e" opacity=".75">
+      <rect x="218" y="256" width="3.5" height="36" rx="1.5"/>
+      <rect x="278" y="249" width="3.5" height="36" rx="1.5"/>
+      <rect x="338" y="245" width="3.5" height="36" rx="1.5"/>
+      <rect x="398" y="245" width="3.5" height="36" rx="1.5"/>
+      <rect x="458" y="250" width="3.5" height="36" rx="1.5"/>
+      <rect x="512" y="257" width="3.5" height="36" rx="1.5"/>
+    </g>
+  </g>
+
+  <!-- Warm sandy watering-hole enclosure pad on the right -->
+  <ellipse cx="634" cy="322" rx="122" ry="44" fill="#edd9a6" opacity=".84"/>
+  <!-- Shimmering blue splash pool -->
+  <ellipse cx="678" cy="342" rx="52" ry="16" fill="#c7e8c0"/>
+  <ellipse cx="678" cy="343" rx="46" ry="12.5" fill="url(#poolWater)"/>
+  <path d="M652 340 h26 m10 5 h20" stroke="#e8fdff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+  <!-- Sandstone habitat boulders -->
+  <use href="#boulder" transform="translate(664 290) scale(.84)"/>
+  <use href="#boulder" transform="translate(528 282) scale(.52)"/>
+
+  <!-- Emil the Elephant — FULL-BODIED, unobstructed & grounded on all four legs beside the watering hole -->
+  <g transform="translate(606 312)">
+    <!-- Soft contact shadow on the warm sandy enclosure floor -->
+    <ellipse cx="4" cy="36" rx="54" ry="11.5" fill="#7a6234" opacity=".28"/>
+    <!-- Back legs -->
+    <rect x="14" y="6" width="16" height="30" rx="7" fill="#4f86b3"/>
+    <rect x="-26" y="8" width="15" height="28" rx="7" fill="#4f86b3"/>
+    <!-- Little tail -->
+    <path d="M44 -4 Q54 2 52 14" fill="none" stroke="#4f86b3" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="52" cy="15" rx="3.5" ry="5" fill="#3a6b94"/>
+    <!-- Sturdy rounded body -->
+    <ellipse cx="14" cy="-6" rx="38" ry="28" fill="#639bc9"/>
+    <path d="M-16 -14 Q14 -34 44 -14 Q24 -22 -16 -14 Z" fill="#89bce3" opacity=".55"/>
+    <!-- Front legs with tiny cream toenails -->
+    <rect x="-12" y="8" width="17" height="30" rx="7.5" fill="#639bc9"/>
+    <rect x="26" y="8" width="17" height="30" rx="7.5" fill="#639bc9"/>
+    <g fill="#f5ecd6">
+      <circle cx="-7" cy="36" r="2.2"/><circle cx="-1" cy="36.5" r="2.2"/>
+      <circle cx="31" cy="36" r="2.2"/><circle cx="37" cy="36.5" r="2.2"/>
+    </g>
+    <!-- Head & big rounded ears facing slightly left toward Pippa -->
+    <g transform="translate(-22 -16)">
+      <!-- Far ear -->
+      <ellipse cx="-24" cy="-2" rx="14" ry="21" fill="#528ab8"/>
+      <!-- Near ear (overlapping shoulder) -->
+      <ellipse cx="22" cy="0" rx="18" ry="25" fill="#5b95c4"/>
+      <ellipse cx="21" cy="2" rx="11" ry="16" fill="#c7e2f5"/>
+      <!-- Head -->
+      <circle cx="-2" cy="-4" r="24" fill="#6ba3cf"/>
+      <!-- Playfully curled trunk -->
+      <path d="M-14 4 Q-26 24 -38 18 Q-44 14 -38 8 Q-32 10 -24 2 Q-18 -4 -10 -4 Z" fill="#5c94c2"/>
+      <!-- Cute cream tusks -->
+      <path d="M-16 8 Q-24 14 -28 12" fill="none" stroke="#fff7df" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Friendly eye & rosy cheek -->
+      <circle cx="-10" cy="-8" r="3.6" fill="#123450"/>
+      <circle cx="-11" cy="-9.2" r="1.2" fill="#ffffff"/>
+      <ellipse cx="-2" cy="1" rx="4.5" ry="2.6" fill="#f0a8b8" opacity=".45"/>
+    </g>
+  </g>
+
+  <!-- 5. Winding Sunlit Zoo Walkway curving through the foreground -->
+  <!-- Warm stone curb border -->
+  <path fill="#d8c392" d="M210 440 Q276 346 392 318 Q472 302 536 330 Q576 350 618 440 Z"/>
+  <!-- Sunlit gravel walkway -->
+  <path fill="url(#zooPath)" d="M226 440 Q290 352 396 326 Q470 310 528 338 Q566 356 602 440 Z"/>
+  <!-- Soft paving stepping-stone accents on the path -->
+  <g fill="#f7edd2" opacity=".72">
+    <ellipse cx="412" cy="348" rx="22" ry="6"/>
+    <ellipse cx="468" cy="366" rx="26" ry="7"/>
+    <ellipse cx="388" cy="392" rx="28" ry="7.5"/>
+    <ellipse cx="496" cy="408" rx="30" ry="8"/>
+  </g>
+
+  <!-- Cozy Wooden Zoo Signpost beside the path -->
+  <g transform="translate(274 328)">
+    <ellipse cx="0" cy="4" rx="12" ry="3.2" fill="#1b6b4d" opacity=".28"/>
+    <rect x="-3.5" y="-48" width="7" height="52" rx="2" fill="#8f5a30"/>
+    <!-- Left sign arrow -->
+    <path d="M-28-40 H10 L18-34 L10-28 H-28 Z" fill="#e6b066" stroke="#9e6432" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- Right sign arrow -->
+    <path d="M26-24 H-8 L-16-18 L-8-12 H26 Z" fill="#f2c479" stroke="#9e6432" stroke-width="1.6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 6. Foreground Hero Characters (Fully Grounded with Contact Shadows) -->
+
+  <!-- Frida the Fox — FULL-BODIED seated fox on the left edge of the sunlit path -->
+  <g transform="translate(342 362)">
+    <!-- Soft contact shadow -->
+    <ellipse cx="-2" cy="24" rx="34" ry="8.5" fill="#9c8048" opacity=".32"/>
+    <!-- Fluffy curled orange tail with crisp cream tip -->
+    <path d="M-16 18 Q-48 16 -46 -6 Q-44 -20 -28 -14 Q-22 2 -10 12 Z" fill="#e65f32"/>
+    <path d="M-46 -6 Q-44 -20 -28 -14 Q-32 -4 -42 0 Z" fill="#fff5e8"/>
+    <!-- Seated fox body -->
+    <path d="M-18 22 Q-20 -12 0 -16 Q20 -12 18 22 Z" fill="#e65f32"/>
+    <!-- Cream chest fur -->
+    <path d="M-9 18 Q0 -6 9 18 Q0 22 -9 18 Z" fill="#fff5e8"/>
+    <!-- Neat front paws -->
+    <ellipse cx="-7" cy="22" rx="5.5" ry="3.5" fill="#2d2d3a"/>
+    <ellipse cx="7" cy="22" rx="5.5" ry="3.5" fill="#2d2d3a"/>
+    <!-- Expressive fox head turned slightly right toward Pippa -->
+    <g transform="translate(2 -26) rotate(4)">
+      <!-- Ears -->
+      <path d="M-24 -6 L-20 -34 L-2 -14 Z" fill="#d9542b"/>
+      <path d="M-20 -10 L-18 -26 L-7 -14 Z" fill="#ffe1c4"/>
+      <path d="M24 -6 L20 -34 L2 -14 Z" fill="#d9542b"/>
+      <path d="M20 -10 L18 -26 L7 -14 Z" fill="#ffe1c4"/>
+      <!-- Face -->
+      <path d="M-27 -2 Q0 -24 27 -2 L14 20 Q0 26 -14 20 Z" fill="#e65f32"/>
+      <!-- White cheeks -->
+      <path d="M-27 -2 Q-12 2 0 22 Q-10 22 -14 20 Z" fill="#fff5e8"/>
+      <path d="M27 -2 Q12 2 0 22 Q10 22 14 20 Z" fill="#fff5e8"/>
+      <!-- Eyes & button nose -->
+      <circle cx="-9.5" cy="-2" r="3.4" fill="#123450"/>
+      <circle cx="9.5" cy="-2" r="3.4" fill="#123450"/>
+      <circle cx="-8.3" cy="-3.2" r="1.1" fill="#ffffff"/>
+      <circle cx="10.7" cy="-3.2" r="1.1" fill="#ffffff"/>
+      <circle cx="0" cy="14" r="4.2" fill="#123450"/>
+    </g>
+  </g>
+
+  <!-- Pippa the Penguin & the Golden Apple on a wooden stump pedestal (Centerpiece Hero) -->
+  <g transform="translate(460 352)">
+    <!-- Soft contact shadow under Pippa -->
+    <ellipse cx="0" cy="36" rx="34" ry="9" fill="#9c8048" opacity=".34"/>
+    <!-- Orange webbed feet -->
+    <ellipse cx="-13" cy="32" rx="11" ry="5" fill="#ff9e2c"/>
+    <ellipse cx="13" cy="32" rx="11" ry="5" fill="#ff9e2c"/>
+    <!-- Left flipper (relaxed) & right flipper (cheerfully raised toward the golden apple) -->
+    <ellipse cx="-30" cy="8" rx="9" ry="18" transform="rotate(18 -30 8)" fill="#1d3047"/>
+    <ellipse cx="30" cy="-2" rx="9" ry="18" transform="rotate(-48 30 -2)" fill="#1d3047"/>
+    <!-- Sleek navy body & bright white belly -->
+    <ellipse cx="0" cy="0" rx="31" ry="37" fill="#253b54"/>
+    <ellipse cx="0" cy="7" rx="21" ry="27" fill="#ffffff"/>
+    <!-- Little keeper scarf (tie-in to Pippa's magenta-plum color #ad3582) -->
+    <path d="M-21 -10 Q0 -2 21 -10 L19 -3 Q0 5 -19 -3 Z" fill="#ad3582"/>
+    <path d="M10 -4 L18 12 L10 14 L5 -1 Z" fill="#c74b9a"/>
+    <!-- Eyes, cheeks & beak -->
+    <circle cx="-9.5" cy="-16" r="3.8" fill="#123450"/>
+    <circle cx="9.5" cy="-16" r="3.8" fill="#123450"/>
+    <circle cx="-8.3" cy="-17.2" r="1.3" fill="#ffffff"/>
+    <circle cx="10.7" cy="-17.2" r="1.3" fill="#ffffff"/>
+    <ellipse cx="-16" cy="-11" rx="3.8" ry="2.2" fill="#f7a8b8" opacity=".6"/>
+    <ellipse cx="16" cy="-11" rx="3.8" ry="2.2" fill="#f7a8b8" opacity=".6"/>
+    <path d="M-7.5 -10 H7.5 L0 0 Z" fill="#ff9e2c"/>
+
+    <!-- Wooden Tree Stump Pedestal & Glowing Golden Apple beside Pippa -->
+    <g transform="translate(56 14)">
+      <ellipse cx="0" cy="23" rx="22" ry="6" fill="#9c8048" opacity=".32"/>
+      <!-- Tree stump -->
+      <path d="M-16 21 L-13 -4 H13 L16 21 Q0 26 -16 21 Z" fill="#996438"/>
+      <path d="M-12 20 L-10 -3 H-2 L-3 21 Z" fill="#b37846" opacity=".6"/>
+      <ellipse cx="0" cy="-4" rx="13" ry="4.5" fill="#e3bc84" stroke="#85532b" stroke-width="1.5"/>
+      <!-- Warm magical glow behind the golden apple -->
+      <circle cx="0" cy="-18" r="28" fill="url(#appleGlow)"/>
+      <!-- The Golden Apple -->
+      <g transform="translate(0 -18)">
+        <path d="M-12 -2 C-14 -12, -3 -15, 0 -9 C3 -15, 14 -12, 12 -2 C11 8, 5 13, 0 11 C-5 13, -11 8, -12 -2 Z"
+              fill="#ffca3a" stroke="#cf820c" stroke-width="2.2" stroke-linejoin="round"/>
+        <ellipse cx="-5" cy="-4" rx="3" ry="5" transform="rotate(-22 -5 -4)" fill="#fff7c7" opacity=".88"/>
+        <path d="M0 -9 Q2 -16 7 -18" fill="none" stroke="#6e421f" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="6.5" cy="-15" rx="5.5" ry="2.8" transform="rotate(-24 6.5 -15)" fill="#2fa36b"/>
+      </g>
+      <!-- Tiny sparkle glints around the golden apple -->
+      <path d="M-18-30 l1.5-4 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5z" fill="#fffdf0"/>
+      <path d="M18-24 l1-3 1 3 3 1-3 1-1 3-1-3-3-1z" fill="#fffdf0" opacity=".9"/>
+    </g>
+  </g>
+
+  <!-- 7. Foreground Framing Park Foliage & Blossoms -->
+  <!-- Bottom-right framing bush -->
+  <g transform="translate(692 436)">
+    <circle cx="-32" cy="-12" r="28" fill="#1d7a54"/>
+    <circle cx="8" cy="-22" r="34" fill="#248f61"/>
+    <circle cx="38" cy="-4" r="28" fill="#176948"/>
+    <circle cx="-12" cy="-22" r="4.5" fill="#ffcf56"/>
+    <circle cx="14" cy="-32" r="4.5" fill="#f78568"/>
+    <circle cx="-38" cy="-6" r="4" fill="#fff2b2"/>
+  </g>
+  <!-- Bottom-left subtle park foliage -->
+  <g transform="translate(216 438)">
+    <circle cx="-18" cy="-8" r="24" fill="#269265"/>
+    <circle cx="14" cy="-2" r="20" fill="#1e7d56"/>
+    <circle cx="-6" cy="-14" r="4" fill="#ffcf56"/>
+    <circle cx="12" cy="-10" r="3.6" fill="#f78568"/>
+  </g>
+
+  <!-- 8. Smooth left-edge fade matching GAME_META.zoodoku.tint (#fdf2dc) -->
+  <path fill="url(#fade)" d="M0 0h420v440H0z"/>
 </svg>
