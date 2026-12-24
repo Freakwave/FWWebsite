@@ -1782,9 +1782,9 @@ button:disabled { opacity: .5; cursor: default; }
   min-height: 0;
   padding: 0;
   border-radius: 10px;
-  background: #dff4f3;
-  border: 1.5px solid #a8d8d6;
-  color: #134a58;
+  background: #ffffff;
+  border: 1.5px solid #c6d5d9;
+  color: #143247;
   font-weight: 800;
   font-size: clamp(12px, 3.3vw, 16px);
   font-variant-numeric: tabular-nums;
@@ -1792,15 +1792,15 @@ button:disabled { opacity: .5; cursor: default; }
   transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .12s ease, box-shadow .16s ease;
 }
 .sp-clue:enabled:hover {
-  background: #c8ecea;
+  background: #eef6f6;
   border-color: #128e94;
 }
 .sp-clue.complete,
 .sp-clue.complete:enabled:hover {
-  background: #e1f5ea;
-  border-color: #8fd4b0;
-  color: #20724d;
-  opacity: .76;
+  background: #c8f0d8;
+  border-color: #2e9e68;
+  color: #0e5a38;
+  opacity: 1;
 }
 .sp-clue.error,
 .sp-clue.error:enabled:hover {
