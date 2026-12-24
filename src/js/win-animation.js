@@ -1525,7 +1525,7 @@ export function startSunpathWinAnimation(boardEl, grid) {
   const beamNodes = data.beams.map((beam, idx) => {
     const group = svgEl('g', {
       class: 'sp-win-ray',
-      opacity: reduced ? '0.85' : '0',
+      opacity: '0',
     });
 
     let sunBand = null;
@@ -1559,7 +1559,7 @@ export function startSunpathWinAnimation(boardEl, grid) {
         fill: 'none',
         stroke: '#ffffff',
         'stroke-width': '5',
-        opacity: reduced ? '0.6' : '0',
+        opacity: '0',
       });
       flashGroup = svgEl('g', {
         class: 'sp-beam-flash',
@@ -1596,14 +1596,6 @@ export function startSunpathWinAnimation(boardEl, grid) {
     }
   };
 
-  if (reduced) {
-    activeStop = () => {
-      clearLitClues();
-      overlay.remove();
-    };
-    return;
-  }
-
   // Measure path lengths safely (JSDOM may not implement getTotalLength)
   const measure = path => {
     if (!path || typeof path.getTotalLength !== 'function') return 0;
@@ -1620,7 +1612,7 @@ export function startSunpathWinAnimation(boardEl, grid) {
     rainLen: measure(n.rainbowBand),
   }));
 
-  const CYCLE_MS = 2100; // per beam
+  const CYCLE_MS = reduced ? 2600 : 2100; // per beam
   const totalCycle = CYCLE_MS * metrics.length;
   let rafId = 0;
   let stopped = false;
@@ -1645,6 +1637,14 @@ export function startSunpathWinAnimation(boardEl, grid) {
       const m = metrics[i];
       if (i !== activeIdx) {
         m.group.setAttribute('opacity', '0');
+        continue;
+      }
+
+      if (reduced) {
+        // Calm, accessible sequential cross-fade: one ray at a time, no rapid motion or flashing.
+        const fadeIn = Math.min(1, localT / 0.22);
+        const fadeOut = localT > 0.78 ? Math.max(0, 1 - (localT - 0.78) / 0.22) : 1;
+        m.group.setAttribute('opacity', (fadeIn * fadeOut * 0.92).toFixed(3));
         continue;
       }
 

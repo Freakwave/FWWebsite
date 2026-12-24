@@ -2085,9 +2085,6 @@ button.sp-cell:enabled:hover {
 .sunpath-win-overlay .sp-beam-flash {
   animation: none;
 }
-.sunpath-win-overlay.paused .sp-win-ray {
-  opacity: .72;
-}
 @keyframes spCellReveal {
   from { transform: scale(.92); filter: brightness(1.18); }
   to { transform: scale(1); filter: brightness(1); }
