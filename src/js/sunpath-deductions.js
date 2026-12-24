@@ -10,6 +10,12 @@ export const OBJECT_NAMES = {
   T: 'Baum',
 };
 
+export const OBJECT_ARTICLES = {
+  S: 'eine',
+  K: 'ein',
+  T: 'ein',
+};
+
 export function objToBit(obj) {
   if (obj === 'S') return BIT_S;
   if (obj === 'K') return BIT_K;
@@ -218,8 +224,8 @@ export function evaluateRay(ray, entries) {
   return { count, filled, total, complete: filled === total };
 }
 
-export function sunpathModel(grid, entries = null) {
-  const { w, h, clouds, targets, inventory } = grid;
+export function sunpathModel(grid, entries = null, notes = null) {
+  const { w, h, clouds, targets, inventory, solution } = grid;
   const n = w * h;
   const rays = grid.rays ?? traceAllRays(w, h, clouds);
   const masks = new Uint8Array(n);
@@ -233,7 +239,23 @@ export function sunpathModel(grid, entries = null) {
     emptyCells.push(i);
     const val = entries?.[i] ?? '';
     const bit = objToBit(val);
-    masks[i] = bit || ALL_MASK;
+    if (bit) {
+      masks[i] = bit;
+      continue;
+    }
+    let mask = ALL_MASK;
+    const cellNotes = notes?.[i];
+    if (Array.isArray(cellNotes) && cellNotes.length > 0) {
+      let noteMask = 0;
+      for (const obj of cellNotes) noteMask |= objToBit(obj);
+      const solBit = solution?.[i] ? objToBit(solution[i]) : 0;
+      const consistent = !solBit || (noteMask & solBit) !== 0;
+      // Only narrow mask when the player narrowed to 2 candidates (not a single reminder note)
+      if (noteMask && !isSingleBit(noteMask) && noteMask !== ALL_MASK && consistent) {
+        mask = noteMask;
+      }
+    }
+    masks[i] = mask;
   }
 
   // Build ray index map and reverse ray index for fast lookup
@@ -255,6 +277,21 @@ export function sunpathModel(grid, entries = null) {
   };
 }
 
+function firstBit(mask) {
+  if (mask & BIT_S) return BIT_S;
+  if (mask & BIT_K) return BIT_K;
+  if (mask & BIT_T) return BIT_T;
+  return 0;
+}
+
+function formatRemovedNames(mask) {
+  const names = [];
+  if (mask & BIT_S) names.push(OBJECT_NAMES.S);
+  if (mask & BIT_K) names.push(OBJECT_NAMES.K);
+  if (mask & BIT_T) names.push(OBJECT_NAMES.T);
+  return names.join(' oder ');
+}
+
 function minMaxForMask(mask, wS, wK, wT) {
   let min = Infinity;
   let max = -Infinity;
@@ -273,18 +310,20 @@ function minMaxForMask(mask, wS, wK, wT) {
   return { min, max };
 }
 
-function describeElimination(cell, w, removedBit, remainingMask, context) {
+function describeElimination(cell, w, removedMask, remainingMask, context) {
   const pos = cellLabel(cell, w);
   if (isSingleBit(remainingMask)) {
     const obj = bitToObj(remainingMask);
-    return `${context} Dadurch muss auf ${pos} ein ${OBJECT_NAMES[obj]} stehen.`;
+    return `${context} Dadurch muss auf ${pos} ${OBJECT_ARTICLES[obj]} ${OBJECT_NAMES[obj]} stehen.`;
   }
-  const removed = bitToObj(removedBit);
+  const removed = bitToObj(firstBit(removedMask));
   return `${context} Dadurch ist ${OBJECT_NAMES[removed]} auf ${pos} ausgeschlossen.`;
 }
 
 function applyRayBounds(board) {
   const { rays, targets, masks, w } = board;
+  let bestElim = null;
+
   for (let r = 0; r < rays.length; r++) {
     const ray = rays[r];
     const target = targets[ray.id];
@@ -316,38 +355,59 @@ function applyRayBounds(board) {
       const restMin = sumMin - mins[k];
       const restMax = sumMax - maxs[k];
 
+      let tooHighMask = 0;
+      let tooLowMask = 0;
       for (const bit of [BIT_S, BIT_K, BIT_T]) {
         if (!(m & bit)) continue;
         const valW = bitWeightForCell(cw, bit);
-        if (restMin + valW > target || restMax + valW < target) {
-          const nextMask = m & ~bit;
-          if (!nextMask) return { contradiction: true };
-          masks[cw.cell] = nextMask;
-          const label = rayLabel(ray.side, ray.index);
-          const context = restMin + valW > target
-            ? `Strahl ${label} (Ziel ${target}) würde mit ${OBJECT_NAMES[bitToObj(bit)]} die Zielzahl überschreiten.`
-            : `Strahl ${label} (Ziel ${target}) könnte mit ${OBJECT_NAMES[bitToObj(bit)]} die Zielzahl nicht mehr erreichen.`;
-          return {
-            move: {
-              cell: cw.cell,
-              rule: 'rayBounds',
-              removedBit: bit,
-              nextMask,
-              value: isSingleBit(nextMask) ? bitToObj(nextMask) : '',
-              rayIds: [ray.id],
-              cells: ray.cellWeights.map(x => x.cell),
-              reason: describeElimination(cw.cell, w, bit, nextMask, context),
-            },
-          };
-        }
+        if (restMin + valW > target) tooHighMask |= bit;
+        else if (restMax + valW < target) tooLowMask |= bit;
       }
+
+      const removedMask = tooHighMask | tooLowMask;
+      if (!removedMask) continue;
+
+      const nextMask = m & ~removedMask;
+      if (!nextMask) return { contradiction: true };
+
+      const label = rayLabel(ray.side, ray.index);
+      const context = tooHighMask && !tooLowMask
+        ? `Strahl ${label} (Ziel ${target}) würde mit ${formatRemovedNames(tooHighMask)} die Zielzahl überschreiten.`
+        : tooLowMask && !tooHighMask
+          ? `Strahl ${label} (Ziel ${target}) könnte mit ${formatRemovedNames(tooLowMask)} die Zielzahl nicht mehr erreichen.`
+          : `Strahl ${label} (Ziel ${target}) schließt ${formatRemovedNames(removedMask)} aus.`;
+
+      const move = {
+        cell: cw.cell,
+        rule: 'rayBounds',
+        removedBit: firstBit(removedMask),
+        removedMask,
+        nextMask,
+        value: isSingleBit(nextMask) ? bitToObj(nextMask) : '',
+        rayIds: [ray.id],
+        cells: ray.cellWeights.map(x => x.cell),
+        reason: describeElimination(cw.cell, w, removedMask, nextMask, context),
+      };
+
+      if (isSingleBit(nextMask)) {
+        masks[cw.cell] = nextMask;
+        return { move };
+      }
+      if (!bestElim) bestElim = move;
     }
+  }
+
+  if (bestElim) {
+    masks[bestElim.cell] = bestElim.nextMask;
+    return { move: bestElim };
   }
   return null;
 }
 
 function applyInventoryBounds(board) {
   const { emptyCells, masks, inventory, w } = board;
+  let bestElim = null;
+
   for (const obj of SUNPATH_OBJECTS) {
     const bit = objToBit(obj);
     const target = inventory[obj];
@@ -372,44 +432,53 @@ function applyInventoryBounds(board) {
     }
 
     if (definite === target && undecidedWithBit.length > 0) {
-      const cell = undecidedWithBit[0];
-      const nextMask = masks[cell] & ~bit;
-      if (!nextMask) return { contradiction: true };
-      masks[cell] = nextMask;
       const context = `Alle ${target} ${OBJECT_NAMES[obj]} im Gesamtinventar sind bereits vergeben.`;
-      return {
-        move: {
+      for (const cell of undecidedWithBit) {
+        const nextMask = masks[cell] & ~bit;
+        if (!nextMask) return { contradiction: true };
+        const move = {
           cell,
           rule: 'inventoryBounds',
           removedBit: bit,
+          removedMask: bit,
           nextMask,
           value: isSingleBit(nextMask) ? bitToObj(nextMask) : '',
           rayIds: [],
           cells: [cell],
           reason: describeElimination(cell, w, bit, nextMask, context),
-        },
-      };
+        };
+        if (isSingleBit(nextMask)) {
+          masks[cell] = nextMask;
+          return { move };
+        }
+        if (!bestElim) bestElim = move;
+      }
     }
 
     if (possible === target && undecidedWithBit.length > 0) {
       const cell = undecidedWithBit[0];
-      const removedBits = masks[cell] & ~bit;
-      const firstRemoved = (removedBits & BIT_S) ? BIT_S : (removedBits & BIT_K) ? BIT_K : BIT_T;
+      const removedMask = masks[cell] & ~bit;
       masks[cell] = bit;
       const context = `Im Gesamtinventar werden genau noch ${target - definite} ${OBJECT_NAMES[obj]} benötigt und nur noch ${undecidedWithBit.length} Felder kommen infrage.`;
       return {
         move: {
           cell,
           rule: 'inventoryBounds',
-          removedBit: firstRemoved,
+          removedBit: firstBit(removedMask),
+          removedMask,
           nextMask: bit,
           value: obj,
           rayIds: [],
           cells: undecidedWithBit,
-          reason: `${context} Daher muss auf ${cellLabel(cell, w)} ein ${OBJECT_NAMES[obj]} stehen.`,
+          reason: `${context} Daher muss auf ${cellLabel(cell, w)} ${OBJECT_ARTICLES[obj]} ${OBJECT_NAMES[obj]} stehen.`,
         },
       };
     }
+  }
+
+  if (bestElim) {
+    masks[bestElim.cell] = bestElim.nextMask;
+    return { move: bestElim };
   }
   return null;
 }
@@ -478,11 +547,13 @@ function applyRayExactDomain(board) {
       }
     }
 
+    let bestElim = null;
     for (let i = 0; i < k; i++) {
       const cw = undecided[i];
       const m = masks[cw.cell];
       const pre = prefix[i];
       const suf = suffix[i + 1];
+      let removedMask = 0;
       for (const bit of [BIT_S, BIT_K, BIT_T]) {
         if (!(m & bit)) continue;
         const wt = bitWeightForCell(cw, bit);
@@ -496,26 +567,33 @@ function applyRayExactDomain(board) {
             }
           }
         }
-        if (!reachable) {
-          const nextMask = m & ~bit;
-          if (!nextMask) return { contradiction: true };
-          masks[cw.cell] = nextMask;
-          const label = rayLabel(ray.side, ray.index);
-          const context = `Auf Strahl ${label} (Ziel ${target}) lässt sich die Zielsumme durch Selbstkreuzung nicht mit ${OBJECT_NAMES[bitToObj(bit)]} erreichen.`;
-          return {
-            move: {
-              cell: cw.cell,
-              rule: 'rayExactDomain',
-              removedBit: bit,
-              nextMask,
-              value: isSingleBit(nextMask) ? bitToObj(nextMask) : '',
-              rayIds: [ray.id],
-              cells: ray.cellWeights.map(x => x.cell),
-              reason: describeElimination(cw.cell, w, bit, nextMask, context),
-            },
-          };
-        }
+        if (!reachable) removedMask |= bit;
       }
+      if (!removedMask) continue;
+      const nextMask = m & ~removedMask;
+      if (!nextMask) return { contradiction: true };
+      const label = rayLabel(ray.side, ray.index);
+      const context = `Auf Strahl ${label} (Ziel ${target}) lässt sich die Zielsumme durch Selbstkreuzung nicht mit ${formatRemovedNames(removedMask)} erreichen.`;
+      const move = {
+        cell: cw.cell,
+        rule: 'rayExactDomain',
+        removedBit: firstBit(removedMask),
+        removedMask,
+        nextMask,
+        value: isSingleBit(nextMask) ? bitToObj(nextMask) : '',
+        rayIds: [ray.id],
+        cells: ray.cellWeights.map(x => x.cell),
+        reason: describeElimination(cw.cell, w, removedMask, nextMask, context),
+      };
+      if (isSingleBit(nextMask)) {
+        masks[cw.cell] = nextMask;
+        return { move };
+      }
+      if (!bestElim) bestElim = move;
+    }
+    if (bestElim) {
+      masks[bestElim.cell] = bestElim.nextMask;
+      return { move: bestElim };
     }
   }
   return null;
@@ -543,6 +621,7 @@ function checkLinearDifference(board, entries, diffTarget, rule, rayIds, context
     return { contradiction: true };
   }
 
+  let bestElim = null;
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
     const m = masks[e.cell];
@@ -555,27 +634,37 @@ function checkLinearDifference(board, entries, diffTarget, rule, rayIds, context
       [BIT_K, e.dK],
       [BIT_T, e.dT],
     ];
+    let removedMask = 0;
     for (const [bit, wt] of weights) {
       if (!(m & bit)) continue;
       if (restMin + wt > diffTarget || restMax + wt < diffTarget) {
-        const nextMask = m & ~bit;
-        if (!nextMask) return { contradiction: true };
-        masks[e.cell] = nextMask;
-        const context = contextBuilder(e.cell, bit);
-        return {
-          move: {
-            cell: e.cell,
-            rule,
-            removedBit: bit,
-            nextMask,
-            value: isSingleBit(nextMask) ? bitToObj(nextMask) : '',
-            rayIds,
-            cells: entries.map(x => x.cell),
-            reason: describeElimination(e.cell, w, bit, nextMask, context),
-          },
-        };
+        removedMask |= bit;
       }
     }
+    if (!removedMask) continue;
+    const nextMask = m & ~removedMask;
+    if (!nextMask) return { contradiction: true };
+    const context = contextBuilder(e.cell, firstBit(removedMask));
+    const move = {
+      cell: e.cell,
+      rule,
+      removedBit: firstBit(removedMask),
+      removedMask,
+      nextMask,
+      value: isSingleBit(nextMask) ? bitToObj(nextMask) : '',
+      rayIds,
+      cells: entries.map(x => x.cell),
+      reason: describeElimination(e.cell, w, removedMask, nextMask, context),
+    };
+    if (isSingleBit(nextMask)) {
+      masks[e.cell] = nextMask;
+      return { move };
+    }
+    if (!bestElim) bestElim = move;
+  }
+  if (bestElim) {
+    masks[bestElim.cell] = bestElim.nextMask;
+    return { move: bestElim };
   }
   return null;
 }
@@ -730,13 +819,58 @@ function applyRayInventoryCoupling(board) {
   return null;
 }
 
-const RULES = [
+const SIMPLE_RULES = [
   applyRayBounds,
   applyInventoryBounds,
+];
+
+const ADVANCED_RULES = [
   applyRayExactDomain,
   applyRayPairDifference,
   applyRayInventoryCoupling,
 ];
+
+const RULES = [
+  ...SIMPLE_RULES,
+  ...ADVANCED_RULES,
+];
+
+export function nextSunpathHintMove(board) {
+  let unresolved = 0;
+  for (const cell of board.emptyCells) {
+    const m = board.masks[cell];
+    if (!m) return { contradiction: true, move: null };
+    if (!isSingleBit(m)) unresolved++;
+  }
+  if (unresolved === 0) return { contradiction: false, move: null };
+
+  // Prefer any direct 1-step placement from simple rules over a partial elimination.
+  let bestSimpleElim = null;
+  for (const step of SIMPLE_RULES) {
+    const snap = board.masks.slice();
+    const res = step(board);
+    board.masks.set(snap);
+    if (!res) continue;
+    if (res.contradiction) return { contradiction: true, move: null };
+    if (res.move?.value) return { contradiction: false, move: res.move };
+    if (res.move && !bestSimpleElim) bestSimpleElim = res.move;
+  }
+  if (bestSimpleElim) {
+    return { contradiction: false, move: bestSimpleElim };
+  }
+
+  // Otherwise return the first single-step deduction from advanced rules.
+  for (const step of ADVANCED_RULES) {
+    const snap = board.masks.slice();
+    const res = step(board);
+    board.masks.set(snap);
+    if (!res) continue;
+    if (res.contradiction) return { contradiction: true, move: null };
+    if (res.move) return { contradiction: false, move: res.move };
+  }
+
+  return { contradiction: false, move: null };
+}
 
 export function deduceSunpath(board, { stopOnFirstPlacement = false } = {}) {
   const rules = {};

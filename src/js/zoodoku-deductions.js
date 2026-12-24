@@ -64,12 +64,48 @@ export function zoodokuModel(grid, playerState = null) {
   };
 
   if (playerState) {
-    // Apply player's confirmed placements (and exclusions if provided)
+    // Apply player's confirmed placements
     const placements = playerState.placements ?? {};
     for (const [animalStr, cell] of Object.entries(placements)) {
       const a = Number(animalStr);
       if (a >= 0 && a < count && Number.isInteger(cell) && cell >= 0 && cell < n) {
         forcePlace(board, a, cell);
+      }
+    }
+
+    // Apply player's × exclusion marks (skip any inconsistent mark)
+    const marks = playerState.marks ?? [];
+    const solutionSet = Array.isArray(grid.solution) ? new Set(grid.solution) : null;
+    for (const cell of marks) {
+      if (!Number.isInteger(cell) || cell < 0 || cell >= n) continue;
+      if (cellOwner[cell] !== -1) continue;
+      if (solutionSet && solutionSet.has(cell)) continue;
+      eliminateCellForAll(board, cell);
+    }
+
+    // Apply player's candidate notes when an unplaced animal is narrowed to >= 2 consistent cells
+    const notes = playerState.notes ?? {};
+    const notedByAnimal = Array.from({ length: count }, () => new Set());
+    for (const [cellStr, list] of Object.entries(notes)) {
+      const cell = Number(cellStr);
+      if (!Number.isInteger(cell) || cell < 0 || cell >= n || cellOwner[cell] !== -1 || obstacles[cell]) continue;
+      if (!Array.isArray(list)) continue;
+      for (const a of list) {
+        if (Number.isInteger(a) && a >= 0 && a < count && placed[a] === -1) {
+          notedByAnimal[a].add(cell);
+        }
+      }
+    }
+    for (let a = 0; a < count; a++) {
+      if (placed[a] !== -1) continue;
+      const noted = notedByAnimal[a];
+      if (noted.size < 2) continue;
+      const solCell = grid.solution?.[a];
+      if (solCell !== undefined && !noted.has(solCell)) continue;
+      for (let i = 0; i < n; i++) {
+        if (cand[a][i] && !noted.has(i)) {
+          eliminateCellForAnimal(board, a, i);
+        }
       }
     }
   }
@@ -328,6 +364,7 @@ function applyPlacementSingles(board, recordMove) {
       recordMove('animalSingle', {
         animal: a,
         cell,
+        placement: true,
         reason: `Für ${animalName(board, a)} bleibt nach den Hinweisen nur noch ${formatCell(cell, size)} übrig.`,
       });
       return true;
@@ -366,11 +403,19 @@ function applyPlacementSingles(board, recordMove) {
         recordMove('rowHiddenSingle', {
           animal: a,
           cell,
+          placement: true,
           reason: `In Zeile ${r + 1} kann nur ${animalName(board, a)} stehen – damit ist ${formatCell(cell, size)} eindeutig.`,
         });
         return true;
       }
-      if (narrowed) return true;
+      if (narrowed) {
+        recordMove('rowHiddenSingle', {
+          animal: a,
+          cells,
+          reason: `In Zeile ${r + 1} kann nur ${animalName(board, a)} stehen – alle anderen Zeilen sind für ${animalName(board, a)} ausgeschlossen.`,
+        });
+        return true;
+      }
     }
   }
 
@@ -405,11 +450,19 @@ function applyPlacementSingles(board, recordMove) {
         recordMove('colHiddenSingle', {
           animal: a,
           cell,
+          placement: true,
           reason: `In Spalte ${c + 1} kann nur ${animalName(board, a)} stehen – damit ist ${formatCell(cell, size)} eindeutig.`,
         });
         return true;
       }
-      if (narrowed) return true;
+      if (narrowed) {
+        recordMove('colHiddenSingle', {
+          animal: a,
+          cells,
+          reason: `In Spalte ${c + 1} kann nur ${animalName(board, a)} stehen – alle anderen Spalten sind für ${animalName(board, a)} ausgeschlossen.`,
+        });
+        return true;
+      }
     }
   }
 
@@ -895,7 +948,7 @@ function applyOverloadedLines(board, recordMove) {
  * Pure deterministic Zoodoku deduction engine.
  * Restarts from the simplest stage after any progress.
  */
-export function deduceZoodoku(board, { stopOnPlacement = false } = {}) {
+export function deduceZoodoku(board, { stopOnPlacement = false, stopAfterFirst = false } = {}) {
   const rules = {};
   const moves = [];
   const recordMove = (rule, detail) => {
@@ -914,16 +967,41 @@ export function deduceZoodoku(board, { stopOnPlacement = false } = {}) {
     if (contradiction) return { contradiction, stuck: false, rules, moves };
     if (isSolved(board)) return { contradiction: undefined, stuck: false, rules, moves };
 
+    const prevLen = moves.length;
     if (applyPlacementSingles(board, recordMove)) {
-      if (stopOnPlacement && moves.at(-1)?.cell !== undefined && moves.at(-1)?.animal !== undefined) {
+      const last = moves.at(-1);
+      if (stopAfterFirst && moves.length > prevLen) {
+        return { contradiction: undefined, stuck: false, rules, moves };
+      }
+      if (stopOnPlacement && last?.placement) {
         return { contradiction: undefined, stuck: false, rules, moves };
       }
       continue;
     }
-    if (applyLineIsolation(board, recordMove)) continue;
-    if (applyRelationalClues(board, recordMove)) continue;
-    if (applyIntersectingCells(board, recordMove)) continue;
-    if (applyOverloadedLines(board, recordMove)) continue;
+    if (applyLineIsolation(board, recordMove)) {
+      if (stopAfterFirst && moves.length > prevLen) {
+        return { contradiction: undefined, stuck: false, rules, moves };
+      }
+      continue;
+    }
+    if (applyRelationalClues(board, recordMove)) {
+      if (stopAfterFirst && moves.length > prevLen) {
+        return { contradiction: undefined, stuck: false, rules, moves };
+      }
+      continue;
+    }
+    if (applyIntersectingCells(board, recordMove)) {
+      if (stopAfterFirst && moves.length > prevLen) {
+        return { contradiction: undefined, stuck: false, rules, moves };
+      }
+      continue;
+    }
+    if (applyOverloadedLines(board, recordMove)) {
+      if (stopAfterFirst && moves.length > prevLen) {
+        return { contradiction: undefined, stuck: false, rules, moves };
+      }
+      continue;
+    }
 
     return { contradiction: undefined, stuck: true, rules, moves };
   }

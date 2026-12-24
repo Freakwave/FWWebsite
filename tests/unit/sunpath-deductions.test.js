@@ -174,4 +174,15 @@ describe('sunpath pure deductive solver', () => {
     expect(result.contradiction).toBe(true);
     expect(BIT_T).toBe(4);
   });
+
+  it('combines simultaneous eliminations on a cell into a single direct placement move', () => {
+    // 2x1: target W:0 = 0 rules out BOTH S and T on each cell at once, placing K in 1 move per cell.
+    const grid = makeGrid(2, 1, ['', ''], ['K', 'K']);
+    const board = sunpathModel(grid);
+    const result = deduceSunpath(board, { stopOnFirstPlacement: true });
+    expect(result.contradiction).toBe(false);
+    expect(result.moves.length).toBe(1);
+    expect(result.moves[0].value).toBe('K');
+    expect(result.moves[0].reason).toContain('Sonnenblume oder Baum');
+  });
 });

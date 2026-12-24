@@ -61,20 +61,72 @@ describe('sunpath generator and gameplay helpers', () => {
     expect(err.cell).toBe(firstEmpty);
   });
 
-  it('solves an entire puzzle step-by-step using only pure deductive hints', () => {
+  it('solves an entire puzzle step-by-step using only single-step deductive hints', () => {
     const grid = sunpathCandidate(Math.imul(5, 2654435761) >>> 0, 0);
     expect(grid).toBeTruthy();
 
     const entries = {};
+    const notes = {};
     const emptyCount = grid.clouds.filter(c => !c).length;
-    for (let step = 0; step < emptyCount; step++) {
-      const hint = sunpathHint(grid, entries);
+    const maxSteps = emptyCount * 3;
+    let steps = 0;
+
+    while (!sunpathSolved(grid, entries) && steps < maxSteps) {
+      const hint = sunpathHint(grid, entries, notes);
       expect(hint).toBeTruthy();
-      expect(hint.value).toBe(grid.solution[hint.cell]);
+      expect(hint.steps).toEqual([]);
       expect(hint.reason.length).toBeGreaterThan(10);
-      entries[hint.cell] = hint.value;
+
+      if (hint.value) {
+        expect(hint.value).toBe(grid.solution[hint.cell]);
+        entries[hint.cell] = hint.value;
+        delete notes[hint.cell];
+      } else {
+        expect(hint.removed).toBeTruthy();
+        expect(hint.removed).not.toBe(grid.solution[hint.cell]);
+        const current = notes[hint.cell] ?? ['S', 'K', 'T'];
+        const next = current.filter(obj => obj !== hint.removed);
+        expect(next.length).toBeLessThan(current.length);
+        notes[hint.cell] = next;
+      }
+      steps++;
     }
 
     expect(sunpathSolved(grid, entries)).toBe(true);
+  });
+
+  it('returns a single-step elimination when no direct placement exists and promotes it to a placement with player notes', () => {
+    // 2x2 grid without clouds: cell 2 is placed as 'K'.
+    // Every remaining ray excludes 'K' on cells 0, 1, 3 (leaving S|T), so no 1-step placement exists without notes.
+    const elimGrid = {
+      w: 2,
+      h: 2,
+      clouds: ['', '', '', ''],
+      solution: ['T', 'S', 'K', 'T'],
+      inventory: { S: 1, K: 1, T: 2 },
+      targets: { 'N:0': 1, 'N:1': 2, 'E:0': 2, 'E:1': 1, 'S:0': 1, 'S:1': 2, 'W:0': 2, 'W:1': 1 },
+    };
+    const entries = { 2: 'K' };
+
+    // Without notes: returns a crisp 1-step elimination (never a multi-step chain).
+    const elimHint = sunpathHint(elimGrid, entries);
+    expect(elimHint).toBeTruthy();
+    expect(elimHint.value).toBe('');
+    expect(elimHint.removed).toBe('K');
+    expect(elimHint.steps).toEqual([]);
+
+    // With a valid 2-candidate note ['K', 'T'] on cell 0: eliminating K immediately resolves cell 0 to 'T' in 1 step.
+    const noteHint = sunpathHint(elimGrid, entries, { 0: ['K', 'T'] });
+    expect(noteHint).toBeTruthy();
+    expect(noteHint.cell).toBe(0);
+    expect(noteHint.value).toBe('T');
+    expect(noteHint.removed).toBe('');
+    expect(noteHint.steps).toEqual([]);
+
+    // With a mistaken note ['S', 'K'] on cell 0 (excluding the true solution 'T'): ignored safely.
+    const wrongNoteHint = sunpathHint(elimGrid, entries, { 0: ['S', 'K'] });
+    expect(wrongNoteHint).toBeTruthy();
+    expect(wrongNoteHint.value).toBe('');
+    expect(wrongNoteHint.removed).toBe('K');
   });
 });

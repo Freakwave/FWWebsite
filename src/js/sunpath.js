@@ -6,6 +6,7 @@ import {
   cellLabel,
   deduceSunpath,
   evaluateRay,
+  nextSunpathHintMove,
   sunpathModel,
   traceAllRays,
 } from './sunpath-deductions.js';
@@ -224,37 +225,19 @@ export function sunpathError(grid, entries) {
   return null;
 }
 
-export function sunpathHint(grid, entries) {
-  const board = sunpathModel(grid, entries);
-  const result = deduceSunpath(board, { stopOnFirstPlacement: true });
-  if (result.contradiction || !result.moves.length) return null;
+export function sunpathHint(grid, entries, notes = null) {
+  const board = sunpathModel(grid, entries, notes);
+  const { contradiction, move } = nextSunpathHintMove(board);
+  if (contradiction || !move) return null;
 
-  const last = result.moves[result.moves.length - 1];
-  if (last.value) {
-    const steps = result.moves.length > 1
-      ? result.moves.map(m => m.reason)
-      : [];
-    return {
-      cell: last.cell,
-      cells: last.cells ?? [last.cell],
-      rayIds: last.rayIds ?? [],
-      value: last.value,
-      rule: last.rule,
-      reason: last.reason,
-      steps,
-    };
-  }
-
-  // Fallback: return first elimination if no cell resolved in one chain
-  const first = result.moves[0];
   return {
-    cell: first.cell,
-    cells: first.cells ?? [first.cell],
-    rayIds: first.rayIds ?? [],
-    value: '',
-    removed: bitToObj(first.removedBit),
-    rule: first.rule,
-    reason: first.reason,
+    cell: move.cell,
+    cells: move.cells ?? [move.cell],
+    rayIds: move.rayIds ?? [],
+    value: move.value || '',
+    removed: move.value ? '' : bitToObj(move.removedBit),
+    rule: move.rule,
+    reason: move.reason,
     steps: [],
   };
 }

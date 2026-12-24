@@ -656,37 +656,63 @@ export function zoodokuHint(grid, state) {
   if (conflict) return null;
 
   const board = zoodokuModel(grid, state);
-  const result = deduceZoodoku(board, { stopOnPlacement: true });
-  if (result.contradiction) return null;
+  const prevBlocked = board.cellBlocked.slice();
+  const prevCand = board.cand.map(row => row.slice());
+  const result = deduceZoodoku(board, { stopAfterFirst: true });
+  if (result.contradiction || !result.moves.length) return null;
 
-  // Prefer the first placement move found
-  const placementMove = result.moves.find(m => m.animal !== undefined && m.cell !== undefined);
-  if (placementMove) {
-    const animal = grid.animals[placementMove.animal];
+  const move = result.moves[0];
+  if (move.placement) {
+    const animal = grid.animals[move.animal];
     return {
-      animal: placementMove.animal,
-      cell: placementMove.cell,
-      cells: [placementMove.cell],
-      rule: placementMove.rule,
-      reason: placementMove.reason,
-      steps: result.moves.slice(0, 6).map(m => m.reason).filter(Boolean),
-      message: `${placementMove.reason} Vorschlag: ${animal.name} (${animal.letter}) hier platzieren.`,
+      animal: move.animal,
+      cell: move.cell,
+      cells: [move.cell],
+      placement: true,
+      rule: move.rule,
+      reason: move.reason,
+      steps: [],
+      message: `${move.reason} Vorschlag: ${animal.name} (${animal.letter}) hier platzieren.`,
     };
   }
 
-  // Fallback: if all animals were already resolved or a non-placement deduction narrowed a cell
-  const lastMove = result.moves.at(-1);
-  if (lastMove) {
-    return {
-      animal: lastMove.animal,
-      cell: lastMove.cell,
-      cells: lastMove.cell !== undefined ? [lastMove.cell] : [],
-      rule: lastMove.rule,
-      reason: lastMove.reason,
-      steps: result.moves.slice(0, 6).map(m => m.reason).filter(Boolean),
-      message: lastMove.reason,
-    };
+  const markCells = [];
+  for (let i = 0; i < board.n; i++) {
+    if (board.cellBlocked[i] && !prevBlocked[i]) markCells.push(i);
   }
+  const narrowed = [];
+  for (let a = 0; a < board.count; a++) {
+    if (board.placed[a] !== -1) continue;
+    let changed = false;
+    const remainingCells = [];
+    for (let i = 0; i < board.n; i++) {
+      if (board.cand[a][i] !== prevCand[a][i]) changed = true;
+      if (board.cand[a][i]) remainingCells.push(i);
+    }
+    if (changed) narrowed.push({ animal: a, remainingCells });
+  }
+  const remainingCells = narrowed.find(n => n.animal === move.animal)?.remainingCells
+    ?? narrowed[0]?.remainingCells
+    ?? [];
+  const cells = move.cells?.length
+    ? move.cells
+    : move.cell !== undefined
+      ? [move.cell]
+      : markCells.length
+        ? markCells
+        : remainingCells;
 
-  return null;
+  return {
+    animal: move.animal,
+    cell: move.cell,
+    cells,
+    markCells,
+    remainingCells,
+    narrowed,
+    placement: false,
+    rule: move.rule,
+    reason: move.reason,
+    steps: [],
+    message: move.reason,
+  };
 }

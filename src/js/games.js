@@ -1238,7 +1238,7 @@ $('#giveHint').onclick = () => {
   if (mode === 'sunpath') {
     const conflict = sunpathError(grid, state.cells);
     if (conflict) return draw(conflict.message, conflict);
-    const hint = sunpathHint(grid, state.cells);
+    const hint = sunpathHint(grid, state.cells, state.notes);
     if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
     const suggestion = hint.value
       ? ` Vorschlag: ${sunpathObjects[hint.value]}.`
