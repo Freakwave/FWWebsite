@@ -324,7 +324,7 @@ function wouldIsolateComponent(board, e, count, compId, compMembers) {
  *   reason: string,
  * }
  */
-export function findNextBridgeDeduction(board) {
+export function findNextBridgeDeduction(board, { basicOnly = false } = {}) {
   const { islands, edges, incident, crosses, min, max, nIslands, nEdges } = board;
 
   // 1. Exact capacity fill & pigeonhole forced bridges (prefer direct bridge placements first!)
@@ -378,14 +378,82 @@ export function findNextBridgeDeduction(board) {
     }
   }
 
-  // Rule 2: Connectivity bridge (articulation / cut edge in remaining possible graph)
+  // Rule 2 (basic): Crossing exclusion (if a bridge is already placed, crossing corridors get max = 0)
+  for (let e = 0; e < nEdges; e++) {
+    if (min[e] >= 1) {
+      for (const c of crosses[e]) {
+        if (max[c] > 0 && min[c] === 0) {
+          const edge = edges[c];
+          return {
+            rule: 'bridge-crossing',
+            edgeIndex: c,
+            edgeId: edge.id,
+            action: 'mark',
+            setMax: 0,
+            islands: [edge.a, edge.b],
+            reason: `Zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} darf keine Brücke liegen, da sie eine bestehende Brücke kreuzen würde.`,
+          };
+        }
+      }
+    }
+  }
+
+  // Rule 3 (basic): Saturated island (placed === target => all remaining undecided incident edges capped at min[e])
+  for (let i = 0; i < nIslands; i++) {
+    const st = islandStats(board, i);
+    if (st.remaining !== 0) continue;
+    for (const e of incident[i]) {
+      if (max[e] > min[e]) {
+        const edge = edges[e];
+        const other = edge.a === i ? edge.b : edge.a;
+        const cap = min[e];
+        return {
+          rule: 'island-saturated',
+          edgeIndex: e,
+          edgeId: edge.id,
+          action: cap === 0 ? 'mark' : 'cap',
+          setMax: cap,
+          islands: [i, other],
+          reason: cap === 0
+            ? `Insel ${islandLabel(islands[i])} (${islands[i].target}) hat schon alle Brücken – zur Insel ${islandLabel(islands[other])} kann keine weitere Brücke führen.`
+            : `Insel ${islandLabel(islands[i])} (${islands[i].target}) hat schon alle Brücken – die Verbindung zu Insel ${islandLabel(islands[other])} bleibt bei 1 Brücke.`,
+        };
+      }
+    }
+  }
+
+  if (basicOnly) return null;
+
+  // Rule 4 (advanced): Neighbor remaining capacity cap
+  // If an island needs only 1 more bridge, no incident undecided edge can add 2 bridges (max <= min + remaining).
+  for (let i = 0; i < nIslands; i++) {
+    const st = islandStats(board, i);
+    if (st.remaining !== 1) continue;
+    for (const e of incident[i]) {
+      const cap = min[e] + 1;
+      if (max[e] > cap) {
+        const edge = edges[e];
+        const other = edge.a === i ? edge.b : edge.a;
+        return {
+          rule: 'neighbor-cap',
+          edgeIndex: e,
+          edgeId: edge.id,
+          action: 'cap',
+          setMax: cap,
+          islands: [i, other],
+          reason: `Insel ${islandLabel(islands[i])} (${islands[i].target}) braucht nur noch 1 Brücke – zu Insel ${islandLabel(islands[other])} passt höchstens 1 Brücke.`,
+        };
+      }
+    }
+  }
+
+  // Rule 5 (advanced): Connectivity bridge (articulation / cut edge in remaining possible graph)
   // If removing an undecided edge e (min[e] === 0, max[e] >= 1) disconnects the archipelago,
   // then e MUST have at least 1 bridge!
   if (nIslands > 1) {
     for (let e = 0; e < nEdges; e++) {
       if (min[e] > 0 || max[e] < 1) continue;
       const edge = edges[e];
-      // BFS from edge.a without using edge e
       const visited = new Uint8Array(nIslands);
       const stack = [edge.a];
       visited[edge.a] = 1;
@@ -420,59 +488,12 @@ export function findNextBridgeDeduction(board) {
     }
   }
 
-  // Rule 3: Crossing exclusion (if a bridge is already placed, crossing corridors get max = 0)
-  for (let e = 0; e < nEdges; e++) {
-    if (min[e] >= 1) {
-      for (const c of crosses[e]) {
-        if (max[c] > 0 && min[c] === 0) {
-          const edge = edges[c];
-          return {
-            rule: 'bridge-crossing',
-            edgeIndex: c,
-            edgeId: edge.id,
-            action: 'mark',
-            setMax: 0,
-            islands: [edge.a, edge.b],
-            reason: `Zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} darf keine Brücke liegen, da sie eine bestehende Brücke kreuzen würde.`,
-          };
-        }
-      }
-    }
-  }
-
-  // Rule 4: Saturated island (placed === target => all remaining undecided incident edges capped at min[e])
-  for (let i = 0; i < nIslands; i++) {
-    const st = islandStats(board, i);
-    if (st.remaining !== 0) continue;
-    for (const e of incident[i]) {
-      if (max[e] > min[e]) {
-        const edge = edges[e];
-        const other = edge.a === i ? edge.b : edge.a;
-        const cap = min[e];
-        return {
-          rule: 'island-saturated',
-          edgeIndex: e,
-          edgeId: edge.id,
-          action: cap === 0 ? 'mark' : 'cap',
-          setMax: cap,
-          islands: [i, other],
-          reason: cap === 0
-            ? `Insel ${islandLabel(islands[i])} (${islands[i].target}) hat schon alle Brücken – zur Insel ${islandLabel(islands[other])} kann keine weitere Brücke führen.`
-            : `Insel ${islandLabel(islands[i])} (${islands[i].target}) hat schon alle Brücken – die Verbindung zu Insel ${islandLabel(islands[other])} bleibt bei 1 Brücke.`,
-        };
-      }
-    }
-  }
-
-  // Rule 5: No isolated sub-component
-  // Check if setting an edge to max[e] (or 1) would close off a strict sub-component of islands.
+  // Rule 6 (advanced): No isolated sub-component
+  // Check if setting an edge to min[e] + 1 or 2 would close off a strict sub-component of islands.
   const { compId, compMembers } = confirmedComponents(board);
   if (compMembers.length > 1) {
     for (let e = 0; e < nEdges; e++) {
       if (max[e] <= min[e]) continue;
-      // Check from lowest forbidden count upward:
-      // If count = min[e] + 1 already isolates a component, then max[e] = min[e].
-      // Else if max[e] === 2 and count = 2 isolates a component, then max[e] = 1.
       const edge = edges[e];
       if (wouldIsolateComponent(board, e, min[e] + 1, compId, compMembers)) {
         const cap = min[e];
@@ -502,9 +523,7 @@ export function findNextBridgeDeduction(board) {
     }
   }
 
-  // Rule 6: Single-island component escape with degree constraint
-  // If a component has remaining degree sum == 1 (or all remaining edges from a component
-  // must leave it) and only one external edge e has max[e] > min[e], then e must increase.
+  // Rule 7 (advanced): Single-exit component escape
   if (compMembers.length > 1) {
     for (let c = 0; c < compMembers.length; c++) {
       const members = compMembers[c];
@@ -540,6 +559,80 @@ export function findNextBridgeDeduction(board) {
     }
   }
 
+  // Rule 8 (advanced): Crossing starvation
+  // If placing a bridge on undecided edge e blocks crossing edges such that some island
+  // no longer has enough remaining capacity to reach its target, then e must be 0.
+  for (let e = 0; e < nEdges; e++) {
+    if (min[e] > 0 || max[e] < 1) continue;
+    const blocked = crosses[e];
+    if (!blocked.length) continue;
+
+    // Collect affected islands and how much capacity they lose if e is placed
+    const loss = new Map();
+    for (const c of blocked) {
+      if (max[c] <= 0) continue;
+      const ce = edges[c];
+      loss.set(ce.a, (loss.get(ce.a) ?? 0) + max[c]);
+      loss.set(ce.b, (loss.get(ce.b) ?? 0) + max[c]);
+    }
+    for (const [islId, lostCap] of loss.entries()) {
+      const st = islandStats(board, islId);
+      if (st.maxTotal - lostCap < st.target) {
+        const edge = edges[e];
+        return {
+          rule: 'crossing-starvation',
+          edgeIndex: e,
+          edgeId: edge.id,
+          action: 'mark',
+          setMax: 0,
+          islands: [edge.a, edge.b, islId],
+          reason: `Eine Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde kreuzende Wege blockieren, sodass Insel ${islandLabel(islands[islId])} (${islands[islId].target}) nicht mehr genug freie Anschlüsse hätte.`,
+        };
+      }
+    }
+  }
+
+  // Rule 9 (advanced): Crossing disconnect
+  // If placing a bridge on undecided edge e blocks crossing edges and disconnects the archipelago,
+  // then e cannot have any bridge (max[e] = 0).
+  if (nIslands > 1) {
+    for (let e = 0; e < nEdges; e++) {
+      if (min[e] > 0 || max[e] < 1) continue;
+      const blocked = crosses[e];
+      if (!blocked.length) continue;
+      const blockedSet = new Set(blocked);
+      const visited = new Uint8Array(nIslands);
+      const stack = [0];
+      visited[0] = 1;
+      let reached = 1;
+      while (stack.length) {
+        const u = stack.pop();
+        for (const incE of incident[u]) {
+          if (max[incE] < 1 || blockedSet.has(incE)) continue;
+          const oe = edges[incE];
+          const v = oe.a === u ? oe.b : oe.a;
+          if (!visited[v]) {
+            visited[v] = 1;
+            reached++;
+            stack.push(v);
+          }
+        }
+      }
+      if (reached < nIslands) {
+        const edge = edges[e];
+        return {
+          rule: 'crossing-disconnect',
+          edgeIndex: e,
+          edgeId: edge.id,
+          action: 'mark',
+          setMax: 0,
+          islands: [edge.a, edge.b],
+          reason: `Eine Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde die einzige Verbindung zwischen zwei Teilen des Inselnetzes kreuzen und abschneiden.`,
+        };
+      }
+    }
+  }
+
   return null;
 }
 
@@ -560,7 +653,7 @@ function applyMove(board, move) {
 /**
  * Runs pure deterministic propagation until solved, stuck, or contradiction.
  */
-export function deduceBridges(board, { recordMoves = false } = {}) {
+export function deduceBridges(board, { recordMoves = false, basicOnly = false } = {}) {
   const rules = {};
   const moves = [];
 
@@ -571,7 +664,7 @@ export function deduceBridges(board, { recordMoves = false } = {}) {
     if (isBridgesSolvedBoard(board)) {
       return { contradiction: false, stuck: false, rules, moves };
     }
-    const move = findNextBridgeDeduction(board);
+    const move = findNextBridgeDeduction(board, { basicOnly });
     if (!move) {
       return { contradiction: false, stuck: true, rules, moves };
     }
@@ -580,6 +673,12 @@ export function deduceBridges(board, { recordMoves = false } = {}) {
     if (recordMoves) moves.push(move);
   }
 }
+
+const HINTABLE_MARK_RULES = new Set([
+  'no-isolated-component',
+  'crossing-starvation',
+  'crossing-disconnect',
+]);
 
 /**
  * Returns a single, player-facing deductive hint move from the current board state.
@@ -593,9 +692,8 @@ export function nextBridgesHintMove(grid, state) {
   const playerMarks = new Set(state?.marks ?? []);
   const playerBridges = state?.bridges ?? {};
 
-  // First try to find a direct visible move without mutating anything beyond already-known state.
   // Allow internal 'cap' / already-known 'island-saturated' / 'bridge-crossing' bounds to narrow
-  // so that e.g. a saturated island immediately unlocks the next bridge placement!
+  // so that e.g. a saturated island or neighbor-cap immediately unlocks the next bridge placement.
   for (let iter = 0; iter < board.nEdges * 3 + 10; iter++) {
     if (hasContradiction(board)) return null;
     if (isBridgesSolvedBoard(board)) return null;
@@ -617,11 +715,8 @@ export function nextBridgesHintMove(grid, state) {
       };
     }
 
-    // If it's a non-trivial exclusion (no-isolated-component) on an unmarked corridor,
-    // we can either return it as an × hint or let it unlock a bridge.
-    // Apply internal/trivial exclusions (saturated, crossing, cap) silently so the player gets
-    // crisp, actionable bridge placements or meaningful × exclusions.
-    if (move.action === 'mark' && move.rule === 'no-isolated-component' && !playerMarks.has(move.edgeId) && currentPlayerVal === 0) {
+    // Return meaningful non-trivial exclusions as crisp × hints when not yet marked by the player
+    if (move.action === 'mark' && HINTABLE_MARK_RULES.has(move.rule) && !playerMarks.has(move.edgeId) && currentPlayerVal === 0) {
       return {
         rule: move.rule,
         edgeId: move.edgeId,

@@ -157,8 +157,11 @@ it('fully certifies 9 generated Inselbrücken puzzles across all levels', () => 
   let certified = 0;
   for (let index = 0; index < 9; index++) {
     const level = index % 3;
-    const seed = Math.imul(index + 53, 2654435761) >>> 0;
-    const candidate = bridgesCandidate(seed, level);
+    let candidate = null;
+    for (let attempt = 0; attempt < 15 && !candidate; attempt++) {
+      const seed = Math.imul(index + attempt * 37 + 53, 2654435761) >>> 0;
+      candidate = bridgesCandidate(seed, level);
+    }
     expect(candidate).toBeTruthy();
     expect(candidate.w).toBe(bridgesLevels[level].w);
     expect(candidate.h).toBe(bridgesLevels[level].h);

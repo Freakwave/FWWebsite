@@ -44,8 +44,11 @@ describe('bridges generator and hints', () => {
 
   it('solves every level step-by-step using only single-step bridgesHint() deductions', () => {
     for (let level = 0; level < bridgesLevels.length; level++) {
-      const seed = Math.imul(level * 41 + 13, 2654435761) >>> 0;
-      const grid = bridgesCandidate(seed, level);
+      let grid = null;
+      for (let attempt = 0; attempt < 10 && !grid; attempt++) {
+        const seed = Math.imul(level * 41 + attempt * 7 + 13, 2654435761) >>> 0;
+        grid = bridgesCandidate(seed, level);
+      }
       expect(grid).toBeTruthy();
 
       const state = { bridges: {}, marks: [] };

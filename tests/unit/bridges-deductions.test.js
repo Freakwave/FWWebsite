@@ -116,4 +116,41 @@ describe('bridges-deductions', () => {
     expect(h2.action).toBe('bridge');
     expect(h2.edgeId).not.toBe('0-1');
   });
+
+  it('caps edge capacity using neighbor remaining degree (neighbor-cap)', () => {
+    // Every island has >= 2 neighbors so basicOnly gets stuck;
+    // (0,0)=1 caps (0,0)-(2,0) to max=1 via neighbor-cap.
+    const graph = makeGraph(5, 5, [
+      [0, 0, 1],
+      [2, 0, 4],
+      [4, 0, 2],
+      [0, 2, 2],
+      [2, 2, 3],
+    ]);
+    const basicBoard = bridgesModel(graph);
+    const basicRes = deduceBridges(basicBoard, { basicOnly: true });
+    expect(basicRes.stuck).toBe(true);
+
+    const move = findNextBridgeDeduction(basicBoard);
+    expect(move).toBeTruthy();
+    expect(move.rule).toBe('neighbor-cap');
+    expect(move.setMax).toBe(1);
+  });
+
+  it('forbids a crossing edge that would sever all connections between two halves (crossing-disconnect)', () => {
+    const g = makeGraph(9, 9, [
+      [0, 0, 2], [5, 0, 3], [8, 0, 2],
+      [0, 2, 4], [2, 2, 3], [6, 2, 3], [8, 2, 4],
+      [0, 4, 2], [8, 4, 2],
+      [2, 5, 3], [4, 5, 3], [6, 5, 3],
+      [2, 7, 2], [4, 7, 3], [6, 7, 2],
+      [0, 8, 2], [5, 8, 3], [8, 8, 2],
+    ]);
+    const board = bridgesModel(g);
+    // Horizontal edge 7-8 ((0,4)-(8,4)) crosses ALL vertical bridges connecting the lower block to the rest
+    const res = deduceBridges(board);
+    expect(res.contradiction).toBe(false);
+    expect(res.rules['crossing-disconnect']).toBeGreaterThan(0);
+    expect(board.max[g.edgeById.get('7-8').index]).toBe(0);
+  });
 });
