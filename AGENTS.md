@@ -33,13 +33,15 @@
   - Flussschleife (`src/river.svg`): the folded orange-and-cream origami paper boat sailing along the completed river loop with water ripples.
   - Farbfelder (`src/fields.svg`): golden wheat sprouting and swaying gently in the wind on green fields while blue fields turn into gently moving water.
   - Schlangenring (`src/snake.svg`): emerald-and-gold coiled snake whose head and tapered golden tail tip emerge on the solved loop and continuously chase each other along the path.
-  - Zoodoku (`src/zoo.svg`): golden apple and highlighted culprit enclosure tying into Pippa and the zoo animals.
-  - Aquarium (`src/aquarium.svg`): shimmering water surfaces, rising air bubbles, and the golden-orange striped fish swimming through the widest filled basin.
+  - Zoodoku (`src/zoo.svg`): the culprit running away with the golden apple while Pippa chases them around the highlighted culprit enclosure.
+  - Aquarium (`src/aquarium.svg`): shimmering water surfaces, rising air bubbles, and the golden-orange striped fish jumping from filled basin to filled basin with water splashes.
   - Sonnenpfad (`src/sunpath.svg`): sequential sun-and-rainbow light beams sweeping across the solved board with prism starbursts on the angled rainclouds and the rainbow-and-sun badge.
+- **Calm motion under `prefers-reduced-motion: reduce` (never freeze completely):** Do not bail out of a win animation with an early `if (reduced) return;` that leaves a completely static board. Instead, keep the core win animation visibly running at a calmer, slower pace without rapid bouncing, flashing, or particle bursts (as in Sonnenpfad, Aquarium, and Zoodoku), and cover `reducedMotion: 'reduce'` in Playwright E2E tests (`tests/e2e/win-animations.spec.js`).
+- **SVG overlay alignment in CSS Grid boards:** When appending an SVG `.win-overlay` inside a CSS Grid board (e.g., `#aquariumGrid`), exclude `.win-overlay` from generic cell rules like `#grid > * { aspect-ratio: 1; display: grid; }` and explicitly set `display: block; aspect-ratio: auto;` so non-square boards (such as 6×8, 8×10, or 12×14) do not squash or misalign the overlay.
 - Follow the pattern in `src/js/win-animation.js` for any new game:
   1. Highlight the completed solution on the board with a smooth animated reveal while softly receding unused cells or exclusion marks.
   2. Play a game-themed animation over the solved board that directly echoes the motif and palette of the game's start screen illustration.
-  3. Reuse the shared celebratory win card (`#winBox`, `#winBadge` with a game-specific icon and label matching the start screen motif, `#feedback`, `#winMeta`, `#nextLevel`, `#more`, and `#replayWin`) in `src/js/games.js`, cancel active loops via `stopWinAnimation()` on route/level changes, and respect `prefers-reduced-motion: reduce`.
+  3. Reuse the shared celebratory win card (`#winBox`, `#winBadge` with a game-specific icon and label matching the start screen motif, `#feedback`, `#winMeta`, `#nextLevel`, `#more`, and `#replayWin`) in `src/js/games.js`, cancel active loops via `stopWinAnimation()` on route/level changes, and provide a calm reduced-motion mode for `prefers-reduced-motion: reduce`.
   4. Keep existing accessibility and E2E selectors intact (e.g. `#feedback[role="status"]` containing `Geschafft`, `#more` visible when solved, and unchanged board cell/edge counts) and cover any new path/geometry helpers in `tests/unit/win-animation.test.js`.
 
 ## Validation
