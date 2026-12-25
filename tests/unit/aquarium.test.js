@@ -5,8 +5,8 @@ import {
   aquariumFromRecipe,
   aquariumHint,
   aquariumSolved,
-} from '../../src/js/aquarium.js';
-import { orient } from '../../src/js/calendar.js';
+} from '../../src/games/aquarium/puzzle.js';
+import { orient } from '../../src/shared/calendar.js';
 
 describe('aquarium generator and game helpers', () => {
   it('generates valid gravity-compliant Aquarium puzzles across all levels', () => {

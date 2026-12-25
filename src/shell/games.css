@@ -1,0 +1,8 @@
+@import './shell.css';
+@import '../games/fields/style.css';
+@import '../games/snake/style.css';
+@import './highlights.css';
+@import '../games/zoodoku/style.css';
+@import '../games/aquarium/style.css';
+@import '../games/sunpath/style.css';
+@import '../games/bridges/style.css';

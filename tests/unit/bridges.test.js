@@ -6,8 +6,8 @@ import {
   bridgesHint,
   bridgesLevels,
   bridgesSolved,
-} from '../../src/js/bridges.js';
-import { bridgesModel, deduceBridges } from '../../src/js/bridges-deductions.js';
+} from '../../src/games/bridges/puzzle.js';
+import { bridgesModel, deduceBridges } from '../../src/games/bridges/deductions.js';
 
 describe('bridges generator and hints', () => {
   it('generates valid, deductively complete puzzles across all 3 levels', () => {

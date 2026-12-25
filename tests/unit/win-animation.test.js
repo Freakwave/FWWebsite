@@ -1,23 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import dailyPuzzles from '../../src/js/daily-puzzles.json' with { type: 'json' };
-import { puzzle } from '../../src/js/river.js';
-import { trackPuzzle } from '../../src/js/tracks.js';
-import { fieldsPuzzle } from '../../src/js/fields.js';
-import { snakePuzzle } from '../../src/js/snake.js';
-import { zoodokuPuzzle } from '../../src/js/zoodoku.js';
-import { aquariumPuzzle } from '../../src/js/aquarium.js';
-import { sunpathPuzzle } from '../../src/js/sunpath.js';
-import { bridgesPuzzle } from '../../src/js/bridges.js';
-import {
-  buildAquariumWinData,
-  buildBridgesTour,
-  buildFieldsRegions,
-  buildRiverCycle,
-  buildSnakeLoop,
-  buildSunpathWinData,
-  buildTrackRoute,
-  buildZoodokuWinData,
-} from '../../src/js/win-animation.js';
+import dailyPuzzles from '../../src/shared/daily-puzzles.json' with { type: 'json' };
+import { puzzle } from '../../src/games/river/puzzle.js';
+import { trackPuzzle } from '../../src/games/tracks/puzzle.js';
+import { fieldsPuzzle } from '../../src/games/fields/puzzle.js';
+import { snakePuzzle } from '../../src/games/snake/puzzle.js';
+import { zoodokuPuzzle } from '../../src/games/zoodoku/puzzle.js';
+import { aquariumPuzzle } from '../../src/games/aquarium/puzzle.js';
+import { sunpathPuzzle } from '../../src/games/sunpath/puzzle.js';
+import { bridgesPuzzle } from '../../src/games/bridges/puzzle.js';
+import { buildRiverCycle, startRiverWinAnimation } from '../../src/games/river/win-animation.js';
+import { buildTrackRoute, startTrackWinAnimation } from '../../src/games/tracks/win-animation.js';
+import { buildFieldsRegions, startFieldsWinAnimation } from '../../src/games/fields/win-animation.js';
+import { buildSnakeLoop, startSnakeWinAnimation } from '../../src/games/snake/win-animation.js';
+import { buildZoodokuWinData, startZoodokuWinAnimation } from '../../src/games/zoodoku/win-animation.js';
+import { buildAquariumWinData, startAquariumWinAnimation } from '../../src/games/aquarium/win-animation.js';
+import { buildSunpathWinData, startSunpathWinAnimation } from '../../src/games/sunpath/win-animation.js';
+import { buildBridgesTour, startBridgesWinAnimation } from '../../src/games/bridges/win-animation.js';
 
 const sampleDate = Object.keys(dailyPuzzles).sort()[0];
 
@@ -146,17 +144,7 @@ describe('win-animation route geometry', () => {
 });
 
 describe('win-animation sprite markup', () => {
-  it('renders train coupler lines, locomotive, carriage, paper boat sail, Ouroboros snake, Zoodoku chase, Aquarium jumping fish, and Sonnenpfad beams', async () => {
-    const {
-      startAquariumWinAnimation,
-      startBridgesWinAnimation,
-      startFieldsWinAnimation,
-      startRiverWinAnimation,
-      startSnakeWinAnimation,
-      startSunpathWinAnimation,
-      startTrackWinAnimation,
-      startZoodokuWinAnimation,
-    } = await import('../../src/js/win-animation.js');
+  it('renders train coupler lines, locomotive, carriage, paper boat sail, Ouroboros snake, Zoodoku chase, Aquarium jumping fish, and Sonnenpfad beams', () => {
 
     const railway = document.createElement('div');
     startTrackWinAnimation(railway, trackPuzzle(sampleDate, 0));

@@ -1,0 +1,94 @@
+/* Long-press connected segment & region highlights across all games */
+#board, #railway, #railway button, #fieldGrid, #fieldGrid button, #snakeBoard {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#railway button:disabled, #fieldGrid button:disabled {
+  pointer-events: none;
+}
+#board.highlighting path.stream {
+  opacity: .24;
+  transition: opacity .15s ease, stroke-width .15s ease;
+}
+#board.highlighting path.mark {
+  opacity: .35;
+}
+#board.highlighting path.stream.segment-highlight {
+  opacity: 1;
+  stroke: #0e8fd6;
+  stroke-width: 15;
+}
+#board .river-hl-glow {
+  fill: none;
+  stroke: #ffcb47;
+  stroke-width: 24;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .75;
+}
+
+#railway.highlighting button {
+  opacity: .3;
+}
+#railway.highlighting button.segment-highlight {
+  opacity: 1;
+  --tile: #fff0b3;
+  box-shadow: inset 0 0 0 2.5px #e69516;
+  z-index: 2;
+}
+#railway.highlighting button.given.segment-highlight {
+  --tile: #ffe388;
+}
+
+#fieldGrid.highlighting button {
+  opacity: .26;
+}
+#fieldGrid.highlighting button.segment-highlight {
+  opacity: 1;
+  z-index: 2;
+  box-shadow: inset 0 0 0 2.5px #ffcf4d;
+  filter: brightness(1.06);
+}
+
+#snakeBoard.highlighting .snake-static-layer {
+  opacity: .22;
+  transition: opacity .15s ease;
+}
+#snakeBoard.highlighting .snake-marks {
+  opacity: .28;
+}
+#snakeBoard .snake-hl-glow {
+  fill: none;
+  stroke: #ffcf4d;
+  stroke-width: 22;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .68;
+}
+#snakeBoard .snake-hl-outline {
+  fill: none;
+  stroke: #0c5d42;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#snakeBoard .snake-hl-body {
+  fill: none;
+  stroke: #1eb87e;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#snakeBoard .snake-hl-scales {
+  fill: none;
+  stroke: #ffe070;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 11;
+}
+#snakeBoard .snake-dots circle.segment-highlight {
+  fill: #ffe070;
+  stroke: #0c5d42;
+  stroke-width: 1.5;
+}

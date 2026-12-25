@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import dailyPuzzles from '../../src/js/daily-puzzles.json' with { type: 'json' };
-import { trackCandidate, trackPuzzle, trackHint } from '../../src/js/tracks.js';
-import { deduce, model, resolved } from '../../src/js/deductions.js';
+import dailyPuzzles from '../../src/shared/daily-puzzles.json' with { type: 'json' };
+import { trackCandidate, trackPuzzle, trackHint } from '../../src/games/tracks/puzzle.js';
+import { deduce, model, resolved } from '../../src/shared/deductions.js';
 
 const archiveDates = Object.keys(dailyPuzzles).sort();
 

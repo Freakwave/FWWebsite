@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import dailyPuzzles from '../../src/js/daily-puzzles.json' with { type: 'json' };
-import { dailyRecipe, firstGeneratedDay } from '../../src/js/calendar.js';
-import { levels } from '../../src/js/levels.js';
+import dailyPuzzles from '../../src/shared/daily-puzzles.json' with { type: 'json' };
+import { dailyRecipe, firstGeneratedDay } from '../../src/shared/calendar.js';
+import { levels } from '../../src/shared/levels.js';
 
 it('keeps a complete, date-keyed recipe for every game and level', () => {
   const dates = Object.keys(dailyPuzzles).sort();

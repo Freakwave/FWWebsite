@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import dailyPuzzles from '../../src/js/daily-puzzles.json' with { type: 'json' };
-import { fieldHint, fieldsCandidate, fieldsError, fieldsPuzzle, fieldsSolved } from '../../src/js/fields.js';
-import { deduceFields, fieldsModel } from '../../src/js/fields-deductions.js';
-import { levels } from '../../src/js/levels.js';
+import dailyPuzzles from '../../src/shared/daily-puzzles.json' with { type: 'json' };
+import { fieldHint, fieldsCandidate, fieldsError, fieldsPuzzle, fieldsSolved } from '../../src/games/fields/puzzle.js';
+import { deduceFields, fieldsModel } from '../../src/games/fields/deductions.js';
+import { levels } from '../../src/shared/levels.js';
 
 const sampleDate = Object.keys(dailyPuzzles).sort()[0];
 

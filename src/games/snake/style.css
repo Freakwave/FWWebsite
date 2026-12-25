@@ -1,0 +1,140 @@
+/* Schlangenring (Slitherlink) board & Ouroboros win animation */
+#snake { margin: 14px auto 16px; }
+#snakeBoard {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  height: auto;
+  max-width: calc(max(380px, 55vh) * var(--ratio));
+  background: white;
+  outline: 4px solid var(--ink);
+  border-radius: 13px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  transition: outline-color .4s ease, box-shadow .5s ease;
+}
+#snakeBoard * {
+  -webkit-tap-highlight-color: transparent;
+}
+#snakeBoard .snake-guides line {
+  stroke: #d7e5e4;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+#snakeBoard .snake-hint-cell {
+  fill: #ffda7258;
+  stroke: #bb5900;
+  stroke-width: 2;
+}
+#snakeBoard .snake-clues text {
+  font-family: 'Nunito Variable', sans-serif;
+  font-size: 25px;
+  font-weight: 950;
+  fill: var(--ink);
+  pointer-events: none;
+  transition: fill .2s ease, opacity .4s ease;
+}
+#snakeBoard .snake-clues text.clue-ok { fill: #0d8a63; }
+#snakeBoard .snake-clues text.clue-over { fill: #c93b25; }
+#snakeBoard .snake-seg-outline {
+  fill: none;
+  stroke: #0c5d42;
+  stroke-width: 12.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#snakeBoard .snake-seg-body {
+  fill: none;
+  stroke: #1ba370;
+  stroke-width: 8.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#snakeBoard .snake-seg-scales {
+  fill: none;
+  stroke: #f6cf58;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 11;
+}
+#snakeBoard .snake-mark {
+  fill: none;
+  stroke: #d35c40;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: opacity .45s ease;
+}
+#snakeBoard .snake-hint-on {
+  stroke: #bb5900;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 5 8;
+}
+#snakeBoard .snake-hint-off {
+  fill: none;
+  stroke: #bb5900;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+#snakeBoard .snake-dots circle {
+  fill: #123450;
+  pointer-events: none;
+}
+#snakeBoard .snake-dots circle.active {
+  fill: #0c5d42;
+}
+#snakeBoard .snake-hit {
+  stroke: transparent;
+  stroke-width: 24;
+  pointer-events: stroke;
+}
+#snakeBoard.solved {
+  outline-color: #0d8a63;
+  box-shadow: 0 0 0 6px #18b88a29, 0 12px 28px #0c5d4224;
+  cursor: default;
+}
+#snakeBoard.solved .snake-static-layer {
+  opacity: 0;
+  transition: opacity .35s ease;
+}
+#snakeBoard.solved .snake-mark {
+  opacity: .14;
+}
+#snakeBoard.solved .snake-clues text {
+  opacity: .52;
+}
+#snakeBoard.solved .snake-dots circle {
+  opacity: .35;
+}
+#snakeBoard .snake-win-glow {
+  fill: none;
+  stroke: #6ee8a8;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .36;
+}
+#snakeBoard .snake-chase-outline {
+  fill: none;
+  stroke: #0c5d42;
+  stroke-width: 14.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#snakeBoard .snake-chase-body {
+  fill: none;
+  stroke: #1cb079;
+  stroke-width: 10.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#snakeBoard .snake-chase-scales {
+  fill: none;
+  stroke: #f6cf58;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1 13;
+}

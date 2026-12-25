@@ -7,8 +7,8 @@ import {
   findRiverSegment,
   findSnakeSegment,
   findTrackSegment,
-} from '../../src/js/segment-highlight.js';
-import { snakeEdgeGeometry } from '../../src/js/snake-deductions.js';
+} from '../../src/shared/segment-highlight.js';
+import { snakeEdgeGeometry } from '../../src/games/snake/deductions.js';
 
 afterEach(() => {
   vi.useRealTimers();

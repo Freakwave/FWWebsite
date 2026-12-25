@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import dailyPuzzles from '../../src/js/daily-puzzles.json' with { type: 'json' };
+import dailyPuzzles from '../../src/shared/daily-puzzles.json' with { type: 'json' };
 import {
   nextSnakeEdgeState,
   snakeEdgeBlocked,
@@ -7,7 +7,7 @@ import {
   snakeHint,
   snakePuzzle,
   snakeSolved,
-} from '../../src/js/snake.js';
+} from '../../src/games/snake/puzzle.js';
 
 const sampleDate = Object.keys(dailyPuzzles).sort()[0];
 

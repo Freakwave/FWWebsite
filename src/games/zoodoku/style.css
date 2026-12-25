@@ -1,0 +1,429 @@
+/* Zoodoku (Animal Murdoku) board, tools, clue cards & win animation */
+#game.mode-zoodoku {
+  width: min(100%, 740px);
+}
+#zoodoku {
+  margin: 12px auto 16px;
+}
+#zooBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 auto 12px;
+  max-width: 520px;
+}
+.zoo-rule-pill {
+  background: #fffaf0;
+  border: 1.5px solid #e4d6b8;
+  border-radius: 12px;
+  padding: 7px 12px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--ink);
+  box-shadow: 0 2px 0 #1432470a;
+}
+.zoo-rule-clue {
+  background: #eef8f5;
+  border-color: #b7ded3;
+}
+#zooBoard {
+  position: relative;
+  display: grid;
+  container-type: inline-size;
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--size), minmax(0, 1fr));
+  aspect-ratio: 1;
+  width: min(100%, max(340px, 50vh), 460px);
+  margin: 0 auto;
+  background: white;
+  border: 3.5px solid var(--ink);
+  border-radius: 13px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: border-color .4s ease, box-shadow .5s ease;
+}
+#zooBoard .zoo-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: var(--room-bg, #ffffff);
+  box-shadow: inset 0 0 0 .5px #12345026;
+  touch-action: none;
+  overflow: hidden;
+  transition: filter .14s ease, background-color .25s ease;
+}
+#zooBoard .zoo-cell:enabled:hover {
+  filter: brightness(.96);
+}
+#zooBoard .zoo-cell.obstacle {
+  cursor: default;
+  opacity: 1;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(18, 52, 80, .05) 0 5px,
+      rgba(18, 52, 80, .11) 5px 10px
+    ),
+    #d5dce2;
+  box-shadow: inset 0 0 0 1px #12345029;
+}
+#zooBoard .zoo-cell.wall-n { border-top: 2.5px solid var(--ink); }
+#zooBoard .zoo-cell.wall-e { border-right: 2.5px solid var(--ink); }
+#zooBoard .zoo-cell.wall-s { border-bottom: 2.5px solid var(--ink); }
+#zooBoard .zoo-cell.wall-w { border-left: 2.5px solid var(--ink); }
+#zooBoard .zoo-room-label {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  z-index: 3;
+  font-size: clamp(7px, calc(16cqw / var(--size)), 10px);
+  font-weight: 950;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #123450b8;
+  background: #ffffffbf;
+  padding: 1px 3px;
+  border-radius: 4px;
+  line-height: 1.05;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#zooBoard .zoo-prop {
+  width: 72%;
+  height: 72%;
+  pointer-events: none;
+}
+#zooBoard .zoo-feature {
+  position: absolute;
+  inset: 14%;
+  width: 72%;
+  height: 72%;
+  opacity: .52;
+  pointer-events: none;
+  z-index: 0;
+}
+#zooBoard .zoo-cell.placed .zoo-feature {
+  opacity: .22;
+}
+#zooBoard .zoo-cell-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#zooBoard .zoo-piece {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84%;
+  height: 84%;
+  border-radius: 9px;
+  background: var(--animal-bg, #fff);
+  border: 2px solid var(--animal-color, var(--ink));
+  box-shadow: 0 2px 4px #12345020;
+}
+#zooBoard .zoo-piece .zoo-avatar {
+  width: 82%;
+  height: 82%;
+}
+#zooBoard .zoo-piece b {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  background: var(--animal-color, var(--ink));
+  color: white;
+  font-size: clamp(8px, calc(20cqw / var(--size)), 12px);
+  line-height: 1;
+  padding: 1.5px 3.5px;
+  border-radius: 4px;
+  font-weight: 950;
+}
+#zooBoard .zoo-mark {
+  font-size: clamp(16px, calc(46cqw / var(--size)), 26px);
+  font-weight: 950;
+  color: #c74f38;
+  line-height: 1;
+}
+#zooBoard .zoo-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1px 3px;
+  padding: 2px;
+  width: 100%;
+  line-height: 1;
+}
+#zooBoard .zoo-notes i {
+  font-style: normal;
+  font-weight: 950;
+  font-size: clamp(9px, calc(24cqw / var(--size)), 14px);
+}
+#zooBoard .zoo-cell.suggested {
+  outline: 3px dashed #bb5900;
+  outline-offset: -3px;
+  z-index: 4;
+}
+#zooBoard.solved {
+  border-color: #0d8a63;
+  box-shadow: 0 0 0 6px #18b88a29, 0 12px 28px #0c5d4224;
+}
+#zooBoard.solved .zoo-cell.placed {
+  animation: zooPiecePop .5s cubic-bezier(.22, 1.25, .36, 1) both;
+  animation-delay: calc(var(--step, 0) * 55ms);
+}
+#zooBoard.solved .zoo-cell.culprit-room {
+  background: #fff6d1;
+}
+#zooBoard.solved .zoo-mark {
+  opacity: .18;
+}
+#zooBoard.solved .zoo-cell.zoo-chasing .zoo-piece {
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+#zooBoard .zoo-win-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+.zoo-win-frame {
+  fill: #ffca3a1a;
+  stroke: #e39a10;
+  stroke-width: 3.5;
+  stroke-dasharray: 8 5;
+  animation: zooFramePulse 2.2s ease-in-out infinite;
+}
+.zoo-win-apple {
+  animation: zooAppleFloat 1.6s ease-in-out infinite;
+}
+.zoo-pippa-alert {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zooAlertBob .7s ease-in-out infinite;
+}
+.zoo-dust-puff {
+  fill: rgba(255, 245, 220, .85);
+  stroke: rgba(212, 169, 98, .55);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zooDustPuff .55s ease-out forwards;
+}
+.zoo-win-overlay.paused * {
+  animation-play-state: paused !important;
+}
+@keyframes zooPiecePop {
+  0% { transform: scale(.86); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@keyframes zooFramePulse {
+  0%, 100% { opacity: .88; }
+  50% { opacity: .48; }
+}
+@keyframes zooAppleFloat {
+  0%, 100% { filter: drop-shadow(0 2px 4px #c87d0d55); }
+  50% { filter: drop-shadow(0 4px 7px #c87d0d99); }
+}
+@keyframes zooAlertBob {
+  0%, 100% { transform: translate(0, -20px) scale(1); }
+  50% { transform: translate(0, -23px) scale(1.12); }
+}
+@keyframes zooDustPuff {
+  0% { transform: scale(.55); opacity: .9; }
+  100% { transform: translateY(-6px) scale(1.9); opacity: 0; }
+}
+
+#zooTools {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px auto 14px;
+}
+.zoo-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 13px;
+  background: white;
+  border: 1.5px solid var(--border);
+  font-size: 14px;
+  font-weight: 850;
+  box-shadow: 0 2px 0 #1432470a;
+  transition: transform .12s ease, border-color .14s ease, background-color .14s ease;
+}
+.zoo-tool:hover {
+  transform: translateY(-1px);
+  border-color: #66c5b6;
+}
+.zoo-tool[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.zoo-tool-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: #edf4f3;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 950;
+}
+.zoo-tool[aria-pressed="true"] .zoo-tool-badge {
+  background: #ffffff28;
+  color: white;
+}
+
+#zooCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px auto 14px;
+  text-align: left;
+}
+.zoo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px;
+  border-radius: 15px;
+  background: white;
+  border: 2px solid var(--border);
+  box-shadow: 0 3px 0 #1432470c;
+  text-align: left;
+  transition: transform .12s ease, border-color .14s ease, box-shadow .14s ease;
+}
+.zoo-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--animal-color, var(--teal));
+}
+.zoo-card.selected {
+  border-color: var(--animal-color, var(--ink));
+  background: var(--animal-bg, #f7fbfa);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--animal-color, #123450) 24%, transparent);
+}
+.zoo-card.special {
+  background: #fdf2f8;
+  border-color: #e5b7d5;
+}
+.zoo-card.special.selected {
+  border-color: #ad3582;
+}
+.zoo-card.done {
+  opacity: .72;
+}
+.zoo-card.done .zoo-card-title strong::after {
+  content: ' ✓';
+  color: #0d8a63;
+}
+.zoo-card.hinted {
+  outline: 3px dashed #bb5900;
+  outline-offset: -3px;
+}
+.zoo-card.culprit-highlight {
+  opacity: 1;
+  border-color: #e39a10;
+  background: #fff9e3;
+}
+.zoo-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zoo-card-head .zoo-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--animal-bg, #f2f6f7);
+  border: 1.5px solid color-mix(in srgb, var(--animal-color, #123450) 35%, transparent);
+  flex: none;
+}
+.zoo-card-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.zoo-card-title strong {
+  font-size: 14.5px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.zoo-card-title small {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #536b7c;
+  font-weight: 750;
+}
+.zoo-letter {
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  margin-right: 3px;
+  border-radius: 5px;
+  background: var(--animal-color, var(--ink));
+  color: white;
+  font-size: 11.5px;
+  font-weight: 950;
+  vertical-align: 1px;
+}
+.zoo-culprit-tag {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ffca3a;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 950;
+  white-space: nowrap;
+}
+.zoo-card-clue {
+  font-size: 13px;
+  line-height: 1.38;
+  font-weight: 650;
+  color: #274459;
+  background: #f6faf9;
+  border-radius: 10px;
+  padding: 7px 9px;
+}
+.zoo-card.special .zoo-card-clue {
+  background: #f8e4f0;
+}
+.zoo-card-clue p {
+  margin: 0;
+}
+.zoo-card-clue p + p {
+  margin-top: 4px;
+}
+.zoo-no-clue {
+  color: #6b8191;
+  font-style: italic;
+}
+
+@media (max-width: 680px) {
+  #zooCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .zoo-card { padding: 8px; }
+  .zoo-card-head .zoo-avatar { width: 32px; height: 32px; }
+  .zoo-card-clue { font-size: 12px; padding: 6px 7px; }
+}

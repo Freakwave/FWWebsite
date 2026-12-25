@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deduceFields, FIELD_RULES, fieldsModel } from '../../src/js/fields-deductions.js';
+import { deduceFields, FIELD_RULES, fieldsModel } from '../../src/games/fields/deductions.js';
 
 describe('fields deterministic deduction stages', () => {
   it('applies Abgeschlossenes Feld (positive and negative)', () => {

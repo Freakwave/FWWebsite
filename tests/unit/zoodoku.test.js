@@ -5,7 +5,7 @@ import {
   zoodokuHint,
   zoodokuLevels,
   zoodokuSolved,
-} from '../../src/js/zoodoku.js';
+} from '../../src/games/zoodoku/puzzle.js';
 
 describe('Zoodoku puzzles', () => {
   it('generates valid N-rooks puzzles with obstacles, features, and culprit pair across all levels', () => {

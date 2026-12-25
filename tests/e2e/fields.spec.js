@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fieldsPuzzle } from '../../src/js/fields.js';
+import { fieldsPuzzle } from '../../src/games/fields/puzzle.js';
 
 test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
 

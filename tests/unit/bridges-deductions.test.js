@@ -5,7 +5,7 @@ import {
   deduceBridges,
   findNextBridgeDeduction,
   nextBridgesHintMove,
-} from '../../src/js/bridges-deductions.js';
+} from '../../src/games/bridges/deductions.js';
 
 function makeGraph(w, h, specs) {
   const islands = specs.map(([x, y, target], id) => ({ id, x, y, target }));

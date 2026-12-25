@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { dayKey } from '../../src/js/river.js';
-import { pieces, trackPuzzle } from '../../src/js/tracks.js';
-import { firstGeneratedDay } from '../../src/js/calendar.js';
+import { dayKey } from '../../src/games/river/puzzle.js';
+import { pieces, trackPuzzle } from '../../src/games/tracks/puzzle.js';
+import { firstGeneratedDay } from '../../src/shared/calendar.js';
 
 test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
 

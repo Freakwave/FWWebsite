@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { sunpathPuzzle } from '../../src/js/sunpath.js';
+import { sunpathPuzzle } from '../../src/games/sunpath/puzzle.js';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 

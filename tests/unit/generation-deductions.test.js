@@ -1,19 +1,19 @@
 import { expect, it } from 'vitest';
-import { riverCandidate } from '../../src/js/river.js';
-import { trackCandidate } from '../../src/js/tracks.js';
-import { fieldsCandidate } from '../../src/js/fields.js';
-import { snakeCandidate } from '../../src/js/snake.js';
-import { zoodokuCandidate } from '../../src/js/zoodoku.js';
-import { aquariumCandidate } from '../../src/js/aquarium.js';
-import { sunpathCandidate, sunpathLevels } from '../../src/js/sunpath.js';
-import { bridgesCandidate, bridgesLevels } from '../../src/js/bridges.js';
-import { deduce, model, resolved } from '../../src/js/deductions.js';
-import { deduceFields, fieldsModel } from '../../src/js/fields-deductions.js';
-import { deduceSnake, snakeModel } from '../../src/js/snake-deductions.js';
-import { deduceZoodoku, zoodokuModel } from '../../src/js/zoodoku-deductions.js';
-import { aquariumModel, deduceAquarium } from '../../src/js/aquarium-deductions.js';
-import { bitToObj, deduceSunpath, sunpathModel } from '../../src/js/sunpath-deductions.js';
-import { bridgesModel, deduceBridges } from '../../src/js/bridges-deductions.js';
+import { riverCandidate } from '../../src/games/river/puzzle.js';
+import { trackCandidate } from '../../src/games/tracks/puzzle.js';
+import { fieldsCandidate } from '../../src/games/fields/puzzle.js';
+import { snakeCandidate } from '../../src/games/snake/puzzle.js';
+import { zoodokuCandidate } from '../../src/games/zoodoku/puzzle.js';
+import { aquariumCandidate } from '../../src/games/aquarium/puzzle.js';
+import { sunpathCandidate, sunpathLevels } from '../../src/games/sunpath/puzzle.js';
+import { bridgesCandidate, bridgesLevels } from '../../src/games/bridges/puzzle.js';
+import { deduce, model, resolved } from '../../src/shared/deductions.js';
+import { deduceFields, fieldsModel } from '../../src/games/fields/deductions.js';
+import { deduceSnake, snakeModel } from '../../src/games/snake/deductions.js';
+import { deduceZoodoku, zoodokuModel } from '../../src/games/zoodoku/deductions.js';
+import { aquariumModel, deduceAquarium } from '../../src/games/aquarium/deductions.js';
+import { bitToObj, deduceSunpath, sunpathModel } from '../../src/games/sunpath/deductions.js';
+import { bridgesModel, deduceBridges } from '../../src/games/bridges/deductions.js';
 
 it('fully certifies 24 generated puzzles with deterministic varied seeds', () => {
   for (let index = 0; index < 24; index++) {

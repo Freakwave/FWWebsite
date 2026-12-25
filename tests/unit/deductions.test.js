@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { deduce, tiles } from '../../src/js/deductions.js';
+import { deduce, tiles } from '../../src/shared/deductions.js';
 
 const filled = tiles.slice(1).reduce((mask, _, i) => mask | (1 << (i + 1)), 0);
 const domain = (...shapes) => shapes.reduce((mask, shape) => mask | (1 << tiles.indexOf(shape)), 0);

@@ -9,7 +9,7 @@ import {
   sunpathModel,
   traceAllRays,
   traceRay,
-} from '../../src/js/sunpath-deductions.js';
+} from '../../src/games/sunpath/deductions.js';
 
 describe('sunpath ray tracing & visibility', () => {
   it('traces 90-degree cloud deflections and transitions permanently to rainbow light', () => {

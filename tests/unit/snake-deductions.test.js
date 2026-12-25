@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deduceSnake, snakeEdgeGeometry, snakeModel } from '../../src/js/snake-deductions.js';
+import { deduceSnake, snakeEdgeGeometry, snakeModel } from '../../src/games/snake/deductions.js';
 
 function makeBoard(w, h, clueEntries = {}, state = {}) {
   const geom = snakeEdgeGeometry(w, h);

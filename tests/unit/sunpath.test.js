@@ -6,8 +6,8 @@ import {
   sunpathHint,
   sunpathLevels,
   sunpathSolved,
-} from '../../src/js/sunpath.js';
-import { bitToObj, deduceSunpath, sunpathModel } from '../../src/js/sunpath-deductions.js';
+} from '../../src/games/sunpath/puzzle.js';
+import { bitToObj, deduceSunpath, sunpathModel } from '../../src/games/sunpath/deductions.js';
 
 describe('sunpath generator and gameplay helpers', () => {
   it('generates valid, deductively complete puzzles across all 3 levels', () => {

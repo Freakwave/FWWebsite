@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aquariumModel, deduceAquarium } from '../../src/js/aquarium-deductions.js';
+import { aquariumModel, deduceAquarium } from '../../src/games/aquarium/deductions.js';
 
 function makeGrid(w, h, tanks, rowTargets, colTargets) {
   const tankCells = [];

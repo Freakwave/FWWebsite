@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deduceZoodoku, zoodokuCellEdges, zoodokuModel } from '../../src/js/zoodoku-deductions.js';
+import { deduceZoodoku, zoodokuCellEdges, zoodokuModel } from '../../src/games/zoodoku/deductions.js';
 
 function miniGrid({
   size = 3,

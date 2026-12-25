@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { bridgesPuzzle } from '../../src/js/bridges.js';
-import { BRIDGE_PAD, BRIDGE_STEP } from '../../src/js/bridges-board.js';
+import { bridgesPuzzle } from '../../src/games/bridges/puzzle.js';
+import { BRIDGE_PAD, BRIDGE_STEP } from '../../src/games/bridges/board.js';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
