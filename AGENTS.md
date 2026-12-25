@@ -17,6 +17,7 @@
 - `build/generate-puzzles.js` verifies all four mirrored orientations and caps candidate selection at 100 deterministic seeds. It logs the aggregate count of rule applications by game and level.
 - Regenerate weekly recipes with `npm run puzzles:week` after changing solver or generation behavior; `src/js/daily-puzzles.json` is generated output (there is no static fallback pool).
 - Track clue-ratio bands are recalibrated for fully deductive puzzles in `build/generate-puzzles.js`. Keep the corresponding checks in `tests/unit/tracks.test.js` synchronized if these bands change; if generation approaches its attempt cap, inspect candidate acceptance rates before raising the cap.
+- **No empty rows or columns:** Generated puzzle boards must use the full grid cleanly — never leave any row or column completely empty (e.g., every row and column in Inselbrücken must contain at least one island, every row and column in Aquarium must contain at least one water cell and not be completely full, and every row and column in Sonnenpfad must contain at least one playable cell). Enforce this in both the generator and unit tests.
 
 ## Hero illustrations
 

@@ -162,6 +162,8 @@ it('fully certifies 9 generated Inselbrücken puzzles across all levels', () => 
     expect(candidate).toBeTruthy();
     expect(candidate.w).toBe(bridgesLevels[level].w);
     expect(candidate.h).toBe(bridgesLevels[level].h);
+    expect(new Set(candidate.islands.map(i => i.y)).size).toBe(candidate.h);
+    expect(new Set(candidate.islands.map(i => i.x)).size).toBe(candidate.w);
     const board = bridgesModel(candidate);
     const result = deduceBridges(board);
     expect(result.contradiction).toBe(false);

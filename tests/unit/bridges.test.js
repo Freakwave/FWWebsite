@@ -18,6 +18,9 @@ describe('bridges generator and hints', () => {
       expect(grid.w).toBe(bridgesLevels[level].w);
       expect(grid.h).toBe(bridgesLevels[level].h);
       expect(grid.islands.length).toBeGreaterThanOrEqual(bridgesLevels[level].minIslands);
+      // Every row and every column must contain at least one island (no empty rows or columns)
+      expect(new Set(grid.islands.map(i => i.y)).size).toBe(grid.h);
+      expect(new Set(grid.islands.map(i => i.x)).size).toBe(grid.w);
 
       // Verify solution satisfies all Hashi rules
       expect(bridgesSolved(grid, { bridges: grid.solution })).toBe(true);

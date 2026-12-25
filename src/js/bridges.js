@@ -9,7 +9,7 @@ import {
 } from './bridges-deductions.js';
 
 export const bridgesLevels = [
-  { name: 'Leicht', w: 7, h: 7, minIslands: 11, maxIslands: 14, extraEdgeChance: 0.25 },
+  { name: 'Leicht', w: 7, h: 7, minIslands: 13, maxIslands: 16, extraEdgeChance: 0.25 },
   { name: 'Mittel', w: 8, h: 9, minIslands: 17, maxIslands: 22, extraEdgeChance: 0.30 },
   { name: 'Knifflig', w: 9, h: 11, minIslands: 23, maxIslands: 30, extraEdgeChance: 0.34 },
 ];
@@ -96,6 +96,10 @@ function generateLayout(rng, cfg) {
   const targetCount = rng.int(minIslands, maxIslands);
   // occ: 0 = empty, 1 = island, 2 = bridge cell
   const occ = new Uint8Array(w * h);
+  const rowCount = new Uint8Array(h);
+  const colCount = new Uint8Array(w);
+  let coveredRows = 0;
+  let coveredCols = 0;
   const islands = [];
   const rawEdges = new Map(); // "a-b" -> count (1 or 2)
   const usedDir = []; // per island: bitmask of DIRS indices used
@@ -105,6 +109,10 @@ function generateLayout(rng, cfg) {
     islands.push({ id, x, y, target: 0 });
     usedDir.push(0);
     occ[y * w + x] = 1;
+    if (rowCount[y] === 0) coveredRows++;
+    if (colCount[x] === 0) coveredCols++;
+    rowCount[y]++;
+    colCount[x]++;
     return id;
   };
 
@@ -114,8 +122,9 @@ function generateLayout(rng, cfg) {
   addIsland(startX, startY);
 
   let stall = 0;
-  while (islands.length < targetCount && stall < 120) {
+  while (islands.length < targetCount && stall < 160) {
     stall++;
+    const needLines = coveredRows < h || coveredCols < w;
     const u = rng.int(0, islands.length - 1);
     const isl = islands[u];
     const dirOrder = rng.shuffle([0, 1, 2, 3]);
@@ -125,6 +134,7 @@ function generateLayout(rng, cfg) {
       if (usedDir[u] & (1 << dIdx)) continue;
       const { dx, dy } = DIRS[dIdx];
       const candidates = [];
+      const freshCandidates = [];
 
       for (let dist = 1; dist < Math.max(w, h); dist++) {
         const nx = isl.x + dx * dist;
@@ -133,13 +143,20 @@ function generateLayout(rng, cfg) {
         const cellVal = occ[ny * w + nx];
         if (cellVal !== 0) break; // blocked by island or bridge
         if (dist >= 2 && !hasAdjacentIsland(occ, w, h, nx, ny)) {
-          candidates.push({ x: nx, y: ny, dist });
+          const cand = { x: nx, y: ny, dist };
+          candidates.push(cand);
+          if ((dx !== 0 && colCount[nx] === 0) || (dy !== 0 && rowCount[ny] === 0)) {
+            freshCandidates.push(cand);
+          }
         }
       }
 
       if (!candidates.length) continue;
-      // Slightly prefer distances 2..4 so bridges look natural and allow crossings
-      const pick = candidates[Math.min(candidates.length - 1, Math.floor(Math.pow(rng.next(), 1.35) * candidates.length))];
+      // Strongly prefer landing in an uncovered row or column so every row & column gets an island
+      const pool = (needLines && freshCandidates.length && rng.next() < 0.88)
+        ? freshCandidates
+        : candidates;
+      const pick = pool[Math.min(pool.length - 1, Math.floor(Math.pow(rng.next(), 1.25) * pool.length))];
       const v = addIsland(pick.x, pick.y);
       const count = rng.next() < 0.45 ? 2 : 1;
       rawEdges.set(bridgeEdgeId(u, v), count);
@@ -157,6 +174,8 @@ function generateLayout(rng, cfg) {
   }
 
   if (islands.length < minIslands) return null;
+  // Every row and every column must contain at least one island (no empty rows or columns)
+  if (coveredRows < h || coveredCols < w) return null;
 
   // Optionally add extra non-crossing bridges between visible island pairs to form cycles
   const byCoord = new Map();
@@ -227,16 +246,6 @@ function generateLayout(rng, cfg) {
   }
 
   if (doubleCount < 2 || singleCount < 2) return null;
-
-  // Check bounding box span so the archipelago fills the board nicely
-  let minX = w, maxX = 0, minY = h, maxY = 0;
-  for (const isl of islands) {
-    if (isl.x < minX) minX = isl.x;
-    if (isl.x > maxX) maxX = isl.x;
-    if (isl.y < minY) minY = isl.y;
-    if (isl.y > maxY) maxY = isl.y;
-  }
-  if (maxX - minX < w - 2 || maxY - minY < h - 2) return null;
 
   return buildGrid(w, h, islands, solutionObj);
 }
