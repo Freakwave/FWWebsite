@@ -12,7 +12,7 @@ import {
 export const bridgesLevels = [
   { ...levels[0], minIslands: 14, maxIslands: 17, extraEdgeChance: 0.28 },
   { ...levels[1], minIslands: 22, maxIslands: 28, extraEdgeChance: 0.44 },
-  { ...levels[2], minIslands: 38, maxIslands: 48, extraEdgeChance: 0.48 },
+  { ...levels[2], minIslands: 40, maxIslands: 50, extraEdgeChance: 0.52 },
 ];
 
 const DIRS = [
@@ -263,7 +263,7 @@ function matchesSolution(board, solution) {
 function buildPuzzleData(seed, level) {
   const cfg = bridgesLevels[level];
   if (!cfg) return null;
-  const maxInnerAttempts = level === 2 ? 1600 : 300;
+  const maxInnerAttempts = level === 2 ? 2200 : 300;
 
   for (let attempt = 0; attempt < maxInnerAttempts; attempt++) {
     const attemptSeed = (seed ^ Math.imul(attempt + 1, 2654435761)) >>> 0;
@@ -274,16 +274,22 @@ function buildPuzzleData(seed, level) {
     // Must have potential crossings on Mittel/Knifflig so crossing logic is relevant
     const crossingEdges = grid.crosses.filter(list => list.length > 0).length;
     if (level === 1 && crossingEdges < 3) continue;
-    if (level === 2 && crossingEdges < 8) continue;
+    if (level === 2 && crossingEdges < 12) continue;
 
-    // Avoid boards dominated by trivial degree-1 leaf islands or immediately full islands on higher levels
+    // Avoid boards dominated by trivial degree-1 leaf islands or immediately forced opening islands
     const leafCount = grid.islands.filter(i => i.target === 1).length;
     if (level === 1 && leafCount / grid.islands.length > 0.30) continue;
-    if (level === 2 && leafCount / grid.islands.length > 0.24) continue;
+    if (level === 2 && leafCount / grid.islands.length > 0.19) continue;
 
     if (level === 2) {
-      const trivialFull = grid.islands.filter(i => i.target === grid.incident[i.id].length * 2).length;
-      if (trivialFull / grid.islands.length > 0.18) continue;
+      // Require an interconnected grid (not long 2-neighbor chains)
+      if ((2 * grid.edges.length) / grid.islands.length < 2.65) continue;
+      // High opening hurdle: limit islands immediately forced by local capacity/pigeonhole on turn 1
+      const openingForced = grid.islands.filter(i => {
+        const cap = grid.incident[i.id].length * 2;
+        return i.target >= cap - 1;
+      }).length;
+      if (openingForced / grid.islands.length > 0.22) continue;
     }
 
     // Verify full pure deductive solvability first
@@ -293,7 +299,7 @@ function buildPuzzleData(seed, level) {
     if (!matchesSolution(board, grid.solution)) continue;
 
     // On Mittel and Knifflig, require that basic local rules (capacity/pigeonhole/crossing/saturated)
-    // get genuinely STUCK so players must use deeper Hashi reasoning (neighbor-cap, isolation, connectivity, crossings).
+    // get genuinely STUCK so players must use deeper Hashi reasoning (neighbor-cap, isolation, connectivity, parity, crossings).
     if (level >= 1) {
       const basicBoard = bridgesModel(grid);
       const basicRes = deduceBridges(basicBoard, { basicOnly: true });
@@ -304,17 +310,18 @@ function buildPuzzleData(seed, level) {
       }
       const unresolvedRatio = unresolved / Math.max(1, basicBoard.nEdges);
       if (level === 1 && unresolvedRatio < 0.25) continue;
-      if (level === 2 && unresolvedRatio < 0.55) continue;
+      if (level === 2 && unresolvedRatio < 0.65) continue;
     }
 
     const strategic = (result.rules['no-isolated-component'] ?? 0)
       + (result.rules['connectivity-bridge'] ?? 0)
+      + (result.rules['region-parity'] ?? 0)
       + (result.rules['crossing-starvation'] ?? 0)
       + (result.rules['crossing-disconnect'] ?? 0)
       + (result.rules['component-escape'] ?? 0);
     const advancedTotal = strategic + (result.rules['neighbor-cap'] ?? 0);
     if (level === 1 && advancedTotal < 4) continue;
-    if (level === 2 && (strategic < 2 || advancedTotal < 10)) continue;
+    if (level === 2 && (strategic < 4 || advancedTotal < 14)) continue;
 
     return {
       ...grid,

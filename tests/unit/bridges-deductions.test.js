@@ -153,4 +153,26 @@ describe('bridges-deductions', () => {
     expect(res.rules['crossing-disconnect']).toBeGreaterThan(0);
     expect(board.max[g.edgeById.get('7-8').index]).toBe(0);
   });
+
+  it('forces double or single bridges on single-exit cuts via region-parity (Handshaking Lemma)', () => {
+    // Left 2x2 region {0=(0,0,2), 1=(2,0,4), 2=(0,2,2), 3=(2,2,2)} has even target sum (10)
+    // and only ONE exit edge 1-4 ((2,0)-(4,0)) to the right region {4,5,6,7} (note y=1/y=3 avoids row overlap).
+    const gEven = makeGraph(7, 5, [
+      [0, 0, 2], // 0
+      [2, 0, 4], // 1 (neighbors: 0, 3, 4 -> cap 6, target 4)
+      [0, 2, 2], // 2
+      [2, 2, 2], // 3
+      [4, 0, 4], // 4 (neighbors: 1, 5, 6 -> cap 6, target 4)
+      [6, 0, 2], // 5
+      [4, 3, 2], // 6 (y=3 so no horizontal edge to 3 at y=2!)
+      [6, 3, 2], // 7
+    ]);
+    const bEven = bridgesModel(gEven);
+    expect(deduceBridges(bEven, { basicOnly: true }).stuck).toBe(true);
+    const move = findNextBridgeDeduction(bEven);
+    expect(move).toBeTruthy();
+    expect(move.rule).toBe('region-parity');
+    expect(move.edgeId).toBe('1-4');
+    expect(move.setMin).toBe(2);
+  });
 });

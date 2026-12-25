@@ -12,8 +12,12 @@ import { bridgesModel, deduceBridges } from '../../src/js/bridges-deductions.js'
 describe('bridges generator and hints', () => {
   it('generates valid, deductively complete puzzles across all 3 levels', () => {
     for (let level = 0; level < bridgesLevels.length; level++) {
-      const seed = Math.imul(level * 19 + 7, 2654435761) >>> 0;
-      const grid = bridgesCandidate(seed, level);
+      let seed = 0;
+      let grid = null;
+      for (let attempt = 0; attempt < 15 && !grid; attempt++) {
+        seed = Math.imul(level * 19 + attempt * 31 + 7, 2654435761) >>> 0;
+        grid = bridgesCandidate(seed, level);
+      }
       expect(grid).toBeTruthy();
       expect(grid.w).toBe(bridgesLevels[level].w);
       expect(grid.h).toBe(bridgesLevels[level].h);

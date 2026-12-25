@@ -447,23 +447,31 @@ export function findNextBridgeDeduction(board, { basicOnly = false } = {}) {
     }
   }
 
-  // Rule 5 (advanced): Connectivity bridge (articulation / cut edge in remaining possible graph)
-  // If removing an undecided edge e (min[e] === 0, max[e] >= 1) disconnects the archipelago,
-  // then e MUST have at least 1 bridge!
+  // Rule 5 (advanced): Connectivity bridge & Region parity (Handshaking Lemma on cut edges)
+  // If removing an edge e (min[e] < max[e], max[e] >= 1) disconnects the remaining possible graph
+  // into two halves S and V\S, then:
+  // - e MUST have at least 1 bridge (connectivity-bridge).
+  // - Moreover, every internal bridge inside S contributes 2 (even) to the degree sum of S,
+  //   so the exact bridge count on e must match (sum_{u in S} target(u)) mod 2:
+  //   even sum => must be 2 bridges; odd sum => must be exactly 1 bridge (region-parity).
   if (nIslands > 1) {
     for (let e = 0; e < nEdges; e++) {
-      if (min[e] > 0 || max[e] < 1) continue;
+      if (min[e] >= max[e] || max[e] < 1) continue;
       const edge = edges[e];
       const visited = new Uint8Array(nIslands);
       const stack = [edge.a];
       visited[edge.a] = 1;
       let reached = false;
+      let sideSum = 0;
+      let sideCount = 0;
       while (stack.length) {
         const u = stack.pop();
         if (u === edge.b) {
           reached = true;
           break;
         }
+        sideSum += islands[u].target;
+        sideCount++;
         for (const incE of incident[u]) {
           if (incE === e || max[incE] < 1) continue;
           const otherEdge = edges[incE];
@@ -475,15 +483,41 @@ export function findNextBridgeDeduction(board, { basicOnly = false } = {}) {
         }
       }
       if (!reached) {
-        return {
-          rule: 'connectivity-bridge',
-          edgeIndex: e,
-          edgeId: edge.id,
-          action: 'bridge',
-          setMin: 1,
-          islands: [edge.a, edge.b],
-          reason: `Ohne eine Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} wäre das Inselnetz getrennt – hier muss mindestens 1 Brücke hin.`,
-        };
+        const isEven = (sideSum % 2) === 0;
+        const smallerSide = Math.min(sideCount, nIslands - sideCount);
+        if (isEven && min[e] < 2) {
+          return {
+            rule: 'region-parity',
+            edgeIndex: e,
+            edgeId: edge.id,
+            action: 'bridge',
+            setMin: 2,
+            islands: [edge.a, edge.b],
+            reason: `Die Verbindung zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ist der einzige Ausgang für eine ${smallerSide}-Insel-Region mit gerader Zahlensumme – wegen Parität muss hier eine Doppelbrücke (2) hin.`,
+          };
+        }
+        if (!isEven && min[e] === 0) {
+          return {
+            rule: 'connectivity-bridge',
+            edgeIndex: e,
+            edgeId: edge.id,
+            action: 'bridge',
+            setMin: 1,
+            islands: [edge.a, edge.b],
+            reason: `Ohne eine Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} wäre das Inselnetz getrennt – hier muss mindestens 1 Brücke hin.`,
+          };
+        }
+        if (!isEven && min[e] === 1 && max[e] === 2) {
+          return {
+            rule: 'region-parity',
+            edgeIndex: e,
+            edgeId: edge.id,
+            action: 'cap',
+            setMax: 1,
+            islands: [edge.a, edge.b],
+            reason: `Die Verbindung zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ist der einzige Ausgang für eine ${smallerSide}-Insel-Region mit ungerader Zahlensumme – hier bleibt es bei genau 1 Brücke.`,
+          };
+        }
       }
     }
   }
