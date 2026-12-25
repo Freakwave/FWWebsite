@@ -50,13 +50,32 @@ test('renders uniform border clues, rainbow ray overlay, toolbar, help guide, an
   await expect(page.locator('#sunpathGuide')).toContainText('Was bedeuten die Randzahlen?');
   await page.locator('dialog button.primary').tap();
 
-  // Place a note, undo, then solve the board using the toolbar.
+  // Place a note, undo: the active ray must stay visible through toolbar selection and placement.
   const firstEmpty = grid.clouds.findIndex(c => !c);
   await page.locator('#sunpathTools .sp-tool[data-tool="note"]').tap();
+  await expect(clueBtn).toHaveClass(/active/);
+  await expect(page.locator(`.sp-ray-overlay[data-ray="${cloudRay.id}"]`)).toHaveCount(1);
+
   await page.locator(`#sunpathBoard button.sp-cell[data-cell="${firstEmpty}"]`).tap();
   await expect(page.locator(`#sunpathBoard button.sp-cell[data-cell="${firstEmpty}"] .sp-notes-grid`)).toBeVisible();
+  await expect(clueBtn).toHaveClass(/active/);
+  await expect(page.locator(`.sp-ray-overlay[data-ray="${cloudRay.id}"]`)).toHaveCount(1);
+
   await page.locator('#undoMove').tap();
   await expect(page.locator(`#sunpathBoard button.sp-cell[data-cell="${firstEmpty}"] .sp-notes-grid`)).toHaveCount(0);
+  await expect(clueBtn).toHaveClass(/active/);
+  await expect(page.locator(`.sp-ray-overlay[data-ray="${cloudRay.id}"]`)).toHaveCount(1);
+
+  // Tapping another clue switches the ray; tapping the same clue again hides it.
+  const otherRay = grid.rays.find(r => r.id !== cloudRay.id);
+  const otherClueBtn = page.locator(`#sunpathBoard .sp-clue[data-ray="${otherRay.id}"]`);
+  await otherClueBtn.tap();
+  await expect(clueBtn).not.toHaveClass(/active/);
+  await expect(otherClueBtn).toHaveClass(/active/);
+  await expect(page.locator(`.sp-ray-overlay[data-ray="${otherRay.id}"]`)).toHaveCount(1);
+  await otherClueBtn.tap();
+  await expect(otherClueBtn).not.toHaveClass(/active/);
+  await expect(page.locator('.sp-ray-overlay')).toHaveCount(0);
 
   // Turn off note mode and fill every empty cell with the solution.
   await page.locator('#sunpathTools .sp-tool[data-tool="note"]').tap();

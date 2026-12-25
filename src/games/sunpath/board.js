@@ -10,7 +10,6 @@ import { sunpathSolved } from './puzzle.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-const containerEl = () => document.querySelector('#sunpath');
 const inventoryEl = () => document.querySelector('#sunpathInventory');
 const boardEl = () => document.querySelector('#sunpathBoard');
 const toolsEl = () => document.querySelector('#sunpathTools');
@@ -22,7 +21,6 @@ let actionHandler = null;
 let activeTool = 'S'; // 'S' | 'K' | 'T' | 'erase' | null (null = tap-to-cycle)
 let noteMode = false;
 let activeRayId = null;
-let outsideClickBound = false;
 
 export function sunpathObjectSvg(type, mini = false) {
   const cls = mini ? 'sp-mini-icon' : 'sp-obj-icon';
@@ -168,13 +166,19 @@ export function buildRayPaths(ray) {
 
 function renderRayOverlay(grid, ray) {
   const board = boardEl();
-  board.querySelector('.sp-ray-overlay')?.remove();
-  if (!ray) return;
+  const existing = board.querySelector('.sp-ray-overlay');
+  if (!ray) {
+    existing?.remove();
+    return;
+  }
+  if (existing?.dataset.ray === ray.id) return;
+  existing?.remove();
 
   const { w, h } = grid;
   const { sunD, rainbowD, firstCloudPoint, rainbowBounds } = buildRayPaths(ray);
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'sp-ray-overlay');
+  svg.dataset.ray = ray.id;
   svg.setAttribute('viewBox', `0 0 ${w * 100} ${h * 100}`);
   svg.setAttribute('aria-hidden', 'true');
 
@@ -298,32 +302,12 @@ function toggleRayHighlight(rayId) {
   }
 }
 
-function bindOutsideClick() {
-  if (outsideClickBound) return;
-  outsideClickBound = true;
-  document.addEventListener('pointerdown', event => {
-    if (!activeRayId) return;
-    const container = containerEl();
-    if (!container || container.hidden) return;
-    const board = boardEl();
-    if (!board || board.classList.contains('solved')) return;
-    if (event.target.closest?.('.sp-clue')) return;
-    if (!board.contains(event.target)) {
-      activeRayId = null;
-      if (currentGrid && currentState) {
-        drawSunpath(currentGrid, currentState, currentHint);
-      }
-    }
-  });
-}
-
 export function setupSunpath(grid, onAction, options = {}) {
   currentGrid = grid;
   actionHandler = onAction;
   activeRayId = null;
   activeTool = 'S';
   noteMode = false;
-  bindOutsideClick();
 
   const { w, h, clouds, rays, targets } = grid;
   const board = boardEl();
