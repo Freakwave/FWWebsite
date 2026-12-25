@@ -71,11 +71,18 @@ function trackLayout(seed, level) {
       }
       return { rows, columns };
     };
+    const lineSpread = (counts, length) => {
+      const buckets = [0, 0, 0, 0, 0];
+      for (const count of counts) buckets[Math.min(4, Math.floor(count / length * 5))]++;
+      const target = counts.length / 5;
+      return buckets.reduce((sum, count) => sum + (count - target) ** 2, 0);
+    };
     for (let trim = 0; trim < w * h / 2; trim++) {
       const { rows, columns } = lineCounts();
       const full = rows.filter(count => count === w).length +
         columns.filter(count => count === h).length;
-      if (w * h - removed.size <= w * h * .75 && full === 0) break;
+      if (w * h - removed.size <= w * h * .55 && full === 0) break;
+      const beforeSpread = lineSpread(rows, w) + lineSpread(columns, h);
       const options = [];
       for (let y = 0; y < h - 1; y++) {
         for (let x = 0; x < w - 1; x++) {
@@ -94,19 +101,22 @@ function trackLayout(seed, level) {
           if (nextRows.some(count => count === 0) || nextColumns.some(count => count === 0)) continue;
           const nextFull = nextRows.filter(count => count === w).length +
             nextColumns.filter(count => count === h).length;
-          options.push({ sides, gap, cells, gain: full - nextFull });
+          const afterSpread = lineSpread(nextRows, w) + lineSpread(nextColumns, h);
+          options.push({ sides, gap, cells, gain: full - nextFull, spread: beforeSpread - afterSpread });
         }
       }
       if (!options.length) break;
       const bestGain = Math.max(...options.map(option => option.gain));
-      const { sides, gap, cells } = pick(options.filter(option => option.gain === bestGain));
+      const top = options.filter(option => option.gain === bestGain);
+      const bestSpread = Math.max(...top.map(option => option.spread));
+      const { sides, gap, cells } = pick(top.filter(option => option.spread === bestSpread));
       sides.forEach(id => edges.delete(id));
       edges.add(sides[gap]);
       cells.forEach(cell => removed.add(cell));
     }
 
     const { rows, columns } = lineCounts();
-    if (w * h - removed.size < w * h * .6 ||
+    if (w * h - removed.size < w * h * .45 ||
         rows.some(count => count === 0 || count === w) ||
         columns.some(count => count === 0 || count === h)) continue;
     const adjacency = Array.from({ length: w * h }, () => []);

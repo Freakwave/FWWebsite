@@ -25,7 +25,7 @@ it('creates a single continuous track with two fixed exits and matching clues', 
     const { w, h, solution, given, lines } = trackPuzzle(date, level);
     if (offset < 3) expect(trackPuzzle(date, level).given).toEqual(given);
     expect(lines.map(line => line.cells.length)).toEqual([...Array(w).fill(h), ...Array(h).fill(w)]);
-    expect(solution.filter(Boolean).length / (w * h)).toBeGreaterThanOrEqual(.6);
+    expect(solution.filter(Boolean).length / (w * h)).toBeGreaterThanOrEqual(.45);
     expect(lines.every(line => line.target > 0 && line.target < line.cells.length)).toBe(true);
     routes.add(solution.join(','));
     const exits = [];

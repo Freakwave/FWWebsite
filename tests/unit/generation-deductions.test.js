@@ -22,7 +22,7 @@ it('fully certifies 24 generated puzzles with deterministic varied seeds', () =>
     expect(candidate.rating.horizontal).toBeLessThanOrEqual(.65);
     if (index % 2) {
       expect(candidate.solution.filter(Boolean).length / (candidate.w * candidate.h))
-        .toBeGreaterThanOrEqual(.6);
+        .toBeGreaterThanOrEqual(.45);
       expect(candidate.lines.every(line => line.target > 0 && line.target < line.cells.length))
         .toBe(true);
     }
