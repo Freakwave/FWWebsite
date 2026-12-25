@@ -72,3 +72,41 @@ test('animates the thief with the golden apple fleeing from Pippa on the Zoodoku
   expect(c2).not.toBe(c1);
   expect(p2).not.toBe(p1);
 });
+
+test('still plays calm Aquarium and Zoodoku win animations under prefers-reduced-motion: reduce', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  await page.goto('/#aquarium');
+  await page.locator('#play').tap();
+  await expect(page.locator('#aquariumGrid')).toBeVisible();
+  const aqDay = page.url().split('/').pop();
+  const aqGrid = aquariumPuzzle(aqDay, 0);
+  for (let i = 0; i < aqGrid.w * aqGrid.h; i++) {
+    if (aqGrid.solution[i] === 1) {
+      await page.locator(`#aquariumGrid button.aq-cell[data-cell="${i}"]`).tap();
+    }
+  }
+  const fish = page.locator('#aquariumGrid .aquarium-win-overlay .aq-win-fish');
+  await expect(fish).toBeVisible();
+  const f1 = await fish.getAttribute('transform');
+  await page.waitForTimeout(400);
+  const f2 = await fish.getAttribute('transform');
+  expect(f2).not.toBe(f1);
+
+  await page.goto('/#zoodoku');
+  await page.locator('#play').tap();
+  await expect(page.locator('#zooBoard')).toBeVisible();
+  const zDay = page.url().split('/').pop();
+  const zGrid = zoodokuPuzzle(zDay, 0);
+  await page.locator('#zooTools .zoo-tool[data-tool="place"]').tap();
+  for (let a = 0; a < zGrid.animals.length; a++) {
+    await page.locator('#zooCards .zoo-card').nth(a).tap();
+    await page.locator(`#zooBoard button.zoo-cell[data-cell="${zGrid.solution[a]}"]`).tap();
+  }
+  const culprit = page.locator('#zooBoard .zoo-win-overlay .zoo-win-culprit');
+  await expect(culprit).toBeVisible();
+  const c1 = await culprit.getAttribute('transform');
+  await page.waitForTimeout(400);
+  const c2 = await culprit.getAttribute('transform');
+  expect(c2).not.toBe(c1);
+});

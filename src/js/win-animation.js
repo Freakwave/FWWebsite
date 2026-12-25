@@ -1364,19 +1364,12 @@ export function startZoodokuWinAnimation(boardEl, grid) {
   overlay.append(frame, dustLayer, pippaGroup, culpritGroup);
   boardEl.append(overlay);
 
-  if (reduced) {
-    activeStop = () => {
-      overlay.remove();
-    };
-    return;
-  }
-
   for (const btn of chasingButtons) btn.classList.add('zoo-chasing');
 
   const perimeter = chaseLoop.perimeter;
   const chaseGap = Math.min(48, Math.max(30, perimeter * 0.25));
-  const speed = 138; // SVG units per second
-  const emergeMs = 420;
+  const speed = reduced ? 78 : 138; // SVG units per second
+  const emergeMs = reduced ? 550 : 420;
   const startTime = performance.now();
 
   let rafId = 0;
@@ -1417,7 +1410,7 @@ export function startZoodokuWinAnimation(boardEl, grid) {
     } else {
       const runMs = elapsed - emergeMs;
       // Subtle speed oscillation so Pippa surges closer and the thief darts ahead!
-      const surge = Math.sin(runMs * 0.0042) * 5;
+      const surge = reduced ? 0 : Math.sin(runMs * 0.0042) * 5;
       const dist = (runMs / 1000) * speed;
       const cPose = sampleRoundedRectLoop(chaseLoop, chaseGap + dist + surge);
       const pPose = sampleRoundedRectLoop(chaseLoop, dist);
@@ -1434,11 +1427,11 @@ export function startZoodokuWinAnimation(boardEl, grid) {
     if (ptx > 0.15) pippaFacing = 1;
     else if (ptx < -0.15) pippaFacing = -1;
 
-    // Energetic running bounce & slight lean
-    const cBounce = Math.abs(Math.sin(elapsed * 0.015)) * 5.2;
-    const cLean = Math.sin(elapsed * 0.015) * 7;
-    const pBounce = Math.abs(Math.sin(elapsed * 0.015 + 1.1)) * 4.8;
-    const pLean = Math.sin(elapsed * 0.015 + 1.1) * 7;
+    // Energetic running bounce & slight lean (calm glide under reduced motion)
+    const cBounce = reduced ? 0 : Math.abs(Math.sin(elapsed * 0.015)) * 5.2;
+    const cLean = reduced ? 0 : Math.sin(elapsed * 0.015) * 7;
+    const pBounce = reduced ? 0 : Math.abs(Math.sin(elapsed * 0.015 + 1.1)) * 4.8;
+    const pLean = reduced ? 0 : Math.sin(elapsed * 0.015 + 1.1) * 7;
 
     culpritGroup.setAttribute(
       'transform',
@@ -1449,7 +1442,7 @@ export function startZoodokuWinAnimation(boardEl, grid) {
       `translate(${px.toFixed(1)} ${(py - pBounce).toFixed(1)}) rotate(${(pLean * pippaFacing).toFixed(1)}) scale(${pippaFacing} 1)`
     );
 
-    if (elapsed >= emergeMs && now - lastDustAt > 170) {
+    if (!reduced && elapsed >= emergeMs && now - lastDustAt > 170) {
       lastDustAt = now;
       spawnDust(cx - culpritFacing * 10, cy);
       spawnDust(px - pippaFacing * 10, py);
@@ -1751,7 +1744,7 @@ export function startAquariumWinAnimation(boardEl, grid) {
   overlay.append(splashLayer, fish);
   boardEl.append(overlay);
 
-  if (reduced || !data.jumps.length) {
+  if (!data.jumps.length) {
     activeStop = () => {
       overlay.remove();
     };
@@ -1759,6 +1752,7 @@ export function startAquariumWinAnimation(boardEl, grid) {
   }
 
   const spawnSplash = (x, y) => {
+    if (reduced) return;
     const ring = svgEl('ellipse', {
       class: 'aq-splash-ring',
       cx: x.toFixed(1),
@@ -1790,14 +1784,17 @@ export function startAquariumWinAnimation(boardEl, grid) {
     while (splashLayer.childElementCount > 32) splashLayer.firstChild?.remove();
   };
 
-  // Precompute cumulative timeline across all basin legs.
+  // Precompute cumulative timeline across all basin legs (calmer pacing under reduced motion).
+  const pace = reduced ? 1.55 : 1;
   let totalCycle = 0;
   const timeline = data.jumps.map(leg => {
     const start = totalCycle;
-    const jumpStart = start + leg.swimMs;
-    const end = jumpStart + leg.jumpMs;
+    const swimDur = leg.swimMs * pace;
+    const jumpDur = leg.jumpMs * pace;
+    const jumpStart = start + swimDur;
+    const end = jumpStart + jumpDur;
     totalCycle = end;
-    return { leg, start, jumpStart, end };
+    return { leg, start, jumpStart, end, swimDur, jumpDur };
   });
 
   let rafId = 0;
@@ -1817,7 +1814,7 @@ export function startAquariumWinAnimation(boardEl, grid) {
         break;
       }
     }
-    const { leg, start, jumpStart } = timeline[activeIdx];
+    const { leg, start, jumpStart, swimDur, jumpDur } = timeline[activeIdx];
     const inJump = cycleT >= jumpStart;
     const phaseKey = `${activeIdx}:${inJump ? 'jump' : 'swim'}`;
 
@@ -1831,10 +1828,10 @@ export function startAquariumWinAnimation(boardEl, grid) {
     }
 
     if (!inJump) {
-      const u = (cycleT - start) / leg.swimMs;
+      const u = (cycleT - start) / swimDur;
       const eased = 0.5 - 0.5 * Math.cos(u * Math.PI);
       const fx = leg.entryX + (leg.launchX - leg.entryX) * eased;
-      const fy = leg.fromY + Math.sin(elapsed / 145) * 2.8;
+      const fy = leg.fromY + (reduced ? 0 : Math.sin(elapsed / 145) * 2.8);
       const swimDir = leg.launchX !== leg.entryX
         ? Math.sign(leg.launchX - leg.entryX)
         : (leg.landX >= leg.launchX ? 1 : -1);
@@ -1847,7 +1844,7 @@ export function startAquariumWinAnimation(boardEl, grid) {
         `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) scale(${scaleX} 1) rotate(${pitch.toFixed(1)})`
       );
     } else {
-      const u = (cycleT - jumpStart) / leg.jumpMs;
+      const u = (cycleT - jumpStart) / jumpDur;
       const inv = 1 - u;
       // Quadratic Bezier P(u) from (launchX, fromY) via (ctrlX, ctrlY) to (landX, toY).
       const fx = inv * inv * leg.launchX + 2 * inv * u * leg.ctrlX + u * u * leg.landX;
@@ -1856,7 +1853,7 @@ export function startAquariumWinAnimation(boardEl, grid) {
       const dx = 2 * inv * (leg.ctrlX - leg.launchX) + 2 * u * (leg.landX - leg.ctrlX);
       const dy = 2 * inv * (leg.ctrlY - leg.fromY) + 2 * u * (leg.toY - leg.ctrlY);
       const deg = Math.atan2(dy, dx) * (180 / Math.PI);
-      const pop = 1 + 0.16 * Math.sin(u * Math.PI);
+      const pop = reduced ? 1 : 1 + 0.16 * Math.sin(u * Math.PI);
       const flipY = dx < 0 ? -pop : pop;
       fish.setAttribute(
         'transform',
