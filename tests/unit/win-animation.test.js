@@ -98,7 +98,7 @@ describe('win-animation route geometry', () => {
       }
     }
   });
-  it('extracts solved Zoodoku culprit enclosure and animal positions across all levels', () => {
+  it('extracts solved Zoodoku culprit enclosure, chase loop, and animal positions across all levels', () => {
     for (const level of [0, 1, 2]) {
       const grid = zoodokuPuzzle(sampleDate, level);
       const data = buildZoodokuWinData(grid);
@@ -106,10 +106,15 @@ describe('win-animation route geometry', () => {
       expect(data.animalCells).toHaveLength(grid.size);
       expect(data.roomBox.w).toBeGreaterThan(0);
       expect(data.roomBox.h).toBeGreaterThan(0);
+      expect(data.chaseLoop.perimeter).toBeGreaterThan(0);
+      expect(data.chasePathD.startsWith('M')).toBe(true);
+      expect(data.chasePathD.endsWith('Z')).toBe(true);
+      expect(data.culpritAnimal?.letter).toBe(grid.animals[grid.culprit].letter);
+      expect(data.victimAnimal?.letter).toBe('P');
     }
   });
 
-  it('extracts solved Aquarium water surfaces, bubbles, and swim lane across all levels', () => {
+  it('extracts solved Aquarium water surfaces, bubbles, basin tour, and parabolic jump arcs across all levels', () => {
     for (const level of [0, 1, 2]) {
       const grid = aquariumPuzzle(sampleDate, level);
       const data = buildAquariumWinData(grid);
@@ -118,6 +123,12 @@ describe('win-animation route geometry', () => {
       expect(data.surfaceSegments.length).toBeGreaterThan(0);
       expect(data.bubbles.length).toBeGreaterThan(0);
       expect(data.swimLane.xMax).toBeGreaterThanOrEqual(data.swimLane.xMin);
+      expect(data.basins.length).toBeGreaterThan(1);
+      expect(data.jumps).toHaveLength(data.basins.length);
+      for (const jump of data.jumps) {
+        expect(jump.fromTank).not.toBe(jump.toTank);
+        expect(jump.ctrlY).toBeLessThan(Math.min(jump.fromY, jump.toY));
+      }
     }
   });
 
@@ -133,7 +144,7 @@ describe('win-animation route geometry', () => {
 });
 
 describe('win-animation sprite markup', () => {
-  it('renders train coupler lines, locomotive, carriage, paper boat sail, Ouroboros snake, Zoodoku apple, Aquarium fish, and Sonnenpfad beams', async () => {
+  it('renders train coupler lines, locomotive, carriage, paper boat sail, Ouroboros snake, Zoodoku chase, Aquarium jumping fish, and Sonnenpfad beams', async () => {
     const {
       startAquariumWinAnimation,
       startFieldsWinAnimation,
@@ -175,7 +186,9 @@ describe('win-animation sprite markup', () => {
     const zooOverlay = zooBoard.querySelector('.zoo-win-overlay');
     expect(zooOverlay).toBeTruthy();
     expect(zooOverlay.querySelector('.zoo-win-frame')).toBeTruthy();
-    expect(zooOverlay.querySelector('.zoo-win-apple')).toBeTruthy();
+    expect(zooOverlay.querySelector('.zoo-win-culprit')).toBeTruthy();
+    expect(zooOverlay.querySelector('.zoo-win-culprit .zoo-win-apple')).toBeTruthy();
+    expect(zooOverlay.querySelector('.zoo-win-pippa')).toBeTruthy();
 
     const aquariumGrid = document.createElement('div');
     startAquariumWinAnimation(aquariumGrid, aquariumPuzzle(sampleDate, 0));
@@ -183,6 +196,7 @@ describe('win-animation sprite markup', () => {
     expect(aqOverlay).toBeTruthy();
     expect(aqOverlay.querySelector('.aq-win-surface')).toBeTruthy();
     expect(aqOverlay.querySelector('.aq-win-bubble')).toBeTruthy();
+    expect(aqOverlay.querySelector('.aq-splash-layer')).toBeTruthy();
     expect(aqOverlay.querySelector('.aq-win-fish')).toBeTruthy();
 
     const sunpathBoard = document.createElement('div');

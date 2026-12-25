@@ -1320,6 +1320,10 @@ button:disabled { opacity: .5; cursor: default; }
 #zooBoard.solved .zoo-mark {
   opacity: .18;
 }
+#zooBoard.solved .zoo-cell.zoo-chasing .zoo-piece {
+  opacity: 0;
+  transition: opacity .22s ease;
+}
 #zooBoard .zoo-win-overlay {
   position: absolute;
   inset: 0;
@@ -1336,7 +1340,20 @@ button:disabled { opacity: .5; cursor: default; }
   animation: zooFramePulse 2.2s ease-in-out infinite;
 }
 .zoo-win-apple {
-  animation: zooAppleFloat 2.4s ease-in-out infinite;
+  animation: zooAppleFloat 1.6s ease-in-out infinite;
+}
+.zoo-pippa-alert {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zooAlertBob .7s ease-in-out infinite;
+}
+.zoo-dust-puff {
+  fill: rgba(255, 245, 220, .85);
+  stroke: rgba(212, 169, 98, .55);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zooDustPuff .55s ease-out forwards;
 }
 .zoo-win-overlay.paused * {
   animation-play-state: paused !important;
@@ -1352,7 +1369,15 @@ button:disabled { opacity: .5; cursor: default; }
 }
 @keyframes zooAppleFloat {
   0%, 100% { filter: drop-shadow(0 2px 4px #c87d0d55); }
-  50% { filter: drop-shadow(0 5px 8px #c87d0d88); }
+  50% { filter: drop-shadow(0 4px 7px #c87d0d99); }
+}
+@keyframes zooAlertBob {
+  0%, 100% { transform: translate(0, -20px) scale(1); }
+  50% { transform: translate(0, -23px) scale(1.12); }
+}
+@keyframes zooDustPuff {
+  0% { transform: scale(.55); opacity: .9; }
+  100% { transform: translateY(-6px) scale(1.9); opacity: 0; }
 }
 
 #zooTools {
@@ -1550,7 +1575,7 @@ button:disabled { opacity: .5; cursor: default; }
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-#aquariumGrid > * {
+#aquariumGrid > :not(.aquarium-win-overlay) {
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -1648,6 +1673,8 @@ button:disabled { opacity: .5; cursor: default; }
 #aquariumGrid .aquarium-win-overlay {
   grid-column: 1 / span var(--cols);
   grid-row: 2 / span var(--rows);
+  display: block;
+  aspect-ratio: auto;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -1668,9 +1695,29 @@ button:disabled { opacity: .5; cursor: default; }
   stroke-width: 1.2;
   animation: aqBubbleRise 2.8s ease-in-out infinite;
 }
-.aquarium-win-overlay.paused .aq-win-surface,
-.aquarium-win-overlay.paused .aq-win-bubble {
-  animation: none;
+.aq-fish-tail {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: aqTailWag .34s ease-in-out infinite;
+}
+.aq-splash-ring {
+  fill: none;
+  stroke: #e9fcff;
+  stroke-width: 2.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aqSplashRing .55s ease-out forwards;
+}
+.aq-splash-drop {
+  fill: #d9f8ff;
+  stroke: #ffffff;
+  stroke-width: .8;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aqSplashDrop .52s cubic-bezier(.2, .8, .4, 1) forwards;
+}
+.aquarium-win-overlay.paused * {
+  animation: none !important;
 }
 @keyframes aqWaterReveal {
   from { filter: brightness(1.22); }
@@ -1685,6 +1732,19 @@ button:disabled { opacity: .5; cursor: default; }
   25% { opacity: .88; }
   85% { opacity: .75; }
   100% { transform: translateY(-28px) scale(1.1); opacity: 0; }
+}
+@keyframes aqTailWag {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(9deg); }
+}
+@keyframes aqSplashRing {
+  0% { transform: scale(.45); opacity: .95; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes aqSplashDrop {
+  0% { transform: translate(0, 0) scale(.6); opacity: .95; }
+  65% { opacity: .9; }
+  100% { transform: translate(var(--dx, 0px), var(--dy, -14px)) scale(1.05); opacity: 0; }
 }
 
 /* Sonnenpfad (Sunpath / Regenbogenlicht) */

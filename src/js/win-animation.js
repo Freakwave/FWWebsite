@@ -1,3 +1,5 @@
+import { animalAvatarSvg } from './zoodoku-board.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const OPPOSITE = { N: 'S', E: 'W', S: 'N', W: 'E' };
@@ -1099,15 +1101,172 @@ export function startSnakeWinAnimation(boardEl, grid) {
   };
 }
 
+function animalAvatarInner(letter, color) {
+  const raw = animalAvatarSvg(letter, color);
+  return raw.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+}
+
+function buildRoundedRectLoop(box) {
+  const padX = Math.min(24, box.w * 0.25);
+  const padY = Math.min(24, box.h * 0.25);
+  const x0 = box.x + padX;
+  const y0 = box.y + padY;
+  const x1 = box.x + box.w - padX;
+  const y1 = box.y + box.h - padY;
+  const w = Math.max(8, x1 - x0);
+  const h = Math.max(8, y1 - y0);
+  const r = Math.min(18, w / 2, h / 2);
+  const topLen = Math.max(0, w - 2 * r);
+  const sideLen = Math.max(0, h - 2 * r);
+  const arcLen = 0.5 * Math.PI * r;
+  const perimeter = 2 * topLen + 2 * sideLen + 4 * arcLen;
+
+  const pathD = [
+    `M${(x0 + r).toFixed(1)} ${y0.toFixed(1)}`,
+    `H${(x1 - r).toFixed(1)}`,
+    `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)} ${(y0 + r).toFixed(1)}`,
+    `V${(y1 - r).toFixed(1)}`,
+    `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(x1 - r).toFixed(1)} ${y1.toFixed(1)}`,
+    `H${(x0 + r).toFixed(1)}`,
+    `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x0.toFixed(1)} ${(y1 - r).toFixed(1)}`,
+    `V${(y0 + r).toFixed(1)}`,
+    `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(x0 + r).toFixed(1)} ${y0.toFixed(1)}`,
+    'Z',
+  ].join(' ');
+
+  return { x0, y0, x1, y1, r, topLen, sideLen, arcLen, perimeter, pathD };
+}
+
+function sampleRoundedRectLoop(loop, dist) {
+  const { x0, y0, x1, y1, r, topLen, sideLen, arcLen, perimeter } = loop;
+  if (perimeter <= 0) return { x: x0, y: y0, tx: 1, ty: 0 };
+  let s = ((dist % perimeter) + perimeter) % perimeter;
+
+  if (s < topLen) {
+    return { x: x0 + r + s, y: y0, tx: 1, ty: 0 };
+  }
+  s -= topLen;
+
+  if (s < arcLen) {
+    const a = -Math.PI / 2 + (s / arcLen) * (Math.PI / 2);
+    return {
+      x: (x1 - r) + Math.cos(a) * r,
+      y: (y0 + r) + Math.sin(a) * r,
+      tx: -Math.sin(a),
+      ty: Math.cos(a),
+    };
+  }
+  s -= arcLen;
+
+  if (s < sideLen) {
+    return { x: x1, y: y0 + r + s, tx: 0, ty: 1 };
+  }
+  s -= sideLen;
+
+  if (s < arcLen) {
+    const a = (s / arcLen) * (Math.PI / 2);
+    return {
+      x: (x1 - r) + Math.cos(a) * r,
+      y: (y1 - r) + Math.sin(a) * r,
+      tx: -Math.sin(a),
+      ty: Math.cos(a),
+    };
+  }
+  s -= arcLen;
+
+  if (s < topLen) {
+    return { x: x1 - r - s, y: y1, tx: -1, ty: 0 };
+  }
+  s -= topLen;
+
+  if (s < arcLen) {
+    const a = Math.PI / 2 + (s / arcLen) * (Math.PI / 2);
+    return {
+      x: (x0 + r) + Math.cos(a) * r,
+      y: (y1 - r) + Math.sin(a) * r,
+      tx: -Math.sin(a),
+      ty: Math.cos(a),
+    };
+  }
+  s -= arcLen;
+
+  if (s < sideLen) {
+    return { x: x0, y: y1 - r - s, tx: 0, ty: -1 };
+  }
+  s -= sideLen;
+
+  const a = Math.PI + (s / Math.max(1e-6, arcLen)) * (Math.PI / 2);
+  return {
+    x: (x0 + r) + Math.cos(a) * r,
+    y: (y0 + r) + Math.sin(a) * r,
+    tx: -Math.sin(a),
+    ty: Math.cos(a),
+  };
+}
+
+function createGoldenAppleMarkup(scale = 1) {
+  return `
+    <g class="zoo-win-apple" transform="scale(${scale.toFixed(2)})">
+      <circle cx="0" cy="0" r="14" fill="#ffca3a" opacity=".32"/>
+      <circle cx="0" cy="1" r="9.5" fill="#ffca3a" stroke="#c87d0d" stroke-width="2"/>
+      <ellipse cx="-3" cy="-2.2" rx="2.3" ry="3.6" transform="rotate(-24 -3 -2.2)" fill="#fff7cc" opacity=".92"/>
+      <path d="M0-8.5q1.4-4.5 5.4-5.8" fill="none" stroke="#6e421f" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="4.8" cy="-10" rx="4.2" ry="2.2" transform="rotate(-22 4.8 -10)" fill="#2fa36b"/>
+    </g>
+  `;
+}
+
+function createCulpritChaseMarkup(animal) {
+  const bg = animal?.bg ?? '#fff1e3';
+  const color = animal?.color ?? '#d96b27';
+  const letter = animal?.letter ?? 'A';
+  return `
+    <g class="zoo-chase-runner">
+      <ellipse cx="0" cy="16" rx="13" ry="4" fill="#123450" opacity=".22"/>
+      <circle cx="0" cy="0" r="16" fill="${bg}" stroke="${color}" stroke-width="2.4"/>
+      <g transform="scale(0.66) translate(-24 -24)">
+        ${animalAvatarInner(letter, color)}
+      </g>
+      <g transform="translate(15 2)">
+        ${createGoldenAppleMarkup(0.76)}
+      </g>
+    </g>
+  `;
+}
+
+function createPippaChaseMarkup(animal) {
+  const bg = animal?.bg ?? '#fae5f2';
+  const color = animal?.color ?? '#ad3582';
+  return `
+    <g class="zoo-chase-runner">
+      <ellipse cx="0" cy="16" rx="13" ry="4" fill="#123450" opacity=".22"/>
+      <circle cx="0" cy="0" r="16" fill="${bg}" stroke="${color}" stroke-width="2.4"/>
+      <g transform="scale(0.68) translate(-24 -24)">
+        <circle cx="24" cy="25" r="14.5" fill="#253b54"/>
+        <path d="M14 25c0-6 4-10 10-7c6-3 10 1 10 7c0 8-4.5 13-10 13s-10-5-10-13z" fill="#ffffff"/>
+        <circle cx="19" cy="24" r="2.2" fill="#123450"/>
+        <circle cx="29" cy="24" r="2.2" fill="#123450"/>
+        <path d="M15.5 19.5l5.5 2.2M32.5 19.5l-5.5 2.2" stroke="#123450" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M20 28h8l-4 5.5z" fill="#ff9e2c"/>
+      </g>
+      <g class="zoo-pippa-alert" transform="translate(0 -20)">
+        <circle r="5.5" fill="#ffca3a" stroke="#ad3582" stroke-width="1.4"/>
+        <path d="M0-2.6v2.8" stroke="#ad3582" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="0" cy="2.3" r="1" fill="#ad3582"/>
+      </g>
+    </g>
+  `;
+}
+
 /**
- * Extracts solved Zoodoku geometry: culprit enclosure bounding box, animal cells,
- * and sparkle coordinates for the celebratory overlay.
+ * Extracts solved Zoodoku geometry: culprit enclosure bounding box, chase loop,
+ * animal cells, and culprit/Pippa positions for the celebratory chase overlay.
  */
 export function buildZoodokuWinData(grid) {
   if (!grid?.roomInfo || grid.culpritRoom === undefined) return null;
   const room = grid.roomInfo[grid.culpritRoom];
   if (!room) return null;
-  const { size, solution, culprit, victim } = grid;
+  const { size, solution, culprit, victim, animals = [] } = grid;
   const cellSize = 48;
   const rect = room.rect;
   const culpritCell = solution[culprit];
@@ -1117,15 +1276,24 @@ export function buildZoodokuWinData(grid) {
     y: Math.floor(cell / size) * cellSize + cellSize / 2,
   });
 
+  const roomBox = {
+    x: rect.x * cellSize,
+    y: rect.y * cellSize,
+    w: rect.w * cellSize,
+    h: rect.h * cellSize,
+  };
+  const chaseLoop = buildRoundedRectLoop(roomBox);
+
   return {
     viewW: size * cellSize,
     viewH: size * cellSize,
-    roomBox: {
-      x: rect.x * cellSize,
-      y: rect.y * cellSize,
-      w: rect.w * cellSize,
-      h: rect.h * cellSize,
-    },
+    roomBox,
+    chaseLoop,
+    chasePathD: chaseLoop.pathD,
+    culpritCell,
+    victimCell,
+    culpritAnimal: animals[culprit] ?? null,
+    victimAnimal: animals[victim] ?? null,
     culpritPos: centerOf(culpritCell),
     victimPos: centerOf(victimCell),
     animalCells: solution.slice(),
@@ -1133,7 +1301,8 @@ export function buildZoodokuWinData(grid) {
 }
 
 /**
- * Plays a celebratory golden-apple & culprit-enclosure glow animation over the solved Zoodoku board.
+ * Plays a celebratory chase animation inside the solved Zoodoku culprit room:
+ * the thief runs away clutching the golden apple while Pippa chases right behind!
  */
 export function startZoodokuWinAnimation(boardEl, grid) {
   stopWinAnimation();
@@ -1143,14 +1312,21 @@ export function startZoodokuWinAnimation(boardEl, grid) {
   if (!data) return;
 
   boardEl.querySelector('.win-overlay')?.remove();
+  for (const btn of boardEl.querySelectorAll('button.zoo-cell.zoo-chasing')) {
+    btn.classList.remove('zoo-chasing');
+  }
 
   // Stagger a celebratory pop across placed animals.
   const cellStep = new Map();
   data.animalCells.forEach((cell, idx) => cellStep.set(cell, idx));
+  const chasingButtons = [];
   for (const btn of boardEl.querySelectorAll('button.zoo-cell')) {
     const cell = Number(btn.dataset.cell);
     if (cellStep.has(cell)) {
       btn.style.setProperty('--step', String(cellStep.get(cell)));
+    }
+    if (cell === data.culpritCell || cell === data.victimCell) {
+      chasingButtons.push(btn);
     }
   }
 
@@ -1161,7 +1337,7 @@ export function startZoodokuWinAnimation(boardEl, grid) {
     'aria-hidden': 'true',
   });
 
-  const { roomBox, culpritPos, victimPos } = data;
+  const { roomBox, chaseLoop, culpritPos, victimPos } = data;
   const frame = svgEl('rect', {
     class: 'zoo-win-frame',
     x: roomBox.x + 2,
@@ -1171,32 +1347,130 @@ export function startZoodokuWinAnimation(boardEl, grid) {
     rx: 8,
   });
 
-  // Floating golden apple right between Pippa and the culprit!
-  const midX = (culpritPos.x + victimPos.x) / 2;
-  const midY = (culpritPos.y + victimPos.y) / 2;
-  const apple = svgEl('g', {
-    class: 'zoo-win-apple',
-    transform: `translate(${midX.toFixed(1)} ${midY.toFixed(1)})`,
-  });
-  apple.innerHTML = `
-    <circle cx="0" cy="0" r="16" fill="#ffca3a" opacity=".28"/>
-    <circle cx="0" cy="1" r="10.5" fill="#ffca3a" stroke="#c87d0d" stroke-width="2"/>
-    <ellipse cx="-3.4" cy="-2.5" rx="2.6" ry="4" transform="rotate(-24 -3.4 -2.5)" fill="#fff7cc" opacity=".9"/>
-    <path d="M0-9.5q1.5-5 6-6.5" fill="none" stroke="#6e421f" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cx="5.2" cy="-11" rx="4.5" ry="2.4" transform="rotate(-22 5.2 -11)" fill="#2fa36b"/>
-  `;
+  const dustLayer = svgEl('g', { class: 'zoo-dust-layer' });
 
-  overlay.append(frame, apple);
+  const pippaGroup = svgEl('g', {
+    class: 'zoo-win-pippa',
+    transform: `translate(${victimPos.x.toFixed(1)} ${victimPos.y.toFixed(1)})`,
+  });
+  pippaGroup.innerHTML = createPippaChaseMarkup(data.victimAnimal);
+
+  const culpritGroup = svgEl('g', {
+    class: 'zoo-win-culprit',
+    transform: `translate(${culpritPos.x.toFixed(1)} ${culpritPos.y.toFixed(1)})`,
+  });
+  culpritGroup.innerHTML = createCulpritChaseMarkup(data.culpritAnimal);
+
+  overlay.append(frame, dustLayer, pippaGroup, culpritGroup);
   boardEl.append(overlay);
 
+  if (reduced) {
+    activeStop = () => {
+      overlay.remove();
+    };
+    return;
+  }
+
+  for (const btn of chasingButtons) btn.classList.add('zoo-chasing');
+
+  const perimeter = chaseLoop.perimeter;
+  const chaseGap = Math.min(48, Math.max(30, perimeter * 0.25));
+  const speed = 138; // SVG units per second
+  const emergeMs = 420;
+  const startTime = performance.now();
+
+  let rafId = 0;
+  let stopped = false;
+  let lastDustAt = 0;
+  let culpritFacing = 1;
+  let pippaFacing = 1;
+
+  const spawnDust = (x, y) => {
+    const puff = svgEl('circle', {
+      class: 'zoo-dust-puff',
+      cx: x.toFixed(1),
+      cy: (y + 12).toFixed(1),
+      r: (2.8 + Math.random() * 2.2).toFixed(1),
+    });
+    dustLayer.append(puff);
+    puff.addEventListener('animationend', () => puff.remove(), { once: true });
+    if (dustLayer.childElementCount > 16) dustLayer.firstChild?.remove();
+  };
+
+  const startCulprit = sampleRoundedRectLoop(chaseLoop, chaseGap);
+  const startPippa = sampleRoundedRectLoop(chaseLoop, 0);
+
+  const tick = now => {
+    if (stopped) return;
+    const elapsed = Math.max(0, now - startTime);
+
+    let cx, cy, ctx, px, py, ptx;
+    if (elapsed < emergeMs) {
+      const t = elapsed / emergeMs;
+      const e = 1 - Math.pow(1 - t, 3);
+      cx = culpritPos.x + (startCulprit.x - culpritPos.x) * e;
+      cy = culpritPos.y + (startCulprit.y - culpritPos.y) * e;
+      ctx = startCulprit.x - culpritPos.x;
+      px = victimPos.x + (startPippa.x - victimPos.x) * e;
+      py = victimPos.y + (startPippa.y - victimPos.y) * e;
+      ptx = startPippa.x - victimPos.x;
+    } else {
+      const runMs = elapsed - emergeMs;
+      // Subtle speed oscillation so Pippa surges closer and the thief darts ahead!
+      const surge = Math.sin(runMs * 0.0042) * 5;
+      const dist = (runMs / 1000) * speed;
+      const cPose = sampleRoundedRectLoop(chaseLoop, chaseGap + dist + surge);
+      const pPose = sampleRoundedRectLoop(chaseLoop, dist);
+      cx = cPose.x;
+      cy = cPose.y;
+      ctx = cPose.tx;
+      px = pPose.x;
+      py = pPose.y;
+      ptx = pPose.tx;
+    }
+
+    if (ctx > 0.15) culpritFacing = 1;
+    else if (ctx < -0.15) culpritFacing = -1;
+    if (ptx > 0.15) pippaFacing = 1;
+    else if (ptx < -0.15) pippaFacing = -1;
+
+    // Energetic running bounce & slight lean
+    const cBounce = Math.abs(Math.sin(elapsed * 0.015)) * 5.2;
+    const cLean = Math.sin(elapsed * 0.015) * 7;
+    const pBounce = Math.abs(Math.sin(elapsed * 0.015 + 1.1)) * 4.8;
+    const pLean = Math.sin(elapsed * 0.015 + 1.1) * 7;
+
+    culpritGroup.setAttribute(
+      'transform',
+      `translate(${cx.toFixed(1)} ${(cy - cBounce).toFixed(1)}) rotate(${(cLean * culpritFacing).toFixed(1)}) scale(${culpritFacing} 1)`
+    );
+    pippaGroup.setAttribute(
+      'transform',
+      `translate(${px.toFixed(1)} ${(py - pBounce).toFixed(1)}) rotate(${(pLean * pippaFacing).toFixed(1)}) scale(${pippaFacing} 1)`
+    );
+
+    if (elapsed >= emergeMs && now - lastDustAt > 170) {
+      lastDustAt = now;
+      spawnDust(cx - culpritFacing * 10, cy);
+      spawnDust(px - pippaFacing * 10, py);
+    }
+
+    rafId = requestAnimationFrame(tick);
+  };
+
+  rafId = requestAnimationFrame(tick);
   activeStop = () => {
+    stopped = true;
+    cancelAnimationFrame(rafId);
+    for (const btn of chasingButtons) btn.classList.remove('zoo-chasing');
     overlay.remove();
   };
 }
 
 /**
  * Extracts solved Aquarium geometry: water surface segments, rising bubble anchors,
- * and the widest horizontal water swim lane for the celebratory fish animation.
+ * filled basins ordered into a jumping tour, parabolic jump arcs between basins,
+ * and the widest horizontal water swim lane.
  */
 export function buildAquariumWinData(grid) {
   if (!grid?.solution || !grid?.tanks) return null;
@@ -1205,14 +1479,19 @@ export function buildAquariumWinData(grid) {
   const waterCells = [];
   const surfaceSegments = [];
   const bubbles = [];
+  const cellsByTank = new Map();
 
   for (let i = 0; i < w * h; i++) {
     if (solution[i] !== 1) continue;
     const x = i % w;
     const y = Math.floor(i / w);
+    const tank = tanks[i];
     waterCells.push(i);
 
-    const aboveSameTankWater = y > 0 && tanks[i - w] === tanks[i] && solution[i - w] === 1;
+    if (!cellsByTank.has(tank)) cellsByTank.set(tank, []);
+    cellsByTank.get(tank).push(i);
+
+    const aboveSameTankWater = y > 0 && tanks[i - w] === tank && solution[i - w] === 1;
     if (!aboveSameTankWater) {
       surfaceSegments.push({
         x1: x * cellSize + 4,
@@ -1224,7 +1503,7 @@ export function buildAquariumWinData(grid) {
 
   if (!waterCells.length) return null;
 
-  // Find the widest contiguous horizontal water run within a single tank for the fish swim lane.
+  // Find the widest contiguous horizontal water run within a single tank.
   let bestRun = null;
   for (let y = 0; y < h; y++) {
     let x = 0;
@@ -1242,6 +1521,128 @@ export function buildAquariumWinData(grid) {
       }
       x = end + 1;
     }
+  }
+
+  // Build per-basin geometry (surface row, swim span, center).
+  const rawBasins = [];
+  for (const [tank, cells] of cellsByTank.entries()) {
+    let minY = Infinity;
+    for (const c of cells) {
+      const y = Math.floor(c / w);
+      if (y < minY) minY = y;
+    }
+    const topXs = cells
+      .filter(c => Math.floor(c / w) === minY)
+      .map(c => c % w)
+      .sort((a, b) => a - b);
+
+    // Pick the widest contiguous horizontal run on the basin's water surface.
+    let runStart = topXs[0];
+    let runEnd = topXs[0];
+    let bestStart = runStart;
+    let bestEnd = runEnd;
+    for (let k = 1; k < topXs.length; k++) {
+      if (topXs[k] === runEnd + 1) {
+        runEnd = topXs[k];
+      } else {
+        if (runEnd - runStart > bestEnd - bestStart) {
+          bestStart = runStart;
+          bestEnd = runEnd;
+        }
+        runStart = topXs[k];
+        runEnd = topXs[k];
+      }
+    }
+    if (runEnd - runStart > bestEnd - bestStart) {
+      bestStart = runStart;
+      bestEnd = runEnd;
+    }
+
+    const xMinRaw = bestStart * cellSize + 15;
+    const xMaxRaw = (bestEnd + 1) * cellSize - 15;
+    const cx = (bestStart + bestEnd + 1) * cellSize * 0.5;
+    const xMin = xMinRaw <= xMaxRaw ? xMinRaw : cx;
+    const xMax = xMinRaw <= xMaxRaw ? xMaxRaw : cx;
+    const surfaceY = minY * cellSize + 6;
+    const swimY = minY * cellSize + cellSize * 0.54;
+
+    rawBasins.push({
+      tank,
+      cells,
+      surfaceRow: minY,
+      surfaceY,
+      swimY,
+      xMin,
+      xMax,
+      cx,
+    });
+  }
+
+  // Order filled basins into a smooth nearest-neighbor tour starting top-left.
+  rawBasins.sort((a, b) => a.surfaceRow - b.surfaceRow || a.cx - b.cx);
+  const basins = [];
+  const remaining = rawBasins.slice();
+  if (remaining.length) {
+    basins.push(remaining.shift());
+    while (remaining.length) {
+      const prev = basins[basins.length - 1];
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < remaining.length; i++) {
+        const cand = remaining[i];
+        const d = Math.hypot(cand.cx - prev.cx, cand.swimY - prev.swimY);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+      basins.push(remaining.splice(bestIdx, 1)[0]);
+    }
+  }
+
+  // Build basin-to-basin swim + parabolic jump legs.
+  const jumps = [];
+  const basinCount = basins.length;
+  for (let i = 0; i < basinCount; i++) {
+    const from = basins[i];
+    const to = basins[(i + 1) % basinCount];
+    const prev = basins[(i - 1 + basinCount) % basinCount];
+
+    const entryX = basinCount === 1
+      ? from.xMin
+      : prev.cx < from.cx ? from.xMin : prev.cx > from.cx ? from.xMax : from.cx;
+    const launchX = basinCount === 1
+      ? from.xMax
+      : to.cx > from.cx ? from.xMax : to.cx < from.cx ? from.xMin : from.cx;
+    const landX = basinCount === 1
+      ? from.xMin
+      : to.cx > from.cx ? to.xMin : to.cx < from.cx ? to.xMax : to.cx;
+
+    const dist = Math.hypot(landX - launchX, to.swimY - from.swimY);
+    const arcLift = Math.max(40, Math.min(105, dist * 0.34 + 24));
+    const peakY = Math.max(-20, Math.min(from.surfaceY, to.surfaceY) - arcLift);
+    const ctrlX = (launchX + landX) / 2;
+    const ctrlY = 2 * peakY - 0.5 * (from.swimY + to.swimY);
+
+    const swimSpan = Math.abs(launchX - entryX);
+    const swimMs = Math.max(420, Math.min(820, 420 + swimSpan * 4));
+    const jumpMs = Math.max(600, Math.min(1100, 520 + dist * 2.1));
+
+    jumps.push({
+      fromTank: from.tank,
+      toTank: to.tank,
+      entryX,
+      launchX,
+      fromY: from.swimY,
+      fromSurfaceY: from.surfaceY,
+      landX,
+      toY: to.swimY,
+      toSurfaceY: to.surfaceY,
+      ctrlX,
+      ctrlY,
+      swimMs,
+      jumpMs,
+    });
   }
 
   // Pick up to 8 evenly spaced water cells as bubble spawners.
@@ -1272,13 +1673,31 @@ export function buildAquariumWinData(grid) {
     surfaceSegments,
     bubbles,
     swimLane,
+    basins,
+    jumps,
   };
+}
+
+function createAquariumFishMarkup() {
+  // Golden-orange striped fish matching src/aquarium.svg, oriented facing RIGHT (+x).
+  return `
+    <g class="aq-fish-sprite">
+      <path class="aq-fish-tail" fill="#ff8f2b" stroke="#c94b1e" stroke-width="1.5" stroke-linejoin="round" d="M-11 0 -21-7q2.5 7 0 14Z"/>
+      <path fill="#ff9e3d" stroke="#c94b1e" stroke-width="1.3" stroke-linejoin="round" d="M-3 -7.5q4 -5.5 9 -2.5q-3 2 -4 3Z"/>
+      <ellipse cx="0" cy="0" rx="13" ry="8" fill="#ff7d2c" stroke="#c94b1e" stroke-width="1.5"/>
+      <path fill="#fffaf0" d="M3.5-7.4q-2 7.4 0 14.8h-3.4q-2-7.4 0-14.8Z"/>
+      <path fill="#fffaf0" d="M-4.5-6.2q-1.8 6.2 0 12.4h-2.8q-1.8-6.2 0-12.4Z"/>
+      <circle cx="7.2" cy="-1.6" r="2.2" fill="#ffffff"/>
+      <circle cx="7.8" cy="-1.6" r="1.2" fill="#123450"/>
+      <circle cx="8.2" cy="-2.1" r=".45" fill="#ffffff"/>
+    </g>
+  `;
 }
 
 /**
  * Plays a celebratory aquatic animation over the solved Aquarium board:
  * shimmering water surfaces, gently rising bubbles, and a golden-orange fish
- * matching src/aquarium.svg swimming back and forth through the widest basin.
+ * matching src/aquarium.svg leaping playfully from basin to basin with water splashes.
  */
 export function startAquariumWinAnimation(boardEl, grid) {
   stopWinAnimation();
@@ -1317,52 +1736,134 @@ export function startAquariumWinAnimation(boardEl, grid) {
     overlay.append(bubble);
   }
 
+  const splashLayer = svgEl('g', { class: 'aq-splash-layer' });
+
   // Cheerful golden-orange fish matching src/aquarium.svg.
-  const { swimLane } = data;
-  const midX = (swimLane.xMin + swimLane.xMax) / 2;
+  const firstBasin = data.basins[0];
+  const initX = firstBasin ? firstBasin.cx : (data.swimLane.xMin + data.swimLane.xMax) / 2;
+  const initY = firstBasin ? firstBasin.swimY : data.swimLane.y;
   const fish = svgEl('g', {
     class: 'aq-win-fish',
-    transform: `translate(${midX.toFixed(1)} ${swimLane.y.toFixed(1)})`,
+    transform: `translate(${initX.toFixed(1)} ${initY.toFixed(1)})`,
   });
-  fish.innerHTML = `
-    <path fill="#ff8f2b" stroke="#c94b1e" stroke-width="1.5" stroke-linejoin="round" d="M11 0 21-7q-2.5 7 0 14Z"/>
-    <ellipse cx="0" cy="0" rx="13" ry="8" fill="#ff7d2c" stroke="#c94b1e" stroke-width="1.5"/>
-    <path fill="#fffaf0" d="M-3.5-7.4q2 7.4 0 14.8h3.4q2-7.4 0-14.8Z"/>
-    <path fill="#fffaf0" d="M4.5-6.2q1.8 6.2 0 12.4h2.8q1.8-6.2 0-12.4Z"/>
-    <circle cx="-7.2" cy="-1.6" r="2.2" fill="#ffffff"/>
-    <circle cx="-7.8" cy="-1.6" r="1.2" fill="#123450"/>
-  `;
-  overlay.append(fish);
+  fish.innerHTML = createAquariumFishMarkup();
+
+  overlay.append(splashLayer, fish);
   boardEl.append(overlay);
 
-  if (reduced) {
+  if (reduced || !data.jumps.length) {
     activeStop = () => {
       overlay.remove();
     };
     return;
   }
 
+  const spawnSplash = (x, y) => {
+    const ring = svgEl('ellipse', {
+      class: 'aq-splash-ring',
+      cx: x.toFixed(1),
+      cy: y.toFixed(1),
+      rx: '6',
+      ry: '2.5',
+    });
+    splashLayer.append(ring);
+    ring.addEventListener('animationend', () => ring.remove(), { once: true });
+
+    const drops = [
+      { dx: -11, dy: -14, r: 2.3 },
+      { dx: -4, dy: -19, r: 2.6 },
+      { dx: 5, dy: -18, r: 2.4 },
+      { dx: 12, dy: -13, r: 2.1 },
+    ];
+    for (const d of drops) {
+      const drop = svgEl('circle', {
+        class: 'aq-splash-drop',
+        cx: x.toFixed(1),
+        cy: y.toFixed(1),
+        r: d.r.toFixed(1),
+      });
+      drop.style.setProperty('--dx', `${d.dx}px`);
+      drop.style.setProperty('--dy', `${d.dy}px`);
+      splashLayer.append(drop);
+      drop.addEventListener('animationend', () => drop.remove(), { once: true });
+    }
+    while (splashLayer.childElementCount > 32) splashLayer.firstChild?.remove();
+  };
+
+  // Precompute cumulative timeline across all basin legs.
+  let totalCycle = 0;
+  const timeline = data.jumps.map(leg => {
+    const start = totalCycle;
+    const jumpStart = start + leg.swimMs;
+    const end = jumpStart + leg.jumpMs;
+    totalCycle = end;
+    return { leg, start, jumpStart, end };
+  });
+
   let rafId = 0;
   let stopped = false;
+  let lastPhaseKey = '';
   const startTime = performance.now();
-  const span = Math.max(12, swimLane.xMax - swimLane.xMin);
-  const period = Math.max(2600, span * 26);
 
   const tick = now => {
     if (stopped) return;
-    const elapsed = now - startTime;
-    const phase = (elapsed % period) / period;
-    // Smooth cosine oscillation between xMin and xMax.
-    const t = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
-    const fx = swimLane.xMin + t * (swimLane.xMax - swimLane.xMin);
-    const fy = swimLane.y + Math.sin(elapsed / 280) * 3.2;
-    // Fish faces left by default (head at -x); flip horizontally when moving right.
-    const movingRight = Math.sin(phase * Math.PI * 2) > 0;
-    const scaleX = movingRight ? -1 : 1;
-    fish.setAttribute(
-      'transform',
-      `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) scale(${scaleX} 1)`
-    );
+    const elapsed = Math.max(0, now - startTime);
+    const cycleT = elapsed % totalCycle;
+
+    let activeIdx = 0;
+    for (let i = 0; i < timeline.length; i++) {
+      if (cycleT < timeline[i].end) {
+        activeIdx = i;
+        break;
+      }
+    }
+    const { leg, start, jumpStart } = timeline[activeIdx];
+    const inJump = cycleT >= jumpStart;
+    const phaseKey = `${activeIdx}:${inJump ? 'jump' : 'swim'}`;
+
+    if (phaseKey !== lastPhaseKey) {
+      if (inJump) {
+        spawnSplash(leg.launchX, leg.fromSurfaceY);
+      } else if (lastPhaseKey !== '') {
+        spawnSplash(leg.entryX, leg.fromSurfaceY);
+      }
+      lastPhaseKey = phaseKey;
+    }
+
+    if (!inJump) {
+      const u = (cycleT - start) / leg.swimMs;
+      const eased = 0.5 - 0.5 * Math.cos(u * Math.PI);
+      const fx = leg.entryX + (leg.launchX - leg.entryX) * eased;
+      const fy = leg.fromY + Math.sin(elapsed / 145) * 2.8;
+      const swimDir = leg.launchX !== leg.entryX
+        ? Math.sign(leg.launchX - leg.entryX)
+        : (leg.landX >= leg.launchX ? 1 : -1);
+      // Tilt upward gently right before breaching out of the water.
+      const prep = u > 0.78 ? ((u - 0.78) / 0.22) : 0;
+      const pitch = -28 * prep;
+      const scaleX = swimDir >= 0 ? 1 : -1;
+      fish.setAttribute(
+        'transform',
+        `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) scale(${scaleX} 1) rotate(${pitch.toFixed(1)})`
+      );
+    } else {
+      const u = (cycleT - jumpStart) / leg.jumpMs;
+      const inv = 1 - u;
+      // Quadratic Bezier P(u) from (launchX, fromY) via (ctrlX, ctrlY) to (landX, toY).
+      const fx = inv * inv * leg.launchX + 2 * inv * u * leg.ctrlX + u * u * leg.landX;
+      const fy = inv * inv * leg.fromY + 2 * inv * u * leg.ctrlY + u * u * leg.toY;
+      // Exact tangent vector P'(u) so the fish aims up on launch and dives nose-first on splashdown.
+      const dx = 2 * inv * (leg.ctrlX - leg.launchX) + 2 * u * (leg.landX - leg.ctrlX);
+      const dy = 2 * inv * (leg.ctrlY - leg.fromY) + 2 * u * (leg.toY - leg.ctrlY);
+      const deg = Math.atan2(dy, dx) * (180 / Math.PI);
+      const pop = 1 + 0.16 * Math.sin(u * Math.PI);
+      const flipY = dx < 0 ? -pop : pop;
+      fish.setAttribute(
+        'transform',
+        `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${deg.toFixed(1)}) scale(${pop.toFixed(3)} ${flipY.toFixed(3)})`
+      );
+    }
+
     rafId = requestAnimationFrame(tick);
   };
 
