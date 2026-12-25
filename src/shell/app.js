@@ -344,6 +344,7 @@ async function route() {
   $('#heroCopy').textContent = game.heroText;
   $('#heroArt').src = game.art;
   $('.hero').style.setProperty('--hero-tint', game.tint);
+  $('.hero').style.setProperty('--hero-top-tint', activeMeta().topTint ?? game.tint);
   const durationEl = $('#duration');
   if (durationEl) durationEl.textContent = activeMeta().duration ?? '3–10 Min.';
   $('#guideTitle').textContent = `So geht ${game.title}`;

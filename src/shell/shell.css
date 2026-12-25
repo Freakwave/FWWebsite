@@ -867,7 +867,7 @@ dialog::backdrop { background: #102c49aa; }
   .overview-copy p { font-size: 15px; }
   #gameCards { grid-template-columns: 1fr; gap: 14px; }
   .game-card-art { height: 154px; }
-  .hero { background: var(--hero-tint, #dff6f5); border-radius: 24px; }
+  .hero { background: var(--hero-top-tint, var(--hero-tint, #dff6f5)); border-radius: 24px; }
   .hero img { position: static; display: block; width: 128%; margin: -28px 0 0 -28%; mask-image: linear-gradient(transparent, black 30%); }
   .copy { padding: 24px 6% 0; background: none; }
   .copy p { max-width: 400px; }
