@@ -1,7 +1,7 @@
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { pieces, trackHint, trackPuzzle } from './puzzle.js';
-import { drawTracks, setupTracks, trackError } from './board.js';
+import { cleanupTracksBoard, drawTracks, setupTracks, trackError } from './board.js';
 import { startTrackWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
 
@@ -73,5 +73,6 @@ export default {
       isHint: true,
     };
   },
+  cleanup: cleanupTracksBoard,
   startWinAnimation: startTrackWinAnimation,
 };

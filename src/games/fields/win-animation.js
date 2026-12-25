@@ -212,6 +212,8 @@ export function startFieldsWinAnimation(gridEl, grid) {
   }
   wheatLayer.innerHTML = wheatParts.join('');
 
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  if (reduced) overlay.classList.add('reduced-motion');
   overlay.append(defs, waterLayer, borderPath, wheatLayer);
   gridEl.append(overlay);
 

@@ -1,6 +1,6 @@
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { zoodokuError, zoodokuHint, zoodokuLevels, zoodokuPuzzle } from './puzzle.js';
-import { drawZoodoku, setupZoodoku } from './board.js';
+import { cleanupZoodokuBoard, drawZoodoku, setupZoodoku } from './board.js';
 import { startZoodokuWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
 
@@ -162,5 +162,6 @@ export default {
     if (!hint) return { message: 'Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.' };
     return { message: hint.message, hint, isHint: true };
   },
+  cleanup: cleanupZoodokuBoard,
   startWinAnimation: startZoodokuWinAnimation,
 };

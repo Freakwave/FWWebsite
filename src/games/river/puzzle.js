@@ -82,10 +82,7 @@ const hintFromEdge = (a, b, include, rule, w) => {
 
 const position = (cell, w) => `Z${Math.floor(cell / w) + 1}/S${cell % w + 1}`;
 
-export function dayKey(offset = 0, now = new Date()) {
-  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - offset))
-    .toISOString().slice(0, 10);
-}
+export { dayKey } from '../../shared/calendar.js';
 
 function turnAt(solution, cell, w) {
   const mask =

@@ -169,12 +169,13 @@ export function startSnakeWinAnimation(boardEl, grid) {
 
   if (typeof bodyMain.getTotalLength !== 'function') return;
 
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const maskPath = defs.querySelector('.snake-mask-path');
   const loopLen = bodyMain.getTotalLength();
   const targetGap = Math.min(44, Math.max(24, loopLen * 0.12));
   const emergeDuration = 650;
-  // Smooth, lively slither speed (~125 SVG units/sec ≈ 2.5 segments/sec).
-  const lapDuration = Math.max(4200, (loopLen / 125) * 1000);
+  // Smooth, lively slither speed (~125 SVG units/sec; calmer ~72 units/sec under reduced motion).
+  const lapDuration = Math.max(4200, (loopLen / (reduced ? 72 : 125)) * 1000);
   const startTime = performance.now();
 
   let rafId = 0;
@@ -211,7 +212,7 @@ export function startSnakeWinAnimation(boardEl, grid) {
 
     const headPose = sampleTangent(bodyMain, headDist, loopLen, true);
     const tailPose = sampleTangent(bodyMain, tailDist, loopLen, true);
-    const tailWag = Math.sin(elapsed / 120) * 9;
+    const tailWag = reduced ? 0 : Math.sin(elapsed / 120) * 9;
     const spriteScale = 0.55 + 0.45 * easedEmerge;
 
     headGroup.setAttribute(
@@ -226,10 +227,10 @@ export function startSnakeWinAnimation(boardEl, grid) {
     );
     tailGroup.setAttribute('opacity', easedEmerge.toFixed(2));
 
-    // Periodic playful tongue flick.
+    // Periodic playful tongue flick (suppressed under reduced motion).
     if (tongueEl) {
       const flickPhase = (elapsed % 1300) / 1300;
-      const flick = flickPhase < 0.22 ? Math.sin((flickPhase / 0.22) * Math.PI) : 0;
+      const flick = !reduced && flickPhase < 0.22 ? Math.sin((flickPhase / 0.22) * Math.PI) : 0;
       tongueEl.setAttribute('transform', `scale(${(0.5 + 0.55 * flick).toFixed(2)} 1)`);
       tongueEl.setAttribute('opacity', (0.35 + 0.65 * flick).toFixed(2));
     }

@@ -125,8 +125,10 @@ function findConnectedComponent(grid, state, startIsland) {
 
 function clearBridgeHighlight() {
   highlightActive = false;
-  getBoardEl().classList.remove('highlighting');
-  for (const el of getBoardEl().querySelectorAll('.segment-highlight')) {
+  const board = getBoardEl();
+  if (!board) return;
+  board.classList.remove('highlighting');
+  for (const el of board.querySelectorAll('.segment-highlight')) {
     el.classList.remove('segment-highlight');
   }
 }
@@ -157,6 +159,11 @@ function clearSelection() {
   }
 }
 
+export function cleanupBridgesBoard() {
+  cancelDrag();
+  clearBridgeHighlight();
+}
+
 export function setupBridges(grid, onChange, options = {}) {
   cancelDrag();
   clearBridgeHighlight();
@@ -166,13 +173,53 @@ export function setupBridges(grid, onChange, options = {}) {
   hintOptions = options;
   selectedIsland = -1;
 
+  const el = getBoardEl();
   const { vbW, vbH } = bridgeViewBox(grid);
-  getBoardEl().classList.remove('solved');
-  getBoardEl().querySelector('.bridges-win-layer')?.remove();
-  getBoardEl().style.setProperty('--ratio', String(vbW / vbH));
-  getBoardEl().setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+  el.classList.remove('solved');
+  el.querySelector('.bridges-win-layer')?.remove();
+  el.style.setProperty('--ratio', String(vbW / vbH));
+  el.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+  el.tabIndex = 0;
+  el.setAttribute('aria-description', 'Pfeiltasten zum Auswählen einer Insel, Umschalttaste plus Pfeiltaste zum Bauen einer Brücke, Escape zum Aufheben.');
 
-  getBoardEl().oncontextmenu = event => {
+  el.onkeydown = event => {
+    if (!currentGrid || !onChangeCb || el.classList.contains('solved')) return;
+    const dirs = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+    if (event.key === 'Escape') {
+      if (selectedIsland !== -1) { event.preventDefault(); clearSelection(); }
+      return;
+    }
+    if (dirs[event.key]) {
+      event.preventDefault();
+      if (hintOptions?.hasHint?.()) { hintOptions.onDismissHint?.(); return; }
+      if (selectedIsland === -1) {
+        selectedIsland = 0;
+        drawBridges(currentGrid, currentState, null);
+        return;
+      }
+      const [dx, dy] = dirs[event.key];
+      if (event.shiftKey) {
+        const edge = findNeighborInDirection(selectedIsland, dx, dy, currentGrid);
+        if (edge) onChangeCb(edge.id, { cycle: true });
+        return;
+      }
+      const cur = currentGrid.islands[selectedIsland];
+      let best = selectedIsland, bestScore = Infinity;
+      for (let i = 0; i < currentGrid.islands.length; i++) {
+        if (i === selectedIsland) continue;
+        const isl = currentGrid.islands[i];
+        const proj = (isl.x - cur.x) * dx + (isl.y - cur.y) * dy;
+        if (proj <= 0) continue;
+        const perp = Math.abs((isl.x - cur.x) * dy - (isl.y - cur.y) * dx);
+        const score = proj + perp * 2;
+        if (score < bestScore) { bestScore = score; best = i; }
+      }
+      selectedIsland = best;
+      drawBridges(currentGrid, currentState, null);
+    }
+  };
+
+  el.oncontextmenu = event => {
     event.preventDefault();
   };
 

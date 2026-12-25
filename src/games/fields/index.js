@@ -1,7 +1,7 @@
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { fieldColors, fieldHint, fieldsError, fieldsPuzzle } from './puzzle.js';
-import { drawFields, setupFields } from './board.js';
+import { cleanupFieldsBoard, drawFields, setupFields } from './board.js';
 import { startFieldsWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
 
@@ -79,5 +79,6 @@ export default {
     if (!hint) return { message: 'Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.' };
     return { message: `${hint.reason} Vorschlag: ${fieldColors[hint.color]}.`, hint, isHint: true };
   },
+  cleanup: cleanupFieldsBoard,
   startWinAnimation: startFieldsWinAnimation,
 };

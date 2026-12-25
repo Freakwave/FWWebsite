@@ -1,7 +1,7 @@
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { nextSnakeEdgeState, snakeError, snakeHint, snakePuzzle } from './puzzle.js';
-import { drawSnake, setupSnake } from './board.js';
+import { cleanupSnakeBoard, drawSnake, setupSnake } from './board.js';
 import { startSnakeWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
 
@@ -77,5 +77,6 @@ export default {
       isHint: true,
     };
   },
+  cleanup: cleanupSnakeBoard,
   startWinAnimation: startSnakeWinAnimation,
 };

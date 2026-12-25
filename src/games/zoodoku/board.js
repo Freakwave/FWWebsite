@@ -172,6 +172,10 @@ function resolveCellFromEvent(event) {
   return cell;
 }
 
+export function cleanupZoodokuBoard() {
+  clearPointerGesture();
+}
+
 function clearPointerGesture() {
   if (pointerGesture?.timer != null) clearTimeout(pointerGesture.timer);
   pointerGesture = null;
@@ -188,7 +192,7 @@ function renderTools() {
   const toolItems = [
     { id: 'note', label: 'Notiz', badge: animal ? animal.letter.toLowerCase() : 'a', title: 'Notiz malen (Tippen oder Ziehen)' },
     { id: 'place', label: 'Setzen', badge: animal ? animal.letter : 'A', title: 'Tier fest platzieren' },
-    { id: 'mark', label: '×', badge: '×', title: 'Feld als unmöglich markieren' },
+    { id: 'mark', label: 'Sperren', badge: '×', title: 'Feld als unmöglich markieren' },
     { id: 'erase', label: 'Radierer', badge: '⌫', title: 'Tippen: Feld leeren · Halten: Notizen & × löschen' },
   ];
 
@@ -294,6 +298,20 @@ export function setupZoodoku(grid, onAction, options = {}) {
     btn.innerHTML = inner.join('');
 
     if (!obs) {
+      btn.onkeydown = event => {
+        const s = grid.size;
+        const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -s, ArrowDown: s };
+        const delta = moves[event.key];
+        if (!delta) return;
+        event.preventDefault();
+        let next = i + delta;
+        while (next >= 0 && next < s * s) {
+          if ((delta === -1 && next % s === s - 1) || (delta === 1 && next % s === 0)) break;
+          const target = buttons[next];
+          if (target && !target.disabled) { target.focus(); break; }
+          next += delta;
+        }
+      };
       btn.oncontextmenu = event => {
         event.preventDefault();
         if (board.classList.contains('solved')) return;

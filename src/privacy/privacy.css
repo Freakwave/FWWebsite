@@ -1,0 +1,171 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root {
+  font-family: 'Nunito Variable', sans-serif;
+  color: #123450;
+  background: #fafaf5;
+  --ink: #123450;
+  --teal: #00776d;
+  --border: #dfe6e3;
+}
+body {
+  margin: auto;
+  width: min(1120px, 91%);
+  font-weight: 650;
+}
+a, button {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 850;
+}
+button { background: none; border: none; padding: 0; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 3px solid #f59824;
+  outline-offset: 2px;
+}
+header {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 30px;
+  letter-spacing: -1.5px;
+  font-weight: 1000;
+}
+.brand svg { width: 44px; height: 44px; flex: none; }
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--teal);
+  font-size: 15px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.back-home:hover { border-color: #66c5b6; transform: translateY(-1px); }
+.back-home svg { width: 1.15em; height: 1.15em; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+main {
+  max-width: 760px;
+  line-height: 1.65;
+  padding: 8px 0 28px;
+}
+h1, h2 { font-weight: 1000; line-height: 1.18; letter-spacing: -0.03em; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 40px); margin-bottom: 18px; }
+h2 { font-size: 21px; margin: 32px 0 10px; }
+p { margin: 0 0 14px; color: #264357; }
+code {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 0.92em;
+}
+.contact-form {
+  margin: 20px 0 24px;
+  padding: 22px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 3px 0 #1432470a;
+  display: grid;
+  gap: 14px;
+}
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; font-weight: 850; color: var(--ink); }
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: #fafaf5;
+}
+.field input:focus,
+.field textarea:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+  border-color: var(--teal);
+  background: white;
+}
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.contact-submit {
+  justify-self: start;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: white;
+  font-weight: 850;
+  box-shadow: 0 3px 0 #08233a;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.contact-submit:hover { background: var(--teal); }
+.contact-submit:active { transform: translateY(1px); }
+.contact-submit:disabled { opacity: 0.6; cursor: wait; }
+.contact-status {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: #f4f7f6;
+}
+.contact-status[data-state="success"] {
+  background: #d7f4eb;
+  border-color: #9edcc8;
+  color: #005b51;
+}
+.contact-status[data-state="error"] {
+  background: #fdecec;
+  border-color: #f3b8b8;
+  color: #8b1e1e;
+}
+altcha-widget {
+  --altcha-border-width: 1px;
+  --altcha-border-radius: 10px;
+  --altcha-color-border: var(--border);
+  --altcha-color-base: #fafaf5;
+  --altcha-color-text: var(--ink);
+}
+footer {
+  margin: 40px 0 24px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #52697b;
+  font-size: 14px;
+}
+footer a:hover { color: var(--teal); text-decoration: underline; }
+
+@media (max-width: 730px) {
+  header { height: 68px; }
+  .brand { font-size: 24px; }
+  .brand svg { width: 34px; height: 34px; }
+  .back-home { font-size: 13.5px; padding: 8px 13px; }
+  .contact-form { padding: 16px; }
+  footer { font-size: 12.5px; }
+}

@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Giemsa – Deine tägliche Spielpause</title>
+  <meta name="description" content="Jeden Tag 8 rein logisch lösbare Rätsel in drei Schwierigkeitsstufen – kostenlos, werbefrei und ohne Tracking.">
+  <meta property="og:title" content="Giemsa – Deine tägliche Spielpause">
+  <meta property="og:description" content="Jeden Tag 8 verschiedene Logikrätsel in je 3 Stufen – direkt im Browser spielen.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/shell/games.css">
 </head>
 <body>
@@ -23,22 +28,22 @@
       <svg viewBox="0 0 48 44" aria-hidden="true"><path fill="#13b8ac" d="M1 31C12 30 9 4 28 4q13 0 18 14C35 10 24 16 28 24c3 6 10 4 18 1-6 14-31 19-45 6"/><path fill="none" stroke="#12618a" stroke-width="5" stroke-linecap="round" d="M4 34q9 7 20 3t19-5"/><circle fill="#ffaf3b" cx="8" cy="9" r="4"/></svg>
       Giemsa
     </a>
-    <nav>
-      <a id="navStart" href="#start"><svg><use href="#grid"/></svg>Spiele</a>
-      <a id="navToday" href="#heute"><svg><use href="#sun"/></svg>Heute</a>
-      <a id="navArchive" href="#archiv"><svg><use href="#calendar"/></svg>Archiv</a>
+    <nav aria-label="Hauptnavigation">
+      <a id="navStart" href="#start"><svg aria-hidden="true"><use href="#grid"/></svg>Spiele</a>
+      <a id="navToday" href="#heute"><svg aria-hidden="true"><use href="#sun"/></svg>Heute</a>
+      <a id="navArchive" href="#archiv"><svg aria-hidden="true"><use href="#calendar"/></svg>Archiv</a>
     </nav>
     <div class="tools">
-      <span id="streak" title="Gelöste Tage in Folge"><svg viewBox="0 0 24 24"><path fill="#ff883e" stroke="none" d="M12 1C14 8 4 9 4 15a8 8 0 0 0 16 0q0-4-3-7v4Q17 5 12 1"/><path fill="#ffe28b" stroke="none" d="M12 12c0 3-4 4-3 7a3.3 3.3 0 0 0 6-1q0-3-3-6"/></svg><b></b></span>
-      <button id="rules" aria-label="Spielanleitung"><svg><use href="#help"/></svg></button>
+      <span id="streak" title="Gelöste Tage in Folge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff883e" stroke="none" d="M12 1C14 8 4 9 4 15a8 8 0 0 0 16 0q0-4-3-7v4Q17 5 12 1"/><path fill="#ffe28b" stroke="none" d="M12 12c0 3-4 4-3 7a3.3 3.3 0 0 0 6-1q0-3-3-6"/></svg><b></b></span>
+      <button id="rules" aria-label="Spielanleitung"><svg aria-hidden="true"><use href="#help"/></svg></button>
     </div>
   </header>
   <main>
     <section id="overview">
       <div class="overview-hero">
         <div class="overview-copy">
-          <span class="badge"><svg><use href="#sun"/></svg><span id="overviewDate"></span></span>
-          <h1>Deine tägliche Spielpause</h1>
+          <span class="badge"><svg aria-hidden="true"><use href="#sun"/></svg><span id="overviewDate"></span></span>
+          <h1 tabindex="-1">Deine tägliche Spielpause</h1>
           <p id="overviewSubtitle"></p>
         </div>
         <div id="dailySummary" aria-live="polite"></div>
@@ -49,11 +54,11 @@
     <section id="home" hidden>
       <div class="hero">
         <div class="copy">
-          <span class="badge"><svg><use href="#sun"/></svg> Spiel des Tages</span>
-          <h1></h1>
+          <span class="badge"><svg aria-hidden="true"><use href="#sun"/></svg> Spiel des Tages</span>
+          <h1 tabindex="-1"></h1>
           <p id="heroCopy"></p>
-          <div class="meta"><span id="difficulty"></span><span><svg><use href="#clock"/></svg>5–10 Min.</span></div>
-          <a id="play" class="primary"><span></span><svg><use href="#arrow"/></svg></a>
+          <div class="meta"><span id="difficulty"></span><span><svg aria-hidden="true"><use href="#clock"/></svg><span id="duration">3–10 Min.</span></span></div>
+          <a id="play" class="primary"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <img id="heroArt" alt="">
       </div>
@@ -61,34 +66,35 @@
     <section id="archive" hidden>
       <div class="row">
         <h2></h2>
-        <a href="#archiv">Ganzes Archiv <svg><use href="#arrow"/></svg></a>
+        <a href="#archiv">Ganzes Archiv <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
       <div id="days"></div>
+      <div class="archive-more-wrap"><button id="archiveMore" class="secondary" hidden>Ältere Tage laden</button></div>
     </section>
     <section id="game" hidden>
       <div class="row">
-        <a id="back"><svg><use href="#arrow"/></svg><span></span></a>
+        <a id="back"><svg aria-hidden="true"><use href="#arrow"/></svg><span></span></a>
         <select id="level" aria-label="Schwierigkeitsstufe"></select>
         <span id="timer"></span>
       </div>
-      <h1></h1>
+      <h1 tabindex="-1"></h1>
       <div id="date"></div>
       <div id="boardHost"></div>
       <div id="controls">
-        <button id="undoMove"><svg><use href="#undo"/></svg>Zurück</button>
-        <button id="verify"><svg><use href="#check"/></svg>Prüfen</button>
-        <button id="giveHint"><svg><use href="#hint"/></svg>Tipp</button>
+        <button id="undoMove" title="Rückgängig (Strg+Z)"><svg aria-hidden="true"><use href="#undo"/></svg>Zurück</button>
+        <button id="verify"><svg aria-hidden="true"><use href="#check"/></svg>Prüfen</button>
+        <button id="giveHint"><svg aria-hidden="true"><use href="#hint"/></svg>Tipp</button>
       </div>
       <div id="winBox">
         <div id="winBadge" hidden aria-hidden="true"></div>
         <p id="feedback" role="status"></p>
         <div id="winMeta" hidden>
-          <span id="winTime"><svg><use href="#clock"/></svg><b></b></span>
+          <span id="winTime"><svg aria-hidden="true"><use href="#clock"/></svg><b></b></span>
           <span id="winLevel"></span>
         </div>
         <div id="winActions" hidden>
-          <a id="nextLevel" class="primary" hidden><span>Nächste Stufe</span><svg><use href="#arrow"/></svg></a>
-          <a id="more" href="#archiv" class="primary" hidden>Weiter zum Archiv <svg><use href="#arrow"/></svg></a>
+          <a id="nextLevel" class="primary" hidden><span>Nächste Stufe</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a id="more" href="#archiv" class="primary" hidden>Weiter zum Archiv <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <div id="winNextGames" hidden>
           <div class="win-next-head">
@@ -107,12 +113,27 @@
     <p id="warning" role="alert"></p>
   </main>
   <footer><span>Giemsa · Jeden Tag ein neues Rätsel</span><a href="/datenschutz.html">Datenschutz &amp; Kontakt</a></footer>
-  <dialog aria-labelledby="guideTitle">
-    <form method="dialog"><button aria-label="Schließen">×</button></form>
-    <h2 id="guideTitle"></h2>
-    <div id="guideBody"></div>
-    <p>Jeden Tag gibt es drei Stufen. Du kannst oben wechseln, ohne deinen Fortschritt zu verlieren. Für die Flamme reicht eine gelöste Stufe pro Tag. Deine Spielstände bleiben in diesem Browser.</p>
-    <form method="dialog"><button class="primary">Alles klar</button></form>
+  <dialog id="guideDialog" aria-labelledby="guideTitle">
+    <div class="dialog-head">
+      <h2 id="guideTitle"></h2>
+      <form method="dialog"><button class="dialog-close" aria-label="Schließen">×</button></form>
+    </div>
+    <div class="dialog-body">
+      <div id="guideBody"></div>
+      <p>Jeden Tag gibt es drei Stufen. Du kannst oben wechseln, ohne deinen Fortschritt zu verlieren. Für die Flamme reicht eine gelöste Stufe pro Tag. Deine Spielstände bleiben in diesem Browser.</p>
+    </div>
+    <form method="dialog" class="dialog-foot"><button class="primary">Alles klar</button></form>
+  </dialog>
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog-head">
+      <h2 id="confirmTitle">Rätsel neu starten?</h2>
+      <form method="dialog"><button class="dialog-close" aria-label="Abbrechen" value="cancel">×</button></form>
+    </div>
+    <p class="confirm-text">Alle bisherigen Eingaben für dieses Rätsel werden gelöscht.</p>
+    <form method="dialog" class="confirm-actions">
+      <button class="secondary" value="cancel">Abbrechen</button>
+      <button class="confirm-danger" value="confirm">Neu starten</button>
+    </form>
   </dialog>
   <script type="module" src="/src/shell/app.js"></script>
 </body>

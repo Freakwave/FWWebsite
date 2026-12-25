@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
   <defs>
     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#94dbef"/><stop offset=".57" stop-color="#ffecbc"/></linearGradient>
-    <linearGradient id="fade"><stop stop-color="#dff6f5"/><stop offset=".4" stop-color="#dff6f5" stop-opacity="0"/></linearGradient>
+    <linearGradient id="fade"><stop stop-color="#e6f5f0"/><stop offset=".4" stop-color="#e6f5f0" stop-opacity="0"/></linearGradient>
     <g id="wheel">
       <circle r="26" fill="#153651"/><circle r="19" fill="#f2ae4e"/>
       <path d="M-18 0h36M0-18v36M-13-13l26 26M-13 13l26-26" stroke="#d46934" stroke-width="5"/>

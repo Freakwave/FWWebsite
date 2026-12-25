@@ -1,7 +1,7 @@
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { aquariumError, aquariumHint, aquariumPuzzle, aquariumStates } from './puzzle.js';
-import { drawAquarium, setupAquarium } from './board.js';
+import { cleanupAquariumBoard, drawAquarium, setupAquarium } from './board.js';
 import { startAquariumWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
 
@@ -80,5 +80,6 @@ export default {
     if (!hint) return { message: 'Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.' };
     return { message: `${hint.reason} Vorschlag: ${aquariumStates[hint.value]}.`, hint, isHint: true };
   },
+  cleanup: cleanupAquariumBoard,
   startWinAnimation: startAquariumWinAnimation,
 };

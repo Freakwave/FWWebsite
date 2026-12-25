@@ -37,17 +37,45 @@ export function createApp({ staticDirectory = distDirectory, contact } = {}) {
     index: false,
     maxAge: 0,
     setHeaders(response, filePath) {
-      if (/-[a-z0-9_-]{8,}\.[a-z0-9]+$/i.test(path.basename(filePath))) {
+      const normalized = filePath.split(path.sep).join('/');
+      if (normalized.includes('/assets/') && /-[a-z0-9_-]{8,}\.[a-z0-9]+$/i.test(path.basename(filePath))) {
         response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (filePath.endsWith('.html')) {
+        response.setHeader('Cache-Control', 'no-cache');
       }
     },
   }));
+  app.get('/datenschutz', (_request, response) => response.redirect(301, '/datenschutz.html'));
   app.get('/', (_request, response, next) => {
+    response.setHeader('Cache-Control', 'no-cache');
     response.sendFile(path.join(staticDirectory, pageName), (error) => {
       if (error) next(error);
     });
   });
-  app.use((_request, response) => response.status(404).json({ error: 'Not found' }));
+  app.use((request, response) => {
+    const accept = request.get('accept') ?? '';
+    if (!request.path.startsWith('/api/') && accept.includes('text/html')) {
+      return response.status(404).type('html').send(
+        '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        + '<title>Seite nicht gefunden – Giemsa</title>'
+        + '<style>body{font-family:system-ui,sans-serif;background:#fafaf5;color:#123450;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center}'
+        + 'main{max-width:440px;background:#fff;border:1px solid #dfe6e3;border-radius:24px;padding:32px;box-shadow:0 6px 20px #12345010}'
+        + 'h1{margin:0 0 10px;font-size:28px}p{margin:0 0 22px;color:#37566a;line-height:1.5}'
+        + 'a{display:inline-block;padding:12px 22px;border-radius:14px;background:#123450;color:#fff;text-decoration:none;font-weight:700}</style>'
+        + '</head><body><main><h1>404 – Nicht gefunden</h1>'
+        + '<p>Diese Seite gibt es leider nicht. Zurück zu den täglichen Rätseln?</p>'
+        + '<a href="/">Zur Startseite</a></main></body></html>',
+      );
+    }
+    return response.status(404).json({ error: 'Not found' });
+  });
+  app.use((error, _request, response, _next) => {
+    if (error?.type === 'entity.parse.failed' || error?.status === 400) {
+      return response.status(400).json({ error: 'Ungültige Anfrage.' });
+    }
+    console.error('Unhandled server error:', error);
+    return response.status(500).json({ error: 'Interner Serverfehler.' });
+  });
 
   return app;
 }

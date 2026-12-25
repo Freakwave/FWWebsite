@@ -202,3 +202,8 @@ export function drawAquarium(grid, entries, hint) {
 
   return solved;
 }
+
+export function cleanupAquariumBoard() {
+  longPress?.destroy();
+  longPress = null;
+}

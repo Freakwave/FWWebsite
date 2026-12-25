@@ -11,6 +11,11 @@
 body { margin: auto; width: min(1120px, 91%); font-weight: 650; }
 a, button { color: inherit; text-decoration: none; cursor: pointer; font: inherit; font-weight: 850; }
 button { background: none; border: none; padding: 0; }
+a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 3px solid #f59824;
+  outline-offset: 2px;
+}
+h1:focus { outline: none; }
 svg { width: 1.28em; height: 1.28em; flex: none; }
 svg:not(.thumb, #board, #snakeBoard, #bridgesBoard, .brand svg, .win-overlay, .win-icon, .zoo-avatar, .zoo-prop, .zoo-feature) {
   stroke: currentColor;
@@ -33,11 +38,14 @@ header { height: 102px; position: relative; }
   display: flex;
   gap: 10px;
   margin: 0 0 18px;
+  padding: 2px 24px 2px 2px;
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 34px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 34px), transparent 100%);
 }
 #games::-webkit-scrollbar { display: none; }
 #games a {
@@ -67,7 +75,7 @@ nav a:hover, .row a:hover, footer a:hover { color: var(--teal); text-decoration:
   isolation: isolate;
   border-radius: 34px;
   overflow: hidden;
-  background: #dff6f5;
+  background: var(--hero-tint, #dff6f5);
 }
 .hero img { position: absolute; height: 100%; top: 0; right: 0; z-index: -1; pointer-events: none; }
 .copy { position: relative; z-index: 1; padding: 51px 0 53px 5%; }
@@ -171,8 +179,8 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
 }
 #gameCards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
 }
 .game-card {
   display: flex;
@@ -198,16 +206,17 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
 }
 .game-card-art {
   position: relative;
-  height: 168px;
+  height: 158px;
   background: var(--card-tint, #dff6f5);
   overflow: hidden;
   border-bottom: 1px solid #e6efec;
 }
 .game-card-art img {
-  width: 100%;
+  width: 124%;
   height: 100%;
+  margin-left: -24%;
   object-fit: cover;
-  object-position: 82% center;
+  object-position: right center;
   display: block;
   transition: transform .35s ease;
 }
@@ -253,25 +262,25 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 18px 20px 18px;
-  gap: 10px;
+  padding: 16px 16px 16px;
+  gap: 8px;
 }
 .game-card-title {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 .game-card-title svg {
   color: var(--teal);
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
 }
 .game-card-title h2 {
-  font-size: 23px;
+  font-size: 21px;
   letter-spacing: -.03em;
 }
 .game-card-body p {
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.46;
   font-weight: 650;
   color: #446073;
@@ -281,14 +290,15 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 6px;
-  padding-top: 12px;
+  padding-top: 11px;
   border-top: 1px solid #edf2f0;
 }
 .level-dots {
   display: flex;
-  gap: 5px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 .level-pill {
@@ -296,8 +306,8 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   font-weight: 850;
   padding: 3px 7px;
   border-radius: 999px;
-  background: #f2f6f5;
-  color: #67808f;
+  background: #edf3f2;
+  color: #466070;
 }
 .level-pill.is-started {
   background: #fff1c7;
@@ -416,12 +426,11 @@ button:disabled { opacity: .5; cursor: default; }
 }
 #railway button:disabled { opacity: 1; }
 #railway .given { --tile: #ffedbd; }
-#railway button.suggested { outline: 3px solid #bb5900; outline-offset: -3px; z-index: 1; }
 #railway button.hint-edge { position: relative; }
 #railway .hint-edge-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #railway .hint-edge-overlay path { fill: none; stroke: #bb5900; stroke-width: 5; stroke-dasharray: 4 5; }
 #railway .hint-edge-overlay.hint-exclude path:last-child { stroke-dasharray: none; }
-#railway .suggested { outline: 3px dashed #bf5700; outline-offset: -3px; --tile: #ffdfbd; }
+#railway .suggested { outline: 3px dashed #bf5700; outline-offset: -3px; --tile: #ffdfbd; z-index: 1; }
 #tracks .rails { display: block; width: 100%; height: 100%; }
 #palette {
   margin-top: 14px;
@@ -723,3 +732,190 @@ button:disabled { opacity: .5; cursor: default; }
   0% { opacity: 0; transform: translateY(10px) scale(.96); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+#warning:empty { display: none; }
+#warning {
+  margin: 16px auto 0;
+  max-width: 560px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fdecec;
+  border: 1px solid #f3b8b8;
+  color: #8b1e1e;
+  font-size: 14px;
+  font-weight: 750;
+  text-align: center;
+}
+.archive-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+.archive-more-wrap .secondary {
+  padding: 11px 22px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+
+dialog {
+  color: var(--ink);
+  width: min(92%, 490px);
+  max-height: min(86dvh, 720px);
+  padding: 0;
+  overflow: hidden;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog::backdrop { background: #102c49aa; }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 12px;
+  border-bottom: 1px solid #edf2f0;
+  flex: none;
+}
+.dialog-head h2 { font-size: 24px; }
+.dialog-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  line-height: 1;
+  color: #4a687a;
+}
+.dialog-close:hover { background: #eef5f4; color: var(--ink); }
+.dialog-body {
+  padding: 14px 24px 8px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+.dialog-body p { margin: 0 0 14px; line-height: 1.52; }
+.dialog-foot {
+  padding: 14px 24px 20px;
+  border-top: 1px solid #edf2f0;
+  flex: none;
+}
+.confirm-text {
+  padding: 18px 24px 6px;
+  line-height: 1.5;
+  color: #365568;
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px 22px;
+}
+.confirm-actions .secondary,
+.confirm-danger {
+  padding: 10px 18px;
+  border-radius: 13px;
+  font-size: 15px;
+}
+.confirm-danger {
+  color: white;
+  background: #b93822;
+  box-shadow: 0 3px 0 #7f2213;
+  transition: background .15s ease, transform .12s ease;
+}
+.confirm-danger:hover { background: #9f2d1a; }
+.confirm-danger:active { transform: translateY(1px); }
+
+@media (max-width: 1120px) {
+  .hero img { right: -6%; }
+  .copy { background: linear-gradient(90deg, var(--hero-tint, #dff6f5) 29%, transparent 55%); }
+  .copy p { max-width: 36vw; }
+  .card { padding: 12px; gap: 10px; }
+  .thumb { width: 54px; height: 54px; }
+  .card strong { font-size: 15px; }
+}
+@media (max-width: 1080px) {
+  #gameCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 920px) {
+  #days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview-hero { flex-direction: column; align-items: flex-start; padding: 24px; gap: 16px; }
+  #dailySummary { align-items: flex-start; width: 100%; flex-direction: row; justify-content: space-between; }
+  .hero { background: var(--hero-tint, #dff6f5); }
+  .hero img { right: -10%; height: auto; width: 84%; bottom: 0; top: auto; }
+  .copy { padding: 32px 4%; background: linear-gradient(90deg, var(--hero-tint, #dff6f5) 33%, transparent 60%); }
+  .copy p { font-size: 17px; }
+  .brand { font-size: 24px; }
+  nav a { padding: 10px 13px; }
+}
+@media (max-width: 730px) {
+  #level { font-size: 14px; padding: 8px 4px; }
+  #board, #snakeBoard, #bridgesBoard { max-width: 100%; }
+  #games a { padding: 10px 14px; font-size: 14px; }
+  #games { margin: 4px 0 14px; }
+  #palette { gap: 4px; }
+  #palette button { padding: 2px; font-size: 17px; }
+  header { height: 122px; padding-bottom: 50px; }
+  nav { bottom: 9px; gap: 4px; }
+  .brand svg { width: 36px; }
+  nav a { padding: 8px 13px; font-size: 14px; gap: 6px; }
+  #rules, #streak { height: 38px; }
+  #rules { width: 38px; padding: 0; }
+  .overview-hero { padding: 20px; border-radius: 22px; margin-bottom: 18px; }
+  .overview-copy h1 { font-size: clamp(28px, 8.5vw, 38px); }
+  .overview-copy p { font-size: 15px; }
+  #gameCards { grid-template-columns: 1fr; gap: 14px; }
+  .game-card-art { height: 154px; }
+  .hero { background: var(--hero-tint, #dff6f5); border-radius: 24px; }
+  .hero img { position: static; display: block; width: 128%; margin: -28px 0 0 -28%; mask-image: linear-gradient(transparent, black 30%); }
+  .copy { padding: 24px 6% 0; background: none; }
+  .copy p { max-width: 400px; }
+  .meta { margin: 14px 0 18px; font-size: 15px; }
+  .primary { font-size: 17px; padding: 12px 20px; border-radius: 14px; }
+  h1 { margin: 12px 0 6px; font-size: clamp(34px, 11vw, 52px); }
+  h2 { font-size: 23px; }
+  .row a { font-size: 14px; gap: 4px; }
+  #archive { margin-top: 27px; }
+  #days { grid-template-columns: 1fr; margin-top: 14px; gap: 11px; }
+  .card { gap: 16px; padding-right: 18px; }
+  .card strong { font-size: 17px; }
+  footer { font-size: 12px; }
+  #controls button { font-size: 14px; padding: 11px 9px; gap: 4px; }
+  body:has(#game:not([hidden])) nav { display: none; }
+  body:has(#game:not([hidden])) header,
+  body:has(#overview:not([hidden])) header { height: 65px; padding-bottom: 0; }
+}
+@media (max-width: 480px) {
+  body { width: 95%; }
+  #palette {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  #palette button {
+    font-size: 20px;
+    padding: 4px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 420px) {
+  #winGameList { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #board .river-win-current,
+  .track-win-shimmer,
+  #railway.solved button.route-cell,
+  #game.solved #winBox {
+    animation: none !important;
+  }
+  .game-card,
+  .game-card-art img,
+  .game-card-cta svg,
+  .card,
+  .secondary,
+  .win-game-chip {
+    transition: none !important;
+  }
+}
+

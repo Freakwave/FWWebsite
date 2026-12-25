@@ -169,3 +169,12 @@
   0%, 100% { opacity: .18; transform: translateX(-1.5px); }
   50% { opacity: .72; transform: translateX(2px); }
 }
+.fields-win-overlay.reduced-motion .wheat-sway {
+  animation-duration: 7.5s;
+}
+.fields-win-overlay.reduced-motion .water-band,
+.fields-win-overlay.reduced-motion .water-band-alt,
+.fields-win-overlay.reduced-motion .water-glint {
+  animation-duration: 9s;
+}
+

@@ -11,9 +11,10 @@ const MAX_EMAIL_LENGTH = 254;
 const MIN_MESSAGE_LENGTH = 5;
 const MAX_MESSAGE_LENGTH = 5000;
 const CHALLENGE_TTL_MS = 10 * 60 * 1000;
-const DEFAULT_MIN_SUBMIT_DELAY_MS = 0;
+const DEFAULT_MIN_SUBMIT_DELAY_MS = 2500;
 const DEFAULT_RATE_LIMIT_MAX = 5;
 const DEFAULT_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const DEFAULT_CHALLENGE_RATE_LIMIT_MAX = 30;
 const DEFAULT_PBKDF2_COST = 5000;
 
 function sanitizeHeaderValue(value) {
@@ -115,8 +116,18 @@ export function createContactRouter(options = {}) {
 
   const usedSignatures = new CappedMap(5000);
   const checkRateLimit = createRateLimiter({ max: rateLimitMax, windowMs: rateLimitWindowMs });
+  const checkChallengeRateLimit = createRateLimiter({
+    max: options.challengeRateLimitMax ?? DEFAULT_CHALLENGE_RATE_LIMIT_MAX,
+    windowMs: rateLimitWindowMs,
+  });
 
-  router.get('/altcha/challenge', async (_request, response, next) => {
+  router.get('/altcha/challenge', async (request, response, next) => {
+    const clientIp = request.ip || request.socket?.remoteAddress || 'unknown';
+    if (!checkChallengeRateLimit(clientIp)) {
+      return response.status(429).json({
+        error: 'Zu viele Anfragen. Bitte warte einen Moment und versuche es erneut.',
+      });
+    }
     try {
       const challenge = await createChallenge({
         algorithm: 'PBKDF2/SHA-256',
@@ -225,10 +236,6 @@ export function createContactRouter(options = {}) {
       });
     }
 
-    if (typeof signature === 'string' && signature.length > 0) {
-      usedSignatures.set(signature, true);
-    }
-
     const safeName = sanitizeHeaderValue(name);
     const safeEmail = sanitizeHeaderValue(email);
 
@@ -248,6 +255,9 @@ export function createContactRouter(options = {}) {
           message,
         ].join('\n'),
       });
+      if (typeof signature === 'string' && signature.length > 0) {
+        usedSignatures.set(signature, true);
+      }
       return response.status(200).json({ ok: true });
     } catch (error) {
       console.error('Contact email send failed:', error);

@@ -349,7 +349,8 @@ export function startTrackWinAnimation(railwayEl, grid) {
           couplerInner.setAttribute('opacity', '0');
         }
 
-        if (fade > 0.5 && now - lastPuffAt > 190) {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        if (!reduced && fade > 0.5 && now - lastPuffAt > 190) {
           lastPuffAt = now;
           const chimneyX = loco.x + Math.cos(locoRad) * 11.2;
           const chimneyY = loco.y + Math.sin(locoRad) * 11.2;

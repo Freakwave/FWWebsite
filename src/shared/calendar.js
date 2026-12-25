@@ -8,6 +8,11 @@ export function dailyRecipe(game, day, level) {
 
 export const firstGeneratedDay = Object.keys(dailyPuzzles).sort()[0];
 
+export function dayKey(offset = 0, now = new Date()) {
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - offset))
+    .toISOString().slice(0, 10);
+}
+
 export function orient([seed, ...clues], level, cycle) {
   const { w, h } = levels[level];
   const horizontal = cycle & 1;

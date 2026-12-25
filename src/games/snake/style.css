@@ -138,3 +138,14 @@
   stroke-linecap: round;
   stroke-dasharray: 1 13;
 }
+#snakeBoard .snake-cursor {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 6;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+#snakeBoard:focus-visible .snake-cursor {
+  stroke: #f59824;
+}
+

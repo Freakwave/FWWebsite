@@ -198,3 +198,8 @@ export function drawFields(grid, entries, hint) {
 
   return solved;
 }
+
+export function cleanupFieldsBoard() {
+  longPress?.destroy();
+  longPress = null;
+}

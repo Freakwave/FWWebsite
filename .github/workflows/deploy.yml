@@ -178,4 +178,8 @@ jobs:
             fi
             exit 1
           fi
+
+          # Retain the 5 most recent releases and prune unused Docker images.
+          ls -1dt "$DEPLOY_PATH/releases/"* 2>/dev/null | tail -n +6 | xargs -r rm -rf --
+          docker image prune -f >/dev/null 2>&1 || true
           REMOTE

@@ -21,6 +21,7 @@ let highlightActive = false;
 function clearSnakeHighlight() {
   const boardEl = getBoardEl();
   highlightActive = false;
+  if (!boardEl) return;
   boardEl.classList.remove('highlighting');
   boardEl.querySelector('.snake-highlight-layer')?.remove();
   for (const dot of boardEl.querySelectorAll('.snake-dots circle.segment-highlight')) {
@@ -112,6 +113,13 @@ function findNearestEdge(event, grid) {
   return bestEdge;
 }
 
+let cursorEdge = 0;
+
+export function cleanupSnakeBoard() {
+  cancelDragState();
+  clearSnakeHighlight();
+}
+
 export function setupSnake(grid, onChange, options = {}) {
   const boardEl = getBoardEl();
   cancelDragState();
@@ -120,6 +128,7 @@ export function setupSnake(grid, onChange, options = {}) {
   currentState = null;
   onChangeCb = onChange;
   hintOptions = options;
+  cursorEdge = 0;
 
   const vbW = grid.w * SNAKE_STEP + SNAKE_PAD * 2;
   const vbH = grid.h * SNAKE_STEP + SNAKE_PAD * 2;
@@ -127,6 +136,45 @@ export function setupSnake(grid, onChange, options = {}) {
   boardEl.querySelector('.snake-win-layer')?.remove();
   boardEl.style.setProperty('--ratio', String(vbW / vbH));
   boardEl.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+  boardEl.tabIndex = 0;
+  boardEl.setAttribute('aria-description', 'Pfeiltasten zum Wählen einer Kante, Leertaste oder Enter für Schlange, X für Ausschluss.');
+
+  boardEl.onkeydown = event => {
+    if (!currentGrid || !onChangeCb || boardEl.classList.contains('solved')) return;
+    const dirs = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+    if (dirs[event.key]) {
+      event.preventDefault();
+      const [dx, dy] = dirs[event.key];
+      const { geom } = currentGrid;
+      const cur = geom.edgeVertices[cursorEdge];
+      const [ax, ay] = vertexPoint(cur[0], geom);
+      const [bx, by] = vertexPoint(cur[1], geom);
+      const cx = (ax + bx) / 2, cy = (ay + by) / 2;
+      let best = cursorEdge, bestScore = Infinity;
+      for (let e = 0; e < geom.edgeCount; e++) {
+        if (e === cursorEdge) continue;
+        const [v1, v2] = geom.edgeVertices[e];
+        const [x1, y1] = vertexPoint(v1, geom);
+        const [x2, y2] = vertexPoint(v2, geom);
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const proj = (mx - cx) * dx + (my - cy) * dy;
+        if (proj <= 1) continue;
+        const perp = Math.abs((mx - cx) * dy - (my - cy) * dx);
+        const score = proj + perp * 2.5;
+        if (score < bestScore) { bestScore = score; best = e; }
+      }
+      cursorEdge = best;
+      drawSnake(currentGrid, currentState, null);
+    } else if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      if (hintOptions?.hasHint?.()) { hintOptions.onDismissHint?.(); return; }
+      onChangeCb(cursorEdge, { rightClick: false });
+    } else if (event.key.toLowerCase() === 'x') {
+      event.preventDefault();
+      if (hintOptions?.hasHint?.()) { hintOptions.onDismissHint?.(); return; }
+      onChangeCb(cursorEdge, { rightClick: true });
+    }
+  };
 
   boardEl.oncontextmenu = event => {
     event.preventDefault();
@@ -340,6 +388,12 @@ export function drawSnake(grid, state, hint) {
   }
   parts.push('</g>');
 
+  if (!solved && cursorEdge >= 0 && cursorEdge < geom.edgeCount) {
+    const [v1, v2] = geom.edgeVertices[cursorEdge];
+    const [x1, y1] = vertexPoint(v1, geom);
+    const [x2, y2] = vertexPoint(v2, geom);
+    parts.push(`<path class="snake-cursor" d="M${x1} ${y1}L${x2} ${y2}"/>`);
+  }
   boardEl.innerHTML = parts.join('');
   boardEl.classList.toggle('solved', solved);
   return solved;

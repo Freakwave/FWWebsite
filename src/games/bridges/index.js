@@ -1,6 +1,6 @@
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { bridgesError, bridgesHint, bridgesLevels, bridgesPuzzle } from './puzzle.js';
-import { drawBridges, setupBridges } from './board.js';
+import { cleanupBridgesBoard, drawBridges, setupBridges } from './board.js';
 import { startBridgesWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
 
@@ -101,5 +101,6 @@ export default {
     if (!hint) return { message: 'Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.' };
     return { message: hint.message, hint, isHint: true };
   },
+  cleanup: cleanupBridgesBoard,
   startWinAnimation: startBridgesWinAnimation,
 };

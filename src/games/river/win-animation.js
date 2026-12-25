@@ -166,10 +166,11 @@ export function startRiverWinAnimation(boardEl, grid) {
   let lastRippleAt = 0;
   const startTime = performance.now();
 
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const highlightDuration = Math.min(1300, Math.max(700, data.order.length * 24));
   const boatDelay = highlightDuration * 0.45;
-  // Consistent sailing speed (~110 SVG units/sec ≈ 2.2 cells/sec).
-  const lapDuration = Math.max(4800, (loopLen / 110) * 1000);
+  // Consistent sailing speed (~110 SVG units/sec; calmer ~65 units/sec under reduced motion).
+  const lapDuration = Math.max(4800, (loopLen / (reduced ? 65 : 110)) * 1000);
 
   const spawnRipple = (x, y) => {
     const ring = svgEl('circle', {
@@ -199,9 +200,9 @@ export function startRiverWinAnimation(boardEl, grid) {
       const dist = ((sailElapsed % lapDuration) / lapDuration) * loopLen;
       const pose = sampleTangent(glowPath, dist, loopLen, true);
 
-      // Gentle buoyant rocking as the paper boat rides the current.
-      const rock = Math.sin(sailElapsed * 0.0085) * 5.5;
-      const bob = 1 + Math.sin(sailElapsed * 0.0065) * 0.04;
+      // Gentle buoyant rocking as the paper boat rides the current (steady glide under reduced motion).
+      const rock = reduced ? 0 : Math.sin(sailElapsed * 0.0085) * 5.5;
+      const bob = reduced ? 1 : 1 + Math.sin(sailElapsed * 0.0065) * 0.04;
 
       boatGroup.setAttribute(
         'transform',
@@ -209,7 +210,7 @@ export function startRiverWinAnimation(boardEl, grid) {
       );
       boatGroup.setAttribute('opacity', boatFade.toFixed(2));
 
-      if (boatFade > 0.6 && now - lastRippleAt > 250) {
+      if (!reduced && boatFade > 0.6 && now - lastRippleAt > 250) {
         lastRippleAt = now;
         const rad = (pose.angle * Math.PI) / 180;
         const wakeX = pose.x - Math.cos(rad) * 19;

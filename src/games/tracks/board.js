@@ -100,6 +100,19 @@ export function setupTracks(grid, place, options = {}) {
     button.style.gridColumn = i % n + 1;
     button.style.gridRow = Math.floor(i / n) + 2;
     button.onclick = () => place(i, selected);
+    button.onkeydown = event => {
+      const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n };
+      const delta = moves[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      let next = i + delta;
+      while (next >= 0 && next < n * h) {
+        if ((delta === -1 && next % n === n - 1) || (delta === 1 && next % n === 0)) break;
+        const target = railway.children[lines.length + next];
+        if (target && !target.disabled) { target.focus(); break; }
+        next += delta;
+      }
+    };
     railway.append(button);
   });
   longPress = attachLongPress(railway, {
@@ -166,6 +179,11 @@ export function drawTracks(grid, entries, hint) {
     button.innerHTML = (piece ? tile(piece) : '') + overlay(i);
   });
   return solved;
+}
+
+export function cleanupTracksBoard() {
+  longPress?.destroy();
+  longPress = null;
 }
 
 export function trackError({ w: n, solution }, entries) {
