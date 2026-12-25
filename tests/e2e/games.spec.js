@@ -8,8 +8,8 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 test('start page displays cards for all games and navigates to each game page', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#overview')).toBeVisible();
-  await expect(page.locator('#gameCards .game-card')).toHaveCount(7);
-  await expect(page.locator('#dailySummary')).toContainText('0 / 7');
+  await expect(page.locator('#gameCards .game-card')).toHaveCount(8);
+  await expect(page.locator('#dailySummary')).toContainText('0 / 8');
   await page.locator('#gameCards .game-card[data-game="zoodoku"]').tap();
   await expect(page.locator('#home')).toBeVisible();
   await expect(page.locator('#home h1')).toHaveText('Zoodoku');
@@ -104,7 +104,7 @@ test('hints explain the next edge without drawing it, and the player completes t
   await expect(page.locator('.stream')).toHaveCount(solution.size);
   await expect(page.getByRole('status')).toContainText('Geschafft');
   await expect(page.locator('#winNextGames')).toBeVisible();
-  await expect(page.locator('#winGameList .win-game-chip')).toHaveCount(6);
+  await expect(page.locator('#winGameList .win-game-chip')).toHaveCount(7);
   await page.reload();
   await expect(page.locator('#streak')).toHaveText('1 Tag');
   await expect(page.locator('#more')).toBeVisible();

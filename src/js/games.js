@@ -14,8 +14,11 @@ import { aquariumError, aquariumHint, aquariumPuzzle, aquariumStates } from './a
 import { drawAquarium, setupAquarium } from './aquarium-board.js';
 import { sunpathError, sunpathHint, sunpathLevels, sunpathObjects, sunpathPuzzle } from './sunpath.js';
 import { drawSunpath, setupSunpath } from './sunpath-board.js';
+import { bridgesError, bridgesHint, bridgesLevels, bridgesPuzzle } from './bridges.js';
+import { drawBridges, setupBridges } from './bridges-board.js';
 import {
   startAquariumWinAnimation,
+  startBridgesWinAnimation,
   startFieldsWinAnimation,
   startRiverWinAnimation,
   startSnakeWinAnimation,
@@ -36,13 +39,14 @@ import snakeArt from '../snake.svg';
 import zooArt from '../zoo.svg';
 import aquariumArt from '../aquarium.svg';
 import sunpathArt from '../sunpath.svg';
+import bridgesArt from '../bridges.svg';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const memory = new Map();
-const GAME_ORDER = ['river', 'tracks', 'fields', 'snake', 'zoodoku', 'aquarium', 'sunpath'];
+const GAME_ORDER = ['river', 'tracks', 'fields', 'snake', 'zoodoku', 'aquarium', 'sunpath', 'bridges'];
 const GAME_META = {
   river: {
     storage: 'flussschleife',
@@ -142,6 +146,20 @@ const GAME_META = {
     winText: 'Geschafft! Strahlend gelöst – alle Sonnen- und Regenbogenpfade leuchten.',
     prompt: 'Tippe auf eine Randzahl für den Lichtstrahl. Wähle unten ein Objekt oder Notiz.',
   },
+  bridges: {
+    storage: 'inselbruecken',
+    title: 'Inselbrücken',
+    home: '#inselbruecken',
+    archive: '#brueckenarchiv',
+    play: '#bruecke',
+    guide: '#bridgesGuide',
+    art: bridgesArt,
+    tint: '#fdeee6',
+    summary: 'Verbinde alle Inseln durch einfache und doppelte Holzbrücken zu einem einzigen zusammenhängenden Inselnetz.',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="3"/><circle cx="18.5" cy="12" r="3"/><path d="M8.5 10.2h7M8.5 13.8h7"/></svg>',
+    winText: 'Geschafft! Alle Inseln sind über leuchtende Brücken verbunden.',
+    prompt: 'Ziehe von einer Insel zur nächsten oder tippe zwischen zwei Inseln (1× einfach, 2× doppelt).',
+  },
 };
 
 let mode = 'river', level = 0;
@@ -161,7 +179,9 @@ const freshStateFor = gameMode => ({
         ? { cells: {}, notes: {} }
         : gameMode === 'zoodoku'
           ? { placements: {}, notes: {}, marks: [] }
-          : { paths: [], marks: [] }),
+          : gameMode === 'bridges'
+            ? { bridges: {}, marks: [] }
+            : { paths: [], marks: [] }),
   seconds: 0,
   solved: false,
 });
@@ -175,7 +195,9 @@ const playedFor = (gameMode, saved) => (
         ? (Object.keys(saved.cells ?? {}).length || Object.keys(saved.notes ?? {}).length || 0)
         : gameMode === 'zoodoku'
           ? (Object.keys(saved.placements ?? {}).length || Object.keys(saved.notes ?? {}).length || saved.marks?.length || 0)
-          : (saved.paths?.length || saved.marks?.length || 0)
+          : gameMode === 'bridges'
+            ? (Object.keys(saved.bridges ?? {}).length || saved.marks?.length || 0)
+            : (saved.paths?.length || saved.marks?.length || 0)
 );
 const played = saved => playedFor(mode, saved);
 const displayDate = (day, year = false) => new Date(day).toLocaleDateString('de-DE', {
@@ -193,6 +215,7 @@ function detectMode(hash) {
   if (hash.startsWith('#zoo')) return 'zoodoku';
   if (hash.startsWith('#aquarium') || hash.startsWith('#becken')) return 'aquarium';
   if (hash.startsWith('#sonne')) return 'sunpath';
+  if (hash.startsWith('#inselbr') || hash.startsWith('#bruecke')) return 'bridges';
   return 'river';
 }
 
@@ -306,7 +329,17 @@ function thumbnail(date) {
                  <circle cx="26" cy="62" r="3.2" fill="#5e3116"/>
                  <polygon points="56,51 63,60 59,72 53,72 49,60" fill="#7c4dff"/>
                  <polygon points="56,51 63,60 56,62" fill="#3cd3c4"/>`
-              : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`;
+              : mode === 'bridges'
+                ? `<rect y="48" width="80" height="32" fill="#2aa0bd"/>
+                   <path fill="none" stroke="#704019" stroke-width="5.5" stroke-linecap="round" d="M18 60q22-11 44 0"/>
+                   <path fill="none" stroke="#df9b52" stroke-width="3.2" stroke-linecap="round" d="M18 60q22-11 44 0"/>
+                   <ellipse cx="18" cy="64" rx="14" ry="7" fill="#32a86e"/>
+                   <ellipse cx="62" cy="64" rx="14" ry="7" fill="#2a9962"/>
+                   <path d="M58 60l2-20h4l2 20Z" fill="#fffaf0"/>
+                   <rect x="59.2" y="47" width="5.6" height="4" fill="#e04f35"/>
+                   <circle cx="62" cy="38" r="2.8" fill="#ffe175"/>
+                   <circle cx="40" cy="54" r="2.8" fill="#ffe175"/>`
+                : `<path fill="var(--stream)" d="M42 36Q${-bend} 45 37 54T20 80H60Q83 56 44 50T48 36Z"/>`;
   return `<svg class="thumb t${n % 6}" viewBox="0 0 80 80" aria-hidden="true">
     <g transform="${n % 2 ? 'translate(80 0) scale(-1 1)' : ''}">
       <circle cx="54" cy="20" r="10" fill="var(--sun)"/>
@@ -413,7 +446,9 @@ const levelLabel = i => mode === 'zoodoku'
   ? `${zoodokuLevels[i].name} · ${zoodokuLevels[i].size} × ${zoodokuLevels[i].size}`
   : mode === 'sunpath'
     ? `${sunpathLevels[i].name} · ${sunpathLevels[i].w} × ${sunpathLevels[i].h}`
-    : `${levels[i].name} · ${levels[i].w} × ${levels[i].h}`;
+    : mode === 'bridges'
+      ? `${bridgesLevels[i].name} · ${bridgesLevels[i].w} × ${bridgesLevels[i].h}`
+      : `${levels[i].name} · ${levels[i].w} × ${levels[i].h}`;
 levels.forEach((_, i) => selector.add(new Option(levelLabel(i), i)));
 selector.onchange = () => { location.hash = playLink(day, Number(selector.value)); };
 
@@ -497,7 +532,9 @@ function route() {
               ? aquariumPuzzle(day, level)
               : mode === 'sunpath'
                 ? sunpathPuzzle(day, level)
-                : puzzle(day, level);
+                : mode === 'bridges'
+                  ? bridgesPuzzle(day, level)
+                  : puzzle(day, level);
     selector.value = String(level);
     history.length = 0;
     gesture = null;
@@ -512,6 +549,7 @@ function route() {
       $('#zoodoku').hidden = true;
       $('#aquarium').hidden = true;
       $('#sunpath').hidden = true;
+      $('#bridges').hidden = true;
       $('#controls').hidden = true;
       $('#restart').hidden = true;
       $('#proof').hidden = true;
@@ -539,6 +577,7 @@ function route() {
     $('#zoodoku').hidden = mode !== 'zoodoku';
     $('#aquarium').hidden = mode !== 'aquarium';
     $('#sunpath').hidden = mode !== 'sunpath';
+    $('#bridges').hidden = mode !== 'bridges';
     const boardOptions = { hasHint: () => !!activeHint, onDismissHint: dismissHint };
     if (mode === 'tracks') setupTracks(grid, placeTrack, boardOptions);
     else if (mode === 'fields') setupFields(grid, toggleField, boardOptions);
@@ -546,6 +585,7 @@ function route() {
     else if (mode === 'zoodoku') setupZoodoku(grid, handleZoodokuAction, boardOptions);
     else if (mode === 'aquarium') setupAquarium(grid, toggleAquarium, boardOptions);
     else if (mode === 'sunpath') setupSunpath(grid, handleSunpathAction, boardOptions);
+    else if (mode === 'bridges') setupBridges(grid, handleBridgeAction, boardOptions);
     else {
       cursor = grid.cells.find(i => !grid.islands.has(i));
       board.style.setProperty('--ratio', grid.w / grid.h);
@@ -697,6 +737,9 @@ const winBadgeMarkup = () => {
   if (mode === 'sunpath') {
     return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M4 20a12 12 0 0 1 24 0" fill="none" stroke="#ff8fa3" stroke-width="2.6" stroke-linecap="round"/><path d="M7 20a9 9 0 0 1 18 0" fill="none" stroke="#ffd166" stroke-width="2.6" stroke-linecap="round"/><path d="M10 20a6 6 0 0 1 12 0" fill="none" stroke="#7ae5b8" stroke-width="2.6" stroke-linecap="round"/><path d="M13 20a3 3 0 0 1 6 0" fill="none" stroke="#7cc6fe" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="6.2" r="3" fill="#ffb703"/></svg><span>Strahlend gelöst!</span>`;
   }
+  if (mode === 'bridges') {
+    return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 20q7-2.5 14 0t14 0" fill="none" stroke="#39b6e6" stroke-width="2.2" stroke-linecap="round"/><path d="M5 17q10-7.5 20 0" fill="none" stroke="#6e411a" stroke-width="3.6" stroke-linecap="round"/><path d="M5 17q10-7.5 20 0" fill="none" stroke="#df9b52" stroke-width="2" stroke-linecap="round"/><circle cx="5.5" cy="18" r="3.4" fill="#2ea86e"/><circle cx="25.5" cy="18" r="3.6" fill="#2ea86e"/><path d="M23.5 16l1-10h2l1 10Z" fill="#fffaf0" stroke="#1c3c55" stroke-width=".8"/><rect x="24.1" y="9.8" width="2.8" height="2.4" fill="#e04f35"/><circle cx="25.5" cy="5.2" r="1.8" fill="#ffe175"/><circle cx="15" cy="12" r="2.2" fill="#ffe175" stroke="#d96b18" stroke-width=".7"/></svg><span>Alle Inseln verbunden!</span>`;
+  }
   return `<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><ellipse cx="16" cy="19.5" rx="11" ry="2.2" fill="#167eb2" opacity=".32"/><path d="M3 13 15 16 29 13 16 20Z" fill="#e95c32"/><path d="M8 17 16 4 24 17Z" fill="#fff9df"/><path d="M16 4 24 17 16 19Z" fill="#ffda91"/><path d="M3 13 23 20H9Z" fill="#ffad33"/><path d="M9 20 29 13 23 20Z" fill="#ff7839"/></svg><span>Im Fluss!</span>`;
 };
 
@@ -708,6 +751,7 @@ function playWinAnimation() {
   else if (mode === 'zoodoku') startZoodokuWinAnimation($('#zooBoard'), grid);
   else if (mode === 'aquarium') startAquariumWinAnimation($('#aquariumGrid'), grid);
   else if (mode === 'sunpath') startSunpathWinAnimation($('#sunpathBoard'), grid);
+  else if (mode === 'bridges') startBridgesWinAnimation($('#bridgesBoard'), grid);
   else startRiverWinAnimation(board, grid);
 }
 
@@ -735,7 +779,9 @@ function draw(message = '', hint = null, { isHint = false } = {}) {
             ? drawAquarium(grid, state.cells, hint)
             : mode === 'sunpath'
               ? drawSunpath(grid, state, hint)
-              : drawRiver(hint);
+              : mode === 'bridges'
+                ? drawBridges(grid, state, hint)
+                : drawRiver(hint);
   if (state.solved) activeHint = null;
   $('#giveHint').setAttribute('aria-pressed', String(!!activeHint));
   $('#palette').hidden = state.solved;
@@ -989,6 +1035,45 @@ function handleSunpathAction(action) {
   if (state.solved) streak();
 }
 
+function handleBridgeAction(edgeId, options = {}) {
+  if (state.solved) return;
+  const edge = grid.edgeById.get(edgeId);
+  if (!edge) return;
+  const prevBridges = { ...(state.bridges ?? {}) };
+  const prevMarks = [...(state.marks ?? [])];
+  const nextBridges = { ...prevBridges };
+  let nextMarks = prevMarks.filter(id => id !== edgeId);
+
+  if (options.toggleMark) {
+    if (prevBridges[edgeId]) {
+      delete nextBridges[edgeId];
+      nextMarks.push(edgeId);
+    } else if (!prevMarks.includes(edgeId)) {
+      nextMarks.push(edgeId);
+    }
+  } else {
+    const current = Number(prevBridges[edgeId] ?? 0);
+    const nextCount = (current + 1) % 3;
+    if (nextCount > 0) {
+      const crosses = grid.crosses[edge.index].some(c => (prevBridges[grid.edges[c].id] ?? 0) >= 1);
+      if (crosses) {
+        $('#feedback').textContent = 'Brücken dürfen einander nicht kreuzen.';
+        return;
+      }
+      nextBridges[edgeId] = nextCount;
+    } else {
+      delete nextBridges[edgeId];
+    }
+  }
+
+  history.push({ bridges: prevBridges, marks: prevMarks });
+  state.bridges = nextBridges;
+  state.marks = nextMarks;
+  draw();
+  save();
+  if (state.solved) streak();
+}
+
 function toggleSnakeEdge(edgeIndex, options = {}) {
   if (state.solved) return null;
   const target = nextSnakeEdgeState(grid, state, edgeIndex, options);
@@ -1189,6 +1274,10 @@ function verify() {
     const conflict = sunpathError(grid, state.cells);
     return draw(conflict?.message || 'Bisher stimmt alles!', conflict);
   }
+  if (mode === 'bridges') {
+    const conflict = bridgesError(grid, state);
+    return draw(conflict?.message || 'Bisher stimmt alles!', conflict ? { ...conflict, isError: true } : null);
+  }
   const id = error();
   if (!id) return draw('Bisher stimmt alles!');
   const a = Number(id.split(':')[0]);
@@ -1246,6 +1335,13 @@ $('#giveHint').onclick = () => {
         ? ` Ausschließen: ${sunpathObjects[hint.removed]}.`
         : '';
     return draw(`${hint.reason}${suggestion}`, hint, { isHint: true });
+  }
+  if (mode === 'bridges') {
+    const conflict = bridgesError(grid, state);
+    if (conflict) return draw(conflict.message, { ...conflict, isError: true });
+    const hint = bridgesHint(grid, state);
+    if (!hint) return draw('Derzeit lässt sich kein rein deduktiver nächster Schritt ableiten.');
+    return draw(hint.message, hint, { isHint: true });
   }
   if (error()) return verify();
   const hint = suggestEdge(grid, state);

@@ -8,6 +8,7 @@ import { snakeCandidate, snakeFromRecipe } from '../src/js/snake.js';
 import { zoodokuCandidate, zoodokuFromRecipe } from '../src/js/zoodoku.js';
 import { aquariumCandidate, aquariumFromRecipe } from '../src/js/aquarium.js';
 import { sunpathCandidate, sunpathFromRecipe } from '../src/js/sunpath.js';
+import { bridgesCandidate, bridgesFromRecipe } from '../src/js/bridges.js';
 import { orient } from '../src/js/calendar.js';
 import { deduce, model, resolved } from '../src/js/deductions.js';
 import { deduceFields, fieldsModel } from '../src/js/fields-deductions.js';
@@ -15,6 +16,7 @@ import { deduceSnake, snakeModel } from '../src/js/snake-deductions.js';
 import { deduceZoodoku, zoodokuModel } from '../src/js/zoodoku-deductions.js';
 import { aquariumModel, deduceAquarium } from '../src/js/aquarium-deductions.js';
 import { bitToObj, deduceSunpath, sunpathModel } from '../src/js/sunpath-deductions.js';
+import { bridgesModel, deduceBridges } from '../src/js/bridges-deductions.js';
 import { levels } from '../src/js/levels.js';
 
 const days = 366;
@@ -27,6 +29,7 @@ const games = {
   zoodoku: zoodokuCandidate,
   aquarium: aquariumCandidate,
   sunpath: sunpathCandidate,
+  bridges: bridgesCandidate,
 };
 const startDate = new Date().toISOString().slice(0, 10);
 const startIndex = Date.parse(`${startDate}T00:00:00Z`) / 86400000;
@@ -39,6 +42,7 @@ const limits = {
   zoodoku: [[.20, 1.0], [.20, 1.0], [.20, 1.0]],
   aquarium: [[.36, .66], [.36, .66], [.36, .66]],
   sunpath: [[.20, .50], [.20, .50], [.20, .50]],
+  bridges: [[.20, 1.0], [.20, 1.0], [.20, 1.0]],
 };
 
 // Mirroring changes deduction order; solve from visible clues, then validate
@@ -88,6 +92,24 @@ function verify(game, level, recipe) {
       if (result.contradiction || result.stuck) return null;
       for (const cell of board.emptyCells) {
         if (bitToObj(board.masks[cell]) !== grid.solution[cell]) return null;
+      }
+      for (const [rule, count] of Object.entries(result.rules)) {
+        rules[rule] = (rules[rule] ?? 0) + count;
+      }
+    }
+    return rules;
+  }
+  if (game === 'bridges') {
+    const layout = orient(recipe, level, 0);
+    for (let cycle = 0; cycle < 4; cycle++) {
+      const grid = bridgesFromRecipe(layout, level, cycle);
+      if (!grid) return null;
+      const board = bridgesModel(grid);
+      const result = deduceBridges(board);
+      if (result.contradiction || result.stuck) return null;
+      for (let e = 0; e < board.nEdges; e++) {
+        const expected = grid.solution[board.edges[e].id] ?? 0;
+        if (board.min[e] !== expected || board.max[e] !== expected) return null;
       }
       for (const [rule, count] of Object.entries(result.rules)) {
         rules[rule] = (rules[rule] ?? 0) + count;
@@ -146,7 +168,7 @@ function select(game, level, index) {
     const seed = Math.imul(index + days * attempt + 1, 2654435761) >>> 0;
     const grid = games[game](seed, level);
     if (!grid) continue;
-    if (game === 'zoodoku' || game === 'aquarium' || game === 'sunpath') {
+    if (game === 'zoodoku' || game === 'aquarium' || game === 'sunpath' || game === 'bridges') {
       const recipe = [seed];
       const rules = verify(game, level, recipe);
       if (rules) return { recipe, rules };

@@ -12,7 +12,7 @@ body { margin: auto; width: min(1120px, 91%); font-weight: 650; }
 a, button { color: inherit; text-decoration: none; cursor: pointer; font: inherit; font-weight: 850; }
 button { background: none; border: none; padding: 0; }
 svg { width: 1.28em; height: 1.28em; flex: none; }
-svg:not(.thumb, #board, #snakeBoard, .brand svg, .win-overlay, .win-icon, .zoo-avatar, .zoo-prop, .zoo-feature) {
+svg:not(.thumb, #board, #snakeBoard, #bridgesBoard, .brand svg, .win-overlay, .win-icon, .zoo-avatar, .zoo-prop, .zoo-feature) {
   stroke: currentColor;
   stroke-width: 2;
   stroke-linejoin: round;
@@ -2158,6 +2158,222 @@ button.sp-cell:enabled:hover {
   }
 }
 
+/* Inselbrücken (Hashi) board & win animation */
+#bridges {
+  margin: 0 auto 12px;
+}
+#bridgesBoard {
+  display: block;
+  width: 100%;
+  max-width: min(100%, 490px, calc(74svh * var(--ratio, 1)));
+  height: auto;
+  margin: 0 auto 14px;
+  background: linear-gradient(165deg, #e5f5fa 0%, #d4edf5 58%, #cae6f0 100%);
+  border: 2px solid #b5dce8;
+  border-radius: 22px;
+  box-shadow: 0 10px 26px #10496612, inset 0 1px 0 #ffffff99;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+#bridgesBoard.solved {
+  background: linear-gradient(165deg, #d7f2fa 0%, #bfe6f2 55%, #b1dfee 100%);
+  border-color: #7cc5dc;
+  cursor: default;
+}
+#bridgesBoard .bridge-sea-dot {
+  fill: #8bbecd;
+  opacity: .55;
+}
+#bridgesBoard.solved .bridge-sea-dot {
+  opacity: .22;
+}
+#bridgesBoard .bridge-guide {
+  stroke: #e0962d;
+  stroke-width: 4;
+  stroke-dasharray: 5 6;
+  stroke-linecap: round;
+  opacity: .65;
+}
+#bridgesBoard .bridge-mark {
+  stroke: #c74a32;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  fill: none;
+  opacity: .8;
+}
+#bridgesBoard.solved .bridge-mark {
+  opacity: .14;
+}
+#bridgesBoard .bridge-span .bridge-shadow {
+  stroke: #11536b28;
+  stroke-width: 7.5;
+  stroke-linecap: round;
+}
+#bridgesBoard .bridge-span .bridge-outline {
+  stroke: #6e411a;
+  stroke-width: 7.4;
+  stroke-linecap: round;
+}
+#bridgesBoard .bridge-span .bridge-plank {
+  stroke: #d4914a;
+  stroke-width: 4.8;
+  stroke-linecap: round;
+}
+#bridgesBoard .bridge-span .bridge-slats {
+  stroke: #9c5e28;
+  stroke-width: 4.6;
+  stroke-dasharray: 1.4 5.2;
+  stroke-linecap: butt;
+  opacity: .58;
+}
+#bridgesBoard .bridge-span.double .bridge-shadow { stroke-width: 6.2; }
+#bridgesBoard .bridge-span.double .bridge-outline { stroke-width: 6.2; }
+#bridgesBoard .bridge-span.double .bridge-plank { stroke-width: 3.8; }
+#bridgesBoard .bridge-span.double .bridge-slats { stroke-width: 3.6; }
+
+#bridgesBoard.highlighting .bridge-span:not(.segment-highlight),
+#bridgesBoard.highlighting .bridge-island:not(.segment-highlight) {
+  opacity: .34;
+}
+#bridgesBoard .bridge-span.segment-highlight .bridge-outline {
+  stroke: #0c786e;
+}
+#bridgesBoard .bridge-span.segment-highlight .bridge-plank {
+  stroke: #ffcf5c;
+}
+#bridgesBoard .bridge-island.segment-highlight .island-foam {
+  fill: #ffdf7a88;
+}
+
+#bridgesBoard .bridge-island {
+  cursor: pointer;
+}
+#bridgesBoard.solved .bridge-island {
+  cursor: default;
+}
+#bridgesBoard .island-foam {
+  fill: #ffffff82;
+  transition: fill .18s ease;
+}
+#bridgesBoard .island-disk {
+  fill: #fffdf5;
+  stroke: #1c6b7e;
+  stroke-width: 2.8;
+  transition: fill .18s ease, stroke .18s ease;
+}
+#bridgesBoard .island-num {
+  font-family: 'Nunito Variable', sans-serif;
+  font-size: 18px;
+  font-weight: 950;
+  fill: #123450;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+#bridgesBoard .bridge-island.satisfied .island-foam {
+  fill: #aef0cc80;
+}
+#bridgesBoard .bridge-island.satisfied .island-disk {
+  fill: #dbf7e6;
+  stroke: #138a5e;
+}
+#bridgesBoard .bridge-island.satisfied .island-num {
+  fill: #0d5c3f;
+}
+#bridgesBoard .bridge-island.excess .island-foam {
+  fill: #ffb9a888;
+}
+#bridgesBoard .bridge-island.excess .island-disk {
+  fill: #ffe2db;
+  stroke: #c93b23;
+}
+#bridgesBoard .bridge-island.excess .island-num {
+  fill: #9f2713;
+}
+#bridgesBoard .bridge-island.selected .island-foam {
+  fill: #ffd778aa;
+}
+#bridgesBoard .bridge-island.selected .island-disk {
+  fill: #fff3cf;
+  stroke: #df8214;
+  stroke-width: 3.4;
+}
+#bridgesBoard .bridge-island.hinted .island-disk {
+  stroke: #e07b10;
+  stroke-width: 3.4;
+  stroke-dasharray: 5 3;
+}
+#bridgesBoard .bridge-island.error .island-disk {
+  stroke: #d13820;
+  stroke-width: 3.4;
+}
+#bridgesBoard .bridge-hint-line {
+  stroke: #e37b12;
+  stroke-width: 5.5;
+  stroke-dasharray: 7 6;
+  stroke-linecap: round;
+  opacity: .92;
+}
+#bridgesBoard .bridge-hint-exclude {
+  stroke: #d8521a;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  fill: none;
+}
+#bridgesBoard .bridge-hint-error {
+  stroke: #d13820;
+  stroke-width: 6;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+  opacity: .85;
+}
+
+/* Inselbrücken win animation */
+#bridgesBoard .bridges-win-ripple {
+  fill: none;
+  stroke: #ffffffcc;
+  stroke-width: 2;
+  animation: bridgeRipple 2.4s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#bridgesBoard .bridges-win-lantern-halo {
+  fill: #ffcf52;
+  opacity: .42;
+  animation: lanternTwinkle 1.8s ease-in-out infinite alternate;
+}
+#bridgesBoard .bridges-win-lantern-core {
+  fill: #fff6c2;
+  stroke: #d96b18;
+  stroke-width: 1;
+}
+#bridgesBoard .bridges-win-lighthouse-beam {
+  fill: url(#bridgeLighthouseBeamGrad);
+  opacity: .52;
+}
+#bridgesBoard .bridges-win-spark {
+  fill: #ffe27a;
+  stroke: #e87a1e;
+  stroke-width: .7;
+}
+@keyframes bridgeRipple {
+  0% { transform: scale(.86); opacity: .78; }
+  100% { transform: scale(1.48); opacity: 0; }
+}
+@keyframes lanternTwinkle {
+  0% { opacity: .28; }
+  100% { opacity: .66; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #bridgesBoard .bridges-win-ripple,
+  #bridgesBoard .bridges-win-lantern-halo {
+    animation: none;
+  }
+}
+
 dialog { color: var(--ink); width: min(92%, 480px); padding: 28px; }
 dialog::backdrop { background: #102c49aa; }
 dialog p { margin: 16px 0; line-height: 1.5; }
@@ -2183,7 +2399,7 @@ dialog form:first-child { float: right; font-size: 25px; }
 }
 @media (max-width: 730px) {
   #level { font-size: 14px; padding: 8px 4px; }
-  #board, #snakeBoard { max-width: 100%; }
+  #board, #snakeBoard, #bridgesBoard { max-width: 100%; }
   #games a { padding: 10px 14px; font-size: 14px; }
   #games { margin: 4px 0 14px; }
   #palette { gap: 3px; }

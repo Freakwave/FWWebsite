@@ -39,7 +39,7 @@
         <div class="overview-copy">
           <span class="badge"><svg><use href="#sun"/></svg><span id="overviewDate"></span></span>
           <h1>Deine tägliche Spielpause</h1>
-          <p>Sieben tägliche Logikrätsel in je drei Stufen – wähle ein Spiel und starte direkt in dein heutiges Rätsel.</p>
+          <p>Acht tägliche Logikrätsel in je drei Stufen – wähle ein Spiel und starte direkt in dein heutiges Rätsel.</p>
         </div>
         <div id="dailySummary" aria-live="polite"></div>
       </div>
@@ -53,6 +53,7 @@
       <a href="#zoodoku" data-game="zoodoku"><svg viewBox="0 0 24 24"><circle cx="7" cy="9.5" r="2"/><circle cx="12" cy="6.5" r="2"/><circle cx="17" cy="9.5" r="2"/><path d="M8.5 16.5c0-2.5 1.8-4 3.5-4s3.5 1.5 3.5 4c0 1.8-1.4 2.8-3.5 2.8s-3.5-1-3.5-2.8z"/></svg>Zoodoku</a>
       <a href="#aquarium" data-game="aquarium"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 12q4.5-2.5 9 0t9 0"/><circle cx="9" cy="16" r="1"/><circle cx="15" cy="15" r="1.2"/></svg>Aquarium</a>
       <a href="#sonnenpfad" data-game="sunpath"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0M7.5 17a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="6.5" r="2"/></svg>Sonnenpfad</a>
+      <a href="#inselbruecken" data-game="bridges"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="3"/><circle cx="18.5" cy="12" r="3"/><path d="M8.5 10.2h7M8.5 13.8h7"/></svg>Inselbrücken</a>
     </div>
     <section id="home" hidden>
       <div class="hero">
@@ -66,6 +67,7 @@
           <p data-game="zoodoku" hidden>Platziere jedes Tier im Zoo – genau eines pro Zeile und Spalte – und finde heraus, wer allein mit Pippa im Gehege war.</p>
           <p data-game="aquarium" hidden>Fülle die Becken mit Wasser passend zu den Randzahlen – die Schwerkraft zieht das Wasser in jedem Becken nach unten.</p>
           <p data-game="sunpath" hidden>Fülle alle Felder mit Sonnenblumen, Kristallen und Bäumen – Regenwolken lenken Sonnenstrahlen ab und verwandeln sie in Regenbogenlicht.</p>
+          <p data-game="bridges" hidden>Verbinde alle Inseln durch einfache und doppelte Holzbrücken zu einem einzigen zusammenhängenden Inselnetz.</p>
           <div class="meta"><span id="difficulty"></span><span><svg><use href="#clock"/></svg>5–10 Min.</span></div>
           <a id="play" class="primary"><span></span><svg><use href="#arrow"/></svg></a>
         </div>
@@ -76,6 +78,7 @@
         <img src="/src/zoo.svg" data-game="zoodoku" alt="" hidden>
         <img src="/src/aquarium.svg" data-game="aquarium" alt="" hidden>
         <img src="/src/sunpath.svg" data-game="sunpath" alt="" hidden>
+        <img src="/src/bridges.svg" data-game="bridges" alt="" hidden>
       </div>
     </section>
     <section id="archive" hidden>
@@ -118,6 +121,9 @@
         <div id="sunpathBoard" role="group" aria-label="Sonnenpfad-Spielfeld"></div>
         <div id="sunpathTools" role="group" aria-label="Sonnenpfad-Werkzeuge"></div>
       </div>
+      <div id="bridges" hidden>
+        <svg id="bridgesBoard" role="application" aria-label="Inselbrücken-Spielfeld"></svg>
+      </div>
       <div id="controls">
         <button id="undoMove"><svg><use href="#undo"/></svg>Zurück</button>
         <button id="verify"><svg><use href="#check"/></svg>Prüfen</button>
@@ -155,7 +161,7 @@
     <form method="dialog"><button aria-label="Schließen">×</button></form>
     <h2 id="guideTitle">So geht Flussschleife</h2>
     <div id="overviewGuide" hidden>
-      <p>Bei <strong>Giemsa</strong> warten jeden Tag sieben verschiedene Logikrätsel auf dich: <strong>Flussschleife</strong>, <strong>Gleiswechsel</strong>, <strong>Farbfelder</strong>, <strong>Schlangenring</strong>, <strong>Zoodoku</strong>, <strong>Aquarium</strong> und <strong>Sonnenpfad</strong>.</p>
+      <p>Bei <strong>Giemsa</strong> warten jeden Tag acht verschiedene Logikrätsel auf dich: <strong>Flussschleife</strong>, <strong>Gleiswechsel</strong>, <strong>Farbfelder</strong>, <strong>Schlangenring</strong>, <strong>Zoodoku</strong>, <strong>Aquarium</strong>, <strong>Sonnenpfad</strong> und <strong>Inselbrücken</strong>.</p>
       <p><strong>Direkt loslegen:</strong> Wähle auf der Startseite einfach eine Spielkarte, um zur Seite des Spiels zu gelangen – oder springe nach dem Lösen eines Rätsels direkt zum nächsten Spiel.</p>
       <p><strong>Tipps &amp; Archiv:</strong> Jedes Rätsel lässt sich rein logisch lösen. Im Archiv kannst du außerdem alle bisherigen Tage nachspielen.</p>
     </div>
@@ -204,6 +210,12 @@
       <p><strong>Sonnen- &amp; Regenbogenstrahlen:</strong> Von jeder Randzahl startet ein gelber <strong>Sonnenstrahl</strong> senkrecht ins Feld. Trifft er auf eine schräge <strong>Regenwolke</strong> (/ oder \), wird er im 90°-Winkel umgelenkt und verwandelt sich dauerhaft in einen <strong>Regenbogenstrahl</strong> – auch nach weiteren Wolken bleibt er ein Regenbogenstrahl.</p>
       <p><strong>Welche Objekte zählen wann?</strong> <strong>Sonnenblumen</strong> zählen nur im direkten Sonnenlicht (vor der ersten Wolke), <strong>Kristalle</strong> nur im Regenbogenlicht (nach mindestens einer Wolke) und <strong>Bäume</strong> zählen immer. Kreuzt ein Strahl ein Feld zweimal (waagerecht &amp; senkrecht), zählt das Objekt bei jedem Durchgang separat (z. B. erst Sonnen-, dann Regenbogenstrahl: Sonnenblume 1×, Kristall 1×, Baum 2×).</p>
       <p><strong>Steuerung:</strong> Tippe auf eine <strong>Randzahl</strong>, um ihren Strahl einzublenden (gezählte Objekte leuchten auf, unsichtbare werden abgeblendet). Wähle unten ein Objekt, den <strong>Notiz-Modus</strong> (Kandidaten in den Ecken) oder den <strong>Radierer</strong>. Tippst du das aktive Werkzeug erneut ab, rotiert Tippen direkt durch alle Objekte.</p>
+    </div>
+    <div id="bridgesGuide" hidden>
+      <p><strong>Ziel:</strong> Verbinde alle Inseln mit <strong>einfachen oder doppelten Holzbrücken</strong>, sodass alle Inseln ein einziges zusammenhängendes Inselnetz bilden.</p>
+      <p><strong>Regeln:</strong> Brücken verlaufen nur waagerecht oder senkrecht zwischen benachbarten Inseln und dürfen einander <strong>nicht kreuzen</strong>. Die Zahl auf jeder Insel gibt genau an, wie viele Brücken dort ankommen (eine Doppelbrücke zählt als 2). Grün bedeutet komplett, Rot bedeutet zu viele Brücken.</p>
+      <p><strong>Brücken bauen:</strong> Ziehe von einer Insel in die gewünschte Richtung, tippe direkt auf den Wasserweg zwischen zwei Inseln oder tippe nacheinander zwei Nachbarinseln an. 1× ergibt eine einfache Brücke, 2× eine Doppelbrücke, 3× löscht die Verbindung.</p>
+      <p><strong>Markierungen &amp; Übersicht:</strong> Mit Rechtsklick auf einen Wasserweg setzt du ein <strong>×</strong> zum Ausschließen. Halte eine Insel kurz gedrückt, um ihre gesamte verbundene Inselgruppe hervorzuheben.</p>
     </div>
     <p>Jeden Tag gibt es drei Stufen. Du kannst oben wechseln, ohne deinen Fortschritt zu verlieren. Für die Flamme reicht eine gelöste Stufe pro Tag. Deine Spielstände bleiben in diesem Browser.</p>
     <form method="dialog"><button class="primary">Alles klar</button></form>

@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { aquariumPuzzle } from '../../src/js/aquarium.js';
 import { zoodokuPuzzle } from '../../src/js/zoodoku.js';
+import { bridgesPuzzle } from '../../src/js/bridges.js';
+import { BRIDGE_PAD, BRIDGE_STEP } from '../../src/js/bridges-board.js';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -73,7 +75,60 @@ test('animates the thief with the golden apple fleeing from Pippa on the Zoodoku
   expect(p2).not.toBe(p1);
 });
 
-test('still plays calm Aquarium and Zoodoku win animations under prefers-reduced-motion: reduce', async ({ page }) => {
+async function solveBridgesLevel0(page) {
+  await page.goto('/#inselbruecken');
+  await page.locator('#play').tap();
+  await expect(page.locator('#bridgesBoard')).toBeVisible();
+
+  const day = page.url().split('/').pop();
+  const grid = bridgesPuzzle(day, 0);
+  expect(grid).toBeTruthy();
+
+  const box = await page.locator('#bridgesBoard').boundingBox();
+  const vbW = (grid.w - 1) * BRIDGE_STEP + BRIDGE_PAD * 2;
+  const vbH = (grid.h - 1) * BRIDGE_STEP + BRIDGE_PAD * 2;
+  const toScreen = (sx, sy) => [
+    box.x + (sx / vbW) * box.width,
+    box.y + (sy / vbH) * box.height,
+  ];
+
+  // Tap corridor midpoints for every solution bridge (1x for single, 2x for double)
+  for (const [edgeId, count] of Object.entries(grid.solution)) {
+    const edge = grid.edgeById.get(edgeId);
+    const a = grid.islands[edge.a];
+    const b = grid.islands[edge.b];
+    const mx = BRIDGE_PAD + ((a.x + b.x) / 2) * BRIDGE_STEP;
+    const my = BRIDGE_PAD + ((a.y + b.y) / 2) * BRIDGE_STEP;
+    const [tx, ty] = toScreen(mx, my);
+    for (let k = 0; k < count; k++) {
+      await page.mouse.click(tx, ty);
+    }
+  }
+}
+
+test('animates the lighthouse beam, bridge lanterns, and strolling lantern-keeper on the Inselbrücken win screen', async ({ page }) => {
+  await solveBridgesLevel0(page);
+
+  await expect(page.getByRole('status')).toContainText('Geschafft');
+  const layer = page.locator('#bridgesBoard .bridges-win-layer');
+  await expect(layer).toBeVisible();
+  await expect(layer.locator('.bridges-win-lighthouse')).toBeVisible();
+  await expect(layer.locator('.bridges-win-lantern-core').first()).toBeVisible();
+
+  const keeper = layer.locator('.bridges-win-keeper');
+  const beam = layer.locator('.bridges-win-beam-rotator');
+  await expect(keeper).toBeVisible();
+
+  const k1 = await keeper.getAttribute('transform');
+  const b1 = await beam.getAttribute('transform');
+  await page.waitForTimeout(320);
+  const k2 = await keeper.getAttribute('transform');
+  const b2 = await beam.getAttribute('transform');
+  expect(k2).not.toBe(k1);
+  expect(b2).not.toBe(b1);
+});
+
+test('still plays calm Aquarium, Zoodoku, and Inselbrücken win animations under prefers-reduced-motion: reduce', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
   await page.goto('/#aquarium');
@@ -109,4 +164,12 @@ test('still plays calm Aquarium and Zoodoku win animations under prefers-reduced
   await page.waitForTimeout(400);
   const c2 = await culprit.getAttribute('transform');
   expect(c2).not.toBe(c1);
+
+  await solveBridgesLevel0(page);
+  const keeper = page.locator('#bridgesBoard .bridges-win-layer .bridges-win-keeper');
+  await expect(keeper).toBeVisible();
+  const k1 = await keeper.getAttribute('transform');
+  await page.waitForTimeout(400);
+  const k2 = await keeper.getAttribute('transform');
+  expect(k2).not.toBe(k1);
 });

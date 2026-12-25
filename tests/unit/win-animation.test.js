@@ -7,8 +7,10 @@ import { snakePuzzle } from '../../src/js/snake.js';
 import { zoodokuPuzzle } from '../../src/js/zoodoku.js';
 import { aquariumPuzzle } from '../../src/js/aquarium.js';
 import { sunpathPuzzle } from '../../src/js/sunpath.js';
+import { bridgesPuzzle } from '../../src/js/bridges.js';
 import {
   buildAquariumWinData,
+  buildBridgesTour,
   buildFieldsRegions,
   buildRiverCycle,
   buildSnakeLoop,
@@ -147,6 +149,7 @@ describe('win-animation sprite markup', () => {
   it('renders train coupler lines, locomotive, carriage, paper boat sail, Ouroboros snake, Zoodoku chase, Aquarium jumping fish, and Sonnenpfad beams', async () => {
     const {
       startAquariumWinAnimation,
+      startBridgesWinAnimation,
       startFieldsWinAnimation,
       startRiverWinAnimation,
       startSnakeWinAnimation,
@@ -207,5 +210,20 @@ describe('win-animation sprite markup', () => {
     expect(spOverlay.querySelector('.sp-beam-sun-band')).toBeTruthy();
     expect(spOverlay.querySelector('.sp-beam-rainbow-band')).toBeTruthy();
     expect(spOverlay.querySelector('.sp-win-orb')).toBeTruthy();
+
+    const bridgesSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const bridgesGrid = bridgesPuzzle(sampleDate, 0);
+    const tour = buildBridgesTour(bridgesGrid);
+    expect(tour).toBeTruthy();
+    expect(new Set(tour.tourNodes).size).toBe(bridgesGrid.islands.length);
+    expect(tour.lanterns.length).toBeGreaterThan(0);
+    expect(tour.ripples).toHaveLength(bridgesGrid.islands.length);
+
+    startBridgesWinAnimation(bridgesSvg, bridgesGrid);
+    const brLayer = bridgesSvg.querySelector('.bridges-win-layer');
+    expect(brLayer).toBeTruthy();
+    expect(brLayer.querySelector('.bridges-win-lighthouse')).toBeTruthy();
+    expect(brLayer.querySelector('.bridges-win-keeper')).toBeTruthy();
+    expect(brLayer.querySelectorAll('.bridges-win-lantern-core').length).toBe(tour.lanterns.length);
   });
 });

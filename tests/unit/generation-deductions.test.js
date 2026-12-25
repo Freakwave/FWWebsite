@@ -6,12 +6,14 @@ import { snakeCandidate } from '../../src/js/snake.js';
 import { zoodokuCandidate } from '../../src/js/zoodoku.js';
 import { aquariumCandidate } from '../../src/js/aquarium.js';
 import { sunpathCandidate, sunpathLevels } from '../../src/js/sunpath.js';
+import { bridgesCandidate, bridgesLevels } from '../../src/js/bridges.js';
 import { deduce, model, resolved } from '../../src/js/deductions.js';
 import { deduceFields, fieldsModel } from '../../src/js/fields-deductions.js';
 import { deduceSnake, snakeModel } from '../../src/js/snake-deductions.js';
 import { deduceZoodoku, zoodokuModel } from '../../src/js/zoodoku-deductions.js';
 import { aquariumModel, deduceAquarium } from '../../src/js/aquarium-deductions.js';
 import { bitToObj, deduceSunpath, sunpathModel } from '../../src/js/sunpath-deductions.js';
+import { bridgesModel, deduceBridges } from '../../src/js/bridges-deductions.js';
 
 it('fully certifies 24 generated puzzles with deterministic varied seeds', () => {
   for (let index = 0; index < 24; index++) {
@@ -146,6 +148,29 @@ it('fully certifies 9 generated Sonnenpfad puzzles across all levels', () => {
     }
     expect(Object.values(candidate.rating.rules).reduce((sum, count) => sum + count, 0))
       .toBeGreaterThan(0);
+    certified++;
+  }
+  expect(certified).toBe(9);
+}, 15000);
+
+it('fully certifies 9 generated Inselbrücken puzzles across all levels', () => {
+  let certified = 0;
+  for (let index = 0; index < 9; index++) {
+    const level = index % 3;
+    const seed = Math.imul(index + 53, 2654435761) >>> 0;
+    const candidate = bridgesCandidate(seed, level);
+    expect(candidate).toBeTruthy();
+    expect(candidate.w).toBe(bridgesLevels[level].w);
+    expect(candidate.h).toBe(bridgesLevels[level].h);
+    const board = bridgesModel(candidate);
+    const result = deduceBridges(board);
+    expect(result.contradiction).toBe(false);
+    expect(result.stuck).toBe(false);
+    for (let e = 0; e < board.nEdges; e++) {
+      const expected = candidate.solution[board.edges[e].id] ?? 0;
+      expect(board.min[e]).toBe(expected);
+      expect(board.max[e]).toBe(expected);
+    }
     certified++;
   }
   expect(certified).toBe(9);
