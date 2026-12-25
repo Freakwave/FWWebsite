@@ -50,7 +50,7 @@ describe('bridges generator and hints', () => {
 
       const state = { bridges: {}, marks: [] };
       let guard = 0;
-      while (!bridgesSolved(grid, state) && guard < 250) {
+      while (!bridgesSolved(grid, state) && guard < 350) {
         const hint = bridgesHint(grid, state);
         expect(hint).toBeTruthy();
         expect(hint.isError).not.toBe(true);

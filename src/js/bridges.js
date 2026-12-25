@@ -1,4 +1,5 @@
 import { dailyRecipe } from './calendar.js';
+import { levels } from './levels.js';
 import {
   bridgeEdgeId,
   bridgesModel,
@@ -9,9 +10,9 @@ import {
 } from './bridges-deductions.js';
 
 export const bridgesLevels = [
-  { name: 'Leicht', w: 7, h: 7, minIslands: 13, maxIslands: 16, extraEdgeChance: 0.25 },
-  { name: 'Mittel', w: 8, h: 9, minIslands: 17, maxIslands: 22, extraEdgeChance: 0.30 },
-  { name: 'Knifflig', w: 9, h: 11, minIslands: 23, maxIslands: 30, extraEdgeChance: 0.34 },
+  { ...levels[0], minIslands: 14, maxIslands: 17, extraEdgeChance: 0.28 },
+  { ...levels[1], minIslands: 21, maxIslands: 27, extraEdgeChance: 0.42 },
+  { ...levels[2], minIslands: 36, maxIslands: 46, extraEdgeChance: 0.54 },
 ];
 
 const DIRS = [
@@ -122,7 +123,8 @@ function generateLayout(rng, cfg) {
   addIsland(startX, startY);
 
   let stall = 0;
-  while (islands.length < targetCount && stall < 160) {
+  const maxStall = Math.max(180, targetCount * 6);
+  while (islands.length < targetCount && stall < maxStall) {
     stall++;
     const needLines = coveredRows < h || coveredCols < w;
     const u = rng.int(0, islands.length - 1);
@@ -261,7 +263,7 @@ function matchesSolution(board, solution) {
 function buildPuzzleData(seed, level) {
   const cfg = bridgesLevels[level];
   if (!cfg) return null;
-  const maxInnerAttempts = level === 2 ? 220 : 140;
+  const maxInnerAttempts = level === 2 ? 320 : 180;
 
   for (let attempt = 0; attempt < maxInnerAttempts; attempt++) {
     const attemptSeed = (seed ^ Math.imul(attempt + 1, 2654435761)) >>> 0;
@@ -269,22 +271,28 @@ function buildPuzzleData(seed, level) {
     const grid = generateLayout(rng, cfg);
     if (!grid) continue;
 
-    // Must have at least one potential crossing on Mittel/Knifflig so crossing logic is relevant
-    const hasCrossings = grid.crosses.some(list => list.length > 0);
-    if (level >= 1 && !hasCrossings) continue;
+    // Must have potential crossings on Mittel/Knifflig so crossing logic is relevant
+    const crossingEdges = grid.crosses.filter(list => list.length > 0).length;
+    if (level === 1 && crossingEdges < 2) continue;
+    if (level === 2 && crossingEdges < 6) continue;
+
+    // Avoid boards dominated by trivial degree-1 leaf islands on higher levels
+    const leafCount = grid.islands.filter(i => i.target === 1).length;
+    if (level === 1 && leafCount / grid.islands.length > 0.34) continue;
+    if (level === 2 && leafCount / grid.islands.length > 0.26) continue;
 
     const board = bridgesModel(grid);
     const result = deduceBridges(board);
     if (result.contradiction || result.stuck) continue;
     if (!matchesSolution(board, grid.solution)) continue;
 
-    // Require richer deductions on higher levels
+    // Require richer non-trivial deductions on Mittel and especially Knifflig
     const nonTrivial = (result.rules['no-isolated-component'] ?? 0)
       + (result.rules['connectivity-bridge'] ?? 0)
       + (result.rules['bridge-crossing'] ?? 0)
       + (result.rules['component-escape'] ?? 0);
-    if (level === 1 && nonTrivial < 1) continue;
-    if (level === 2 && nonTrivial < 2) continue;
+    if (level === 1 && nonTrivial < 3) continue;
+    if (level === 2 && nonTrivial < 8) continue;
 
     return {
       ...grid,
