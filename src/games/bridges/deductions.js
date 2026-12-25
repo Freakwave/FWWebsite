@@ -493,7 +493,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false } = {}) {
             action: 'bridge',
             setMin: 2,
             islands: [edge.a, edge.b],
-            reason: `Die Verbindung zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ist der einzige Ausgang für eine ${smallerSide}-Insel-Region mit gerader Zahlensumme – wegen Parität muss hier eine Doppelbrücke (2) hin.`,
+            reason: `Die Verbindung zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ist der einzige Ausgang für eine ${smallerSide}-Insel-Gruppe mit gerader Zahlensumme. Weil jede Brücke innerhalb der Gruppe 2 Enden zählt (gerade), müssen hier 2 Brücken hin.`,
           };
         }
         if (!isEven && min[e] === 0) {
@@ -515,7 +515,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false } = {}) {
             action: 'cap',
             setMax: 1,
             islands: [edge.a, edge.b],
-            reason: `Die Verbindung zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ist der einzige Ausgang für eine ${smallerSide}-Insel-Region mit ungerader Zahlensumme – hier bleibt es bei genau 1 Brücke.`,
+            reason: `Die Verbindung zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ist der einzige Ausgang für eine ${smallerSide}-Insel-Gruppe mit ungerader Zahlensumme. Weil jede Brücke innerhalb der Gruppe 2 Enden zählt (gerade), bleibt es hier bei genau 1 Brücke.`,
           };
         }
       }

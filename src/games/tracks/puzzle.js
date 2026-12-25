@@ -30,21 +30,34 @@ export function trackHint(grid, tiles) {
     const piece = trackMove(step.mask ?? board.masks[cell], tiles[cell]);
     if (!piece) continue;
     const rule = step.name;
+    const explain = ruleExplanation[rule] ?? '';
     return {
       cell, cells: step.cells, edge: step.edge, piece, rule,
       steps: [`${rule}: ${positionText(cell, grid.w)} wird weiter eingeschränkt.`],
-      reason: `${rule}: Hier ist ${piece === '×' ? 'kein Gleis' : 'die markierte Gleisform'} erzwungen.`,
+      reason: `${rule}: Hier ist ${piece === '×' ? 'kein Gleis' : 'die markierte Gleisform'} erzwungen.${explain ? ` ${explain}` : ''}`,
     };
   }
   for (let cell = 0; cell < tiles.length; cell++) {
     const piece = trackMove(board.masks[cell], tiles[cell]);
-    if (piece) return {
-      cell, cells: [cell], piece, rule: moves[0]?.name ?? 'Lokale Knotendeduktion',
-      steps: [`${moves[0]?.name ?? 'Lokale Knotendeduktion'}: ${positionText(cell, grid.w)} ist festgelegt.`],
-      reason: `${moves[0]?.name ?? 'Lokale Knotendeduktion'}: Dieses Feld ist festgelegt.`,
-    };
+    if (piece) {
+      const rule = moves[0]?.name ?? 'Lokale Knotendeduktion';
+      const explain = ruleExplanation[rule] ?? '';
+      return {
+        cell, cells: [cell], piece, rule,
+        steps: [`${rule}: ${positionText(cell, grid.w)} ist festgelegt.`],
+        reason: `${rule}: Dieses Feld ist festgelegt.${explain ? ` ${explain}` : ''}`,
+      };
+    }
   }
 }
+
+const ruleExplanation = {
+  'Lokale Knotendeduktion': 'Die Nachbarfelder bzw. Randzahlen lassen nur noch diese Möglichkeit zu.',
+  'Zyklusvermeidung': 'Andernfalls entstünde zu früh ein geschlossener Kreis.',
+  'Engpassregel': 'Sonst würde die Strecke in zwei getrennte Teile zerfallen.',
+  'Grenzkreuzungs- und Paritätsregel': 'Eine geschlossene Strecke muss eine abgeschlossene Region gleich oft betreten und wieder verlassen.',
+  'Schachbrett-Parität': 'Bei jedem Schritt wechselt die Schachbrettfarbe – sonst schließt sich die Strecke nicht.',
+};
 
 const positionText = (cell, w) => `Zeile ${Math.floor(cell / w) + 1}, Spalte ${cell % w + 1}`;
 

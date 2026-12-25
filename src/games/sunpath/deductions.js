@@ -372,9 +372,9 @@ function applyRayBounds(board) {
 
       const label = rayLabel(ray.side, ray.index);
       const context = tooHighMask && !tooLowMask
-        ? `Strahl ${label} (Ziel ${target}) würde mit ${formatRemovedNames(tooHighMask)} die Zielzahl überschreiten.`
+        ? `Strahl ${label} (Ziel ${target}) würde mit ${formatRemovedNames(tooHighMask)} über ${target} steigen.`
         : tooLowMask && !tooHighMask
-          ? `Strahl ${label} (Ziel ${target}) könnte mit ${formatRemovedNames(tooLowMask)} die Zielzahl nicht mehr erreichen.`
+          ? `Strahl ${label} (Ziel ${target}) käme mit ${formatRemovedNames(tooLowMask)} nicht mehr auf ${target}.`
           : `Strahl ${label} (Ziel ${target}) schließt ${formatRemovedNames(removedMask)} aus.`;
 
       const move = {
@@ -573,7 +573,7 @@ function applyRayExactDomain(board) {
       const nextMask = m & ~removedMask;
       if (!nextMask) return { contradiction: true };
       const label = rayLabel(ray.side, ray.index);
-      const context = `Auf Strahl ${label} (Ziel ${target}) lässt sich die Zielsumme durch Selbstkreuzung nicht mit ${formatRemovedNames(removedMask)} erreichen.`;
+      const context = `Strahl ${label} (Ziel ${target}) läuft mehrfach über dasselbe Feld. Mit ${formatRemovedNames(removedMask)} auf ${cellLabel(cw.cell, w)} lässt sich die Zielzahl ${target} nicht genau treffen.`;
       const move = {
         cell: cw.cell,
         rule: 'rayExactDomain',
@@ -700,13 +700,35 @@ function applyRayPairDifference(board) {
     }
     if (!entries.length) continue;
     const diffTarget = targets[ray1.id] - targets[ray2.id];
+    const l1 = rayLabel(ray1.side, ray1.index);
+    const l2 = rayLabel(ray2.side, ray2.index);
+    const t1 = targets[ray1.id];
+    const t2 = targets[ray2.id];
     const res = checkLinearDifference(
       board,
       entries,
       diffTarget,
       'reverseRayPair',
       [ray1.id, ray2.id],
-      () => `Vergleicht man Strahl ${rayLabel(ray1.side, ray1.index)} (${targets[ray1.id]}) mit seinem Gegenstrahl ${rayLabel(ray2.side, ray2.index)} (${targets[ray2.id]}), kürzen sich gemeinsame Regenbogen-Felder heraus.`,
+      targetCell => {
+        if (entries.length === 1 && entries[0].cell === targetCell) {
+          const e = entries[0];
+          const pos = cellLabel(targetCell, board.w);
+          const sunVsRain = (e.dS === 1 && e.dK === -1 && e.dT === 0) || (e.dS === -1 && e.dK === 1 && e.dT === 0);
+          if (sunVsRain && diffTarget === 0) {
+            return `Strahl ${l1} (${t1}) und ${l2} (${t2}) laufen denselben Weg rückwärts – ihre gemeinsamen Regenbogen-Felder zählen für beide gleich viel. Der einzige Unterschied ist ${pos} (einmal Sonnenlicht, einmal Regenbogenlicht). Da beide Strahlen ${t1} ergeben, muss es dort für beide Lichtarten gleich zählen (nur ein Baum zählt bei beiden +1).`;
+          }
+          if (sunVsRain) {
+            const higher = diffTarget > 0 ? l1 : l2;
+            const lower = diffTarget > 0 ? l2 : l1;
+            const lightHigher = (diffTarget > 0 ? e.dS > 0 : e.dS < 0) ? 'Sonnenlicht' : 'Regenbogenlicht';
+            const lightLower = lightHigher === 'Sonnenlicht' ? 'Regenbogenlicht' : 'Sonnenlicht';
+            return `Strahl ${l1} (${t1}) und ${l2} (${t2}) laufen denselben Weg rückwärts – ihre gemeinsamen Regenbogen-Felder zählen für beide gleich viel. Der einzige Unterschied ist ${pos}. Da Strahl ${higher} um ${Math.abs(diffTarget)} größer ist als ${lower}, muss ${pos} im ${lightHigher} zählen und im ${lightLower} nicht.`;
+          }
+        }
+        const diffLabel = diffTarget === 0 ? '0' : diffTarget > 0 ? `+${diffTarget}` : `${diffTarget}`;
+        return `Strahl ${l1} (${t1}) und ${l2} (${t2}) laufen denselben Weg rückwärts – alle gemeinsamen Regenbogen-Felder zählen für beide gleich viel und fallen beim Vergleich weg. Übrig bleibt ein Unterschied von ${diffLabel} auf den abweichenden Feldern (Sonne zählt Sonnenblume/Baum, Regenbogen zählt Kristall/Baum).`;
+      },
     );
     if (res) return res;
   }
@@ -742,13 +764,18 @@ function applyRayPairDifference(board) {
       }
       if (!entries.length) continue;
       const diffTarget = targets[ray1.id] - targets[ray2.id];
+      const l1 = rayLabel(ray1.side, ray1.index);
+      const l2 = rayLabel(ray2.side, ray2.index);
+      const t1 = targets[ray1.id];
+      const t2 = targets[ray2.id];
+      const diffLabel = diffTarget === 0 ? '0' : diffTarget > 0 ? `+${diffTarget}` : `${diffTarget}`;
       const res = checkLinearDifference(
         board,
         entries,
         diffTarget,
         'rayPairDifference',
         [ray1.id, ray2.id],
-        () => `Vergleicht man Strahl ${rayLabel(ray1.side, ray1.index)} (${targets[ray1.id]}) mit Strahl ${rayLabel(ray2.side, ray2.index)} (${targets[ray2.id]}), schränkt die Differenz die gemeinsamen Felder ein.`,
+        () => `Strahl ${l1} (${t1}) und Strahl ${l2} (${t2}) teilen sich Felder. Zieht man beide voneinander ab (Unterschied: ${diffLabel}), zählen gemeinsame Felder mit gleichem Licht nicht mehr mit.`,
       );
       if (res) return res;
     }
@@ -788,7 +815,7 @@ function applyRayInventoryCoupling(board) {
           tRay - invTarget,
           'rayInventoryCoupling',
           [ray.id],
-          () => `Kombiniert man Strahl ${rayLabel(ray.side, ray.index)} (${tRay}) mit dem Gesamtinventar für ${OBJECT_NAMES[obj]} (${invTarget}), ergibt sich eine eindeutige Einschränkung.`,
+          () => `Vergleicht man Strahl ${rayLabel(ray.side, ray.index)} (${tRay}) mit der Gesamtzahl an ${OBJECT_NAMES[obj]} (${invTarget}) im Inventar (Unterschied: ${tRay - invTarget}), geht dieser Fall nicht auf.`,
         );
         if (res) return res;
       }
@@ -810,7 +837,7 @@ function applyRayInventoryCoupling(board) {
           tRay + invTarget,
           'rayInventoryCoupling',
           [ray.id],
-          () => `Kombiniert man Strahl ${rayLabel(ray.side, ray.index)} (${tRay}) mit dem Gesamtinventar für ${OBJECT_NAMES[obj]} (${invTarget}), ergibt sich eine eindeutige Einschränkung.`,
+          () => `Zählt man Strahl ${rayLabel(ray.side, ray.index)} (${tRay}) und die Gesamtzahl an ${OBJECT_NAMES[obj]} (${invTarget}) im Inventar zusammen (Summe: ${tRay + invTarget}), geht dieser Fall nicht auf.`,
         );
         if (res) return res;
       }

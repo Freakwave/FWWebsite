@@ -408,7 +408,7 @@ function ruleRowSubsetSum(board) {
           cells: slice,
           value: 1,
           rule: 'rowSubsetSum',
-          reason: `Zeilen-Kombination in Zeile ${y + 1}: Um genau ${rem} weitere Wasserfelder aus den Becken-Abschnitten zu bilden, muss der Abschnitt bei ${positionText(slice[0], w)} gefüllt sein.`,
+          reason: `In Zeile ${y + 1} fehlen noch ${rem} Wasserfeld${rem === 1 ? '' : 'er'}. Um sie genau aus den offenen Becken-Abschnitten zusammenzusetzen, muss der Abschnitt bei ${positionText(slice[0], w)} gefüllt sein.`,
         };
       }
       if (canSkip && !canTake) {
@@ -418,7 +418,7 @@ function ruleRowSubsetSum(board) {
           cells: slice,
           value: -1,
           rule: 'rowSubsetSum',
-          reason: `Zeilen-Kombination in Zeile ${y + 1}: Mit dem Abschnitt bei ${positionText(slice[0], w)} lässt sich die Summe von ${rem} weiteren Wasserfeldern nicht exakt bilden – er muss leer bleiben.`,
+          reason: `In Zeile ${y + 1} fehlen noch ${rem} Wasserfeld${rem === 1 ? '' : 'er'}. Mit dem Abschnitt bei ${positionText(slice[0], w)} lässt sich diese Zahl nicht genau erreichen – er bleibt leer.`,
         };
       }
     }
@@ -538,7 +538,7 @@ function ruleColumnTankCombination(board) {
           cells: unkCells.slice(unkCells.length - minValid),
           value: 1,
           rule: 'columnTankCombination',
-          reason: `Spalten-Kombination in Spalte ${x + 1}: Um genau ${rem} weitere Wasserfelder zu erreichen, muss dieses Becken mindestens ${minValid} Feld${minValid === 1 ? '' : 'er'} in Spalte ${x + 1} füllen – ${positionText(c, w)} ist gefüllt.`,
+          reason: `In Spalte ${x + 1} fehlen noch ${rem} Wasserfeld${rem === 1 ? '' : 'er'}. Damit die Zahl mit allen Becken aufgeht, muss dieses Becken in Spalte ${x + 1} mindestens ${minValid} Feld${minValid === 1 ? '' : 'er'} füllen – daher ist ${positionText(c, w)} gefüllt.`,
         };
       }
       // If maxValid < unkCells.length, the top `unkCells.length - maxValid` unknown cells MUST be empty.
@@ -549,7 +549,7 @@ function ruleColumnTankCombination(board) {
           cells: unkCells.slice(0, unkCells.length - maxValid),
           value: -1,
           rule: 'columnTankCombination',
-          reason: `Spalten-Kombination in Spalte ${x + 1}: Dieses Becken darf in Spalte ${x + 1} höchstens ${maxValid} weitere${maxValid === 1 ? 's Feld' : ' Felder'} füllen – ${positionText(c, w)} bleibt leer.`,
+          reason: `In Spalte ${x + 1} fehlen noch ${rem} Wasserfeld${rem === 1 ? '' : 'er'}. Damit die Zahl mit allen Becken aufgeht, darf dieses Becken hier höchstens ${maxValid} weitere${maxValid === 1 ? 's Feld' : ' Felder'} füllen – daher bleibt ${positionText(c, w)} leer.`,
         };
       }
     }
@@ -631,7 +631,7 @@ function ruleTankLevelBounds(board) {
           cells: unk,
           value: 1,
           rule: 'tankLevelBounds',
-          reason: `Becken-Wasserstand: Jeder mit den Zeilen- und Spaltenzahlen verträgliche Wasserstand dieses Beckens füllt ${positionText(c, w)}.`,
+          reason: `Egal wie hoch das Wasser in diesem Becken steht (passend zu den Zeilen- und Spaltenzahlen): ${positionText(c, w)} ist immer gefüllt.`,
         };
       }
       if (allEmpty) {
@@ -640,7 +640,7 @@ function ruleTankLevelBounds(board) {
           cells: unk,
           value: -1,
           rule: 'tankLevelBounds',
-          reason: `Becken-Wasserstand: Kein mit den Zeilen- und Spaltenzahlen verträglicher Wasserstand dieses Beckens erreicht ${positionText(c, w)} – das Feld bleibt leer.`,
+          reason: `Kein zu den Zeilen- und Spaltenzahlen passender Wasserstand in diesem Becken erreicht ${positionText(c, w)} – das Feld bleibt leer.`,
         };
       }
     }

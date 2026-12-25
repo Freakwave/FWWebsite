@@ -753,7 +753,7 @@ function findNextStep(board) {
           value: 1,
           rule: 'inside_outside_parity',
           cells: [c],
-          reason: `Durch die Innen-/Außen-Parität rund um die ${k} in ${cellPos(c, w)} ist diese Kante eindeutig Teil der Schlange.`,
+          reason: `Da die Schlange das Feld in innen und außen trennt, muss diese Kante bei der ${k} in ${cellPos(c, w)} zur Schlange gehören.`,
         };
       }
       if (!possibleOn[i] && possibleOff[i]) {
@@ -762,7 +762,7 @@ function findNextStep(board) {
           value: -1,
           rule: 'inside_outside_parity',
           cells: [c],
-          reason: `Durch die Innen-/Außen-Parität rund um die ${k} in ${cellPos(c, w)} muss diese Kante frei bleiben.`,
+          reason: `Da die Schlange das Feld in innen und außen trennt, muss diese Kante bei der ${k} in ${cellPos(c, w)} frei bleiben.`,
         };
       }
     }

@@ -538,6 +538,28 @@ function applyLineIsolation(board, recordMove) {
 /**
  * Stage 4: Binary clue arc-consistency & room-exclusivity (`alone`, `aloneWith`, `culprit`).
  */
+function describeRelationalClue(board, clue) {
+  const a = animalName(board, clue.animal);
+  const b = animalName(board, clue.target);
+  switch (clue.type) {
+    case 'westOf': return `${a} steht links von ${b}.`;
+    case 'eastOf': return `${a} steht rechts von ${b}.`;
+    case 'northOf': return `${a} steht über ${b}.`;
+    case 'southOf': return `${a} steht unter ${b}.`;
+    case 'oneRowSouthOf': return `${a} steht genau eine Zeile unter ${b}.`;
+    case 'oneRowNorthOf': return `${a} steht genau eine Zeile über ${b}.`;
+    case 'oneColEastOf': return `${a} steht genau eine Spalte rechts von ${b}.`;
+    case 'oneColWestOf': return `${a} steht genau eine Spalte links von ${b}.`;
+    case 'diagonalOf': return `${a} steht diagonal zu ${b}.`;
+    case 'sameRoom': return `${a} und ${b} stehen im selben Gehege.`;
+    case 'notSameRoom': return `${a} und ${b} stehen nicht im selben Gehege.`;
+    case 'aloneWith': return `${a} war nur mit ${b} allein im selben Gehege.`;
+    case 'notAdjCol': return `${a} und ${b} stehen nicht in benachbarten Spalten.`;
+    case 'notAdjRow': return `${a} und ${b} stehen nicht in benachbarten Zeilen.`;
+    default: return `Nach dem gemeinsamen Hinweis zu ${a} und ${b}:`;
+  }
+}
+
 function applyRelationalClues(board, recordMove) {
   const { size, count, cand, rooms, placed } = board;
   const { clues } = board.grid;
@@ -603,9 +625,10 @@ function applyRelationalClues(board, recordMove) {
 
       if (clueChanged) {
         changed = true;
+        const relText = describeRelationalClue(board, clue);
         recordMove('relationalClue', {
           animal: a,
-          reason: `Aus dem Hinweis von ${animalName(board, a)} und ${animalName(board, b)} lassen sich weitere Felder ausschließen.`,
+          reason: `${relText} Deshalb passen die übrigen Felder nicht mehr.`,
         });
         return true;
       }
@@ -714,7 +737,7 @@ function applyRelationalClues(board, recordMove) {
         changed = true;
         recordMove('culpritClue', {
           animal: victim,
-          reason: `${animalName(board, victim)} war genau mit einem weiteren Tier allein im Gehege (${roomName(board, [...candidateRooms(board, victim)][0] ?? 0)}).`,
+          reason: `${animalName(board, victim)} war genau mit dem Nasch-Dieb allein im Gehege (${roomName(board, [...candidateRooms(board, victim)][0] ?? 0)}) – weitere Tiere sind dort ausgeschlossen.`,
         });
         return true;
       }
@@ -800,7 +823,7 @@ function applyIntersectingCells(board, recordMove) {
         recordMove('intersectingCells', {
           animal: a,
           cell: sampleCell,
-          reason: `Alle möglichen Felder von ${animalName(board, a)} fluchten mit ${formatCell(sampleCell, size)} – dort kann niemand stehen.`,
+          reason: `Alle möglichen Felder von ${animalName(board, a)} liegen in derselben Zeile oder Spalte wie ${formatCell(sampleCell, size)} – egal wo ${animalName(board, a)} steht, ist dieses Feld blockiert.`,
         });
         return true;
       }
@@ -912,7 +935,7 @@ function applyOverloadedLines(board, recordMove) {
             if (changed) {
               recordMove('overloadedLines', {
                 animal: a,
-                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} belegen zusammen genau drei Spalten.`,
+                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} können zusammen nur in drei Spalten stehen – dort ist kein Platz mehr für andere Tiere.`,
               });
               return true;
             }
@@ -931,7 +954,7 @@ function applyOverloadedLines(board, recordMove) {
             if (changed) {
               recordMove('overloadedLines', {
                 animal: a,
-                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} belegen zusammen genau drei Zeilen.`,
+                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} können zusammen nur in drei Zeilen stehen – dort ist kein Platz mehr für andere Tiere.`,
               });
               return true;
             }

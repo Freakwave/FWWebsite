@@ -61,13 +61,22 @@ export function suggestEdge(grid, { paths, marks }) {
   return localExclude || trivialExclude;
 }
 
+const ruleExplanation = {
+  'Lokale Knotendeduktion': 'Die Nachbarfelder lassen nur noch diesen Weg zu.',
+  'Zyklusvermeidung': 'Andernfalls entstünde zu früh eine geschlossene Schleife.',
+  'Engpassregel': 'Sonst würde der Flusslauf in zwei getrennte Teile zerfallen.',
+  'Grenzkreuzungs- und Paritätsregel': 'Eine geschlossene Schleife muss eine abgeschlossene Region gleich oft betreten und wieder verlassen.',
+  'Schachbrett-Parität': 'Bei jedem Schritt wechselt die Schachbrettfarbe – sonst schließt sich die Schleife nicht.',
+};
+
 const hintFromEdge = (a, b, include, rule, w) => {
   const side = b === a + 1 ? 'rechts' : 'unten';
+  const explain = ruleExplanation[rule] ?? '';
   return {
     cell: a, next: b, cells: [a, b], edge: { a, b, include }, include, rule,
     steps: [`${rule}: ${include ? 'Die Verbindung' : 'Der Ausschluss'} zwischen ${position(a, w)} und ${position(b, w)} ist erzwungen.`],
     message: `${rule}: ${include ? `Verbinde Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side}` :
-      `Schließe die Verbindung von Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side} mit × aus`}.`,
+      `Schließe die Verbindung von Zeile ${Math.floor(a / w) + 1}, Spalte ${a % w + 1} nach ${side} mit × aus`}.${explain ? ` ${explain}` : ''}`,
   };
 };
 
