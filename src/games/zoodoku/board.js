@@ -190,20 +190,41 @@ function renderTools() {
   if (!tools) return;
   const animal = currentGrid?.animals[selectedAnimal];
   const toolItems = [
-    { id: 'note', label: 'Notiz', badge: animal ? animal.letter.toLowerCase() : 'a', title: 'Notiz malen (Tippen oder Ziehen)' },
-    { id: 'place', label: 'Setzen', badge: animal ? animal.letter : 'A', title: 'Tier fest platzieren' },
-    { id: 'mark', label: 'Sperren', badge: '×', title: 'Feld als unmöglich markieren' },
-    { id: 'erase', label: 'Radierer', badge: '⌫', title: 'Tippen: Feld leeren · Halten: Notizen & × löschen' },
+    {
+      id: 'note',
+      label: 'Notiz',
+      icon: `<svg class="zoo-tool-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#pencil"/></svg>`,
+      title: 'Notiz malen (Tippen oder Ziehen)',
+    },
+    {
+      id: 'place',
+      label: 'Setzen',
+      icon: animal ? animalAvatarSvg(animal.letter, animal.color) : '<span class="zoo-tool-fallback">A</span>',
+      title: 'Tier fest platzieren',
+    },
+    {
+      id: 'mark',
+      label: 'Sperren',
+      icon: `<svg class="zoo-tool-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#mark-x"/></svg>`,
+      title: 'Feld als unmöglich markieren',
+    },
+    {
+      id: 'erase',
+      label: 'Radierer',
+      icon: `<svg class="zoo-tool-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#eraser"/></svg>`,
+      title: 'Tippen: Feld leeren · Halten: Notizen & × löschen',
+    },
   ];
 
   tools.replaceChildren(...toolItems.map(item => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'zoo-tool';
+    btn.className = `zoo-tool zoo-tool-${item.id}`;
     btn.dataset.tool = item.id;
     btn.title = item.title;
+    btn.setAttribute('aria-label', item.label);
     btn.setAttribute('aria-pressed', String(activeTool === item.id));
-    btn.innerHTML = `<span class="zoo-tool-badge">${item.badge}</span><span>${item.label}</span>`;
+    btn.innerHTML = item.icon;
 
     if (item.id === 'erase') {
       let holdTimer = null;

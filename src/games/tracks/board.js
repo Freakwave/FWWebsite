@@ -32,8 +32,8 @@ function resolveTrackCell(event) {
   return (row - 1) * w + col;
 }
 
-function tile(piece) {
-  if (piece === '×') return piece;
+function tile(piece, forPalette = false) {
+  if (piece === '×') return forPalette ? '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mark-x"/></svg>' : piece;
   if (piece === '?') {
     return `<svg class="rails" viewBox="0 0 48 48" aria-hidden="true">
       <g stroke-linecap="butt">
@@ -44,7 +44,7 @@ function tile(piece) {
         fill="currentColor" stroke="var(--tile)" stroke-width="3" paint-order="stroke">?</text>
     </svg>`;
   }
-  if (!piece) return '<svg viewBox="0 0 24 24"><path d="M3 14 14 3l7 7-11 11H8zm5-5 7 7m-5 5h11"/></svg>';
+  if (!piece) return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#eraser"/></svg>';
   const angle = { EW: 0, NS: 90, NE: 0, ES: 90, SW: 180, NW: 270 }[piece];
   const straight = piece === 'EW' || piece === 'NS';
   const path = straight ? 'M0 24H48' : 'M24 0A24 24 0 0 0 48 24';
@@ -73,7 +73,7 @@ export function setupTracks(grid, place, options = {}) {
   let selected;
   for (const [piece, label] of Object.entries(pieces)) {
     const button = document.createElement('button');
-    button.innerHTML = tile(piece);
+    button.innerHTML = tile(piece, true);
     button.title = label;
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-pressed', 'false');

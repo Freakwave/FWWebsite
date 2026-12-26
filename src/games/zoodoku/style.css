@@ -249,47 +249,63 @@
 #zooTools {
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
   gap: 8px;
   margin: 12px auto 14px;
 }
 .zoo-tool {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 13px;
-  border-radius: 13px;
-  background: white;
-  border: 1.5px solid var(--border);
-  font-size: 14px;
-  font-weight: 850;
-  box-shadow: 0 2px 0 #1432470a;
-  transition: transform .12s ease, border-color .14s ease, background-color .14s ease;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #d5e4e6;
+  color: var(--ink);
+  box-shadow: 0 2px 0 #1432470d;
+  transition: background-color .14s ease, border-color .14s ease, transform .1s ease, box-shadow .14s ease;
 }
 .zoo-tool:hover {
-  transform: translateY(-1px);
-  border-color: #66c5b6;
+  border-color: #139e9d;
 }
 .zoo-tool[aria-pressed="true"] {
-  background: var(--ink);
-  color: white;
-  border-color: var(--ink);
+  background: #e4f7f5;
+  border-color: #0e808a;
+  color: #0a5a63;
+  box-shadow: 0 0 0 2px #139e9d33;
+  transform: translateY(-1px);
 }
-.zoo-tool-badge {
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 4px;
-  border-radius: 6px;
-  background: #edf4f3;
-  color: var(--ink);
-  font-size: 13px;
+.zoo-tool-note[aria-pressed="true"] {
+  background: #fff4d6;
+  border-color: #d98200;
+  color: #6b3d00;
+  box-shadow: 0 0 0 2px #ffd16655;
+}
+.zoo-tool-erase[aria-pressed="true"] {
+  background: #fdeae8;
+  border-color: #dc5b4b;
+  color: #9e2a1c;
+  box-shadow: 0 0 0 2px #e46c5c44;
+}
+.zoo-tool-svg {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.zoo-tool .zoo-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+.zoo-tool-fallback {
+  font-size: 20px;
   font-weight: 950;
-}
-.zoo-tool[aria-pressed="true"] .zoo-tool-badge {
-  background: #ffffff28;
-  color: white;
 }
 
 #zooCards {
@@ -426,13 +442,5 @@
   .zoo-card { padding: 8px; }
   .zoo-card-head .zoo-avatar { width: 32px; height: 32px; }
   .zoo-card-clue { font-size: 12px; padding: 6px 7px; }
-}
-@media (max-width: 520px) {
-  #zooTools {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 340px;
-  }
-  .zoo-tool { justify-content: center; }
 }
 

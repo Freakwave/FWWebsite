@@ -292,31 +292,25 @@ button.sp-cell:enabled:hover {
   50% { transform: scale(1.12); opacity: 1; }
 }
 
-/* Mobile-first Toolbar below the Sonnenpfad board */
+/* Mobile-first icon-only Toolbar below the Sonnenpfad board */
 #sunpathTools {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
   margin: 12px auto 0;
-  max-width: 440px;
+  max-width: 320px;
 }
 .sp-tool {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-width: 0;
-  padding: 8px 2px;
+  width: 50px;
+  height: 50px;
+  padding: 0;
   border-radius: 14px;
   background: #ffffff;
   border: 2px solid #d5e4e6;
   color: var(--ink);
-  font-size: clamp(9.5px, 2.5vw, 11.5px);
-  letter-spacing: -.02em;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
   box-shadow: 0 2px 0 #1432470d;
   transition: background-color .14s ease, border-color .14s ease, transform .1s ease, box-shadow .14s ease;
 }
@@ -344,8 +338,8 @@ button.sp-cell:enabled:hover {
 }
 .sp-tool .sp-mini-icon,
 .sp-tool-svg {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
 }
 .sp-tool-svg {

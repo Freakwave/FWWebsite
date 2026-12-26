@@ -241,7 +241,7 @@ function renderTools() {
     {
       id: 'note',
       label: 'Notiz',
-      icon: `<svg class="sp-tool-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4.5L19 9.5a2.1 2.1 0 0 0-3-3L5.5 17zM13.5 9l3 3"/></svg>`,
+      icon: `<svg class="sp-tool-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#pencil"/></svg>`,
       active: noteMode,
       title: 'Notiz-Modus umschalten (Kandidaten in den Ecken)',
       onClick: () => {
@@ -253,7 +253,7 @@ function renderTools() {
     {
       id: 'erase',
       label: 'Radierer',
-      icon: `<svg class="sp-tool-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21 12-12a2.5 2.5 0 0 0 0-3.5l-2.5-2.5a2.5 2.5 0 0 0-3.5 0L3 13a2.5 2.5 0 0 0 0 3.5L7.5 21H20"/></svg>`,
+      icon: `<svg class="sp-tool-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#eraser"/></svg>`,
       active: activeTool === 'erase',
       title: 'Feld leeren (Objekt und Notizen entfernen)',
       onClick: () => {
@@ -270,8 +270,9 @@ function renderTools() {
     btn.className = `sp-tool sp-tool-${item.id.toLowerCase()}`;
     btn.dataset.tool = item.id;
     btn.title = item.title;
+    btn.setAttribute('aria-label', item.label);
     btn.setAttribute('aria-pressed', String(item.active));
-    btn.innerHTML = `${item.icon}<span>${item.label}</span>`;
+    btn.innerHTML = item.icon;
     btn.onclick = item.onClick;
     return btn;
   }));
