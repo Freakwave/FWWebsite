@@ -244,10 +244,17 @@ describe('win-animation sprite markup', () => {
     const shikakuData = shikakuPuzzle(sampleDate, 0);
     const shikakuBlooms = buildShikakuBloomCenters(shikakuData);
     expect(shikakuBlooms).toHaveLength(shikakuData.solution.length);
+    expect(shikakuBlooms.every(b => b.kind >= 0 && b.kind < 6 && b.clueCell >= 0)).toBe(true);
     startShikakuWinAnimation(shikakuGrid, shikakuData);
     const shikakuOverlay = shikakuGrid.querySelector('.shikaku-win-overlay');
     expect(shikakuOverlay).toBeTruthy();
-    expect(shikakuOverlay.querySelectorAll('.shikaku-win-bloom').length).toBe(shikakuBlooms.length);
+    const beds = shikakuOverlay.querySelectorAll('.shikaku-win-bloom');
+    expect(beds.length).toBe(shikakuBlooms.length);
+    expect(shikakuOverlay.querySelectorAll('.shikaku-win-foliage').length).toBe(shikakuBlooms.length);
+    expect(shikakuOverlay.querySelectorAll('.shikaku-win-sway').length).toBe(shikakuBlooms.length);
+    for (const bed of beds) {
+      expect(bed.querySelector('.shikaku-win-sway').children.length).toBeGreaterThanOrEqual(4);
+    }
     expect(shikakuOverlay.querySelector('.shikaku-win-butterfly')).toBeTruthy();
   });
 });
