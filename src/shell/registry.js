@@ -6,6 +6,9 @@ import zoodoku from '../games/zoodoku/index.js';
 import aquarium from '../games/aquarium/index.js';
 import sunpath from '../games/sunpath/index.js';
 import bridges from '../games/bridges/index.js';
+import tents from '../games/tents/index.js';
+import akari from '../games/akari/index.js';
+import shikaku from '../games/shikaku/index.js';
 
 export const GAMES = [
   river,
@@ -16,6 +19,9 @@ export const GAMES = [
   aquarium,
   sunpath,
   bridges,
+  tents,
+  akari,
+  shikaku,
 ];
 
 export const GAME_ORDER = GAMES.map(game => game.id);

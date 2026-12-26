@@ -9,6 +9,9 @@ import { zoodokuCandidate, zoodokuFromRecipe } from '../src/games/zoodoku/puzzle
 import { aquariumCandidate, aquariumFromRecipe } from '../src/games/aquarium/puzzle.js';
 import { sunpathCandidate, sunpathFromRecipe } from '../src/games/sunpath/puzzle.js';
 import { bridgesCandidate, bridgesFromRecipe } from '../src/games/bridges/puzzle.js';
+import { tentsCandidate, tentsFromRecipe } from '../src/games/tents/puzzle.js';
+import { akariCandidate, akariFromRecipe } from '../src/games/akari/puzzle.js';
+import { shikakuCandidate, shikakuFromRecipe } from '../src/games/shikaku/puzzle.js';
 import { orient } from '../src/shared/calendar.js';
 import { deduce, model, resolved } from '../src/shared/deductions.js';
 import { deduceFields, fieldsModel } from '../src/games/fields/deductions.js';
@@ -17,6 +20,9 @@ import { deduceZoodoku, zoodokuModel } from '../src/games/zoodoku/deductions.js'
 import { aquariumModel, deduceAquarium } from '../src/games/aquarium/deductions.js';
 import { bitToObj, deduceSunpath, sunpathModel } from '../src/games/sunpath/deductions.js';
 import { bridgesModel, deduceBridges } from '../src/games/bridges/deductions.js';
+import { deduceTents, tentsModel } from '../src/games/tents/deductions.js';
+import { akariModel, deduceAkari } from '../src/games/akari/deductions.js';
+import { deduceShikaku, rectKey, shikakuModel } from '../src/games/shikaku/deductions.js';
 import { levels } from '../src/shared/levels.js';
 
 const days = 366;
@@ -201,6 +207,62 @@ const GENERATORS = {
         for (let e = 0; e < board.nEdges; e++) {
           const expected = grid.solution[board.edges[e].id] ?? 0;
           if (board.min[e] !== expected || board.max[e] !== expected) return null;
+        }
+        return result.rules;
+      });
+    },
+  },
+  tents: {
+    candidate: tentsCandidate,
+    toRecipe: (_grid, seed) => [seed],
+    verify(recipe, level) {
+      const layout = orient(recipe, level, 0);
+      return verifyCycles(4, cycle => {
+        const grid = tentsFromRecipe(layout, level, cycle);
+        if (!grid) return null;
+        const board = tentsModel(grid);
+        const result = deduceTents(board);
+        if (result.contradiction || result.stuck) return null;
+        for (let i = 0; i < board.n; i++) {
+          if (grid.treeSet.has(i)) continue;
+          if ((board.cells[i] === 1 ? 1 : 0) !== grid.solution[i]) return null;
+        }
+        return result.rules;
+      });
+    },
+  },
+  akari: {
+    candidate: akariCandidate,
+    toRecipe: (_grid, seed) => [seed],
+    verify(recipe, level) {
+      const layout = orient(recipe, level, 0);
+      return verifyCycles(4, cycle => {
+        const grid = akariFromRecipe(layout, level, cycle);
+        if (!grid) return null;
+        const board = akariModel(grid);
+        const result = deduceAkari(board);
+        if (result.contradiction || result.stuck) return null;
+        for (let i = 0; i < board.n; i++) {
+          if (grid.walls[i] !== -2) continue;
+          if ((board.cells[i] === 1 ? 1 : 0) !== grid.solution[i]) return null;
+        }
+        return result.rules;
+      });
+    },
+  },
+  shikaku: {
+    candidate: shikakuCandidate,
+    toRecipe: (_grid, seed) => [seed],
+    verify(recipe, level) {
+      const layout = orient(recipe, level, 0);
+      return verifyCycles(4, cycle => {
+        const grid = shikakuFromRecipe(layout, level, cycle);
+        if (!grid) return null;
+        const board = shikakuModel(grid);
+        const result = deduceShikaku(board);
+        if (result.contradiction || result.stuck) return null;
+        for (let k = 0; k < grid.clues.length; k++) {
+          if (!board.placed[k] || rectKey(board.placed[k]) !== rectKey(grid.solution[k])) return null;
         }
         return result.rules;
       });

@@ -1,0 +1,136 @@
+/* Zeltplatz (Tents & Trees) board & win animation */
+#tentsGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) 1fr;
+  width: min(100%, calc((var(--cols) + 1) * 52px));
+  margin: 0 auto 16px;
+  gap: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#tentsGrid > :not(.tents-win-overlay) {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+#tentsGrid .tents-clue {
+  font-weight: 900;
+  font-size: clamp(12px, 2.7vw, 17px);
+  color: var(--ink);
+  margin: 2px;
+  border-radius: 10px;
+}
+#tentsGrid .tents-clue.complete {
+  color: var(--teal);
+  background: #d7f4eb;
+}
+#tentsGrid .tents-clue.excess {
+  color: #b43821;
+  background: #ffe1d6;
+}
+#tentsGrid .tents-cell {
+  position: relative;
+  background: #f5fbf4;
+  border: 1px solid #cfe3d2;
+  font-size: clamp(13px, 2.8vw, 20px);
+  font-weight: 900;
+  color: #6b8f74;
+  padding: 0;
+  transition: background-color .22s ease, opacity .35s ease, box-shadow .22s ease;
+}
+#tentsGrid .tents-cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#tentsGrid .tents-cell:enabled:hover {
+  background: #e7f6e6;
+}
+#tentsGrid .tents-cell.is-tree {
+  background: #e5f3e4;
+}
+#tentsGrid .tents-cell.is-tent {
+  background: #fff4e3;
+}
+#tentsGrid .tents-cell.is-grass {
+  background: #eaf4eb;
+  color: #779d80;
+}
+#tentsGrid .tents-cell.is-conflict {
+  background: #ffe1d6;
+  box-shadow: inset 0 0 0 2.5px #c83e26;
+}
+#tentsGrid .tents-svg {
+  width: 82%;
+  height: 82%;
+  display: block;
+  pointer-events: none;
+}
+#tentsGrid .tents-cell.suggested {
+  outline: 3px dashed #bf5700;
+  outline-offset: -3px;
+  z-index: 2;
+}
+#tentsGrid .tents-cell.hint-target.hint-t {
+  box-shadow: inset 0 0 0 3px #d96b18;
+  background: #ffedd6;
+}
+#tentsGrid .tents-cell.hint-target.hint-x {
+  box-shadow: inset 0 0 0 3px #3b7c54;
+  background: #e2f5e6;
+}
+#tentsGrid.solved .tents-cell {
+  background: #1f3c3b;
+  border-color: #2c524f;
+}
+#tentsGrid.solved .tents-cell.is-tree {
+  background: #1a3536;
+}
+#tentsGrid.solved .tents-cell.is-tent {
+  background: #2c4a46;
+  animation: tentWarmReveal .55s ease-out both;
+  animation-delay: calc(var(--step, 0) * 45ms);
+}
+#tentsGrid.solved .tents-cell.is-grass {
+  opacity: .35;
+}
+#tentsGrid .tents-win-overlay {
+  grid-column: 1 / span var(--cols);
+  grid-row: 2 / span var(--rows);
+  display: block;
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+.tents-win-halo {
+  animation: tentHaloPulse 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.tents-win-door {
+  animation: tentDoorGlow 2.4s ease-in-out infinite;
+}
+@keyframes tentWarmReveal {
+  from { filter: brightness(1.3); }
+  to { filter: brightness(1); }
+}
+@keyframes tentHaloPulse {
+  0%, 100% { opacity: .68; transform: scale(.94); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes tentDoorGlow {
+  0%, 100% { opacity: .75; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tents-win-halo,
+  .tents-win-door {
+    animation-duration: 5.5s;
+  }
+}

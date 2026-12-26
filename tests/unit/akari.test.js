@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { levels } from '../../src/shared/levels.js';
+import { akariHint, akariModel, deduceAkari } from '../../src/games/akari/deductions.js';
+import { akariCandidate, akariError, akariFromRecipe, isAkariSolved } from '../../src/games/akari/puzzle.js';
+
+describe('Laternenhof (Akari)', () => {
+  it('generates deductively solvable puzzles with standard dimensions and no empty rows/columns', () => {
+    for (let lvl = 0; lvl < levels.length; lvl++) {
+      let grid = null;
+      for (let s = 1; s <= 100 && !grid; s++) {
+        grid = akariCandidate(Math.imul(s, 2654435761) >>> 0, lvl);
+      }
+      expect(grid).toBeTruthy();
+      expect(grid.w).toBe(levels[lvl].w);
+      expect(grid.h).toBe(levels[lvl].h);
+
+      // Every row and column has at least one lantern
+      for (let y = 0; y < grid.h; y++) {
+        let count = 0;
+        for (let x = 0; x < grid.w; x++) if (grid.solution[y * grid.w + x] === 1) count++;
+        expect(count).toBeGreaterThan(0);
+      }
+      for (let x = 0; x < grid.w; x++) {
+        let count = 0;
+        for (let y = 0; y < grid.h; y++) if (grid.solution[y * grid.w + x] === 1) count++;
+        expect(count).toBeGreaterThan(0);
+      }
+
+      const solvedCells = {};
+      for (let i = 0; i < grid.n; i++) {
+        if (grid.solution[i] === 1) solvedCells[i] = 'L';
+      }
+      expect(akariError(grid, solvedCells)).toBeNull();
+      expect(isAkariSolved(grid, solvedCells)).toBe(true);
+    }
+  });
+
+  it('verifies all 4 mirrored orientations cleanly via pure deduction', () => {
+    let seed = 0;
+    for (let s = 1; s <= 100; s++) {
+      const candidateSeed = Math.imul(s, 2654435761) >>> 0;
+      if (akariCandidate(candidateSeed, 0)) { seed = candidateSeed; break; }
+    }
+    expect(seed).toBeGreaterThan(0);
+
+    for (let cycle = 0; cycle < 4; cycle++) {
+      const grid = akariFromRecipe({ seed }, 0, cycle);
+      const board = akariModel(grid);
+      const res = deduceAkari(board);
+      expect(res.contradiction).toBe(false);
+      expect(res.stuck).toBe(false);
+      for (let i = 0; i < grid.n; i++) {
+        if (grid.walls[i] !== -2) continue;
+        expect(board.cells[i] === 1 ? 1 : 0).toBe(grid.solution[i]);
+      }
+    }
+  });
+
+  it('returns single-step hints and safely ignores mistaken player X marks', () => {
+    let grid = null;
+    for (let s = 1; s <= 100 && !grid; s++) {
+      grid = akariCandidate(Math.imul(s, 2654435761) >>> 0, 0);
+    }
+    const hint = akariHint(grid, {});
+    expect(hint).toBeTruthy();
+    expect(['L', 'X']).toContain(hint.value);
+    expect(hint.value === 'L' ? 1 : 0).toBe(grid.solution[hint.cell]);
+
+    const firstLantern = grid.solution.findIndex(v => v === 1);
+    const safeHint = akariHint(grid, { [firstLantern]: 'X' });
+    expect(safeHint).toBeTruthy();
+    expect(safeHint.value === 'L' ? 1 : 0).toBe(grid.solution[safeHint.cell]);
+  });
+
+  it('detects two mutually illuminating lanterns as an error', () => {
+    let grid = null;
+    for (let s = 1; s <= 100 && !grid; s++) {
+      grid = akariCandidate(Math.imul(s, 2654435761) >>> 0, 0);
+    }
+    let a = -1, b = -1;
+    for (let i = 0; i < grid.n && a === -1; i++) {
+      if (grid.walls[i] === -2 && i % grid.w < grid.w - 1 && grid.walls[i + 1] === -2) {
+        a = i;
+        b = i + 1;
+      }
+    }
+    const err = akariError(grid, { [a]: 'L', [b]: 'L' });
+    expect(err).toBeTruthy();
+    expect(err.message).toContain('gegenseitig');
+  });
+});

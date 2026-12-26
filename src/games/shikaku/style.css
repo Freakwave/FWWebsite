@@ -1,0 +1,122 @@
+/* Gartenbeete (Shikaku) board & win animation */
+#shikakuGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  width: min(100%, calc(var(--cols) * 52px));
+  margin: 0 auto 16px;
+  gap: 0;
+  border: 2.5px solid #5c4b37;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fbfaf4;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+#shikakuGrid.solved {
+  cursor: default;
+}
+#shikakuGrid > :not(.shikaku-rects):not(.shikaku-preview):not(.shikaku-win-overlay) {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+#shikakuGrid .shikaku-cell {
+  position: relative;
+  border: 1px solid #e2dfd0;
+  z-index: 2;
+  pointer-events: none;
+}
+#shikakuGrid .shikaku-num {
+  display: grid;
+  place-items: center;
+  width: 68%;
+  height: 68%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .86);
+  border: 1.5px solid #c9bfa6;
+  font-weight: 900;
+  font-size: clamp(12px, 2.6vw, 17px);
+  color: #364531;
+  box-shadow: 0 1px 2px rgba(40, 35, 20, .08);
+}
+#shikakuGrid .shikaku-cell.suggested .shikaku-num {
+  border-color: #bf5700;
+  background: #fff2dc;
+}
+#shikakuGrid .shikaku-rects {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+#shikakuGrid .shikaku-bed {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--bed-bg, #e9f6df);
+  border: 3px solid var(--bed-border, #5c9347);
+  border-radius: 7px;
+  transition: transform .18s ease, opacity .25s ease;
+}
+#shikakuGrid .shikaku-bed.is-invalid {
+  background: rgba(255, 224, 214, .82);
+  border: 3px dashed #c83e26;
+}
+#shikakuGrid.solved .shikaku-bed {
+  animation: shikakuBedBloom .45s ease-out both;
+  animation-delay: calc(var(--step, 0) * 45ms);
+}
+#shikakuGrid .shikaku-preview {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  background: rgba(114, 181, 86, .26);
+  border: 3px dashed #3d7d36;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: clamp(15px, 3.2vw, 22px);
+  color: #215724;
+  pointer-events: none;
+}
+#shikakuGrid .shikaku-hint-rect {
+  position: absolute;
+  box-sizing: border-box;
+  border: 3.5px dashed #bf5700;
+  background: rgba(255, 191, 92, .22);
+  border-radius: 7px;
+  z-index: 3;
+}
+#shikakuGrid .shikaku-win-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  overflow: visible;
+}
+.shikaku-win-bloom {
+  opacity: 0;
+  animation: shikakuFlowerPop .55s cubic-bezier(.22, 1.2, .36, 1) forwards;
+}
+@keyframes shikakuBedBloom {
+  from { filter: brightness(1.16); }
+  to { filter: brightness(1); }
+}
+@keyframes shikakuFlowerPop {
+  from { opacity: 0; }
+  to { opacity: .94; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shikaku-win-bloom {
+    animation-duration: .8s;
+  }
+}

@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
+  <defs>
+    <linearGradient id="gardenSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87d0f2"/>
+      <stop offset="58%" stop-color="#c9edfb"/>
+      <stop offset="100%" stop-color="#f2f9df"/>
+    </linearGradient>
+    <linearGradient id="farMeadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9ad089"/>
+      <stop offset="100%" stop-color="#6eae62"/>
+    </linearGradient>
+    <linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#85c46c"/>
+      <stop offset="100%" stop-color="#589b4b"/>
+    </linearGradient>
+    <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8c6240"/>
+      <stop offset="100%" stop-color="#6b482c"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c9935b"/>
+      <stop offset="100%" stop-color="#9c6838"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#eef6e4"/>
+      <stop offset="28%" stop-color="#eef6e4" stop-opacity="0.88"/>
+      <stop offset="52%" stop-color="#eef6e4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sunny morning sky -->
+  <rect width="740" height="440" fill="url(#gardenSky)"/>
+
+  <!-- Warm sun & soft clouds -->
+  <circle cx="638" cy="72" r="46" fill="#fff6c2" opacity="0.5"/>
+  <circle cx="638" cy="72" r="28" fill="#ffe175"/>
+  <g fill="#ffffff" opacity="0.78">
+    <path d="M366 86q20-20 48-10 18-16 42 2 18-4 28 12H366Z"/>
+    <path d="M510 112q16-14 36-6 14-12 34 2 14-2 20 8H510Z"/>
+  </g>
+
+  <!-- Rolling sunlit hills -->
+  <path d="M0 218Q155 166 320 202T640 186Q700 176 740 188V440H0Z" fill="url(#farMeadow)"/>
+
+  <!-- Cozy garden shed & tree on back-right -->
+  <g>
+    <!-- Fluffy orchard tree behind shed -->
+    <rect x="658" y="168" width="14" height="46" rx="4" fill="#7c4e2d"/>
+    <circle cx="665" cy="148" r="34" fill="#4f964e"/>
+    <circle cx="642" cy="158" r="24" fill="#63ab5c"/>
+    <circle cx="688" cy="156" r="25" fill="#418042"/>
+    <!-- Wooden garden shed -->
+    <rect x="546" y="156" width="84" height="62" rx="3" fill="#e6cba3" stroke="#9e7447" stroke-width="2"/>
+    <polygon points="536,160 588,124 640,160" fill="#c95a3c" stroke="#8f3822" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="572" y="178" width="24" height="40" rx="2" fill="#9c6838"/>
+    <rect x="604" y="172" width="16" height="16" rx="2" fill="#d9f2fc" stroke="#8c6239" stroke-width="2"/>
+  </g>
+
+  <!-- White picket fence across midground -->
+  <g fill="#f7f5ee" stroke="#d5d1c4" stroke-width="1">
+    <rect x="0" y="218" width="740" height="5"/>
+    <rect x="0" y="232" width="740" height="5"/>
+    <rect x="260" y="206" width="8" height="38" rx="2"/>
+    <rect x="284" y="206" width="8" height="38" rx="2"/>
+    <rect x="308" y="206" width="8" height="38" rx="2"/>
+    <rect x="332" y="206" width="8" height="38" rx="2"/>
+    <rect x="356" y="206" width="8" height="38" rx="2"/>
+    <rect x="380" y="206" width="8" height="38" rx="2"/>
+    <rect x="404" y="206" width="8" height="38" rx="2"/>
+    <rect x="428" y="206" width="8" height="38" rx="2"/>
+    <rect x="452" y="206" width="8" height="38" rx="2"/>
+    <rect x="476" y="206" width="8" height="38" rx="2"/>
+    <rect x="500" y="206" width="8" height="38" rx="2"/>
+    <rect x="524" y="206" width="8" height="38" rx="2"/>
+    <rect x="644" y="206" width="8" height="38" rx="2"/>
+    <rect x="668" y="206" width="8" height="38" rx="2"/>
+    <rect x="692" y="206" width="8" height="38" rx="2"/>
+    <rect x="716" y="206" width="8" height="38" rx="2"/>
+  </g>
+
+  <!-- Foreground garden lawn -->
+  <path d="M0 244Q240 232 480 242T740 236V440H0Z" fill="url(#lawn)"/>
+
+  <!-- Gravel garden paths between rectangular beds -->
+  <polygon points="348,252 720,252 738,432 288,432" fill="#e5d7bd" opacity="0.55"/>
+
+  <!-- Rectangular wooden garden bed 1 (back-left: Lavender) -->
+  <g>
+    <polygon points="366,258 506,258 494,312 346,312" fill="url(#soil)" stroke="#9c6838" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="346,312 494,312 494,324 346,324" fill="url(#wood)"/>
+    <!-- Lavender sprigs -->
+    <g>
+      <line x1="378" y1="296" x2="378" y2="266" stroke="#478548" stroke-width="2.5"/>
+      <circle cx="378" cy="264" r="5" fill="#9466cc"/>
+      <circle cx="374" cy="272" r="4" fill="#a87ce0"/>
+      <circle cx="382" cy="272" r="4" fill="#8254ba"/>
+      <line x1="414" y1="298" x2="414" y2="264" stroke="#478548" stroke-width="2.5"/>
+      <circle cx="414" cy="262" r="5" fill="#9466cc"/>
+      <circle cx="410" cy="270" r="4" fill="#a87ce0"/>
+      <circle cx="418" cy="270" r="4" fill="#8254ba"/>
+      <line x1="450" y1="296" x2="450" y2="266" stroke="#478548" stroke-width="2.5"/>
+      <circle cx="450" cy="264" r="5" fill="#9466cc"/>
+      <circle cx="446" cy="272" r="4" fill="#a87ce0"/>
+      <circle cx="454" cy="272" r="4" fill="#8254ba"/>
+      <line x1="482" y1="298" x2="482" y2="268" stroke="#478548" stroke-width="2.5"/>
+      <circle cx="482" cy="266" r="4.5" fill="#9466cc"/>
+      <circle cx="478" cy="274" r="3.8" fill="#a87ce0"/>
+    </g>
+  </g>
+
+  <!-- Rectangular wooden garden bed 2 (back-right: Sunflowers) -->
+  <g>
+    <polygon points="532,258 696,258 710,322 522,322" fill="url(#soil)" stroke="#9c6838" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="522,322 710,322 710,334 522,334" fill="url(#wood)"/>
+    <!-- Tall blooming sunflowers -->
+    <g>
+      <line x1="564" y1="306" x2="564" y2="236" stroke="#3c7d3c" stroke-width="4"/>
+      <circle cx="564" cy="232" r="18" fill="#ffca3a"/>
+      <circle cx="564" cy="232" r="8.5" fill="#7c4a1d"/>
+
+      <line x1="618" y1="308" x2="618" y2="226" stroke="#3c7d3c" stroke-width="4.2"/>
+      <circle cx="618" cy="222" r="20" fill="#ffd24c"/>
+      <circle cx="618" cy="222" r="9.5" fill="#7c4a1d"/>
+
+      <line x1="668" y1="308" x2="668" y2="244" stroke="#3c7d3c" stroke-width="3.8"/>
+      <circle cx="668" cy="240" r="16" fill="#ffca3a"/>
+      <circle cx="668" cy="240" r="7.5" fill="#7c4a1d"/>
+    </g>
+  </g>
+
+  <!-- Rectangular wooden garden bed 3 (front-left: Strawberries & herbs) -->
+  <g>
+    <polygon points="328,342 496,342 486,416 306,416" fill="url(#soil)" stroke="#9c6838" stroke-width="5.5" stroke-linejoin="round"/>
+    <polygon points="306,416 486,416 486,430 306,430" fill="url(#wood)"/>
+    <!-- Leafy strawberry bushes & bright red berries -->
+    <g>
+      <circle cx="356" cy="382" r="18" fill="#4b9445"/>
+      <circle cx="394" cy="384" r="20" fill="#5aa852"/>
+      <circle cx="434" cy="382" r="18" fill="#4b9445"/>
+      <circle cx="464" cy="384" r="16" fill="#5aa852"/>
+      <circle cx="354" cy="388" r="6" fill="#e04f4f"/>
+      <circle cx="386" cy="378" r="6.5" fill="#e04f4f"/>
+      <circle cx="406" cy="392" r="6" fill="#e04f4f"/>
+      <circle cx="438" cy="386" r="6.5" fill="#e04f4f"/>
+      <circle cx="462" cy="376" r="5.5" fill="#e04f4f"/>
+    </g>
+  </g>
+
+  <!-- Rectangular wooden garden bed 4 (front-right: Daisies & marigolds) -->
+  <g>
+    <polygon points="520,348 712,348 726,418 514,418" fill="url(#soil)" stroke="#9c6838" stroke-width="5.5" stroke-linejoin="round"/>
+    <polygon points="514,418 726,418 726,432 514,432" fill="url(#wood)"/>
+    <g>
+      <circle cx="556" cy="386" r="17" fill="#549e4d"/>
+      <circle cx="604" cy="384" r="19" fill="#468c42"/>
+      <circle cx="654" cy="386" r="18" fill="#549e4d"/>
+      <circle cx="694" cy="388" r="16" fill="#468c42"/>
+      <!-- White daisies & golden centers -->
+      <circle cx="554" cy="374" r="8" fill="#ffffff"/>
+      <circle cx="554" cy="374" r="3.5" fill="#f6b93b"/>
+      <circle cx="604" cy="370" r="9" fill="#ffffff"/>
+      <circle cx="604" cy="370" r="4" fill="#f6b93b"/>
+      <circle cx="652" cy="374" r="8.5" fill="#ffae42"/>
+      <circle cx="652" cy="374" r="3.5" fill="#c95a22"/>
+      <circle cx="690" cy="378" r="8" fill="#ffffff"/>
+      <circle cx="690" cy="378" r="3.5" fill="#f6b93b"/>
+    </g>
+  </g>
+
+  <!-- Two cheerful butterflies above the beds -->
+  <g transform="translate(476 212) rotate(-14)">
+    <ellipse cx="-7" cy="-3" rx="8" ry="5.5" fill="#ffae42"/>
+    <ellipse cx="7" cy="-3" rx="8" ry="5.5" fill="#ffae42"/>
+    <ellipse cx="-5" cy="4" rx="5" ry="3.5" fill="#ffd26b"/>
+    <ellipse cx="5" cy="4" rx="5" ry="3.5" fill="#ffd26b"/>
+    <rect x="-1.2" y="-6" width="2.4" height="12" rx="1" fill="#4a3728"/>
+  </g>
+  <g transform="translate(524 274) rotate(12) scale(0.8)">
+    <ellipse cx="-7" cy="-3" rx="8" ry="5.5" fill="#7cc6fe"/>
+    <ellipse cx="7" cy="-3" rx="8" ry="5.5" fill="#7cc6fe"/>
+    <ellipse cx="-5" cy="4" rx="5" ry="3.5" fill="#a8dcff"/>
+    <ellipse cx="5" cy="4" rx="5" ry="3.5" fill="#a8dcff"/>
+    <rect x="-1.2" y="-6" width="2.4" height="12" rx="1" fill="#4a3728"/>
+  </g>
+
+  <!-- Soft left-edge fade matching card tint #eef6e4 -->
+  <rect width="740" height="440" fill="url(#fade)"/>
+</svg>

@@ -6,6 +6,9 @@ import zoodokuArt from '../games/zoodoku/hero.svg';
 import aquariumArt from '../games/aquarium/hero.svg';
 import sunpathArt from '../games/sunpath/hero.svg';
 import bridgesArt from '../games/bridges/hero.svg';
+import tentsArt from '../games/tents/hero.svg';
+import akariArt from '../games/akari/hero.svg';
+import shikakuArt from '../games/shikaku/hero.svg';
 
 /**
  * Lightweight game manifest used by the shell for overview cards, tab navigation,
@@ -166,6 +169,63 @@ export const GAME_MANIFEST = [
     createState: () => ({ bridges: {}, marks: [], seconds: 0, solved: false }),
     isStarted: saved => Object.keys(saved.bridges ?? {}).length || saved.marks?.length || 0,
     load: () => import('../games/bridges/index.js'),
+  },
+  {
+    id: 'tents',
+    storage: 'zeltplatz',
+    title: 'Zeltplatz',
+    home: '#zeltplatz',
+    archive: '#zeltarchiv',
+    play: '#zelt',
+    hashPrefixes: ['#zelt'],
+    art: tentsArt,
+    tint: '#e6f3ec',
+    topTint: '#d8ebf6',
+    duration: '3–10 Min.',
+    summary: 'Stelle neben jeden Baum ein Zelt nach den Randzahlen – ohne dass sich Zelte berühren.',
+    heroText: 'Stelle neben jeden Baum genau ein Zelt. Die Zahlen am Rand zeigen, wie viele Zelte pro Zeile und Spalte stehen – Zelte dürfen sich nicht einmal diagonal berühren.',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3.5 19h17Z"/><path d="M12 12 9.5 19h5Z"/></svg>',
+    createState: () => ({ cells: {}, seconds: 0, solved: false }),
+    isStarted: saved => Object.keys(saved.cells ?? {}).length,
+    load: () => import('../games/tents/index.js'),
+  },
+  {
+    id: 'akari',
+    storage: 'laternenhof',
+    title: 'Laternenhof',
+    home: '#laternenhof',
+    archive: '#laternenarchiv',
+    play: '#laterne',
+    hashPrefixes: ['#laterne'],
+    art: akariArt,
+    tint: '#fcf1df',
+    topTint: '#dce8f6',
+    duration: '3–10 Min.',
+    summary: 'Erleuchte alle Felder im Hof mit Laternen passend zu den Mauerzahlen – ohne dass Laternen sich anstrahlen.',
+    heroText: 'Stelle Laternen im Hof auf, sodass jedes helle Feld beleuchtet wird. Zahlen auf den Mauern zeigen die genaue Anzahl angrenzender Laternen, und keine zwei Laternen dürfen sich anstrahlen.',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h6M12 2v3"/><rect x="7" y="5" width="10" height="12" rx="3"/><path d="M9 20h6M12 9v4"/></svg>',
+    createState: () => ({ cells: {}, seconds: 0, solved: false }),
+    isStarted: saved => Object.keys(saved.cells ?? {}).length,
+    load: () => import('../games/akari/index.js'),
+  },
+  {
+    id: 'shikaku',
+    storage: 'gartenbeete',
+    title: 'Gartenbeete',
+    home: '#gartenbeete',
+    archive: '#beetearchiv',
+    play: '#beet',
+    hashPrefixes: ['#gartenbeete', '#beet'],
+    art: shikakuArt,
+    tint: '#eef6e4',
+    topTint: '#d9effa',
+    duration: '3–9 Min.',
+    summary: 'Teile den ganzen Garten in rechteckige Beete auf – jedes Beet enthält genau eine Zahl passend zu seiner Fläche.',
+    heroText: 'Zerlege den gesamten Garten in rechteckige Beete. Jedes Beet enthält genau eine Zahl, die seiner Fläche aus Breite mal Höhe entspricht.',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="11" height="8" rx="2"/><rect x="16" y="3" width="5" height="18" rx="2"/><rect x="3" y="13" width="11" height="8" rx="2"/></svg>',
+    createState: () => ({ rects: [], seconds: 0, solved: false }),
+    isStarted: saved => saved.rects?.length ?? 0,
+    load: () => import('../games/shikaku/index.js'),
   },
 ];
 

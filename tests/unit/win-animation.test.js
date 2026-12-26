@@ -8,6 +8,9 @@ import { zoodokuPuzzle } from '../../src/games/zoodoku/puzzle.js';
 import { aquariumPuzzle } from '../../src/games/aquarium/puzzle.js';
 import { sunpathPuzzle } from '../../src/games/sunpath/puzzle.js';
 import { bridgesPuzzle } from '../../src/games/bridges/puzzle.js';
+import { tentsPuzzle } from '../../src/games/tents/puzzle.js';
+import { akariPuzzle } from '../../src/games/akari/puzzle.js';
+import { shikakuPuzzle } from '../../src/games/shikaku/puzzle.js';
 import { buildRiverCycle, startRiverWinAnimation } from '../../src/games/river/win-animation.js';
 import { buildTrackRoute, startTrackWinAnimation } from '../../src/games/tracks/win-animation.js';
 import { buildFieldsRegions, startFieldsWinAnimation } from '../../src/games/fields/win-animation.js';
@@ -16,6 +19,9 @@ import { buildZoodokuWinData, startZoodokuWinAnimation } from '../../src/games/z
 import { buildAquariumWinData, startAquariumWinAnimation } from '../../src/games/aquarium/win-animation.js';
 import { buildSunpathWinData, startSunpathWinAnimation } from '../../src/games/sunpath/win-animation.js';
 import { buildBridgesTour, startBridgesWinAnimation } from '../../src/games/bridges/win-animation.js';
+import { buildTentGlowPoints, startTentsWinAnimation } from '../../src/games/tents/win-animation.js';
+import { buildAkariLanternBeams, startAkariWinAnimation } from '../../src/games/akari/win-animation.js';
+import { buildShikakuBloomCenters, startShikakuWinAnimation } from '../../src/games/shikaku/win-animation.js';
 
 const sampleDate = Object.keys(dailyPuzzles).sort()[0];
 
@@ -213,5 +219,35 @@ describe('win-animation sprite markup', () => {
     expect(brLayer.querySelector('.bridges-win-lighthouse')).toBeTruthy();
     expect(brLayer.querySelector('.bridges-win-keeper')).toBeTruthy();
     expect(brLayer.querySelectorAll('.bridges-win-lantern-core').length).toBe(tour.lanterns.length);
+
+    const tentsGrid = document.createElement('div');
+    const tentsData = tentsPuzzle(sampleDate, 0);
+    const tentGlows = buildTentGlowPoints(tentsData);
+    expect(tentGlows.length).toBe(tentsData.trees.length);
+    startTentsWinAnimation(tentsGrid, tentsData);
+    const tentsOverlay = tentsGrid.querySelector('.tents-win-overlay');
+    expect(tentsOverlay).toBeTruthy();
+    expect(tentsOverlay.querySelectorAll('.tents-win-halo').length).toBe(tentGlows.length);
+    expect(tentsOverlay.querySelector('.tents-win-firefly')).toBeTruthy();
+
+    const akariGrid = document.createElement('div');
+    const akariData = akariPuzzle(sampleDate, 0);
+    const akariBeams = buildAkariLanternBeams(akariData);
+    expect(akariBeams.length).toBeGreaterThan(0);
+    startAkariWinAnimation(akariGrid, akariData);
+    const akariOverlay = akariGrid.querySelector('.akari-win-overlay');
+    expect(akariOverlay).toBeTruthy();
+    expect(akariOverlay.querySelectorAll('.akari-win-halo').length).toBe(akariBeams.length);
+    expect(akariOverlay.querySelector('.akari-win-beam')).toBeTruthy();
+
+    const shikakuGrid = document.createElement('div');
+    const shikakuData = shikakuPuzzle(sampleDate, 0);
+    const shikakuBlooms = buildShikakuBloomCenters(shikakuData);
+    expect(shikakuBlooms).toHaveLength(shikakuData.solution.length);
+    startShikakuWinAnimation(shikakuGrid, shikakuData);
+    const shikakuOverlay = shikakuGrid.querySelector('.shikaku-win-overlay');
+    expect(shikakuOverlay).toBeTruthy();
+    expect(shikakuOverlay.querySelectorAll('.shikaku-win-bloom').length).toBe(shikakuBlooms.length);
+    expect(shikakuOverlay.querySelector('.shikaku-win-butterfly')).toBeTruthy();
   });
 });
