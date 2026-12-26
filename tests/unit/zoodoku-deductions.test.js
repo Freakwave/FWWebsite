@@ -144,4 +144,107 @@ describe('Zoodoku pure deterministic deductions', () => {
     expect(corners[3]).toBe(0);
     expect(corners[6]).toBe(1);
   });
+
+  it('resolves new unary rules (dirOfProp, againstWall, onBoardEdge, onBareGround, adjFeature, inOneOfTwoRooms)', () => {
+    // 4x4 grid with 4 2x2 rooms:
+    // 0 0 | 1 1
+    // 0 0 | 1 1
+    // ----+----
+    // 2 2 | 3 3
+    // 2 2 | 3 3
+    const rooms = new Uint8Array([
+      0, 0, 1, 1,
+      0, 0, 1, 1,
+      2, 2, 3, 3,
+      2, 2, 3, 3,
+    ]);
+    const obstacles = new Array(16).fill(null);
+    obstacles[1] = 'tree'; // (0,1) in room 0 -> south neighbor (1,1)=5 is directly south of tree
+    const features = new Array(16).fill(null);
+    features[2] = 'hay'; // (0,2) in room 1 -> east neighbor (0,3)=3 is adjFeature('hay')
+    const grid = miniGrid({
+      size: 4,
+      rooms,
+      obstacles,
+      features,
+      clues: [
+        { type: 'dirOfProp', animal: 0, dir: 's', prop: 'tree' }, // only (1,1)=5
+        { type: 'adjFeature', animal: 1, feature: 'hay' }, // (0,3)=3 or (1,2)=6
+        { type: 'onBoardEdge', animal: 1 }, // narrows animal 1 to (0,3)=3
+        { type: 'inOneOfTwoRooms', animal: 2, rooms: [2, 3] },
+        { type: 'againstWall', animal: 2, wall: 'w' }, // cols 0 or 2 in rooms 2,3
+        { type: 'inHalf', animal: 2, half: 'left' }, // col 0 in room 2 -> (2,0)=8 or (3,0)=12
+        { type: 'againstWall', animal: 2, wall: 'n' }, // -> (2,0)=8
+      ],
+    });
+    const board = zoodokuModel(grid);
+    const result = deduceZoodoku(board);
+    expect(result.contradiction).toBeUndefined();
+    expect(result.stuck).toBe(false);
+    expect(Array.from(board.placed)).toEqual([5, 3, 8, 14]);
+  });
+
+  it('resolves new binary & social rules (diagAdj, knightMove, quadrantOf, adjRoom, notAdjRoom, notAlone)', () => {
+    // 4x4 grid with 4 2x2 rooms (0=TL, 1=TR, 2=BL, 3=BR)
+    // Rooms 0 and 3 are NOT adjacent; 0 is adjacent to 1 and 2.
+    const rooms = new Uint8Array([
+      0, 0, 1, 1,
+      0, 0, 1, 1,
+      2, 2, 3, 3,
+      2, 2, 3, 3,
+    ]);
+    // Target placement: A=(0,0)=0 (room 0), B=(1,2)=6 (room 1), C=(2,1)=9 (room 2), D=(3,3)=15 (room 3)
+    // Check relations:
+    // - A=(0,0) and D=(3,3): notAdjRoom (room 0 vs room 3) and quadrantOf(nw)
+    // - B=(1,2) and A=(0,0): knightMove (dx=2, dy=1) and adjRoom (room 1 vs room 0)
+    // - C=(2,1) and B=(1,2): diagAdj (dx=1, dy=1)
+    const grid = miniGrid({
+      size: 4,
+      rooms,
+      clues: [
+        { type: 'inCorner', animal: 0 },
+        { type: 'inRoom', animal: 0, room: 0 },
+        { type: 'quadrantOf', animal: 0, target: 3, quadrant: 'nw' },
+        { type: 'notAdjRoom', animal: 0, target: 3 },
+        { type: 'knightMove', animal: 1, target: 0 },
+        { type: 'adjRoom', animal: 1, target: 0 },
+        { type: 'diagAdj', animal: 2, target: 1 },
+        { type: 'inRoom', animal: 2, room: 2 },
+        { type: 'inHalf', animal: 0, half: 'top' },
+        { type: 'onBoardEdge', animal: 0 },
+        { type: 'againstWall', animal: 0, wall: 'w' },
+        { type: 'againstWall', animal: 0, wall: 'n' }, // locks A at (0,0)=0
+      ],
+    });
+    const board = zoodokuModel(grid);
+    const result = deduceZoodoku(board);
+    expect(result.contradiction).toBeUndefined();
+    expect(result.stuck).toBe(false);
+    expect(Array.from(board.placed)).toEqual([0, 6, 9, 15]);
+  });
+
+  it('propagates notAlone so an animal confined to a room pulls in its only possible partner', () => {
+    const rooms = new Uint8Array([
+      0, 0, 1,
+      0, 0, 1,
+      0, 0, 1,
+    ]);
+    const grid = miniGrid({
+      size: 3,
+      rooms,
+      clues: [
+        { type: 'inRoom', animal: 0, room: 0 },
+        { type: 'notAlone', animal: 0 },
+        { type: 'inRoom', animal: 2, room: 1 }, // only animal 1 can share room 0 with animal 0
+      ],
+    });
+    const board = zoodokuModel(grid);
+    const result = deduceZoodoku(board);
+    expect(result.contradiction).toBeUndefined();
+    expect(result.rules.notAloneClue).toBeGreaterThanOrEqual(1);
+    // Animal 1 must be confined to room 0 (no candidates in col 2)
+    expect(board.cand[1][2]).toBe(0);
+    expect(board.cand[1][5]).toBe(0);
+    expect(board.cand[1][8]).toBe(0);
+  });
 });

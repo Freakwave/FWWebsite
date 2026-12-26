@@ -23,11 +23,44 @@ export function zoodokuCellEdges(grid) {
   return { walls, corners };
 }
 
+export function zoodokuRoomMeta(grid) {
+  const { size, rooms, roomInfo, obstacles, features } = grid;
+  const roomCount = roomInfo ? roomInfo.length : (Math.max(...rooms) + 1);
+  const roomAdj = Array.from({ length: roomCount }, () => new Set());
+  const roomProps = Array.from({ length: roomCount }, () => new Set());
+  const roomFeatures = Array.from({ length: roomCount }, () => new Set());
+  const n = size * size;
+
+  for (let i = 0; i < n; i++) {
+    const r = rooms[i];
+    if (obstacles?.[i]) roomProps[r].add(obstacles[i]);
+    if (features?.[i]) roomFeatures[r].add(features[i]);
+    const x = i % size;
+    const y = Math.floor(i / size);
+    if (x + 1 < size) {
+      const r2 = rooms[i + 1];
+      if (r2 !== r) {
+        roomAdj[r].add(r2);
+        roomAdj[r2].add(r);
+      }
+    }
+    if (y + 1 < size) {
+      const r2 = rooms[i + size];
+      if (r2 !== r) {
+        roomAdj[r].add(r2);
+        roomAdj[r2].add(r);
+      }
+    }
+  }
+  return { roomAdj, roomProps, roomFeatures };
+}
+
 export function zoodokuModel(grid, playerState = null) {
   const { size, animals, rooms, obstacles, features } = grid;
   const n = size * size;
   const count = animals.length;
   const { walls, corners } = zoodokuCellEdges(grid);
+  const { roomAdj, roomProps, roomFeatures } = zoodokuRoomMeta(grid);
 
   // cand[a][cell] === 1 if animal a can still be placed at cell.
   const cand = Array.from({ length: count }, () => new Uint8Array(n));
@@ -57,6 +90,9 @@ export function zoodokuModel(grid, playerState = null) {
     features,
     walls,
     corners,
+    roomAdj,
+    roomProps,
+    roomFeatures,
     cand,
     placed,
     cellOwner,
@@ -205,27 +241,88 @@ function adjacentToPropInRoom(board, cell, propType) {
   return nbs.some(nb => rooms[nb] === r && obstacles[nb] === propType);
 }
 
-function unaryPredicate(board, clue, cell) {
-  const { size, rooms, features, corners } = board;
+function adjacentToAnyPropInRoom(board, cell) {
+  const { size, rooms, obstacles } = board;
   const x = cell % size;
   const y = Math.floor(cell / size);
+  const r = rooms[cell];
+  const nbs = [];
+  if (y > 0) nbs.push(cell - size);
+  if (x + 1 < size) nbs.push(cell + 1);
+  if (y + 1 < size) nbs.push(cell + size);
+  if (x > 0) nbs.push(cell - 1);
+  return nbs.some(nb => rooms[nb] === r && Boolean(obstacles[nb]));
+}
+
+function dirOfPropInRoom(board, cell, dir, propType) {
+  const { size, rooms, obstacles } = board;
+  const x = cell % size;
+  const y = Math.floor(cell / size);
+  const r = rooms[cell];
+  // If animal is north ('n') of prop, prop is one cell south (y + 1), etc.
+  let propCell = -1;
+  if (dir === 'n' && y + 1 < size) propCell = cell + size;
+  else if (dir === 's' && y > 0) propCell = cell - size;
+  else if (dir === 'e' && x > 0) propCell = cell - 1;
+  else if (dir === 'w' && x + 1 < size) propCell = cell + 1;
+  return propCell !== -1 && rooms[propCell] === r && obstacles[propCell] === propType;
+}
+
+function adjacentToFeatureInRoom(board, cell, featureType) {
+  const { size, rooms, features } = board;
+  const x = cell % size;
+  const y = Math.floor(cell / size);
+  const r = rooms[cell];
+  const nbs = [];
+  if (y > 0) nbs.push(cell - size);
+  if (x + 1 < size) nbs.push(cell + 1);
+  if (y + 1 < size) nbs.push(cell + size);
+  if (x > 0) nbs.push(cell - 1);
+  return nbs.some(nb => rooms[nb] === r && features[nb] === featureType);
+}
+
+function unaryPredicate(board, clue, cell) {
+  const { size, rooms, features, walls, corners, roomProps, roomFeatures } = board;
+  const x = cell % size;
+  const y = Math.floor(cell / size);
+  const half = size / 2;
   switch (clue.type) {
     case 'inRoom': return rooms[cell] === clue.room;
     case 'notInRoom': return rooms[cell] !== clue.room;
+    case 'inOneOfTwoRooms': return rooms[cell] === clue.rooms[0] || rooms[cell] === clue.rooms[1];
+    case 'inRoomWithProp': return roomProps[rooms[cell]].has(clue.prop);
+    case 'inRoomWithoutProp': return !roomProps[rooms[cell]].has(clue.prop);
+    case 'inRoomWithFeature': return roomFeatures[rooms[cell]].has(clue.feature);
+    case 'inRoomWithoutFeature': return !roomFeatures[rooms[cell]].has(clue.feature);
     case 'inCorner': return corners[cell] === 1;
     case 'notInCorner': return corners[cell] === 0;
+    case 'againstWall': return Boolean(walls[cell]?.[clue.wall]);
+    case 'onBoardEdge': return x === 0 || x === size - 1 || y === 0 || y === size - 1;
+    case 'notOnBoardEdge': return x > 0 && x < size - 1 && y > 0 && y < size - 1;
+    case 'inHalf':
+      if (clue.half === 'top') return y < half;
+      if (clue.half === 'bottom') return y >= half;
+      if (clue.half === 'left') return x < half;
+      if (clue.half === 'right') return x >= half;
+      return true;
     case 'onFeature': return features[cell] === clue.feature;
     case 'notOnFeature': return features[cell] !== clue.feature;
+    case 'onAnyFeature': return Boolean(features[cell]);
+    case 'onBareGround': return !features[cell];
+    case 'adjFeature': return adjacentToFeatureInRoom(board, cell, clue.feature);
     case 'inRow': return y === clue.row;
     case 'inCol': return x === clue.col;
     case 'adjProp': return adjacentToPropInRoom(board, cell, clue.prop);
     case 'notAdjProp': return !adjacentToPropInRoom(board, cell, clue.prop);
+    case 'dirOfProp': return dirOfPropInRoom(board, cell, clue.dir, clue.prop);
+    case 'nextToAnyProp': return adjacentToAnyPropInRoom(board, cell);
+    case 'notNextToAnyProp': return !adjacentToAnyPropInRoom(board, cell);
     default: return true;
   }
 }
 
 function binaryCompatible(board, clue, cellA, cellB) {
-  const { size, rooms } = board;
+  const { size, rooms, roomAdj } = board;
   const xa = cellA % size;
   const ya = Math.floor(cellA / size);
   const xb = cellB % size;
@@ -242,8 +339,23 @@ function binaryCompatible(board, clue, cellA, cellB) {
     case 'oneColEastOf': return xa === xb + 1;
     case 'oneColWestOf': return xa === xb - 1;
     case 'diagonalOf': return Math.abs(xa - xb) === Math.abs(ya - yb);
+    case 'notDiagonalOf': return Math.abs(xa - xb) !== Math.abs(ya - yb);
+    case 'diagAdj': return Math.abs(xa - xb) === 1 && Math.abs(ya - yb) === 1;
+    case 'knightMove': {
+      const dx = Math.abs(xa - xb);
+      const dy = Math.abs(ya - yb);
+      return (dx === 2 && dy === 1) || (dx === 1 && dy === 2);
+    }
+    case 'quadrantOf':
+      if (clue.quadrant === 'nw') return xa < xb && ya < yb;
+      if (clue.quadrant === 'ne') return xa > xb && ya < yb;
+      if (clue.quadrant === 'sw') return xa < xb && ya > yb;
+      if (clue.quadrant === 'se') return xa > xb && ya > yb;
+      return true;
     case 'sameRoom': return rooms[cellA] === rooms[cellB];
     case 'notSameRoom': return rooms[cellA] !== rooms[cellB];
+    case 'adjRoom': return rooms[cellA] !== rooms[cellB] && roomAdj[rooms[cellA]].has(rooms[cellB]);
+    case 'notAdjRoom': return rooms[cellA] !== rooms[cellB] && !roomAdj[rooms[cellA]].has(rooms[cellB]);
     case 'aloneWith': return rooms[cellA] === rooms[cellB];
     case 'notAdjCol': return Math.abs(xa - xb) > 1;
     case 'notAdjRow': return Math.abs(ya - yb) > 1;
@@ -336,7 +448,7 @@ function applyUnaryClues(board) {
       continue;
     }
     if (clue.target !== undefined) continue;
-    if (clue.type === 'alone' || clue.type === 'aloneWith' || clue.type === 'culprit') continue;
+    if (clue.type === 'alone' || clue.type === 'notAlone' || clue.type === 'aloneWith' || clue.type === 'culprit') continue;
     const a = clue.animal;
     for (let i = 0; i < board.n; i++) {
       if (board.cand[a][i] && !unaryPredicate(board, clue, i)) {
@@ -541,6 +653,7 @@ function applyLineIsolation(board, recordMove) {
 function describeRelationalClue(board, clue) {
   const a = animalName(board, clue.animal);
   const b = animalName(board, clue.target);
+  const quadLabels = { nw: 'nordwestlich', ne: 'nordöstlich', sw: 'südwestlich', se: 'südöstlich' };
   switch (clue.type) {
     case 'westOf': return `${a} steht links von ${b}.`;
     case 'eastOf': return `${a} steht rechts von ${b}.`;
@@ -551,8 +664,14 @@ function describeRelationalClue(board, clue) {
     case 'oneColEastOf': return `${a} steht genau eine Spalte rechts von ${b}.`;
     case 'oneColWestOf': return `${a} steht genau eine Spalte links von ${b}.`;
     case 'diagonalOf': return `${a} steht diagonal zu ${b}.`;
+    case 'notDiagonalOf': return `${a} steht nicht auf derselben Diagonale wie ${b}.`;
+    case 'diagAdj': return `${a} steht schräg direkt neben ${b}.`;
+    case 'knightMove': return `${a} steht genau einen Rösselsprung (2×1 Felder) von ${b} entfernt.`;
+    case 'quadrantOf': return `${a} steht ${quadLabels[clue.quadrant] ?? ''} von ${b}.`;
     case 'sameRoom': return `${a} und ${b} stehen im selben Gehege.`;
     case 'notSameRoom': return `${a} und ${b} stehen nicht im selben Gehege.`;
+    case 'adjRoom': return `${a} steht in einem direkt angrenzenden Gehege wie ${b}.`;
+    case 'notAdjRoom': return `${a} steht weder im selben noch in einem angrenzenden Gehege wie ${b}.`;
     case 'aloneWith': return `${a} war nur mit ${b} allein im selben Gehege.`;
     case 'notAdjCol': return `${a} und ${b} stehen nicht in benachbarten Spalten.`;
     case 'notAdjRow': return `${a} und ${b} stehen nicht in benachbarten Zeilen.`;
@@ -668,6 +787,62 @@ function applyRelationalClues(board, recordMove) {
         recordMove('aloneClue', {
           animal: a,
           reason: `${animalName(board, a)} war allein im Gehege – andere Tiere können dort nicht stehen.`,
+        });
+        return true;
+      }
+      continue;
+    }
+
+    // 4b2. Not alone in room (at least one other animal shares the same enclosure)
+    if (clue.type === 'notAlone') {
+      const a = clue.animal;
+      let clueChanged = false;
+      const roomsA = candidateRooms(board, a);
+
+      // Any room where NO other animal can stand cannot host a
+      for (const r of roomsA) {
+        let possiblePartner = false;
+        for (let other = 0; other < count; other++) {
+          if (other === a) continue;
+          if (candidateRooms(board, other).has(r)) {
+            possiblePartner = true;
+            break;
+          }
+        }
+        if (!possiblePartner) {
+          for (let i = 0; i < board.n; i++) {
+            if (rooms[i] === r && eliminateCellForAnimal(board, a, i)) {
+              clueChanged = true;
+            }
+          }
+        }
+      }
+
+      // If a is confined to a single room R and only 1 other animal can stand in R,
+      // that partner must stand in R.
+      const finalRooms = candidateRooms(board, a);
+      if (finalRooms.size === 1) {
+        const r = [...finalRooms][0];
+        const possibleInR = [];
+        for (let other = 0; other < count; other++) {
+          if (other === a) continue;
+          if (candidateRooms(board, other).has(r)) possibleInR.push(other);
+        }
+        if (possibleInR.length === 1) {
+          const partner = possibleInR[0];
+          for (let i = 0; i < board.n; i++) {
+            if (rooms[i] !== r && eliminateCellForAnimal(board, partner, i)) {
+              clueChanged = true;
+            }
+          }
+        }
+      }
+
+      if (clueChanged) {
+        changed = true;
+        recordMove('notAloneClue', {
+          animal: a,
+          reason: `${animalName(board, a)} war nicht allein im Gehege – es muss mindestens ein weiteres Tier dort stehen.`,
         });
         return true;
       }

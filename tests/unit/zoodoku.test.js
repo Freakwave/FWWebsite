@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ZOODOKU_CLUE_META,
   zoodokuCandidate,
   zoodokuError,
   zoodokuHint,
@@ -139,5 +140,44 @@ describe('Zoodoku puzzles', () => {
     expect(zoodokuError(grid, { placements: { 0: wrongCell }, marks: [] })?.animal).toBe(0);
     expect(zoodokuError(grid, { placements: {}, marks: [correctCell] })?.cell).toBe(correctCell);
     expect(zoodokuError(grid, { placements: { 0: correctCell }, marks: [] })).toBeNull();
+  });
+
+  it('tiers clue types by difficulty level and mixes varied clue families without row/col dominance', () => {
+    for (const level of [0, 1, 2]) {
+      let totalOptional = 0;
+      let totalLine = 0;
+      let sawTierSignature = level === 0;
+      const seenTypes = new Set();
+
+      for (let s = 1; s <= 6; s++) {
+        const seed = Math.imul(s * 23 + level, 2654435761) >>> 0;
+        const grid = zoodokuCandidate(seed, level);
+        expect(grid).toBeTruthy();
+
+        const families = new Set();
+        for (const clue of grid.clues) {
+          const meta = ZOODOKU_CLUE_META[clue.type];
+          expect(meta).toBeTruthy();
+          expect(meta.minLevel).toBeLessThanOrEqual(level);
+          expect(clue.text.length).toBeGreaterThan(8);
+          if (meta.family === 'global') continue;
+
+          totalOptional++;
+          seenTypes.add(clue.type);
+          families.add(meta.family);
+          if (meta.minLevel === level) sawTierSignature = true;
+          if (meta.family === 'lineAbs' || meta.family === 'lineRel') totalLine++;
+        }
+
+        // Every puzzle should mix multiple clue families
+        expect(families.size).toBeGreaterThanOrEqual(level === 0 ? 3 : 4);
+      }
+
+      // Higher levels should actually showcase their newly unlocked rules
+      expect(sawTierSignature).toBe(true);
+      // Across 6 puzzles, we should see broad clue variety and row/col clues must stay a clear minority (< 30%)
+      expect(seenTypes.size).toBeGreaterThanOrEqual(level === 0 ? 10 : 15);
+      expect(totalLine / totalOptional).toBeLessThan(0.3);
+    }
   });
 });

@@ -1,5 +1,5 @@
 import { dailyRecipe } from '../../shared/calendar.js';
-import { deduceZoodoku, zoodokuCellEdges, zoodokuModel } from './deductions.js';
+import { deduceZoodoku, zoodokuCellEdges, zoodokuModel, zoodokuRoomMeta } from './deductions.js';
 import { makeRng } from '../../shared/prng.js';
 
 export const zoodokuLevels = [
@@ -7,6 +7,67 @@ export const zoodokuLevels = [
   { name: 'Mittel', size: 8 },
   { name: 'Knifflig', size: 10 },
 ];
+
+export const ZOODOKU_CLUE_META = {
+  // Mandatory / global
+  emptyRoom: { family: 'global', minLevel: 0 },
+  culprit: { family: 'global', minLevel: 0 },
+  // Room clues
+  inRoom: { family: 'room', minLevel: 0 },
+  inRoomWithProp: { family: 'room', minLevel: 0 },
+  inRoomWithFeature: { family: 'room', minLevel: 0 },
+  inOneOfTwoRooms: { family: 'room', minLevel: 1 },
+  notInRoom: { family: 'room', minLevel: 1 },
+  inRoomWithoutProp: { family: 'room', minLevel: 1 },
+  inRoomWithoutFeature: { family: 'room', minLevel: 1 },
+  // Social / enclosure occupancy clues
+  alone: { family: 'social', minLevel: 0 },
+  aloneWith: { family: 'social', minLevel: 0 },
+  sameRoom: { family: 'social', minLevel: 0 },
+  notAlone: { family: 'social', minLevel: 1 },
+  notSameRoom: { family: 'social', minLevel: 1 },
+  adjRoom: { family: 'social', minLevel: 1 },
+  notAdjRoom: { family: 'social', minLevel: 2 },
+  // Obstacle / prop clues
+  adjProp: { family: 'prop', minLevel: 0 },
+  dirOfProp: { family: 'prop', minLevel: 0 },
+  nextToAnyProp: { family: 'prop', minLevel: 0 },
+  notNextToAnyProp: { family: 'prop', minLevel: 1 },
+  notAdjProp: { family: 'prop', minLevel: 2 },
+  // Walkable feature clues
+  onFeature: { family: 'feature', minLevel: 0 },
+  onAnyFeature: { family: 'feature', minLevel: 0 },
+  notOnFeature: { family: 'feature', minLevel: 1 },
+  onBareGround: { family: 'feature', minLevel: 1 },
+  adjFeature: { family: 'feature', minLevel: 1 },
+  // Board & enclosure geometry clues
+  inCorner: { family: 'geometry', minLevel: 0 },
+  againstWall: { family: 'geometry', minLevel: 0 },
+  onBoardEdge: { family: 'geometry', minLevel: 0 },
+  notInCorner: { family: 'geometry', minLevel: 1 },
+  notOnBoardEdge: { family: 'geometry', minLevel: 1 },
+  inHalf: { family: 'geometry', minLevel: 1 },
+  // Non-line spatial relations between animals
+  diagAdj: { family: 'spatial', minLevel: 0 },
+  diagonalOf: { family: 'spatial', minLevel: 0 },
+  quadrantOf: { family: 'spatial', minLevel: 1 },
+  knightMove: { family: 'spatial', minLevel: 2 },
+  notDiagonalOf: { family: 'spatial', minLevel: 2 },
+  // Relative row/column clues (capped to keep puzzles varied)
+  oneRowSouthOf: { family: 'lineRel', minLevel: 0 },
+  oneRowNorthOf: { family: 'lineRel', minLevel: 0 },
+  oneColEastOf: { family: 'lineRel', minLevel: 0 },
+  oneColWestOf: { family: 'lineRel', minLevel: 0 },
+  westOf: { family: 'lineRel', minLevel: 1 },
+  eastOf: { family: 'lineRel', minLevel: 1 },
+  northOf: { family: 'lineRel', minLevel: 1 },
+  southOf: { family: 'lineRel', minLevel: 1 },
+  notAdjCol: { family: 'lineRel', minLevel: 2 },
+  notAdjRow: { family: 'lineRel', minLevel: 2 },
+  // Direct row/column clues (tightly capped; fallback-only on Knifflig)
+  inRow: { family: 'lineAbs', minLevel: 0 },
+  inCol: { family: 'lineAbs', minLevel: 0 },
+};
 
 export const ZOODOKU_ROSTER = [
   { letter: 'A', name: 'Anton', species: 'Affe', pronoun: 'Er', poss: 'Seine', color: '#d96b27', bg: '#fff1e3' },
@@ -200,6 +261,21 @@ export function formatClueText(clue, grid) {
   const targ = clue.target !== undefined ? animals[clue.target] : null;
   const P = subj?.pronoun ?? 'Es';
   const Poss = subj?.poss ?? 'Seine';
+  const possGen = subj?.pronoun === 'Er' ? 'seines' : 'ihres';
+  const dirLabels = { n: 'nördlich', s: 'südlich', e: 'östlich', w: 'westlich' };
+  const wallLabels = { n: 'Nordwand', s: 'Südwand', e: 'Ostwand', w: 'Westwand' };
+  const halfLabels = {
+    top: 'oberen Hälfte',
+    bottom: 'unteren Hälfte',
+    left: 'linken Hälfte',
+    right: 'rechten Hälfte',
+  };
+  const quadLabels = {
+    nw: 'nordwestlich',
+    ne: 'nordöstlich',
+    sw: 'südwestlich',
+    se: 'südöstlich',
+  };
 
   switch (clue.type) {
     case 'emptyRoom':
@@ -210,14 +286,38 @@ export function formatClueText(clue, grid) {
       return `${P} war **${roomInfo[clue.room].dativ}**.`;
     case 'notInRoom':
       return `${P} war **nicht ${roomInfo[clue.room].dativ}**.`;
+    case 'inOneOfTwoRooms':
+      return `${P} war entweder **${roomInfo[clue.rooms[0]].dativ}** oder **${roomInfo[clue.rooms[1]].dativ}**.`;
+    case 'inRoomWithProp':
+      return `${P} war in einem Gehege **mit ${PROP_LABELS[clue.prop].dativ}**.`;
+    case 'inRoomWithoutProp':
+      return `${P} war in einem Gehege **ohne ${PROP_LABELS[clue.prop].name}**.`;
+    case 'inRoomWithFeature':
+      return `${P} war in einem Gehege **mit ${FEATURE_LABELS[clue.feature].dativ}**.`;
+    case 'inRoomWithoutFeature':
+      return `${P} war in einem Gehege **ohne ${FEATURE_LABELS[clue.feature].name}**.`;
     case 'inCorner':
       return `${P} stand in einer **Ecke** des Geheges.`;
     case 'notInCorner':
-      return `${P} stand **nicht** in einer **Ecke**.`;
+      return `${P} stand **nicht** in einer **Ecke** des Geheges.`;
+    case 'againstWall':
+      return `${P} stand direkt an der **${wallLabels[clue.wall]}** ${possGen} Geheges.`;
+    case 'onBoardEdge':
+      return `${P} stand am **äußeren Rand** des Zoos.`;
+    case 'notOnBoardEdge':
+      return `${P} stand **nicht** am **äußeren Rand** des Zoos.`;
+    case 'inHalf':
+      return `${P} war in der **${halfLabels[clue.half]}** des Zoos.`;
     case 'onFeature':
       return `${P} stand auf **${FEATURE_LABELS[clue.feature].dativ}**.`;
     case 'notOnFeature':
       return `${P} stand **nicht** auf **${FEATURE_LABELS[clue.feature].dativ}**.`;
+    case 'onAnyFeature':
+      return `${P} stand auf **Heuballen oder Baumstumpf**.`;
+    case 'onBareGround':
+      return `${P} stand auf **freiem Boden** (weder auf Heuballen noch Baumstumpf).`;
+    case 'adjFeature':
+      return `${P} stand direkt **neben ${FEATURE_LABELS[clue.feature].dativ}** (im selben Gehege).`;
     case 'inRow':
       if (clue.row === 0) return `${P} war in der **obersten Reihe**.`;
       if (clue.row === size - 1) return `${P} war in der **untersten Reihe**.`;
@@ -230,14 +330,26 @@ export function formatClueText(clue, grid) {
       return `${P} stand **neben ${PROP_LABELS[clue.prop].dativ}**.`;
     case 'notAdjProp':
       return `${P} stand **nicht neben ${PROP_LABELS[clue.prop].dativ}**.`;
+    case 'dirOfProp':
+      return `${P} stand direkt **${dirLabels[clue.dir]} von ${PROP_LABELS[clue.prop].dativ}** (im selben Gehege).`;
+    case 'nextToAnyProp':
+      return `${P} stand direkt neben **einem Hindernis** (im selben Gehege).`;
+    case 'notNextToAnyProp':
+      return `${P} stand neben **keinem Hindernis** (im selben Gehege).`;
     case 'alone':
       return `${P} war **allein** im Gehege.`;
+    case 'notAlone':
+      return `${P} war **nicht allein** im Gehege.`;
     case 'aloneWith':
       return `${P} war **allein mit ${targ.name}** im Gehege.`;
     case 'sameRoom':
       return `${P} war im selben Gehege wie **${targ.name}**.`;
     case 'notSameRoom':
       return `${P} war **nicht** im selben Gehege wie **${targ.name}**.`;
+    case 'adjRoom':
+      return `${P} war in einem **direkt angrenzenden Gehege** wie **${targ.name}**.`;
+    case 'notAdjRoom':
+      return `${P} war **weder im selben noch in einem angrenzenden Gehege** wie **${targ.name}**.`;
     case 'westOf':
       return `${P} war **westlich von ${targ.name}**.`;
     case 'eastOf':
@@ -256,6 +368,14 @@ export function formatClueText(clue, grid) {
       return `${P} war genau eine Spalte **westlich von ${targ.name}**.`;
     case 'diagonalOf':
       return `${P} stand auf derselben **Diagonale** wie **${targ.name}**.`;
+    case 'notDiagonalOf':
+      return `${P} stand **nicht** auf derselben **Diagonale** wie **${targ.name}**.`;
+    case 'diagAdj':
+      return `${P} stand **schräg direkt neben ${targ.name}** (Ecke an Ecke).`;
+    case 'knightMove':
+      return `${P} stand genau einen **Rösselsprung** (2×1 Felder) von **${targ.name}** entfernt.`;
+    case 'quadrantOf':
+      return `${P} war **${quadLabels[clue.quadrant]} von ${targ.name}**.`;
     case 'notAdjCol':
       return `${Poss} **Spalte** grenzte **nicht** an die von **${targ.name}**.`;
     case 'notAdjRow':
@@ -265,29 +385,33 @@ export function formatClueText(clue, grid) {
   }
 }
 
+const SYMMETRIC_TYPES = new Set([
+  'diagAdj', 'diagonalOf', 'notDiagonalOf', 'knightMove',
+  'sameRoom', 'notSameRoom', 'adjRoom', 'notAdjRoom',
+  'aloneWith', 'notAdjCol', 'notAdjRow',
+]);
+
 /**
  * Generates candidate true clues from the solution, then selects & prunes a
- * minimal set that is 100% deterministically solvable via pure `deduceZoodoku()`.
+ * diverse, difficulty-tiered minimal set that is 100% deterministically
+ * solvable via pure `deduceZoodoku()`.
  */
 function buildClues(rng, grid) {
-  const { size, animals, rooms, roomInfo, obstacles, features, solution, victim, culprit } = grid;
+  const { size, level = 0, animals, rooms, roomInfo, obstacles, features, solution, victim, culprit } = grid;
   const count = animals.length;
-  const { corners } = zoodokuCellEdges(grid);
+  const { walls, corners } = zoodokuCellEdges(grid);
+  const { roomAdj, roomProps, roomFeatures } = zoodokuRoomMeta(grid);
 
-  const adjProps = cell => {
+  const orthNeighborsInRoom = cell => {
     const x = cell % size;
     const y = Math.floor(cell / size);
     const r = rooms[cell];
-    const found = new Set();
-    const nbs = [];
-    if (y > 0) nbs.push(cell - size);
-    if (x + 1 < size) nbs.push(cell + 1);
-    if (y + 1 < size) nbs.push(cell + size);
-    if (x > 0) nbs.push(cell - 1);
-    for (const nb of nbs) {
-      if (rooms[nb] === r && obstacles[nb]) found.add(obstacles[nb]);
-    }
-    return found;
+    const list = [];
+    if (y > 0 && rooms[cell - size] === r) list.push({ nb: cell - size, dirFromNb: 's' });
+    if (x + 1 < size && rooms[cell + 1] === r) list.push({ nb: cell + 1, dirFromNb: 'w' });
+    if (y + 1 < size && rooms[cell + size] === r) list.push({ nb: cell + size, dirFromNb: 'n' });
+    if (x > 0 && rooms[cell - 1] === r) list.push({ nb: cell - 1, dirFromNb: 'e' });
+    return list;
   };
 
   // Room occupancy map
@@ -304,10 +428,40 @@ function buildClues(rng, grid) {
     }
   }
 
-  // Candidate clue pool (prioritized: fun Murdoku clues first, direct row/col clues later)
-  const pool = [];
+  // Precompute which props/features actually split the rooms (present in some, absent in others)
   const propTypes = ['tree', 'rock', 'trough'];
   const featureTypes = ['hay', 'stump'];
+  const nonEmptyRooms = roomInfo.filter(rm => roomOccupants[rm.id].length > 0);
+  const propSplitsRooms = prop => {
+    let has = 0;
+    let lacks = 0;
+    for (const rm of nonEmptyRooms) {
+      if (roomProps[rm.id].has(prop)) has++;
+      else lacks++;
+    }
+    return has > 0 && lacks > 0;
+  };
+  const featureSplitsRooms = ft => {
+    let has = 0;
+    let lacks = 0;
+    for (const rm of nonEmptyRooms) {
+      if (roomFeatures[rm.id].has(ft)) has++;
+      else lacks++;
+    }
+    return has > 0 && lacks > 0;
+  };
+
+  // Build candidate clue pool filtered by difficulty tier (`minLevel <= level`)
+  const pool = [];
+  const addClue = (clue, baseWeight) => {
+    const meta = ZOODOKU_CLUE_META[clue.type];
+    if (!meta || meta.minLevel > level) return;
+    // Slight bonus for tier-signature clues on Mittel and Knifflig so higher levels showcase their new rules
+    const tierBonus = level > 0 && meta.minLevel === level ? -0.6 : 0;
+    pool.push({ ...clue, weight: baseWeight + tierBonus + rng.next() * 0.8 });
+  };
+
+  const half = size / 2;
 
   for (let a = 0; a < count; a++) {
     const cell = solution[a];
@@ -315,102 +469,182 @@ function buildClues(rng, grid) {
     const y = Math.floor(cell / size);
     const r = rooms[cell];
     const occ = roomOccupants[r];
+    const orthNbs = orthNeighborsInRoom(cell);
 
-    // Room clues (avoid naming victim/culprit's room directly on victim unless needed)
+    // --- Family: room ---
     if (a !== victim) {
-      pool.push({ type: 'inRoom', animal: a, room: r, weight: 2 });
+      addClue({ type: 'inRoom', animal: a, room: r }, level === 0 ? 1.5 : level === 1 ? 2.6 : 3.4);
     } else {
-      pool.push({ type: 'inRoom', animal: a, room: r, weight: 5 });
+      addClue({ type: 'inRoom', animal: a, room: r }, 5.5);
     }
 
-    // Alone / aloneWith
+    const otherOccupiedRooms = nonEmptyRooms.filter(rm => rm.id !== r);
+    if (otherOccupiedRooms.length) {
+      const altRoom = rng.pick(otherOccupiedRooms).id;
+      const pairRooms = rng.next() < 0.5 ? [r, altRoom] : [altRoom, r];
+      addClue({ type: 'inOneOfTwoRooms', animal: a, rooms: pairRooms }, 1.8);
+      addClue({ type: 'notInRoom', animal: a, room: rng.pick(otherOccupiedRooms).id }, 3.2);
+    }
+
+    for (const prop of propTypes) {
+      if (!propSplitsRooms(prop)) continue;
+      if (roomProps[r].has(prop)) {
+        addClue({ type: 'inRoomWithProp', animal: a, prop }, 2.2);
+      } else {
+        addClue({ type: 'inRoomWithoutProp', animal: a, prop }, 2.8);
+      }
+    }
+    for (const ft of featureTypes) {
+      if (!featureSplitsRooms(ft)) continue;
+      if (roomFeatures[r].has(ft)) {
+        addClue({ type: 'inRoomWithFeature', animal: a, feature: ft }, 2.4);
+      } else {
+        addClue({ type: 'inRoomWithoutFeature', animal: a, feature: ft }, 2.9);
+      }
+    }
+
+    // --- Family: social ---
     if (occ.length === 1) {
-      pool.push({ type: 'alone', animal: a, weight: 1 });
-    } else if (occ.length === 2 && !(occ.includes(victim) && occ.includes(culprit))) {
-      const other = occ[0] === a ? occ[1] : occ[0];
-      if (a < other) pool.push({ type: 'aloneWith', animal: a, target: other, weight: 1 });
+      addClue({ type: 'alone', animal: a }, 1.2);
+    } else {
+      if (a !== victim) {
+        addClue({ type: 'notAlone', animal: a }, 2.1);
+      }
+      if (occ.length === 2 && !(occ.includes(victim) && occ.includes(culprit))) {
+        const other = occ[0] === a ? occ[1] : occ[0];
+        if (a < other) addClue({ type: 'aloneWith', animal: a, target: other }, 1.1);
+      }
     }
 
-    // Adjacent to prop in same room
-    const props = adjProps(cell);
-    for (const prop of props) {
-      pool.push({ type: 'adjProp', animal: a, prop, weight: 1 });
+    // --- Family: prop ---
+    const adjPropSet = new Set();
+    for (const { nb, dirFromNb } of orthNbs) {
+      const prop = obstacles[nb];
+      if (prop) {
+        adjPropSet.add(prop);
+        addClue({ type: 'dirOfProp', animal: a, dir: dirFromNb, prop }, 1.3);
+      }
+    }
+    for (const prop of adjPropSet) {
+      addClue({ type: 'adjProp', animal: a, prop }, 1.6);
+    }
+    if (adjPropSet.size > 0) {
+      addClue({ type: 'nextToAnyProp', animal: a }, 2.4);
+    } else {
+      addClue({ type: 'notNextToAnyProp', animal: a }, 2.6);
+    }
+    const absentProp = rng.pick(propTypes.filter(p => !adjPropSet.has(p)));
+    if (absentProp) {
+      addClue({ type: 'notAdjProp', animal: a, prop: absentProp }, 3.8);
     }
 
-    // Corner
-    if (corners[cell]) {
-      pool.push({ type: 'inCorner', animal: a, weight: 2 });
-    }
-
-    // Walkable feature
+    // --- Family: feature ---
     if (features[cell]) {
-      pool.push({ type: 'onFeature', animal: a, feature: features[cell], weight: 1 });
+      addClue({ type: 'onFeature', animal: a, feature: features[cell] }, level === 0 ? 1.4 : 2.1);
+      addClue({ type: 'onAnyFeature', animal: a }, 2.2);
     } else {
-      const ft = rng.pick(featureTypes);
-      pool.push({ type: 'notOnFeature', animal: a, feature: ft, weight: 4 });
+      addClue({ type: 'onBareGround', animal: a }, 2.8);
+      addClue({ type: 'notOnFeature', animal: a, feature: rng.pick(featureTypes) }, 3.4);
+    }
+    const adjFeatureSet = new Set();
+    for (const { nb } of orthNbs) {
+      if (features[nb]) adjFeatureSet.add(features[nb]);
+    }
+    for (const ft of adjFeatureSet) {
+      addClue({ type: 'adjFeature', animal: a, feature: ft }, 1.8);
     }
 
-    // Edge rows / cols (very Murdoku-authentic!)
-    if (y === 0 || y === size - 1) {
-      pool.push({ type: 'inRow', animal: a, row: y, weight: 2 });
+    // --- Family: geometry ---
+    if (corners[cell]) {
+      addClue({ type: 'inCorner', animal: a }, 1.7);
     } else {
-      pool.push({ type: 'inRow', animal: a, row: y, weight: 6 });
+      addClue({ type: 'notInCorner', animal: a }, 3.1);
+    }
+    const matchingWalls = rng.shuffle(['n', 's', 'e', 'w'].filter(w => walls[cell][w]));
+    for (const w of matchingWalls.slice(0, 2)) {
+      addClue({ type: 'againstWall', animal: a, wall: w }, 2.4);
+    }
+    const isEdge = x === 0 || x === size - 1 || y === 0 || y === size - 1;
+    if (isEdge) {
+      addClue({ type: 'onBoardEdge', animal: a }, 2.0);
+    } else {
+      addClue({ type: 'notOnBoardEdge', animal: a }, 2.7);
+    }
+    const halves = [
+      y < half ? 'top' : 'bottom',
+      x < half ? 'left' : 'right',
+    ];
+    addClue({ type: 'inHalf', animal: a, half: rng.pick(halves) }, 2.7);
+
+    // --- Family: lineAbs (strictly deprioritized & capped!) ---
+    if (y === 0 || y === size - 1) {
+      addClue({ type: 'inRow', animal: a, row: y }, level === 0 ? 4.2 : level === 1 ? 5.8 : 8.5);
+    } else if (level >= 1) {
+      addClue({ type: 'inRow', animal: a, row: y }, level === 1 ? 7.2 : 9.5);
     }
     if (x === 0 || x === size - 1) {
-      pool.push({ type: 'inCol', animal: a, col: x, weight: 2 });
-    } else {
-      pool.push({ type: 'inCol', animal: a, col: x, weight: 6 });
+      addClue({ type: 'inCol', animal: a, col: x }, level === 0 ? 4.2 : level === 1 ? 5.8 : 8.5);
+    } else if (level >= 1) {
+      addClue({ type: 'inCol', animal: a, col: x }, level === 1 ? 7.2 : 9.5);
     }
 
-    // Negative room clue
-    const otherRooms = roomInfo.filter(rm => rm.id !== r && roomOccupants[rm.id].length > 0);
-    if (otherRooms.length) {
-      pool.push({ type: 'notInRoom', animal: a, room: rng.pick(otherRooms).id, weight: 4 });
-    }
-
-    // Negative prop clue (rare fallback)
-    const absentProp = propTypes.find(p => !props.has(p));
-    if (absentProp) {
-      pool.push({ type: 'notAdjProp', animal: a, prop: absentProp, weight: 7 });
-    }
-
-    // Binary relational clues with other animals
+    // --- Binary relational clues with other animals ---
     for (let b = 0; b < count; b++) {
       if (b === a) continue;
-      // Don't directly reveal culprit via aloneWith/sameRoom with victim
       const isSecretPair = (a === victim && b === culprit) || (a === culprit && b === victim);
       const cellB = solution[b];
       const xb = cellB % size;
       const yb = Math.floor(cellB / size);
+      const dx = Math.abs(x - xb);
+      const dy = Math.abs(y - yb);
+      const rb = rooms[cellB];
 
-      if (Math.abs(x - xb) === Math.abs(y - yb)) {
-        pool.push({ type: 'diagonalOf', animal: a, target: b, weight: 1 });
+      // Family: spatial (non-line)
+      if (dx === 1 && dy === 1) {
+        addClue({ type: 'diagAdj', animal: a, target: b }, 1.2);
       }
+      if (dx === dy) {
+        addClue({ type: 'diagonalOf', animal: a, target: b }, 1.9);
+      } else {
+        addClue({ type: 'notDiagonalOf', animal: a, target: b }, 3.4);
+      }
+      if ((dx === 2 && dy === 1) || (dx === 1 && dy === 2)) {
+        addClue({ type: 'knightMove', animal: a, target: b }, 1.3);
+      }
+      const quad = (y < yb ? 'n' : 's') + (x < xb ? 'w' : 'e');
+      addClue({ type: 'quadrantOf', animal: a, target: b, quadrant: quad }, 2.3);
+
+      // Family: social (rooms between two animals)
+      if (!isSecretPair && r === rb) {
+        addClue({ type: 'sameRoom', animal: a, target: b }, 1.6);
+      } else if (r !== rb) {
+        addClue({ type: 'notSameRoom', animal: a, target: b }, 3.2);
+        if (roomAdj[r].has(rb)) {
+          addClue({ type: 'adjRoom', animal: a, target: b }, 1.9);
+        } else {
+          addClue({ type: 'notAdjRoom', animal: a, target: b }, 2.4);
+        }
+      }
+
+      // Family: lineRel (capped so row/col clues don't flood the puzzle)
       if (y === yb + 1) {
-        pool.push({ type: 'oneRowSouthOf', animal: a, target: b, weight: 1 });
+        addClue({ type: 'oneRowSouthOf', animal: a, target: b }, 3.6);
       } else if (y === yb - 1) {
-        pool.push({ type: 'oneRowNorthOf', animal: a, target: b, weight: 2 });
+        addClue({ type: 'oneRowNorthOf', animal: a, target: b }, 3.6);
       }
       if (x === xb + 1) {
-        pool.push({ type: 'oneColEastOf', animal: a, target: b, weight: 2 });
+        addClue({ type: 'oneColEastOf', animal: a, target: b }, 3.6);
       } else if (x === xb - 1) {
-        pool.push({ type: 'oneColWestOf', animal: a, target: b, weight: 2 });
+        addClue({ type: 'oneColWestOf', animal: a, target: b }, 3.6);
       }
-      if (x < xb) pool.push({ type: 'westOf', animal: a, target: b, weight: 3 });
-      if (x > xb) pool.push({ type: 'eastOf', animal: a, target: b, weight: 3 });
-      if (y < yb) pool.push({ type: 'northOf', animal: a, target: b, weight: 3 });
-      if (y > yb) pool.push({ type: 'southOf', animal: a, target: b, weight: 3 });
-      if (!isSecretPair && rooms[cell] === rooms[cellB]) {
-        pool.push({ type: 'sameRoom', animal: a, target: b, weight: 2 });
-      }
-      if (Math.abs(x - xb) > 1) {
-        pool.push({ type: 'notAdjCol', animal: a, target: b, weight: 5 });
-      }
+      if (x < xb) addClue({ type: 'westOf', animal: a, target: b }, 4.2);
+      if (x > xb) addClue({ type: 'eastOf', animal: a, target: b }, 4.2);
+      if (y < yb) addClue({ type: 'northOf', animal: a, target: b }, 4.2);
+      if (y > yb) addClue({ type: 'southOf', animal: a, target: b }, 4.2);
+      if (dx > 1) addClue({ type: 'notAdjCol', animal: a, target: b }, 4.4);
+      if (dy > 1) addClue({ type: 'notAdjRow', animal: a, target: b }, 4.4);
     }
   }
-
-  // Sort pool by weight (with random tie-breaking) so rich Murdoku clues are preferred
-  const weighted = rng.shuffle(pool).sort((a, b) => a.weight - b.weight);
 
   const testSolve = clueList => {
     const testGrid = { ...grid, clues: clueList };
@@ -423,11 +657,6 @@ function buildClues(rng, grid) {
     return result;
   };
 
-  // Greedy forward selection: prefer adding clues that actually narrow candidates,
-  // balancing clues across animals (aiming for 1-3 clues per animal).
-  const active = [...mandatory];
-  const animalClueCount = new Uint8Array(count);
-
   const countCandidates = clueList => {
     const testGrid = { ...grid, clues: clueList };
     const board = zoodokuModel(testGrid);
@@ -439,11 +668,83 @@ function buildClues(rng, grid) {
     return total;
   };
 
-  let remaining = countCandidates(active);
-  const usedKeys = new Set();
-  const clueKey = c => `${c.type}:${c.animal ?? ''}:${c.target ?? ''}:${c.room ?? ''}:${c.row ?? ''}:${c.col ?? ''}:${c.prop ?? ''}:${c.feature ?? ''}`;
+  // Diversity & tier caps for Pass 1
+  const caps = level === 0
+    ? { maxLineAbs: 1, maxLineRel: 1, maxLineTotal: 2, maxPerType: 1, maxPerFamily: 2 }
+    : level === 1
+      ? { maxLineAbs: 1, maxLineRel: 2, maxLineTotal: 2, maxPerType: 1, maxPerFamily: 3 }
+      : { maxLineAbs: 0, maxLineRel: 2, maxLineTotal: 2, maxPerType: 2, maxPerFamily: 3 };
 
-  // Pass 1: give each non-victim animal at least 1 strong thematic clue
+  const active = [...mandatory];
+  const animalClueCount = new Uint8Array(count);
+  const typeCounts = Object.create(null);
+  const familyCounts = Object.create(null);
+  const usedKeys = new Set();
+  const usedSymPairs = new Set();
+
+  const clueKey = c => [
+    c.type,
+    c.animal ?? '',
+    c.target ?? '',
+    c.room ?? '',
+    c.rooms ? c.rooms.join(',') : '',
+    c.row ?? '',
+    c.col ?? '',
+    c.prop ?? '',
+    c.feature ?? '',
+    c.dir ?? '',
+    c.wall ?? '',
+    c.half ?? '',
+    c.quadrant ?? '',
+  ].join(':');
+
+  const symPairKey = c => {
+    if (!SYMMETRIC_TYPES.has(c.type) || c.target === undefined) return null;
+    const lo = Math.min(c.animal, c.target);
+    const hi = Math.max(c.animal, c.target);
+    return `${c.type}:${lo}:${hi}`;
+  };
+
+  const familyOf = c => ZOODOKU_CLUE_META[c.type]?.family ?? 'other';
+
+  const conflictsWithExisting = c => {
+    const a = c.animal;
+    if (a === undefined) return false;
+    for (const x of active) {
+      if (x.animal !== a) continue;
+      if ((c.type === 'inRow' && x.type === 'inCol') || (c.type === 'inCol' && x.type === 'inRow')) return true;
+      if ((c.type === 'inRoom' && x.type === 'inOneOfTwoRooms') || (c.type === 'inOneOfTwoRooms' && x.type === 'inRoom')) return true;
+      if ((c.type === 'onFeature' && x.type === 'onAnyFeature') || (c.type === 'onAnyFeature' && x.type === 'onFeature')) return true;
+      if ((c.type === 'dirOfProp' && x.type === 'adjProp' && c.prop === x.prop) ||
+          (c.type === 'adjProp' && x.type === 'dirOfProp' && c.prop === x.prop)) return true;
+    }
+    return false;
+  };
+
+  const recordChosen = c => {
+    active.push(c);
+    usedKeys.add(clueKey(c));
+    const sp = symPairKey(c);
+    if (sp) usedSymPairs.add(sp);
+    if (c.animal !== undefined) animalClueCount[c.animal]++;
+    typeCounts[c.type] = (typeCounts[c.type] ?? 0) + 1;
+    const fam = familyOf(c);
+    familyCounts[fam] = (familyCounts[fam] ?? 0) + 1;
+  };
+
+  const dynamicPriority = c => {
+    const fam = familyOf(c);
+    const tc = typeCounts[c.type] ?? 0;
+    const fc = familyCounts[fam] ?? 0;
+    const linePenalty = (fam === 'lineAbs' || fam === 'lineRel')
+      ? ((familyCounts.lineAbs ?? 0) + (familyCounts.lineRel ?? 0)) * 3.5
+      : 0;
+    return c.weight + tc * 3.2 + fc * 1.4 + linePenalty;
+  };
+
+  let remaining = countCandidates(active);
+
+  // Pass 1: give each animal varied, tier-appropriate clues while respecting family & line caps
   for (let pass = 0; pass < 3 && remaining > count; pass++) {
     const order = rng.shuffle(Array.from({ length: count }, (_, i) => i));
     for (const a of order) {
@@ -451,75 +752,129 @@ function buildClues(rng, grid) {
       if (a === victim && pass < 2) continue;
       if (animalClueCount[a] > pass + 1) continue;
 
+      const candidatesForA = pool
+        .filter(c => {
+          if (c.animal !== a) return false;
+          if (usedKeys.has(clueKey(c))) return false;
+          const sp = symPairKey(c);
+          if (sp && usedSymPairs.has(sp)) return false;
+          if (conflictsWithExisting(c)) return false;
+          const fam = familyOf(c);
+          const lineAbs = familyCounts.lineAbs ?? 0;
+          const lineRel = familyCounts.lineRel ?? 0;
+          if (fam === 'lineAbs' && lineAbs >= caps.maxLineAbs) return false;
+          if (fam === 'lineRel' && lineRel >= caps.maxLineRel) return false;
+          if ((fam === 'lineAbs' || fam === 'lineRel') && (lineAbs + lineRel) >= caps.maxLineTotal) return false;
+          if ((typeCounts[c.type] ?? 0) >= caps.maxPerType) return false;
+          if ((familyCounts[fam] ?? 0) >= caps.maxPerFamily) return false;
+          return true;
+        })
+        .sort((x, y) => dynamicPriority(x) - dynamicPriority(y));
+
       let bestClue = null;
+      let bestScore = Infinity;
       let bestRem = remaining;
       let checked = 0;
-      for (const c of weighted) {
-        if (c.animal !== a) continue;
-        const k = clueKey(c);
-        if (usedKeys.has(k)) continue;
-        // Avoid giving both inRow and inCol to the same animal
-        if ((c.type === 'inRow' && active.some(x => x.animal === a && x.type === 'inCol')) ||
-            (c.type === 'inCol' && active.some(x => x.animal === a && x.type === 'inRow'))) {
-          continue;
-        }
+
+      for (const c of candidatesForA) {
         const rem = countCandidates([...active, c]);
         checked++;
-        if (rem < bestRem) {
-          bestRem = rem;
-          bestClue = c;
-          if (rem <= count || checked >= 6) break;
+        if (rem < remaining) {
+          const drop = remaining - rem;
+          // Combine diversity priority with a bounded progress bonus so overpowered
+          // row/col clues don't always win over richer thematic clues.
+          const progressBonus = Math.min(drop, 12) * 0.12;
+          const score = dynamicPriority(c) - progressBonus;
+          if (score < bestScore) {
+            bestScore = score;
+            bestClue = c;
+            bestRem = rem;
+          }
+          if (rem <= count || checked >= 7) break;
         }
-        if (checked >= 10) break;
+        if (checked >= 12) break;
       }
+
       if (bestClue) {
-        active.push(bestClue);
-        usedKeys.add(clueKey(bestClue));
-        animalClueCount[a]++;
+        recordChosen(bestClue);
         remaining = bestRem;
       }
     }
   }
 
-  // Pass 2: if still not fully solved, add best reducing clues from the whole pool
+  // Pass 2: if still not fully solved, add reducing clues dynamically prioritizing
+  // underrepresented families/types and avoiding row/column pileups.
   let safety = 0;
-  while (remaining > count && safety < 30) {
+  while (remaining > count && safety < 35) {
     safety++;
+    const sortedPool = pool
+      .filter(c => {
+        if (usedKeys.has(clueKey(c))) return false;
+        const sp = symPairKey(c);
+        if (sp && usedSymPairs.has(sp)) return false;
+        if (c.animal !== undefined && animalClueCount[c.animal] >= 3) return false;
+        if (conflictsWithExisting(c)) return false;
+        return true;
+      })
+      .sort((x, y) => dynamicPriority(x) - dynamicPriority(y));
+
     let bestClue = null;
+    let bestScore = Infinity;
     let bestRem = remaining;
-    for (const c of weighted) {
-      const k = clueKey(c);
-      if (usedKeys.has(k)) continue;
-      if (c.animal !== undefined && animalClueCount[c.animal] >= 3) continue;
+    let evaluated = 0;
+
+    for (const c of sortedPool) {
       const rem = countCandidates([...active, c]);
-      if (rem < bestRem) {
-        bestRem = rem;
-        bestClue = c;
-        if (rem <= count) break;
+      evaluated++;
+      if (rem < remaining) {
+        const drop = remaining - rem;
+        const score = dynamicPriority(c) - Math.min(drop, 14) * 0.15;
+        if (score < bestScore) {
+          bestScore = score;
+          bestClue = c;
+          bestRem = rem;
+        }
+        if (rem <= count || evaluated >= 14) break;
       }
+      if (bestClue && evaluated >= 28) break;
     }
+
     if (!bestClue) break;
-    active.push(bestClue);
-    usedKeys.add(clueKey(bestClue));
-    if (bestClue.animal !== undefined) animalClueCount[bestClue.animal]++;
+    recordChosen(bestClue);
     remaining = bestRem;
   }
 
   let solvedResult = testSolve(active);
   if (!solvedResult) return null;
 
-  // Pass 3: prune redundant optional clues (reverse order so early thematic clues stay)
-  for (let i = active.length - 1; i >= mandatory.length; i--) {
-    const candidateList = active.filter((_, idx) => idx !== i);
+  // Pass 3: prune redundant optional clues — try removing lineAbs, lineRel, and
+  // duplicate-type clues first so varied thematic clues survive!
+  const prunePriority = c => {
+    const fam = familyOf(c);
+    if (fam === 'lineAbs') return 0;
+    if (fam === 'lineRel') return 1;
+    if ((typeCounts[c.type] ?? 0) > 1) return 2;
+    return 3;
+  };
+  const optionalClues = active.slice(mandatory.length);
+  const pruneOrder = optionalClues
+    .map((c, idx) => ({ c, idx, prio: prunePriority(c) }))
+    .sort((a, b) => a.prio - b.prio || b.idx - a.idx);
+
+  const removed = new Set();
+  for (const { c } of pruneOrder) {
+    const candidateList = active.filter(item => item !== c && !removed.has(item));
     const res = testSolve(candidateList);
     if (res) {
-      active.splice(i, 1);
+      removed.add(c);
+      typeCounts[c.type] = Math.max(0, (typeCounts[c.type] ?? 1) - 1);
       solvedResult = res;
     }
   }
+  const kept = active.filter(item => !removed.has(item));
 
   // Strip internal weight field and attach formatted German text
-  const finalClues = active.map(({ weight, ...rest }) => ({
+  const finalClues = kept.map(({ weight, ...rest }) => ({
     ...rest,
     text: formatClueText(rest, grid),
   }));
