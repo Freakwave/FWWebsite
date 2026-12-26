@@ -74,6 +74,8 @@ export function setupTracks(grid, place, options = {}) {
   for (const [piece, label] of Object.entries(pieces)) {
     const button = document.createElement('button');
     button.innerHTML = tile(piece, true);
+    if (!piece) button.dataset.tool = 'erase';
+    else if (piece === '×') button.dataset.tool = 'mark';
     button.title = label;
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-pressed', 'false');

@@ -292,54 +292,11 @@ button.sp-cell:enabled:hover {
   50% { transform: scale(1.12); opacity: 1; }
 }
 
-/* Mobile-first icon-only Toolbar below the Sonnenpfad board */
-#sunpathTools {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin: 12px auto 0;
-  max-width: 320px;
-}
-.sp-tool {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 50px;
-  height: 50px;
-  padding: 0;
-  border-radius: 14px;
-  background: #ffffff;
-  border: 2px solid #d5e4e6;
-  color: var(--ink);
-  box-shadow: 0 2px 0 #1432470d;
-  transition: background-color .14s ease, border-color .14s ease, transform .1s ease, box-shadow .14s ease;
-}
-.sp-tool:hover {
-  border-color: #139e9d;
-}
-.sp-tool[aria-pressed="true"] {
-  background: #e4f7f5;
-  border-color: #0e808a;
-  color: #0a5a63;
-  box-shadow: 0 0 0 2px #139e9d33;
-  transform: translateY(-1px);
-}
-.sp-tool-note[aria-pressed="true"] {
-  background: #fff4d6;
-  border-color: #d98200;
-  color: #6b3d00;
-  box-shadow: 0 0 0 2px #ffd16655;
-}
-.sp-tool-erase[aria-pressed="true"] {
-  background: #fdeae8;
-  border-color: #dc5b4b;
-  color: #9e2a1c;
-  box-shadow: 0 0 0 2px #e46c5c44;
-}
+/* Toolbar button sizing & states are shared in src/shell/shell.css */
 .sp-tool .sp-mini-icon,
 .sp-tool-svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
 }
 .sp-tool-svg {

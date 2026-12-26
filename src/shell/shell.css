@@ -417,7 +417,7 @@ button:disabled { opacity: .5; cursor: default; }
 #railway span { display: grid; place-items: center; }
 #railway .complete { color: var(--teal); background: #d7f4eb; border-radius: 10px; }
 #railway .excess { color: #b43821; background: #ffe1d6; border-radius: 10px; }
-#railway button, #palette button {
+#railway button {
   --tile: white;
   background: var(--tile);
   min-width: 0;
@@ -432,15 +432,79 @@ button:disabled { opacity: .5; cursor: default; }
 #railway .hint-edge-overlay.hint-exclude path:last-child { stroke-dasharray: none; }
 #railway .suggested { outline: 3px dashed #bf5700; outline-offset: -3px; --tile: #ffdfbd; z-index: 1; }
 #tracks .rails { display: block; width: 100%; height: 100%; }
-#palette {
-  margin-top: 14px;
-  display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  gap: 4px;
+
+/* Shared icon-only game toolbar buttons (#palette, #sunpathTools, #zooTools) */
+#palette,
+#sunpathTools,
+#zooTools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px auto 0;
 }
-#palette button { aspect-ratio: 1; font-size: 20px; border-radius: 9px; padding: 4px; }
-#palette button[aria-pressed=true] { --tile: #c4f4e6; box-shadow: inset 0 0 0 3px var(--teal); }
-#palette button:hover, #railway button:enabled:hover { --tile: #dff6f5; }
+#palette button,
+.sp-tool,
+.zoo-tool {
+  --tile: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 14px;
+  background: var(--tile);
+  border: 2px solid #d5e4e6;
+  color: var(--ink);
+  box-shadow: 0 2px 0 #1432470d;
+  touch-action: manipulation;
+  overflow: hidden;
+  transition: background-color .14s ease, border-color .14s ease, transform .1s ease, box-shadow .14s ease;
+}
+#palette button:hover,
+.sp-tool:hover,
+.zoo-tool:hover {
+  border-color: #139e9d;
+}
+#palette button[aria-pressed="true"],
+.sp-tool[aria-pressed="true"],
+.zoo-tool[aria-pressed="true"] {
+  --tile: #e4f7f5;
+  background: var(--tile);
+  border-color: #0e808a;
+  color: #0a5a63;
+  box-shadow: 0 0 0 2px #139e9d33;
+  transform: translateY(-1px);
+}
+.sp-tool-note[aria-pressed="true"],
+.zoo-tool-note[aria-pressed="true"] {
+  --tile: #fff4d6;
+  background: var(--tile);
+  border-color: #d98200;
+  color: #6b3d00;
+  box-shadow: 0 0 0 2px #ffd16655;
+}
+#palette button[data-tool="erase"][aria-pressed="true"],
+.sp-tool-erase[aria-pressed="true"],
+.zoo-tool-erase[aria-pressed="true"] {
+  --tile: #fdeae8;
+  background: var(--tile);
+  border-color: #dc5b4b;
+  color: #9e2a1c;
+  box-shadow: 0 0 0 2px #e46c5c44;
+}
+#palette button svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+#palette button .rails {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+}
+#railway button:enabled:hover { --tile: #dff6f5; }
 #feedback { margin: 14px auto; color: var(--teal); }
 #proof { margin: 0 auto 16px; }
 #proof summary { cursor: pointer; font-weight: 800; }
@@ -854,8 +918,6 @@ dialog::backdrop { background: #102c49aa; }
   #board, #snakeBoard, #bridgesBoard { max-width: 100%; }
   #games a { padding: 10px 14px; font-size: 14px; }
   #games { margin: 4px 0 14px; }
-  #palette { gap: 4px; }
-  #palette button { padding: 2px; font-size: 17px; }
   header { height: 122px; padding-bottom: 50px; }
   nav { bottom: 9px; gap: 4px; }
   .brand svg { width: 36px; }
@@ -888,15 +950,6 @@ dialog::backdrop { background: #102c49aa; }
 }
 @media (max-width: 480px) {
   body { width: 95%; }
-  #palette {
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-  }
-  #palette button {
-    font-size: 20px;
-    padding: 4px;
-    min-height: 44px;
-  }
 }
 @media (max-width: 420px) {
   #winGameList { grid-template-columns: 1fr; }
