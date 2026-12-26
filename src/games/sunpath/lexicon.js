@@ -1,21 +1,23 @@
 import {
   cellHighlight,
   cellPath,
-  cellRect,
   clueBadge,
+  embedSvgInCell,
   lexSvg,
-  miniCrystal,
   miniGrid,
-  miniSunflower,
-  miniTree,
   stepArrow,
 } from '../../shared/lexicon-diagram.js';
+import { sunpathCloudSvg, sunpathObjectSvg } from './board.js';
 
-function cloudSlash(ox, oy, cell, c, r) {
-  const x = ox + c * cell;
-  const y = oy + r * cell;
-  return `${cellRect(ox, oy, cell, c, r, '#e2eef7')}<line x1="${x + 5}" y1="${y + cell - 5}" x2="${x + cell - 5}" y2="${y + 5}" stroke="#355c78" stroke-width="3.2" stroke-linecap="round"/>`;
-}
+const SUNFLOWER = sunpathObjectSvg('S');
+const CRYSTAL = sunpathObjectSvg('K');
+const TREE = sunpathObjectSvg('T');
+const CLOUD = sunpathCloudSvg('/');
+
+const spSun = (ox, oy, cell, c, r) => embedSvgInCell(ox, oy, cell, c, r, SUNFLOWER, 1.5);
+const spCry = (ox, oy, cell, c, r) => embedSvgInCell(ox, oy, cell, c, r, CRYSTAL, 1.5);
+const spTree = (ox, oy, cell, c, r) => embedSvgInCell(ox, oy, cell, c, r, TREE, 1.5);
+const spCloud = (ox, oy, cell, c, r) => embedSvgInCell(ox, oy, cell, c, r, CLOUD, 1);
 
 export const sunpathLexicon = {
   intro: 'In Sonnenpfad füllst du alle freien Felder mit Sonnenblumen, Kristallen und Bäumen. Randzahlen geben an, wie viele Objekte ein Lichtstrahl auf seinem Weg zählt – Regenwolken lenken Sonnenlicht um 90° ab und verwandeln es in Regenbogenlicht.',
@@ -33,9 +35,9 @@ export const sunpathLexicon = {
         stepArrow(116, 56),
         clueBadge(136, 44, '3', { bg: '#ffe79e', color: '#8f5400' }),
         miniGrid({ cols: 3, rows: 2, cell: 24, ox: 150, oy: 32, fill: '#fffcf2' }),
-        miniSunflower(150, 32, 24, 0, 0),
-        miniSunflower(150, 32, 24, 1, 0),
-        miniSunflower(150, 32, 24, 2, 0),
+        spSun(150, 32, 24, 0, 0),
+        spSun(150, 32, 24, 1, 0),
+        spSun(150, 32, 24, 2, 0),
       ].join(''), 234, 112),
     },
     {
@@ -47,16 +49,16 @@ export const sunpathLexicon = {
       diagram: lexSvg([
         clueBadge(14, 34, '3', { bg: '#ffe79e', color: '#8f5400' }),
         miniGrid({ cols: 3, rows: 3, cell: 24, ox: 28, oy: 22, fill: '#fffcf2' }),
-        cloudSlash(28, 22, 24, 1, 0),
         cellPath(28, 22, 24, [[0, 0], [1, 0]], '#f5b32e', 3.5),
-        cellPath(28, 22, 24, [[1, 0], [1, 2]], '#45b2e5', 3.5),
+        cellPath(28, 22, 24, [[1, 0], [1, 2]], '#7c4dff', 3.5),
+        spCloud(28, 22, 24, 1, 0),
         stepArrow(114, 56),
         clueBadge(132, 34, '3', { bg: '#ffe79e', color: '#8f5400' }),
         miniGrid({ cols: 3, rows: 3, cell: 24, ox: 146, oy: 22, fill: '#fffcf2' }),
-        cloudSlash(146, 22, 24, 1, 0),
-        miniSunflower(146, 22, 24, 0, 0),
-        miniCrystal(146, 22, 24, 1, 1),
-        miniCrystal(146, 22, 24, 1, 2),
+        spCloud(146, 22, 24, 1, 0),
+        spSun(146, 22, 24, 0, 0),
+        spCry(146, 22, 24, 1, 1),
+        spCry(146, 22, 24, 1, 2),
       ].join(''), 232, 112),
     },
     {
@@ -68,19 +70,19 @@ export const sunpathLexicon = {
       diagram: lexSvg([
         clueBadge(14, 34, '0', { bg: '#ffe79e', color: '#8f5400' }),
         miniGrid({ cols: 3, rows: 3, cell: 24, ox: 28, oy: 22, fill: '#fffcf2' }),
-        clueBadge(64, 102, '0', { bg: '#dff2fc', color: '#1b6b99' }),
-        cloudSlash(28, 22, 24, 1, 0),
+        clueBadge(64, 102, '0', { bg: '#ede4ff', color: '#5b34c7' }),
+        spCloud(28, 22, 24, 1, 0),
         cellHighlight(28, 22, 24, 0, 0),
         cellHighlight(28, 22, 24, 1, 1),
         cellHighlight(28, 22, 24, 1, 2),
         stepArrow(114, 56),
         clueBadge(132, 34, '0', { bg: '#ffe79e', color: '#8f5400' }),
         miniGrid({ cols: 3, rows: 3, cell: 24, ox: 146, oy: 22, fill: '#fffcf2' }),
-        clueBadge(182, 102, '0', { bg: '#dff2fc', color: '#1b6b99' }),
-        cloudSlash(146, 22, 24, 1, 0),
-        miniTree(146, 22, 24, 0, 0),
-        miniTree(146, 22, 24, 1, 1),
-        miniTree(146, 22, 24, 1, 2),
+        clueBadge(182, 102, '0', { bg: '#ede4ff', color: '#5b34c7' }),
+        spCloud(146, 22, 24, 1, 0),
+        spTree(146, 22, 24, 0, 0),
+        spTree(146, 22, 24, 1, 1),
+        spTree(146, 22, 24, 1, 2),
       ].join(''), 232, 116),
     },
     {
@@ -91,12 +93,12 @@ export const sunpathLexicon = {
       tip: 'Verbinde den Restvorrat mit den offenen Randzahlen – so findest du oft die letzten Kristalle oder Bäume ohne Raten.',
       diagram: lexSvg([
         clueBadge(27, 16, '0', { bg: '#ffe79e', color: '#8f5400', box: 18 }),
-        clueBadge(53, 16, '3', { bg: '#dff2fc', color: '#1b6b99', box: 18 }),
+        clueBadge(53, 16, '3', { bg: '#ede4ff', color: '#5b34c7', box: 18 }),
         clueBadge(79, 16, '0', { bg: '#dff2e4', color: '#2d7a4f', box: 18 }),
         miniGrid({ cols: 3, rows: 2, cell: 26, ox: 14, oy: 34, fill: '#fffcf2' }),
-        miniSunflower(14, 34, 26, 0, 0),
-        miniSunflower(14, 34, 26, 1, 0),
-        miniTree(14, 34, 26, 0, 1),
+        spSun(14, 34, 26, 0, 0),
+        spSun(14, 34, 26, 1, 0),
+        spTree(14, 34, 26, 0, 1),
         cellHighlight(14, 34, 26, 2, 0),
         cellHighlight(14, 34, 26, 1, 1),
         cellHighlight(14, 34, 26, 2, 1),
@@ -105,12 +107,12 @@ export const sunpathLexicon = {
         clueBadge(167, 16, '0', { bg: '#d7f4eb', color: '#00695e', box: 18 }),
         clueBadge(193, 16, '0', { bg: '#dff2e4', color: '#2d7a4f', box: 18 }),
         miniGrid({ cols: 3, rows: 2, cell: 26, ox: 128, oy: 34, fill: '#fffcf2' }),
-        miniSunflower(128, 34, 26, 0, 0),
-        miniSunflower(128, 34, 26, 1, 0),
-        miniTree(128, 34, 26, 0, 1),
-        miniCrystal(128, 34, 26, 2, 0),
-        miniCrystal(128, 34, 26, 1, 1),
-        miniCrystal(128, 34, 26, 2, 1),
+        spSun(128, 34, 26, 0, 0),
+        spSun(128, 34, 26, 1, 0),
+        spTree(128, 34, 26, 0, 1),
+        spCry(128, 34, 26, 2, 0),
+        spCry(128, 34, 26, 1, 1),
+        spCry(128, 34, 26, 2, 1),
       ].join('')),
     },
   ],

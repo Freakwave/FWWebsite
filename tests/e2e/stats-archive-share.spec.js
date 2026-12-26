@@ -67,24 +67,29 @@ test('shares spoiler-free results, tracks local statistics, and supports archive
   await expect(page.locator('#tentsGrid')).toBeVisible();
 });
 
-test('opens the Rätsel-Lexikon / Deduktions-Schule from header and game guide dialog', async ({ page }) => {
+test('opens game help dialogs with illustrated deduction techniques from start-page ? buttons and in-game rules', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#lexiconBtn').tap();
-  await expect(page.locator('#lexicon')).toBeVisible();
-  await expect(page.locator('#lexiconGames .lex-tab')).toHaveCount(11);
-  await expect(page.locator('#lexiconContent .lex-card')).toHaveCount(4);
-  await expect(page.locator('#lexiconContent .lex-diagram svg').first()).toBeVisible();
+  await expect(page.locator('#lexiconBtn')).toHaveCount(0);
+  await expect(page.locator('#lexicon')).toHaveCount(0);
+  await expect(page.locator('#gameCards .game-card-help')).toHaveCount(11);
 
-  // Switch to Laternenhof inside lexicon
-  await page.locator('#lexiconGames .lex-tab[data-game="akari"]').tap();
-  await expect(page.locator('#lexiconContent h2')).toHaveText('Laternenhof');
-  await expect(page.locator('#lexiconContent .lex-card')).toHaveCount(4);
+  // Open Gleiswechsel help directly from the start-page card's ? button without leaving overview
+  await page.locator('#gameCards .game-card-help[data-help-game="tracks"]').tap();
+  const dialog = page.locator('#guideDialog');
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('#guideTitle')).toHaveText('So geht Gleiswechsel');
+  await expect(dialog.locator('.guide-techniques .lex-card')).toHaveCount(4);
+  await expect(dialog.locator('.guide-techniques .lex-diagram svg.lex-svg').first()).toBeVisible();
+  await expect(page.locator('#overview')).toBeVisible();
 
-  // Jump from a game's help dialog straight to that game's deduction school
+  await dialog.locator('.dialog-close').tap();
+  await expect(dialog).toBeHidden();
+
+  // Open help from inside a game (Gartenbeete) and verify integrated deduction techniques
   await page.goto('/#gartenbeete');
   await page.locator('#rules').tap();
-  await expect(page.locator('#guideLexiconLink')).toContainText('Gartenbeete');
-  await page.locator('#guideLexiconLink').tap();
-  await expect(page.locator('#lexicon')).toBeVisible();
-  await expect(page.locator('#lexiconContent h2')).toHaveText('Gartenbeete');
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('#guideTitle')).toHaveText('So geht Gartenbeete');
+  await expect(dialog.locator('.guide-techniques .lex-card')).toHaveCount(4);
+  await expect(dialog.locator('.guide-techniques .lex-diagram svg.lex-svg').first()).toBeVisible();
 });

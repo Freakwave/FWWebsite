@@ -1,6 +1,7 @@
 /**
- * Grid-accurate mini-board SVG builders for Rätsel-Lexikon / Deduktions-Schule diagrams.
- * Every element snaps strictly to cell/edge/vertex coordinates; no prose labels inside SVGs.
+ * Grid-accurate mini-board SVG builders for game help / deduction school diagrams.
+ * Every element snaps strictly to cell/edge/vertex coordinates and uses authentic in-game visuals.
+ * Never put prose labels inside SVGs.
  */
 
 export function lexSvg(body, w = 220, h = 112) {
@@ -82,6 +83,62 @@ export function cellPath(ox, oy, cell, pts, color = '#19a7c7', width = 5.5, dash
   return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${dashAttr}/>`;
 }
 
+/**
+ * Renders an authentic Flussschleife river stream (deep teal river + soft inner water highlight).
+ */
+export function riverStream(ox, oy, cell, pts, width = 7) {
+  const d = pts.map(([c, r], i) => `${i === 0 ? 'M' : 'L'}${ox + (c + 0.5) * cell} ${oy + (r + 0.5) * cell}`).join(' ');
+  return `<path d="${d}" fill="none" stroke="#139ec2" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#85e9f7" stroke-width="${(width * 0.34).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity=".82"/>`;
+}
+
+/**
+ * Renders an authentic Gleiswechsel railway tile (wooden sleepers + twin steel rails) inside cell (c, r).
+ * Supported pieces: 'EW', 'NS', 'NE', 'ES', 'SW', 'NW' (matching tracks/board.js).
+ */
+const TRACK_ANGLES = { EW: 0, NS: 90, NE: 0, ES: 90, SW: 180, NW: 270 };
+export function trackPiece(ox, oy, cell, c, r, piece, { tileBg = '#f8fcfb', railColor = '#28455c' } = {}) {
+  const x = ox + c * cell;
+  const y = oy + r * cell;
+  const straight = piece === 'EW' || piece === 'NS';
+  const angle = TRACK_ANGLES[piece] ?? 0;
+  const path = straight ? 'M0 24H48' : 'M24 0A24 24 0 0 0 48 24';
+  const gap = straight ? 8 : 5.425;
+  return `<svg x="${x}" y="${y}" width="${cell}" height="${cell}" viewBox="0 0 48 48">
+    <g transform="rotate(${angle} 24 24)" fill="none" stroke-linecap="butt">
+      <path d="${path}" stroke="#b87b44" stroke-width="31" stroke-dasharray="4 ${gap}" stroke-dashoffset="-3"/>
+      <path d="${path}" stroke="${railColor}" stroke-width="22"/>
+      <path d="${path}" stroke="${tileBg}" stroke-width="13"/>
+      <path d="${path}" stroke="#b87b44" stroke-width="13" stroke-dasharray="4 ${gap}" stroke-dashoffset="-3"/>
+    </g>
+  </svg>`;
+}
+
+/**
+ * Embeds an existing game SVG string (with viewBox="0 0 48 48" or "0 0 36 36") centered inside cell (c, r).
+ */
+export function embedSvgInCell(ox, oy, cell, c, r, rawSvg, pad = 1.5) {
+  const x = ox + c * cell + pad;
+  const y = oy + r * cell + pad;
+  const s = cell - pad * 2;
+  const inner = rawSvg.replace(/^<svg[^>]*>/i, '').replace(/<\/svg>\s*$/i, '');
+  const vbMatch = rawSvg.match(/viewBox="([^"]+)"/i);
+  const vb = vbMatch ? vbMatch[1] : '0 0 48 48';
+  return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="${vb}">${inner}</svg>`;
+}
+
+/**
+ * Renders an Aquarium water cell with top water-surface shimmer bar when `isSurface` is true.
+ */
+export function waterCell(ox, oy, cell, c, r, isSurface = false) {
+  const x = ox + c * cell + 1;
+  const y = oy + r * cell + 1;
+  const s = cell - 2;
+  const shimmer = isSurface
+    ? `<rect x="${x + 2.5}" y="${y + 2.2}" width="${s - 5}" height="2.6" rx="1.3" fill="#ffffff" opacity=".68"/>`
+    : '';
+  return `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="2" fill="#2faae0"/>${shimmer}`;
+}
+
 export function vertexDots(ox, oy, cell, cols, rows, color = '#234d39') {
   const out = [];
   for (let r = 0; r <= rows; r++) {
@@ -92,42 +149,57 @@ export function vertexDots(ox, oy, cell, cols, rows, color = '#234d39') {
   return out.join('');
 }
 
+/**
+ * Renders an authentic Schlangenring snake segment (emerald body + warm golden spine highlight).
+ */
+export function snakeEdge(ox, oy, cell, x1, y1, x2, y2) {
+  const px1 = ox + x1 * cell;
+  const py1 = oy + y1 * cell;
+  const px2 = ox + x2 * cell;
+  const py2 = oy + y2 * cell;
+  return `<line x1="${px1}" y1="${py1}" x2="${px2}" y2="${py2}" stroke="#147a52" stroke-width="5.2" stroke-linecap="round"/><line x1="${px1}" y1="${py1}" x2="${px2}" y2="${py2}" stroke="#f5cb5c" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3.5 3.5"/>`;
+}
+
 export function vertexEdge(ox, oy, cell, x1, y1, x2, y2, color = '#1b8a5a', width = 4, dash = '') {
   const dashAttr = dash ? ` stroke-dasharray="${dash}"` : '';
   return `<line x1="${ox + x1 * cell}" y1="${oy + y1 * cell}" x2="${ox + x2 * cell}" y2="${oy + y2 * cell}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"${dashAttr}/>`;
 }
 
 export function miniTree(ox, oy, cell, c, r) {
-  const cx = ox + (c + 0.5) * cell;
-  const cy = oy + (r + 0.5) * cell;
-  const s = cell * 0.36;
-  return `<rect x="${cx - s * 0.22}" y="${cy + s * 0.35}" width="${s * 0.44}" height="${s * 0.55}" rx="1" fill="#7c4e2d"/><path d="M${cx} ${cy - s}L${cx - s * 0.9} ${cy + s * 0.45}H${cx + s * 0.9}Z" fill="#2d7a4f"/>`;
+  const x = ox + c * cell + 1;
+  const y = oy + r * cell + 1;
+  const s = cell - 2;
+  return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 36 36">
+    <ellipse cx="18" cy="31.5" rx="9" ry="2.6" fill="#2d5f3e" opacity=".28"/>
+    <rect x="15.5" y="24" width="5" height="7.5" rx="1.4" fill="#7c4e2d"/>
+    <path d="M18 4.5 9.5 16h3.2L8 25.5h20L23.3 16h3.2Z" fill="#2d7a4f" stroke="#1c5436" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M18 6 12.2 14.8h2.6L11 23.2h7Z" fill="#3c9661" opacity=".65"/>
+  </svg>`;
 }
 
 export function miniTent(ox, oy, cell, c, r) {
-  const cx = ox + (c + 0.5) * cell;
-  const cy = oy + (r + 0.5) * cell;
-  const s = cell * 0.36;
-  return `<path d="M${cx} ${cy - s * 0.95}L${cx - s} ${cy + s * 0.85}H${cx + s}Z" fill="#f0832b" stroke="#9e3d11" stroke-width="1.2" stroke-linejoin="round"/><path d="M${cx} ${cy + s * 0.05}L${cx - s * 0.36} ${cy + s * 0.85}H${cx + s * 0.36}Z" fill="#ffe799"/>`;
+  const x = ox + c * cell + 1;
+  const y = oy + r * cell + 1;
+  const s = cell - 2;
+  return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 36 36">
+    <ellipse cx="18" cy="30.8" rx="11.5" ry="2.8" fill="#5e3d1c" opacity=".25"/>
+    <path d="M18 6.5 5.5 29h25Z" fill="#f0832b" stroke="#a64812" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M18 6.5 11.2 29h13.6Z" fill="#ff9f43"/>
+    <path d="M18 17.5 14 29h8Z" fill="#462b1c"/>
+    <path d="M18 6.5 16.5 3.6M18 6.5l1.5-2.9" stroke="#a64812" stroke-width="1.4" stroke-linecap="round"/>
+  </svg>`;
 }
 
 export function miniLantern(ox, oy, cell, c, r) {
-  const cx = ox + (c + 0.5) * cell;
-  const cy = oy + (r + 0.5) * cell;
-  const s = cell * 0.3;
-  return `<circle cx="${cx}" cy="${cy}" r="${s * 1.15}" fill="#ffe89e"/><rect x="${cx - s * 0.65}" y="${cy - s * 0.75}" width="${s * 1.3}" height="${s * 1.5}" rx="2.5" fill="#ffd45c" stroke="#a65b14" stroke-width="1.3"/><circle cx="${cx}" cy="${cy}" r="${s * 0.35}" fill="#fffdf2"/>`;
-}
-
-export function miniSunflower(ox, oy, cell, c, r) {
-  const cx = ox + (c + 0.5) * cell;
-  const cy = oy + (r + 0.5) * cell;
-  const s = cell * 0.3;
-  return `<circle cx="${cx}" cy="${cy}" r="${s}" fill="#ffca3a" stroke="#c98014" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${s * 0.48}" fill="#7c4a1d"/>`;
-}
-
-export function miniCrystal(ox, oy, cell, c, r) {
-  const cx = ox + (c + 0.5) * cell;
-  const cy = oy + (r + 0.5) * cell;
-  const s = cell * 0.32;
-  return `<polygon points="${cx},${cy - s} ${cx + s * 0.82},${cy} ${cx},${cy + s} ${cx - s * 0.82},${cy}" fill="#5cc2f0" stroke="#1b6b99" stroke-width="1.2"/>`;
+  const x = ox + c * cell + 1;
+  const y = oy + r * cell + 1;
+  const s = cell - 2;
+  return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 36 36">
+    <circle cx="18" cy="18" r="14" fill="#ffe794" opacity=".45"/>
+    <path d="M13 8.5h10l-1.5 3h-7Z" fill="#6b4b2a"/>
+    <rect x="11.5" y="11" width="13" height="14.5" rx="3.5" fill="#ffd45c" stroke="#a65b14" stroke-width="1.6"/>
+    <path d="M18 13.8q3 3.6 0 7.2q-3-3.6 0-7.2Z" fill="#fffaf0"/>
+    <rect x="13" y="25.2" width="10" height="3" rx="1.2" fill="#6b4b2a"/>
+    <path d="M18 4.8v3.7" stroke="#6b4b2a" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`;
 }

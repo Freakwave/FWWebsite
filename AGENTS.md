@@ -50,13 +50,14 @@
   3. Reuse the shared celebratory win card (`#winBox`, `#winBadge` with a game-specific icon and label matching the start screen motif, `#feedback`, `#winMeta`, `#nextLevel`, `#more`, and `#replayWin`) in `src/shell/app.js`, cancel active loops via `stopWinAnimation()` on route/level changes, and provide a calm reduced-motion mode for `prefers-reduced-motion: reduce`.
   4. Keep existing accessibility and E2E selectors intact (e.g. `#feedback[role="status"]` containing `Geschafft`, `#more` visible when solved, and unchanged board cell/edge counts) and cover any new path/geometry helpers in `tests/unit/win-animation.test.js`.
 
-## Puzzle lexicon & deduction school
+## Game help dialogs & deduction school
 
-- **Mandatory for every game (`src/games/<game>/lexicon.js`):** Every puzzle game MUST provide a dedicated Rätsel-Lexikon / Deduktions-Schule module in `src/games/<game>/lexicon.js` and export it as `lexicon` on its game adapter (`src/games/<game>/index.js`). Never add a new game without its deduction school entry.
-- **Structure & content:** Each game's `lexicon` object MUST define:
+- **Mandatory for every game (`src/games/<game>/lexicon.js`):** Every puzzle game MUST provide a dedicated deduction-techniques module in `src/games/<game>/lexicon.js` and export it as `lexicon` on its game adapter (`src/games/<game>/index.js`). Never add a new game without its deduction-techniques entry.
+- **Integrated into `#guideDialog` (no standalone lexicon page):** Each game's deduction techniques are rendered directly inside that game's help dialog (`#guideDialog`, via `renderGuideTechniquesHtml()` in `src/shell/lexicon.js`) right below the game rules. Users can open a game's help dialog either from `#rules` inside the game or via the `?` button (`.game-card-help`) in the bottom-right corner of every game card on the start page.
+- **Authentic in-game assets & mathematical validity:** Each game's `lexicon` object MUST define:
   - `intro`: concise 1–2 sentence German overview of the game's deductive core.
-  - `techniques`: at least 3 concrete deduction techniques that match the game's real pure-deductive solver rules (`id`, `title`, `level` in `Grundregel` | `Fortgeschritten` | `Profi`, `summary`, `tip` as a short memorable rule of thumb, and `diagram` built with `src/shared/lexicon-diagram.js` using `<svg class="lex-svg" ...>` as a grid-accurate Before → After mini-board showing real cells, walls, clues, and forced moves — never put prose text inside the SVG).
-- **Contract enforcement:** `tests/unit/game-registry.test.js` automatically verifies that every registered game exports a valid `lexicon` with `intro`, at least 3 techniques, valid `level` labels, and inline `<svg` diagrams, and `#lexikon/<gameId>` renders and links seamlessly from `#lexiconBtn`, `#guideDialog`, and the footer.
+  - `techniques`: at least 3 concrete deduction techniques that match the game's real pure-deductive solver rules (`id`, `title`, `level` in `Grundregel` | `Fortgeschritten` | `Profi`, `summary`, `tip` as a short memorable rule of thumb, and `diagram` built with `src/shared/lexicon-diagram.js` using `<svg class="lex-svg" ...>` as a grid-accurate, mathematically valid Before → After mini-board). Diagrams MUST reuse the game's real visual assets (e.g., wooden sleepers & twin steel rails for Gleiswechsel, real animal SVGs for Zoodoku, real sunflower/crystal/tree/cloud SVGs for Sonnenpfad, layered river streams, wooden plank bridges, exact tree/tent/lantern SVGs) rather than generic abstract strokes, and MUST NOT put prose text inside the SVG.
+- **Contract enforcement:** `tests/unit/game-registry.test.js` automatically verifies that every registered game exports a valid `lexicon` with `intro`, at least 3 techniques, valid `level` labels, and inline `<svg` diagrams.
 
 ## Validation
 

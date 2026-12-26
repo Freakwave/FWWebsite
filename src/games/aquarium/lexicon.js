@@ -1,15 +1,13 @@
 import {
   cellCross,
   cellHighlight,
-  cellRect,
   cellWall,
   clueBadge,
   lexSvg,
   miniGrid,
   stepArrow,
+  waterCell,
 } from '../../shared/lexicon-diagram.js';
-
-const WATER = '#38b5e0';
 
 export const aquariumLexicon = {
   intro: 'In Aquarium füllst du abgeschlossene Becken nach den Randzahlen mit Wasser. Durch die Schwerkraft sinkt Wasser in jedem Becken immer vollständig nach unten und füllt jede Ebene gleichmäßig.',
@@ -22,16 +20,16 @@ export const aquariumLexicon = {
       tip: 'Ein einziges Wasserfeld weit oben oder ein × weit unten entscheidet oft ein halbes Becken auf einmal!',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17 }),
-        cellRect(14, 17, 26, 0, 1, WATER),
+        waterCell(14, 17, 26, 0, 1, true),
         cellHighlight(14, 17, 26, 0, 1, '#163e5c', 'none'),
         stepArrow(110, 56),
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 128, oy: 17 }),
-        cellRect(128, 17, 26, 0, 1, WATER),
-        cellRect(128, 17, 26, 1, 1, WATER),
-        cellRect(128, 17, 26, 2, 1, WATER),
-        cellRect(128, 17, 26, 0, 2, WATER),
-        cellRect(128, 17, 26, 1, 2, WATER),
-        cellRect(128, 17, 26, 2, 2, WATER),
+        waterCell(128, 17, 26, 0, 1, true),
+        waterCell(128, 17, 26, 1, 1, true),
+        waterCell(128, 17, 26, 2, 1, true),
+        waterCell(128, 17, 26, 0, 2, false),
+        waterCell(128, 17, 26, 1, 2, false),
+        waterCell(128, 17, 26, 2, 2, false),
       ].join('')),
     },
     {
@@ -58,7 +56,7 @@ export const aquariumLexicon = {
         cellCross(136, 35, 21, 0, 0, '#7c97a8', 4),
         cellCross(136, 35, 21, 1, 0, '#7c97a8', 4),
         cellCross(136, 35, 21, 2, 0, '#7c97a8', 4),
-        cellRect(136, 35, 21, 3, 0, WATER),
+        waterCell(136, 35, 21, 3, 0, true),
       ].join(''), 246, 112),
     },
     {
@@ -82,8 +80,8 @@ export const aquariumLexicon = {
         cellWall(128, 28, 24, 0, 1, 'E', '#163e5c', 3),
         cellWall(128, 28, 24, 0, 2, 'E', '#163e5c', 3),
         cellCross(128, 28, 24, 0, 0, '#7c97a8', 4.5),
-        cellRect(128, 28, 24, 0, 1, WATER),
-        cellRect(128, 28, 24, 0, 2, WATER),
+        waterCell(128, 28, 24, 0, 1, true),
+        waterCell(128, 28, 24, 0, 2, false),
       ].join('')),
     },
     {
@@ -100,8 +98,8 @@ export const aquariumLexicon = {
         stepArrow(116, 56),
         miniGrid({ cols: 3, rows: 2, cell: 24, ox: 130, oy: 32 }),
         clueBadge(216, 44, '2', { bg: '#d7f4eb', color: '#00695e' }),
-        cellRect(130, 32, 24, 0, 0, WATER),
-        cellRect(130, 32, 24, 1, 0, WATER),
+        waterCell(130, 32, 24, 0, 0, true),
+        waterCell(130, 32, 24, 1, 0, true),
         cellCross(130, 32, 24, 2, 0, '#7c97a8', 4.5),
         cellWall(130, 32, 24, 1, 0, 'E', '#163e5c', 3),
         cellWall(130, 32, 24, 1, 1, 'E', '#163e5c', 3),

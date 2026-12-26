@@ -17,7 +17,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 }
 h1:focus { outline: none; }
 svg { width: 1.28em; height: 1.28em; flex: none; }
-svg:not(.thumb, #board, #snakeBoard, #bridgesBoard, .brand svg, .win-overlay, .win-icon, .zoo-avatar, .zoo-prop, .zoo-feature, .lex-svg) {
+svg:not(.thumb, #board, #snakeBoard, #bridgesBoard, .brand svg, .win-overlay, .win-icon, .zoo-avatar, .zoo-prop, .zoo-feature, .lex-svg, .lex-svg svg) {
   stroke: currentColor;
   stroke-width: 2;
   stroke-linejoin: round;
@@ -183,6 +183,7 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   gap: 18px;
 }
 .game-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-radius: 24px;
@@ -192,17 +193,51 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   box-shadow: 0 4px 0 #1432470a;
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
+.game-card-link {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
 .game-card:hover {
   transform: translateY(-4px);
   border-color: #5bc2b3;
   box-shadow: 0 12px 26px #0f3f5814, 0 4px 0 #1432470f;
 }
-.game-card:focus-visible {
+.game-card-link:focus-visible {
   outline: 3px solid #f59824;
-  outline-offset: 2px;
+  outline-offset: -3px;
+  border-radius: 22px;
 }
 .game-card.is-complete {
   border-color: #8fd6c3;
+}
+.game-card-help {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: #ffffffeb;
+  color: #3a5a6d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 6px #14324712;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+}
+.game-card-help svg { width: 17px; height: 17px; }
+.game-card-help:hover {
+  background: #dff6f5;
+  border-color: #6bc6b8;
+  color: var(--teal);
+  transform: scale(1.06);
 }
 .game-card-art {
   position: relative;
@@ -293,7 +328,7 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
-  padding-top: 11px;
+  padding: 11px 42px 0 0;
   border-top: 1px solid #edf2f0;
 }
 .level-dots {
@@ -902,9 +937,8 @@ dialog::backdrop { background: #102c49aa; }
 @media (max-width: 1080px) {
   #gameCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Header stats & lexicon buttons */
-#statsBtn,
-#lexiconBtn {
+/* Header stats button */
+#statsBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -916,91 +950,46 @@ dialog::backdrop { background: #102c49aa; }
   color: var(--ink);
   transition: background-color .16s ease, border-color .16s ease, color .16s ease;
 }
-#statsBtn svg,
-#lexiconBtn svg { width: 20px; height: 20px; }
+#statsBtn svg { width: 20px; height: 20px; }
 #statsBtn:hover,
-#statsBtn[aria-current="page"],
-#lexiconBtn:hover,
-#lexiconBtn[aria-current="page"] {
+#statsBtn[aria-current="page"] {
   background: #dff6f5;
   border-color: #7dceb8;
   color: var(--teal);
 }
 
-/* Rätsel-Lexikon / Deduktions-Schule */
-#lexicon { margin-top: 8px; }
-.lex-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
+/* Deduction techniques inside #guideDialog */
+#guideDialog {
+  width: min(94vw, 620px);
 }
-.lex-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 14px;
-  border-radius: 999px;
-  border: 1.5px solid var(--border);
-  background: white;
-  color: #365568;
+.guide-techniques {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1.5px solid #e4efec;
+}
+.guide-techniques h3 {
+  font-size: 18px;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+.guide-tech-intro {
   font-size: 14px;
-  font-weight: 850;
-  text-decoration: none;
-  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  color: #466070;
+  margin-bottom: 14px;
 }
-.lex-tab svg { width: 17px; height: 17px; color: var(--teal); }
-.lex-tab:hover { border-color: #7dceb8; }
-.lex-tab.is-active {
-  background: var(--teal);
-  border-color: var(--teal);
-  color: white;
-}
-.lex-tab.is-active svg { color: white; }
-
-.lex-game-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  flex-wrap: wrap;
-  padding: 20px 24px;
-  border-radius: 22px;
-  background: var(--lex-tint, #dff6f5);
-  border: 1.5px solid #d5e5e2;
-  margin-bottom: 20px;
-}
-.lex-game-info { flex: 1; min-width: 240px; }
-.lex-game-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-.lex-game-title svg { width: 24px; height: 24px; color: var(--teal); }
-.lex-game-title h2 { font-size: 24px; margin: 0; }
-.lex-game-info p {
-  font-size: 15px;
-  line-height: 1.5;
-  font-weight: 650;
-  color: #2f4e60;
-}
-.lex-play-cta { flex-shrink: 0; }
-
-.lex-grid {
+.guide-tech-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 12px;
 }
 .lex-card {
-  background: white;
+  background: #fbfefd;
   border: 1.5px solid var(--border);
-  border-radius: 20px;
-  padding: 18px 20px;
+  border-radius: 16px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  box-shadow: 0 3px 0 #14324708;
+  gap: 9px;
 }
 .lex-card-head {
   display: flex;
@@ -1008,16 +997,16 @@ dialog::backdrop { background: #102c49aa; }
   justify-content: space-between;
   gap: 10px;
 }
-.lex-card-head h3 {
-  font-size: 18px;
+.lex-card-head h4 {
+  font-size: 16px;
   line-height: 1.25;
   color: var(--ink);
   margin: 0;
 }
 .lex-level {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 900;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -1025,52 +1014,37 @@ dialog::backdrop { background: #102c49aa; }
 .lex-level.is-mid { background: #fff1cc; color: #8c5400; }
 .lex-level.is-pro { background: #f2e8fb; color: #5d368a; }
 .lex-diagram {
-  background: #f9fcfb;
-  border: 1px solid #e4efec;
-  border-radius: 14px;
-  padding: 8px;
+  background: white;
+  border: 1px solid #e2eeeb;
+  border-radius: 12px;
+  padding: 6px;
   display: grid;
   place-items: center;
 }
 .lex-diagram svg {
   width: 100%;
-  max-width: 240px;
+  max-width: 248px;
   height: auto;
   display: block;
 }
 .lex-summary {
-  font-size: 14.5px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.48;
   font-weight: 650;
   color: #365264;
+  margin: 0;
 }
 .lex-tip {
-  margin-top: auto;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #f4faf8;
-  border-left: 3.5px solid var(--teal);
-  font-size: 13.5px;
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #f0f9f7;
+  border-left: 3px solid var(--teal);
+  font-size: 13px;
   line-height: 1.45;
   font-weight: 700;
   color: #274859;
 }
-.guide-lexicon-wrap {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #e7efed;
-}
-#guideLexiconLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 900;
-  color: var(--teal);
-  text-decoration: none;
-}
-#guideLexiconLink:hover { text-decoration: underline; }
-#guideLexiconLink svg { width: 18px; height: 18px; }
-.footer-links a { color: inherit; }
 
 /* Statistics page */
 #stats { margin-top: 8px; }
@@ -1439,12 +1413,10 @@ dialog::backdrop { background: #102c49aa; }
   nav { bottom: 9px; gap: 4px; }
   .brand svg { width: 36px; }
   nav a { padding: 8px 13px; font-size: 14px; gap: 6px; }
-  #rules, #streak, #statsBtn, #lexiconBtn { height: 38px; }
-  #rules, #statsBtn, #lexiconBtn { width: 38px; padding: 0; }
+  #rules, #streak, #statsBtn { height: 38px; }
+  #rules, #statsBtn { width: 38px; padding: 0; }
   .stats-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-game-row { flex-direction: column; align-items: flex-start; }
-  .lex-grid { grid-template-columns: 1fr; }
-  .lex-game-banner { padding: 16px 18px; }
   .cal-cell { min-height: 38px; font-size: 13px; }
   .overview-hero { padding: 20px; border-radius: 22px; margin-bottom: 18px; }
   .overview-copy h1 { font-size: clamp(28px, 8.5vw, 38px); }
@@ -1469,8 +1441,7 @@ dialog::backdrop { background: #102c49aa; }
   body:has(#game:not([hidden])) nav { display: none; }
   body:has(#game:not([hidden])) header,
   body:has(#overview:not([hidden])) header,
-  body:has(#stats:not([hidden])) header,
-  body:has(#lexicon:not([hidden])) header { height: 65px; padding-bottom: 0; }
+  body:has(#stats:not([hidden])) header { height: 65px; padding-bottom: 0; }
 }
 @media (max-width: 480px) {
   body { width: 95%; }
@@ -1481,8 +1452,8 @@ dialog::backdrop { background: #102c49aa; }
 @media (max-width: 420px) {
   .brand { font-size: 20px; gap: 6px; }
   .brand svg { width: 30px; }
-  #rules, #streak, #statsBtn, #lexiconBtn { height: 34px; }
-  #rules, #statsBtn, #lexiconBtn { width: 34px; }
+  #rules, #streak, #statsBtn { height: 34px; }
+  #rules, #statsBtn { width: 34px; }
   #winGameList { grid-template-columns: 1fr; }
 }
 

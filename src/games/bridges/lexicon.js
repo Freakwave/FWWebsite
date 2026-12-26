@@ -8,9 +8,16 @@ import {
 function island(ox, oy, cell, c, r, num, done = false) {
   const cx = ox + (c + 0.5) * cell;
   const cy = oy + (r + 0.5) * cell;
-  const fill = done ? '#d7f4eb' : '#fff8eb';
-  const stroke = done ? '#0d8a63' : '#9e6333';
-  return `<circle cx="${cx}" cy="${cy}" r="${cell * 0.38}" fill="${fill}" stroke="${stroke}" stroke-width="2"/><text x="${cx}" y="${cy + 0.5}" text-anchor="middle" dominant-baseline="central" font-family="Nunito, system-ui, sans-serif" font-size="11.5" font-weight="900" fill="#163e5c" stroke="none">${num}</text>`;
+  const fill = done ? '#d7f4eb' : '#f7e7c4';
+  const stroke = done ? '#0d8a63' : '#b57b42';
+  return `<circle cx="${cx}" cy="${cy}" r="${cell * 0.4}" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/><text x="${cx}" y="${cy + 0.5}" text-anchor="middle" dominant-baseline="central" font-family="Nunito, system-ui, sans-serif" font-size="11.5" font-weight="900" fill="#163e5c" stroke="none">${num}</text>`;
+}
+
+function plankLine(x1, y1, x2, y2, color, dash) {
+  if (dash) {
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.4" stroke-dasharray="${dash}"/>`;
+  }
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8c5222" stroke-width="4.4" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e2ad70" stroke-width="2.2" stroke-linecap="round"/>`;
 }
 
 function bridge(ox, oy, cell, c1, r1, c2, r2, count = 1, color = '#9e6333', dash = '') {
@@ -18,15 +25,12 @@ function bridge(ox, oy, cell, c1, r1, c2, r2, count = 1, color = '#9e6333', dash
   const y1 = oy + (r1 + 0.5) * cell;
   const x2 = ox + (c2 + 0.5) * cell;
   const y2 = oy + (r2 + 0.5) * cell;
-  const dashAttr = dash ? ` stroke-dasharray="${dash}"` : '';
-  if (count === 1) {
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.6"${dashAttr}/>`;
-  }
+  if (count === 1) return plankLine(x1, y1, x2, y2, color, dash);
   const horiz = r1 === r2;
-  const d = 3;
+  const d = 3.4;
   return horiz
-    ? `<line x1="${x1}" y1="${y1 - d}" x2="${x2}" y2="${y2 - d}" stroke="${color}" stroke-width="2.4"${dashAttr}/><line x1="${x1}" y1="${y1 + d}" x2="${x2}" y2="${y2 + d}" stroke="${color}" stroke-width="2.4"${dashAttr}/>`
-    : `<line x1="${x1 - d}" y1="${y1}" x2="${x2 - d}" y2="${y2}" stroke="${color}" stroke-width="2.4"${dashAttr}/><line x1="${x1 + d}" y1="${y1}" x2="${x2 + d}" y2="${y2}" stroke="${color}" stroke-width="2.4"${dashAttr}/>`;
+    ? plankLine(x1, y1 - d, x2, y2 - d, color, dash) + plankLine(x1, y1 + d, x2, y2 + d, color, dash)
+    : plankLine(x1 - d, y1, x2 - d, y2, color, dash) + plankLine(x1 + d, y1, x2 + d, y2, color, dash);
 }
 
 export const bridgesLexicon = {

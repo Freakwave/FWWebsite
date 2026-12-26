@@ -13,7 +13,7 @@ import {
 import { computeStats, formatDuration } from './stats.js';
 import { buildShareText, copyShareText } from './share.js';
 import { monthKey, renderArchiveCalendarHtml, shiftMonth } from './archive-calendar.js';
-import { renderLexiconContentHtml } from './lexicon.js';
+import { renderGuideTechniquesHtml } from './lexicon.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
@@ -67,13 +67,14 @@ function isStatsHash(hash) {
   return hash === '#statistik';
 }
 
-function isLexiconHash(hash) {
-  return hash === '#lexikon' || hash.startsWith('#lexikon/');
+function setGameGuide(game) {
+  $('#guideTitle').textContent = `So geht ${game.title}`;
+  $('#guideBody').innerHTML = `<div id="${game.id}Guide">${game.guideHtml}${renderGuideTechniquesHtml(game.lexicon)}</div>`;
 }
 
-function parseLexiconGameId(hash) {
-  const part = hash.split('/')[1];
-  return part && GAME_META_BY_ID[part] ? part : GAME_ORDER[0];
+function setOverviewGuide() {
+  $('#guideTitle').textContent = 'So funktioniert Giemsa';
+  $('#guideBody').innerHTML = overviewGuideHtml();
 }
 
 function overviewGuideHtml() {
@@ -219,20 +220,23 @@ function renderOverview(currentDay) {
       const cls = saved.solved ? 'is-solved' : playedFor(game.id, saved) ? 'is-started' : '';
       return `<span class="level-pill ${cls}" title="${lvl.name}">${lvl.name}</span>`;
     }).join('');
-    return `<a class="game-card${prog.complete ? ' is-complete' : ''}" href="${game.home}" data-game="${game.id}">
-      <div class="game-card-art" style="--card-tint:${game.tint}">
-        <img src="${game.art}" alt="" loading="lazy">
-        ${statusLabel ? `<span class="game-card-status ${statusClass}">${statusLabel}</span>` : ''}
-      </div>
-      <div class="game-card-body">
-        <div class="game-card-title">${game.icon}<h2>${game.title}</h2></div>
-        <p>${game.summary}</p>
-        <div class="game-card-foot">
-          <div class="level-dots" aria-hidden="true">${levelDots}</div>
-          <span class="game-card-cta">${ctaText}${icon('arrow')}</span>
+    return `<article class="game-card${prog.complete ? ' is-complete' : ''}" data-game="${game.id}">
+      <a class="game-card-link" href="${game.home}">
+        <div class="game-card-art" style="--card-tint:${game.tint}">
+          <img src="${game.art}" alt="" loading="lazy">
+          ${statusLabel ? `<span class="game-card-status ${statusClass}">${statusLabel}</span>` : ''}
         </div>
-      </div>
-    </a>`;
+        <div class="game-card-body">
+          <div class="game-card-title">${game.icon}<h2>${game.title}</h2></div>
+          <p>${game.summary}</p>
+          <div class="game-card-foot">
+            <div class="level-dots" aria-hidden="true">${levelDots}</div>
+            <span class="game-card-cta">${ctaText}${icon('arrow')}</span>
+          </div>
+        </div>
+      </a>
+      <button type="button" class="game-card-help" data-help-game="${game.id}" aria-label="Anleitung für ${game.title}" title="Anleitung &amp; Techniken für ${game.title}">${icon('help')}</button>
+    </article>`;
   });
   $('#dailySummary').innerHTML = `<div class="summary-label">Heute gelöst: <b>${solvedGames} / ${GAME_MANIFEST.length}</b></div><div class="summary-dots" aria-hidden="true">${dots.join('')}</div>`;
   $('#gameCards').innerHTML = cards.join('');
@@ -418,18 +422,13 @@ async function route() {
     document.title = 'Giemsa – Deine tägliche Spielpause';
     $('#overview').hidden = false;
     $('#stats').hidden = true;
-    $('#lexicon').hidden = true;
     $('#games').hidden = true;
     $('#home').hidden = true;
     $('#archive').hidden = true;
     $('#game').hidden = true;
     $('nav').hidden = true;
     $('#statsBtn')?.removeAttribute('aria-current');
-    $('#lexiconBtn')?.removeAttribute('aria-current');
-    $('#guideTitle').textContent = 'So funktioniert Giemsa';
-    $('#guideBody').innerHTML = overviewGuideHtml();
-    $('#guideLexiconLink').href = '#lexikon';
-    $('#guideLexiconLink span').textContent = 'Zur Deduktions-Schule & allen Techniken';
+    setOverviewGuide();
     streak(true);
     renderOverview(today);
     window.scrollTo(0, 0);
@@ -443,18 +442,13 @@ async function route() {
     document.title = 'Statistiken – Giemsa';
     $('#overview').hidden = true;
     $('#stats').hidden = false;
-    $('#lexicon').hidden = true;
     $('#games').hidden = true;
     $('#home').hidden = true;
     $('#archive').hidden = true;
     $('#game').hidden = true;
     $('nav').hidden = true;
     $('#statsBtn')?.setAttribute('aria-current', 'page');
-    $('#lexiconBtn')?.removeAttribute('aria-current');
-    $('#guideTitle').textContent = 'So funktioniert Giemsa';
-    $('#guideBody').innerHTML = overviewGuideHtml();
-    $('#guideLexiconLink').href = '#lexikon';
-    $('#guideLexiconLink span').textContent = 'Zur Deduktions-Schule & allen Techniken';
+    setOverviewGuide();
     streak(true);
     renderStats(today);
     window.scrollTo(0, 0);
@@ -463,53 +457,8 @@ async function route() {
     return;
   }
 
-  if (isLexiconHash(location.hash)) {
-    day = null;
-    const lexGameId = parseLexiconGameId(location.hash);
-    const meta = GAME_META_BY_ID[lexGameId];
-    document.title = `Rätsel-Lexikon · ${meta.title} – Giemsa`;
-    $('#overview').hidden = true;
-    $('#stats').hidden = true;
-    $('#lexicon').hidden = false;
-    $('#games').hidden = true;
-    $('#home').hidden = true;
-    $('#archive').hidden = true;
-    $('#game').hidden = true;
-    $('nav').hidden = true;
-    $('#statsBtn')?.removeAttribute('aria-current');
-    $('#lexiconBtn')?.setAttribute('aria-current', 'page');
-    $('#guideTitle').textContent = 'So funktioniert Giemsa';
-    $('#guideBody').innerHTML = overviewGuideHtml();
-    $('#guideLexiconLink').href = `#lexikon/${lexGameId}`;
-    $('#guideLexiconLink span').textContent = `Deduktions-Schule für ${meta.title}`;
-    streak(true);
-
-    $('#lexiconGames').innerHTML = GAME_MANIFEST.map(g => {
-      const active = g.id === lexGameId;
-      return `<a class="lex-tab${active ? ' is-active' : ''}" role="tab" aria-selected="${active}" href="#lexikon/${g.id}" data-game="${g.id}">${g.icon}<span>${g.title}</span></a>`;
-    }).join('');
-
-    let loadedGame;
-    try {
-      loadedGame = await loadGameModule(lexGameId);
-    } catch (error) {
-      console.error(error);
-      $('#warning').textContent = 'Das Rätsel-Lexikon konnte nicht geladen werden.';
-      return;
-    }
-    if (token !== routeToken) return;
-
-    $('#lexiconContent').innerHTML = renderLexiconContentHtml(meta, loadedGame.lexicon);
-    window.scrollTo(0, 0);
-    focusHeading('#lexicon h1');
-    hasRoutedOnce = true;
-    return;
-  }
-
   $('#stats').hidden = true;
-  $('#lexicon').hidden = true;
   $('#statsBtn')?.removeAttribute('aria-current');
-  $('#lexiconBtn')?.removeAttribute('aria-current');
 
   const archiveStart = firstGeneratedDay ?? today;
   const archiveLength = Math.max(0, Math.floor((Date.parse(today) - Date.parse(archiveStart)) / 86400000));
@@ -540,10 +489,7 @@ async function route() {
   $('.hero').style.setProperty('--hero-top-tint', activeMeta().topTint ?? game.tint);
   const durationEl = $('#duration');
   if (durationEl) durationEl.textContent = activeMeta().duration ?? '3–10 Min.';
-  $('#guideTitle').textContent = `So geht ${game.title}`;
-  $('#guideBody').innerHTML = `<div id="${game.id}Guide">${game.guideHtml}</div>`;
-  $('#guideLexiconLink').href = `#lexikon/${game.id}`;
-  $('#guideLexiconLink span').textContent = `Deduktions-Schule für ${game.title}`;
+  setGameGuide(game);
   $('#navToday').href = game.home;
   $('#navArchive').href = $('#archive .row a').href = $('#more').href = game.archive;
   $('#games').hidden = !!day;
@@ -848,10 +794,33 @@ $('#giveHint').onclick = () => {
 const guideDialog = $('#guideDialog');
 $('#rules').onclick = () => {
   pause();
+  const body = guideDialog.querySelector('.dialog-body');
+  if (body) body.scrollTop = 0;
   guideDialog.showModal();
 };
-guideDialog.onclose = resume;
-$('#guideLexiconLink').onclick = () => guideDialog.close();
+guideDialog.onclose = () => {
+  if (isOverviewHash(location.hash) || isStatsHash(location.hash)) setOverviewGuide();
+  resume();
+};
+
+$('#gameCards').addEventListener('click', async event => {
+  const helpBtn = event.target.closest('.game-card-help');
+  if (!helpBtn) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const gameId = helpBtn.dataset.helpGame;
+  if (!gameId) return;
+  try {
+    const game = await loadGameModule(gameId);
+    setGameGuide(game);
+    const body = guideDialog.querySelector('.dialog-body');
+    if (body) body.scrollTop = 0;
+    guideDialog.showModal();
+  } catch (error) {
+    console.error(error);
+    $('#warning').textContent = 'Die Spielanleitung konnte nicht geladen werden.';
+  }
+});
 
 document.addEventListener('keydown', event => {
   if (!day || state?.solved || anyDialogOpen()) return;

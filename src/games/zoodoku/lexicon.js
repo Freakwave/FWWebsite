@@ -2,17 +2,19 @@ import {
   cellCross,
   cellHighlight,
   cellRect,
-  cellText,
   cellWall,
+  embedSvgInCell,
   lexSvg,
   miniGrid,
   stepArrow,
 } from '../../shared/lexicon-diagram.js';
+import { animalAvatarSvg } from './board.js';
 
-function animalDot(ox, oy, cell, c, r, fill = '#e68a2e', label = 'A') {
-  const cx = ox + (c + 0.5) * cell;
-  const cy = oy + (r + 0.5) * cell;
-  return `<circle cx="${cx}" cy="${cy}" r="${cell * 0.34}" fill="${fill}"/>${cellText(ox, oy, cell, c, r, label, '#ffffff', 11)}`;
+const MONKEY = animalAvatarSvg('A', '#b85e27');
+const BEAR = animalAvatarSvg('B', '#8f562e');
+
+function animalCell(ox, oy, cell, c, r, avatarSvg, pad = 1.5) {
+  return embedSvgInCell(ox, oy, cell, c, r, avatarSvg, pad);
 }
 
 export const zoodokuLexicon = {
@@ -26,10 +28,10 @@ export const zoodokuLexicon = {
       tip: 'Nutze das Notiz-Werkzeug, um für jedes Tier die möglichen Felder festzuhalten – gesetzte Tiere räumen sofort ganze Linien auf.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#fdf7eb', stroke: '#dfd0b3' }),
-        animalDot(14, 17, 26, 0, 0, '#e68a2e', 'A'),
+        animalCell(14, 17, 26, 0, 0, MONKEY),
         stepArrow(110, 56),
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 128, oy: 17, fill: '#fdf7eb', stroke: '#dfd0b3' }),
-        animalDot(128, 17, 26, 0, 0, '#e68a2e', 'A'),
+        animalCell(128, 17, 26, 0, 0, MONKEY),
         cellCross(128, 17, 26, 1, 0, '#b43821', 4.5),
         cellCross(128, 17, 26, 2, 0, '#b43821', 4.5),
         cellCross(128, 17, 26, 0, 1, '#b43821', 4.5),
@@ -52,7 +54,7 @@ export const zoodokuLexicon = {
         cellCross(128, 17, 26, 0, 1, '#8c7a5c', 4.5),
         cellCross(128, 17, 26, 2, 1, '#8c7a5c', 4.5),
         cellRect(128, 17, 26, 1, 1, '#d9f4eb'),
-        animalDot(128, 17, 26, 1, 1, '#0d8a63', 'B'),
+        animalCell(128, 17, 26, 1, 1, BEAR),
       ].join('')),
     },
     {
@@ -65,15 +67,15 @@ export const zoodokuLexicon = {
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#fdf7eb', stroke: '#dfd0b3' }),
         cellRect(14, 17, 26, 0, 0, '#fff0cc'),
         cellRect(14, 17, 26, 1, 0, '#fff0cc'),
-        cellText(14, 17, 26, 0, 0, 'A?', '#b8680a', 10.5),
-        cellText(14, 17, 26, 1, 0, 'A?', '#b8680a', 10.5),
+        animalCell(14, 17, 26, 0, 0, MONKEY, 4.5),
+        animalCell(14, 17, 26, 1, 0, MONKEY, 4.5),
         cellHighlight(14, 17, 26, 2, 0),
         stepArrow(110, 56),
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 128, oy: 17, fill: '#fdf7eb', stroke: '#dfd0b3' }),
         cellRect(128, 17, 26, 0, 0, '#fff0cc'),
         cellRect(128, 17, 26, 1, 0, '#fff0cc'),
-        cellText(128, 17, 26, 0, 0, 'A?', '#b8680a', 10.5),
-        cellText(128, 17, 26, 1, 0, 'A?', '#b8680a', 10.5),
+        animalCell(128, 17, 26, 0, 0, MONKEY, 4.5),
+        animalCell(128, 17, 26, 1, 0, MONKEY, 4.5),
         cellCross(128, 17, 26, 2, 0, '#b43821', 4.5),
       ].join('')),
     },
@@ -93,7 +95,7 @@ export const zoodokuLexicon = {
         cellWall(14, 17, 26, 1, 1, 'E', '#2d7a4f', 3),
         cellWall(14, 17, 26, 0, 1, 'S', '#2d7a4f', 3),
         cellWall(14, 17, 26, 1, 1, 'S', '#2d7a4f', 3),
-        animalDot(14, 17, 26, 0, 0, '#e68a2e', 'A'),
+        animalCell(14, 17, 26, 0, 0, MONKEY),
         stepArrow(110, 56),
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 128, oy: 17, fill: '#fdf7eb', stroke: '#dfd0b3' }),
         cellRect(128, 17, 26, 0, 0, '#e5f5ea'),
@@ -104,10 +106,10 @@ export const zoodokuLexicon = {
         cellWall(128, 17, 26, 1, 1, 'E', '#2d7a4f', 3),
         cellWall(128, 17, 26, 0, 1, 'S', '#2d7a4f', 3),
         cellWall(128, 17, 26, 1, 1, 'S', '#2d7a4f', 3),
-        animalDot(128, 17, 26, 0, 0, '#e68a2e', 'A'),
+        animalCell(128, 17, 26, 0, 0, MONKEY),
         cellCross(128, 17, 26, 1, 0, '#b43821', 4),
         cellCross(128, 17, 26, 0, 1, '#b43821', 4),
-        animalDot(128, 17, 26, 1, 1, '#2d7a4f', 'B'),
+        animalCell(128, 17, 26, 1, 1, BEAR),
       ].join('')),
     },
   ],

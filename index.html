@@ -28,7 +28,6 @@
     <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5m5 5V6m5 10v-8"/></symbol>
     <symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.8 15.7 6.2M8.3 13.2l7.4 4.6"/></symbol>
     <symbol id="shuffle" viewBox="0 0 24 24"><path d="M16 4h4v4M4 18l5-5m11-9-9 9m5 7h4v-4M4 6l5 5m6 4 5 5"/></symbol>
-    <symbol id="book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22Zm16 0A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22Z"/></symbol>
   </svg>
   <header>
     <a class="brand" href="#start">
@@ -42,7 +41,6 @@
     </nav>
     <div class="tools">
       <span id="streak" title="Gelöste Tage in Folge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff883e" stroke="none" d="M12 1C14 8 4 9 4 15a8 8 0 0 0 16 0q0-4-3-7v4Q17 5 12 1"/><path fill="#ffe28b" stroke="none" d="M12 12c0 3-4 4-3 7a3.3 3.3 0 0 0 6-1q0-3-3-6"/></svg><b></b></span>
-      <a id="lexiconBtn" href="#lexikon" aria-label="Rätsel-Lexikon" title="Rätsel-Lexikon &amp; Deduktions-Schule"><svg aria-hidden="true"><use href="#book"/></svg></a>
       <a id="statsBtn" href="#statistik" aria-label="Statistiken" title="Statistiken"><svg aria-hidden="true"><use href="#chart"/></svg></a>
       <button id="rules" aria-label="Spielanleitung"><svg aria-hidden="true"><use href="#help"/></svg></button>
     </div>
@@ -101,18 +99,6 @@
         <h2>Bestzeiten &amp; Fortschritt pro Spiel</h2>
         <div id="statsGames" class="stats-games"></div>
       </div>
-    </section>
-    <section id="lexicon" hidden>
-      <div class="stats-head">
-        <div>
-          <span class="badge"><svg aria-hidden="true"><use href="#book"/></svg> Deduktions-Schule</span>
-          <h1 tabindex="-1">Rätsel-Lexikon</h1>
-          <p class="stats-sub">Jedes Giemsa-Rätsel lässt sich rein logisch ohne Raten lösen. Hier findest du die wichtigsten Muster und Techniken für jedes Spiel.</p>
-        </div>
-        <a href="#start" class="secondary stats-back"><svg aria-hidden="true"><use href="#grid"/></svg>Alle Spiele</a>
-      </div>
-      <div id="lexiconGames" class="lex-tabs" role="tablist" aria-label="Spiel für das Rätsel-Lexikon wählen"></div>
-      <div id="lexiconContent"></div>
     </section>
     <section id="archive" hidden>
       <div class="row">
@@ -175,7 +161,7 @@
     </section>
     <p id="warning" role="alert"></p>
   </main>
-  <footer><span>Giemsa · Jeden Tag ein neues Rätsel</span><span class="footer-links"><a href="#lexikon">Rätsel-Lexikon</a> · <a href="/datenschutz.html">Datenschutz &amp; Kontakt</a></span></footer>
+  <footer><span>Giemsa · Jeden Tag ein neues Rätsel</span><a href="/datenschutz.html">Datenschutz &amp; Kontakt</a></footer>
   <dialog id="guideDialog" aria-labelledby="guideTitle">
     <div class="dialog-head">
       <h2 id="guideTitle"></h2>
@@ -184,7 +170,6 @@
     <div class="dialog-body">
       <div id="guideBody"></div>
       <p>Jeden Tag gibt es drei Stufen. Du kannst oben wechseln, ohne deinen Fortschritt zu verlieren. Für die Flamme reicht eine gelöste Stufe pro Tag. Deine Spielstände bleiben in diesem Browser.</p>
-      <p class="guide-lexicon-wrap"><a id="guideLexiconLink" href="#lexikon"><svg aria-hidden="true"><use href="#book"/></svg><span>Zur Deduktions-Schule &amp; allen Techniken</span></a></p>
     </div>
     <form method="dialog" class="dialog-foot"><button class="primary">Alles klar</button></form>
   </dialog>

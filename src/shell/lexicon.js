@@ -5,14 +5,17 @@ const LEVEL_CLASS = {
 };
 
 /**
- * Renders the game intro card and illustrated deduction technique cards for the Rätsel-Lexikon.
+ * Renders the game's illustrated deduction techniques section for inclusion inside #guideDialog.
  */
-export function renderLexiconContentHtml(meta, lexicon) {
-  const cards = (lexicon?.techniques ?? []).map(tech => {
+export function renderGuideTechniquesHtml(lexicon) {
+  const techniques = lexicon?.techniques ?? [];
+  if (!techniques.length) return '';
+
+  const cards = techniques.map(tech => {
     const cls = LEVEL_CLASS[tech.level] ?? 'is-basic';
     return `<article class="lex-card" data-technique="${tech.id}">
       <div class="lex-card-head">
-        <h3>${tech.title}</h3>
+        <h4>${tech.title}</h4>
         <span class="lex-level ${cls}">${tech.level}</span>
       </div>
       <div class="lex-diagram">${tech.diagram}</div>
@@ -21,14 +24,9 @@ export function renderLexiconContentHtml(meta, lexicon) {
     </article>`;
   }).join('');
 
-  return `
-    <div class="lex-game-banner" style="--lex-tint:${meta.tint}">
-      <div class="lex-game-info">
-        <div class="lex-game-title">${meta.icon}<h2>${meta.title}</h2></div>
-        <p>${lexicon?.intro ?? meta.heroText}</p>
-      </div>
-      <a href="${meta.home}" class="primary lex-play-cta"><span>${meta.title} spielen</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-    </div>
-    <div class="lex-grid">${cards}</div>
-  `;
+  return `<section class="guide-techniques" aria-label="Tipps und Deduktions-Techniken">
+    <h3>Tipps &amp; Deduktions-Techniken</h3>
+    ${lexicon.intro ? `<p class="guide-tech-intro">${lexicon.intro}</p>` : ''}
+    <div class="guide-tech-list">${cards}</div>
+  </section>`;
 }
