@@ -58,4 +58,23 @@ describe('game-registry contract', () => {
     }
     expect(detectGameId('#unknown')).toBe('river');
   });
+
+  it('requires every registered game to provide an illustrated deduction school lexicon', () => {
+    const validLevels = new Set(['Grundregel', 'Fortgeschritten', 'Profi']);
+    for (const game of GAMES) {
+      expect(game.lexicon, `${game.id} is missing lexicon`).toBeTruthy();
+      expect(typeof game.lexicon.intro).toBe('string');
+      expect(game.lexicon.intro.length).toBeGreaterThan(20);
+      expect(Array.isArray(game.lexicon.techniques)).toBe(true);
+      expect(game.lexicon.techniques.length).toBeGreaterThanOrEqual(3);
+      for (const tech of game.lexicon.techniques) {
+        expect(typeof tech.id).toBe('string');
+        expect(typeof tech.title).toBe('string');
+        expect(validLevels.has(tech.level)).toBe(true);
+        expect(typeof tech.summary).toBe('string');
+        expect(typeof tech.tip).toBe('string');
+        expect(tech.diagram).toContain('<svg');
+      }
+    }
+  });
 });

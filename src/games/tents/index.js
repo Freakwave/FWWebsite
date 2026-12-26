@@ -4,6 +4,7 @@ import { tentsError, tentsHint, tentsPuzzle, tentsStates } from './puzzle.js';
 import { cleanupTentsBoard, drawTents, setupTents } from './board.js';
 import { startTentsWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
+import { tentsLexicon } from './lexicon.js';
 
 const TENTS_CYCLE = ['', 'T', 'X'];
 
@@ -81,4 +82,5 @@ export default {
   },
   cleanup: cleanupTentsBoard,
   startWinAnimation: startTentsWinAnimation,
+  lexicon: tentsLexicon,
 };

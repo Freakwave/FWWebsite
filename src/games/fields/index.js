@@ -4,6 +4,7 @@ import { fieldColors, fieldHint, fieldsError, fieldsPuzzle } from './puzzle.js';
 import { cleanupFieldsBoard, drawFields, setupFields } from './board.js';
 import { startFieldsWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
+import { fieldsLexicon } from './lexicon.js';
 
 const FIELD_CYCLE = ['', 'G', 'B'];
 
@@ -81,4 +82,5 @@ export default {
   },
   cleanup: cleanupFieldsBoard,
   startWinAnimation: startFieldsWinAnimation,
+  lexicon: fieldsLexicon,
 };

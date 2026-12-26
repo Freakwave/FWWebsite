@@ -4,6 +4,7 @@ import { shikakuError, shikakuHint, shikakuPuzzle } from './puzzle.js';
 import { applyShikakuAction, cleanupShikakuBoard, drawShikaku, setupShikaku } from './board.js';
 import { startShikakuWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
+import { shikakuLexicon } from './lexicon.js';
 
 export default {
   id: 'shikaku',
@@ -64,4 +65,5 @@ export default {
   },
   cleanup: cleanupShikakuBoard,
   startWinAnimation: startShikakuWinAnimation,
+  lexicon: shikakuLexicon,
 };

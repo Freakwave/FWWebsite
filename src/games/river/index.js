@@ -4,6 +4,7 @@ import { puzzle as riverPuzzle, suggestEdge } from './puzzle.js';
 import { cancelRiverGesture, drawRiver, setupRiver } from './board.js';
 import { startRiverWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
+import { riverLexicon } from './lexicon.js';
 
 function errorEdge(grid, state) {
   return state.paths.find(id => !grid.solution.has(id)) || state.marks.find(id => grid.solution.has(id));
@@ -83,4 +84,5 @@ export default {
     return { message: hint.message, hint, isHint: true };
   },
   startWinAnimation: startRiverWinAnimation,
+  lexicon: riverLexicon,
 };

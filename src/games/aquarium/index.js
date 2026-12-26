@@ -4,6 +4,7 @@ import { aquariumError, aquariumHint, aquariumPuzzle, aquariumStates } from './p
 import { cleanupAquariumBoard, drawAquarium, setupAquarium } from './board.js';
 import { startAquariumWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
+import { aquariumLexicon } from './lexicon.js';
 
 const AQUARIUM_CYCLE = ['', 'W', 'X'];
 
@@ -82,4 +83,5 @@ export default {
   },
   cleanup: cleanupAquariumBoard,
   startWinAnimation: startAquariumWinAnimation,
+  lexicon: aquariumLexicon,
 };

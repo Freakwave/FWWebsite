@@ -902,8 +902,9 @@ dialog::backdrop { background: #102c49aa; }
 @media (max-width: 1080px) {
   #gameCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Header stats button */
-#statsBtn {
+/* Header stats & lexicon buttons */
+#statsBtn,
+#lexiconBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -915,13 +916,161 @@ dialog::backdrop { background: #102c49aa; }
   color: var(--ink);
   transition: background-color .16s ease, border-color .16s ease, color .16s ease;
 }
-#statsBtn svg { width: 20px; height: 20px; }
+#statsBtn svg,
+#lexiconBtn svg { width: 20px; height: 20px; }
 #statsBtn:hover,
-#statsBtn[aria-current="page"] {
+#statsBtn[aria-current="page"],
+#lexiconBtn:hover,
+#lexiconBtn[aria-current="page"] {
   background: #dff6f5;
   border-color: #7dceb8;
   color: var(--teal);
 }
+
+/* Rätsel-Lexikon / Deduktions-Schule */
+#lexicon { margin-top: 8px; }
+.lex-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.lex-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: white;
+  color: #365568;
+  font-size: 14px;
+  font-weight: 850;
+  text-decoration: none;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.lex-tab svg { width: 17px; height: 17px; color: var(--teal); }
+.lex-tab:hover { border-color: #7dceb8; }
+.lex-tab.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: white;
+}
+.lex-tab.is-active svg { color: white; }
+
+.lex-game-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  border-radius: 22px;
+  background: var(--lex-tint, #dff6f5);
+  border: 1.5px solid #d5e5e2;
+  margin-bottom: 20px;
+}
+.lex-game-info { flex: 1; min-width: 240px; }
+.lex-game-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.lex-game-title svg { width: 24px; height: 24px; color: var(--teal); }
+.lex-game-title h2 { font-size: 24px; margin: 0; }
+.lex-game-info p {
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 650;
+  color: #2f4e60;
+}
+.lex-play-cta { flex-shrink: 0; }
+
+.lex-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.lex-card {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: 0 3px 0 #14324708;
+}
+.lex-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lex-card-head h3 {
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--ink);
+  margin: 0;
+}
+.lex-level {
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.lex-level.is-basic { background: #d9f5ec; color: #00695e; }
+.lex-level.is-mid { background: #fff1cc; color: #8c5400; }
+.lex-level.is-pro { background: #f2e8fb; color: #5d368a; }
+.lex-diagram {
+  background: #f9fcfb;
+  border: 1px solid #e4efec;
+  border-radius: 14px;
+  padding: 8px;
+  display: grid;
+  place-items: center;
+}
+.lex-diagram svg {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  display: block;
+}
+.lex-summary {
+  font-size: 14.5px;
+  line-height: 1.5;
+  font-weight: 650;
+  color: #365264;
+}
+.lex-tip {
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f4faf8;
+  border-left: 3.5px solid var(--teal);
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-weight: 700;
+  color: #274859;
+}
+.guide-lexicon-wrap {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e7efed;
+}
+#guideLexiconLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 900;
+  color: var(--teal);
+  text-decoration: none;
+}
+#guideLexiconLink:hover { text-decoration: underline; }
+#guideLexiconLink svg { width: 18px; height: 18px; }
+.footer-links a { color: inherit; }
 
 /* Statistics page */
 #stats { margin-top: 8px; }
@@ -1290,10 +1439,12 @@ dialog::backdrop { background: #102c49aa; }
   nav { bottom: 9px; gap: 4px; }
   .brand svg { width: 36px; }
   nav a { padding: 8px 13px; font-size: 14px; gap: 6px; }
-  #rules, #streak, #statsBtn { height: 38px; }
-  #rules, #statsBtn { width: 38px; padding: 0; }
+  #rules, #streak, #statsBtn, #lexiconBtn { height: 38px; }
+  #rules, #statsBtn, #lexiconBtn { width: 38px; padding: 0; }
   .stats-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-game-row { flex-direction: column; align-items: flex-start; }
+  .lex-grid { grid-template-columns: 1fr; }
+  .lex-game-banner { padding: 16px 18px; }
   .cal-cell { min-height: 38px; font-size: 13px; }
   .overview-hero { padding: 20px; border-radius: 22px; margin-bottom: 18px; }
   .overview-copy h1 { font-size: clamp(28px, 8.5vw, 38px); }
@@ -1313,17 +1464,25 @@ dialog::backdrop { background: #102c49aa; }
   #days { grid-template-columns: 1fr; margin-top: 14px; gap: 11px; }
   .card { gap: 16px; padding-right: 18px; }
   .card strong { font-size: 17px; }
-  footer { font-size: 12px; }
+  footer { font-size: 12px; flex-wrap: wrap; gap: 6px 14px; }
   #controls button { font-size: 14px; padding: 11px 9px; gap: 4px; }
   body:has(#game:not([hidden])) nav { display: none; }
   body:has(#game:not([hidden])) header,
   body:has(#overview:not([hidden])) header,
-  body:has(#stats:not([hidden])) header { height: 65px; padding-bottom: 0; }
+  body:has(#stats:not([hidden])) header,
+  body:has(#lexicon:not([hidden])) header { height: 65px; padding-bottom: 0; }
 }
 @media (max-width: 480px) {
   body { width: 95%; }
+  .tools { gap: 6px; }
+  #streak { padding: 0 10px; font-size: 13.5px; }
+  #streak svg { width: 19px; height: 19px; }
 }
 @media (max-width: 420px) {
+  .brand { font-size: 20px; gap: 6px; }
+  .brand svg { width: 30px; }
+  #rules, #streak, #statsBtn, #lexiconBtn { height: 34px; }
+  #rules, #statsBtn, #lexiconBtn { width: 34px; }
   #winGameList { grid-template-columns: 1fr; }
 }
 

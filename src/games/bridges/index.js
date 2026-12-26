@@ -3,6 +3,7 @@ import { bridgesError, bridgesHint, bridgesLevels, bridgesPuzzle } from './puzzl
 import { cleanupBridgesBoard, drawBridges, setupBridges } from './board.js';
 import { startBridgesWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
+import { bridgesLexicon } from './lexicon.js';
 
 export default {
   id: 'bridges',
@@ -103,4 +104,5 @@ export default {
   },
   cleanup: cleanupBridgesBoard,
   startWinAnimation: startBridgesWinAnimation,
+  lexicon: bridgesLexicon,
 };

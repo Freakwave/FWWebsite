@@ -4,6 +4,7 @@ import { akariError, akariHint, akariPuzzle, akariStates } from './puzzle.js';
 import { cleanupAkariBoard, drawAkari, setupAkari } from './board.js';
 import { startAkariWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
+import { akariLexicon } from './lexicon.js';
 
 const AKARI_CYCLE = ['', 'L', 'X'];
 
@@ -84,4 +85,5 @@ export default {
   },
   cleanup: cleanupAkariBoard,
   startWinAnimation: startAkariWinAnimation,
+  lexicon: akariLexicon,
 };

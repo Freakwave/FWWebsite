@@ -3,6 +3,7 @@ import { sunpathError, sunpathHint, sunpathLevels, sunpathObjects, sunpathPuzzle
 import { drawSunpath, setupSunpath } from './board.js';
 import { startSunpathWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
+import { sunpathLexicon } from './lexicon.js';
 
 const SUNPATH_CYCLE = ['', 'S', 'K', 'T'];
 
@@ -136,4 +137,5 @@ export default {
     return { message: `${hint.reason}${suggestion}`, hint, isHint: true };
   },
   startWinAnimation: startSunpathWinAnimation,
+  lexicon: sunpathLexicon,
 };

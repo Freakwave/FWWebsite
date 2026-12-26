@@ -4,6 +4,7 @@ import { pieces, trackHint, trackPuzzle } from './puzzle.js';
 import { cleanupTracksBoard, drawTracks, setupTracks, trackError } from './board.js';
 import { startTrackWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
+import { tracksLexicon } from './lexicon.js';
 
 export default {
   id: 'tracks',
@@ -75,4 +76,5 @@ export default {
   },
   cleanup: cleanupTracksBoard,
   startWinAnimation: startTrackWinAnimation,
+  lexicon: tracksLexicon,
 };

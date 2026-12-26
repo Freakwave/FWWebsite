@@ -3,6 +3,7 @@ import { zoodokuError, zoodokuHint, zoodokuLevels, zoodokuPuzzle } from './puzzl
 import { cleanupZoodokuBoard, drawZoodoku, setupZoodoku } from './board.js';
 import { startZoodokuWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
+import { zoodokuLexicon } from './lexicon.js';
 
 function cloneState(state) {
   return {
@@ -164,4 +165,5 @@ export default {
   },
   cleanup: cleanupZoodokuBoard,
   startWinAnimation: startZoodokuWinAnimation,
+  lexicon: zoodokuLexicon,
 };

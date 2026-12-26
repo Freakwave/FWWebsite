@@ -66,3 +66,25 @@ test('shares spoiler-free results, tracks local statistics, and supports archive
   await randomBtn.tap();
   await expect(page.locator('#tentsGrid')).toBeVisible();
 });
+
+test('opens the Rätsel-Lexikon / Deduktions-Schule from header and game guide dialog', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#lexiconBtn').tap();
+  await expect(page.locator('#lexicon')).toBeVisible();
+  await expect(page.locator('#lexiconGames .lex-tab')).toHaveCount(11);
+  await expect(page.locator('#lexiconContent .lex-card')).toHaveCount(4);
+  await expect(page.locator('#lexiconContent .lex-diagram svg').first()).toBeVisible();
+
+  // Switch to Laternenhof inside lexicon
+  await page.locator('#lexiconGames .lex-tab[data-game="akari"]').tap();
+  await expect(page.locator('#lexiconContent h2')).toHaveText('Laternenhof');
+  await expect(page.locator('#lexiconContent .lex-card')).toHaveCount(4);
+
+  // Jump from a game's help dialog straight to that game's deduction school
+  await page.goto('/#gartenbeete');
+  await page.locator('#rules').tap();
+  await expect(page.locator('#guideLexiconLink')).toContainText('Gartenbeete');
+  await page.locator('#guideLexiconLink').tap();
+  await expect(page.locator('#lexicon')).toBeVisible();
+  await expect(page.locator('#lexiconContent h2')).toHaveText('Gartenbeete');
+});

@@ -39,6 +39,9 @@
   - Aquarium (`src/games/aquarium/hero.svg`): shimmering water surfaces, rising air bubbles, and the golden-orange striped fish jumping from filled basin to filled basin with water splashes.
   - Sonnenpfad (`src/games/sunpath/hero.svg`): sequential sun-and-rainbow light beams sweeping across the solved board with prism starbursts on the angled rainclouds and the rainbow-and-sun badge.
   - Inselbrücken (`src/games/bridges/hero.svg`): water foam ripples around every island, twinkling golden lanterns along every single and double wooden bridge, a miniature red-and-white coastal lighthouse with rotating light beam, and the red-capped lantern-keeper strolling across the connected archipelago.
+  - Zeltplatz (`src/games/tents/hero.svg`): warm twilight glow flickering inside every solved tent with drifting golden fireflies across the pine clearing.
+  - Laternenhof (`src/games/akari/hero.svg`): golden light beams sweeping along illuminated rows/columns with flickering lantern halos and rising light motes.
+  - Gartenbeete (`src/games/shikaku/hero.svg`): each solved rectangular garden bed blooming sequentially with sunflowers, lavender, strawberries, and daisies while butterflies flutter overhead.
 - **Calm motion under `prefers-reduced-motion: reduce` (never freeze completely):** Do not bail out of a win animation with an early `if (reduced) return;` that leaves a completely static board. Instead, keep the core win animation visibly running at a calmer, slower pace without rapid bouncing, flashing, or particle bursts (as in Sonnenpfad, Aquarium, Zoodoku, and Inselbrücken), and cover `reducedMotion: 'reduce'` in Playwright E2E tests (`tests/e2e/win-animations.spec.js`).
 - **SVG overlay alignment in CSS Grid boards:** When appending an SVG `.win-overlay` inside a CSS Grid board (e.g., `#aquariumGrid`), exclude `.win-overlay` from generic cell rules like `#grid > * { aspect-ratio: 1; display: grid; }` and explicitly set `display: block; aspect-ratio: auto;` so non-square boards (such as 6×8, 8×10, or 12×14) do not squash or misalign the overlay.
 - Follow the pattern in `src/games/<game>/win-animation.js` for any new game:
@@ -46,6 +49,14 @@
   2. Play a game-themed animation over the solved board that directly echoes the motif and palette of the game's start screen illustration.
   3. Reuse the shared celebratory win card (`#winBox`, `#winBadge` with a game-specific icon and label matching the start screen motif, `#feedback`, `#winMeta`, `#nextLevel`, `#more`, and `#replayWin`) in `src/shell/app.js`, cancel active loops via `stopWinAnimation()` on route/level changes, and provide a calm reduced-motion mode for `prefers-reduced-motion: reduce`.
   4. Keep existing accessibility and E2E selectors intact (e.g. `#feedback[role="status"]` containing `Geschafft`, `#more` visible when solved, and unchanged board cell/edge counts) and cover any new path/geometry helpers in `tests/unit/win-animation.test.js`.
+
+## Puzzle lexicon & deduction school
+
+- **Mandatory for every game (`src/games/<game>/lexicon.js`):** Every puzzle game MUST provide a dedicated Rätsel-Lexikon / Deduktions-Schule module in `src/games/<game>/lexicon.js` and export it as `lexicon` on its game adapter (`src/games/<game>/index.js`). Never add a new game without its deduction school entry.
+- **Structure & content:** Each game's `lexicon` object MUST define:
+  - `intro`: concise 1–2 sentence German overview of the game's deductive core.
+  - `techniques`: at least 3 concrete deduction techniques that match the game's real pure-deductive solver rules (`id`, `title`, `level` in `Grundregel` | `Fortgeschritten` | `Profi`, `summary`, `tip` as a short memorable rule of thumb, and `diagram` as a clean inline SVG `viewBox="0 0 180 96"` illustrating the pattern and forced move).
+- **Contract enforcement:** `tests/unit/game-registry.test.js` automatically verifies that every registered game exports a valid `lexicon` with `intro`, at least 3 techniques, valid `level` labels, and inline `<svg` diagrams, and `#lexikon/<gameId>` renders and links seamlessly from `#lexiconBtn`, `#guideDialog`, and the footer.
 
 ## Validation
 

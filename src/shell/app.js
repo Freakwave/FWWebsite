@@ -13,6 +13,7 @@ import {
 import { computeStats, formatDuration } from './stats.js';
 import { buildShareText, copyShareText } from './share.js';
 import { monthKey, renderArchiveCalendarHtml, shiftMonth } from './archive-calendar.js';
+import { renderLexiconContentHtml } from './lexicon.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
@@ -64,6 +65,15 @@ function isOverviewHash(hash) {
 
 function isStatsHash(hash) {
   return hash === '#statistik';
+}
+
+function isLexiconHash(hash) {
+  return hash === '#lexikon' || hash.startsWith('#lexikon/');
+}
+
+function parseLexiconGameId(hash) {
+  const part = hash.split('/')[1];
+  return part && GAME_META_BY_ID[part] ? part : GAME_ORDER[0];
 }
 
 function overviewGuideHtml() {
@@ -408,14 +418,18 @@ async function route() {
     document.title = 'Giemsa – Deine tägliche Spielpause';
     $('#overview').hidden = false;
     $('#stats').hidden = true;
+    $('#lexicon').hidden = true;
     $('#games').hidden = true;
     $('#home').hidden = true;
     $('#archive').hidden = true;
     $('#game').hidden = true;
     $('nav').hidden = true;
     $('#statsBtn')?.removeAttribute('aria-current');
+    $('#lexiconBtn')?.removeAttribute('aria-current');
     $('#guideTitle').textContent = 'So funktioniert Giemsa';
     $('#guideBody').innerHTML = overviewGuideHtml();
+    $('#guideLexiconLink').href = '#lexikon';
+    $('#guideLexiconLink span').textContent = 'Zur Deduktions-Schule & allen Techniken';
     streak(true);
     renderOverview(today);
     window.scrollTo(0, 0);
@@ -429,14 +443,18 @@ async function route() {
     document.title = 'Statistiken – Giemsa';
     $('#overview').hidden = true;
     $('#stats').hidden = false;
+    $('#lexicon').hidden = true;
     $('#games').hidden = true;
     $('#home').hidden = true;
     $('#archive').hidden = true;
     $('#game').hidden = true;
     $('nav').hidden = true;
     $('#statsBtn')?.setAttribute('aria-current', 'page');
+    $('#lexiconBtn')?.removeAttribute('aria-current');
     $('#guideTitle').textContent = 'So funktioniert Giemsa';
     $('#guideBody').innerHTML = overviewGuideHtml();
+    $('#guideLexiconLink').href = '#lexikon';
+    $('#guideLexiconLink span').textContent = 'Zur Deduktions-Schule & allen Techniken';
     streak(true);
     renderStats(today);
     window.scrollTo(0, 0);
@@ -445,8 +463,53 @@ async function route() {
     return;
   }
 
+  if (isLexiconHash(location.hash)) {
+    day = null;
+    const lexGameId = parseLexiconGameId(location.hash);
+    const meta = GAME_META_BY_ID[lexGameId];
+    document.title = `Rätsel-Lexikon · ${meta.title} – Giemsa`;
+    $('#overview').hidden = true;
+    $('#stats').hidden = true;
+    $('#lexicon').hidden = false;
+    $('#games').hidden = true;
+    $('#home').hidden = true;
+    $('#archive').hidden = true;
+    $('#game').hidden = true;
+    $('nav').hidden = true;
+    $('#statsBtn')?.removeAttribute('aria-current');
+    $('#lexiconBtn')?.setAttribute('aria-current', 'page');
+    $('#guideTitle').textContent = 'So funktioniert Giemsa';
+    $('#guideBody').innerHTML = overviewGuideHtml();
+    $('#guideLexiconLink').href = `#lexikon/${lexGameId}`;
+    $('#guideLexiconLink span').textContent = `Deduktions-Schule für ${meta.title}`;
+    streak(true);
+
+    $('#lexiconGames').innerHTML = GAME_MANIFEST.map(g => {
+      const active = g.id === lexGameId;
+      return `<a class="lex-tab${active ? ' is-active' : ''}" role="tab" aria-selected="${active}" href="#lexikon/${g.id}" data-game="${g.id}">${g.icon}<span>${g.title}</span></a>`;
+    }).join('');
+
+    let loadedGame;
+    try {
+      loadedGame = await loadGameModule(lexGameId);
+    } catch (error) {
+      console.error(error);
+      $('#warning').textContent = 'Das Rätsel-Lexikon konnte nicht geladen werden.';
+      return;
+    }
+    if (token !== routeToken) return;
+
+    $('#lexiconContent').innerHTML = renderLexiconContentHtml(meta, loadedGame.lexicon);
+    window.scrollTo(0, 0);
+    focusHeading('#lexicon h1');
+    hasRoutedOnce = true;
+    return;
+  }
+
   $('#stats').hidden = true;
+  $('#lexicon').hidden = true;
   $('#statsBtn')?.removeAttribute('aria-current');
+  $('#lexiconBtn')?.removeAttribute('aria-current');
 
   const archiveStart = firstGeneratedDay ?? today;
   const archiveLength = Math.max(0, Math.floor((Date.parse(today) - Date.parse(archiveStart)) / 86400000));
@@ -479,6 +542,8 @@ async function route() {
   if (durationEl) durationEl.textContent = activeMeta().duration ?? '3–10 Min.';
   $('#guideTitle').textContent = `So geht ${game.title}`;
   $('#guideBody').innerHTML = `<div id="${game.id}Guide">${game.guideHtml}</div>`;
+  $('#guideLexiconLink').href = `#lexikon/${game.id}`;
+  $('#guideLexiconLink span').textContent = `Deduktions-Schule für ${game.title}`;
   $('#navToday').href = game.home;
   $('#navArchive').href = $('#archive .row a').href = $('#more').href = game.archive;
   $('#games').hidden = !!day;
@@ -786,6 +851,7 @@ $('#rules').onclick = () => {
   guideDialog.showModal();
 };
 guideDialog.onclose = resume;
+$('#guideLexiconLink').onclick = () => guideDialog.close();
 
 document.addEventListener('keydown', event => {
   if (!day || state?.solved || anyDialogOpen()) return;

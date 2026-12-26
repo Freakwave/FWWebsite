@@ -4,6 +4,7 @@ import { nextSnakeEdgeState, snakeError, snakeHint, snakePuzzle } from './puzzle
 import { cleanupSnakeBoard, drawSnake, setupSnake } from './board.js';
 import { startSnakeWinAnimation } from './win-animation.js';
 import heroArt from './hero.svg';
+import { snakeLexicon } from './lexicon.js';
 
 export default {
   id: 'snake',
@@ -79,4 +80,5 @@ export default {
   },
   cleanup: cleanupSnakeBoard,
   startWinAnimation: startSnakeWinAnimation,
+  lexicon: snakeLexicon,
 };
