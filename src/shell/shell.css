@@ -194,11 +194,18 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 .game-card-link {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   color: inherit;
   text-decoration: none;
+}
+.game-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 .game-card:hover {
   transform: translateY(-4px);
@@ -206,33 +213,34 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   box-shadow: 0 12px 26px #0f3f5814, 0 4px 0 #1432470f;
 }
 .game-card-link:focus-visible {
+  outline: none;
+}
+.game-card:has(.game-card-link:focus-visible) {
   outline: 3px solid #f59824;
-  outline-offset: -3px;
-  border-radius: 22px;
+  outline-offset: 2px;
 }
 .game-card.is-complete {
   border-color: #8fd6c3;
 }
 .game-card-help {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
+  position: relative;
   z-index: 2;
-  width: 34px;
-  height: 34px;
+  margin-left: auto;
+  flex: none;
+  width: 30px;
+  height: 30px;
   border-radius: 999px;
   border: 1.5px solid var(--border);
-  background: #ffffffeb;
+  background: #f7fbfa;
   color: #3a5a6d;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   cursor: pointer;
-  box-shadow: 0 2px 6px #14324712;
   transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
 }
-.game-card-help svg { width: 17px; height: 17px; }
+.game-card-help svg { width: 16px; height: 16px; }
 .game-card-help:hover {
   background: #dff6f5;
   border-color: #6bc6b8;
@@ -305,7 +313,7 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   align-items: center;
   gap: 8px;
 }
-.game-card-title svg {
+.game-card-link svg {
   color: var(--teal);
   width: 21px;
   height: 21px;
@@ -328,7 +336,7 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
-  padding: 11px 42px 0 0;
+  padding-top: 11px;
   border-top: 1px solid #edf2f0;
 }
 .level-dots {

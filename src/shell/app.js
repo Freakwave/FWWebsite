@@ -221,21 +221,21 @@ function renderOverview(currentDay) {
       return `<span class="level-pill ${cls}" title="${lvl.name}">${lvl.name}</span>`;
     }).join('');
     return `<article class="game-card${prog.complete ? ' is-complete' : ''}" data-game="${game.id}">
-      <a class="game-card-link" href="${game.home}">
-        <div class="game-card-art" style="--card-tint:${game.tint}">
-          <img src="${game.art}" alt="" loading="lazy">
-          ${statusLabel ? `<span class="game-card-status ${statusClass}">${statusLabel}</span>` : ''}
+      <div class="game-card-art" style="--card-tint:${game.tint}">
+        <img src="${game.art}" alt="" loading="lazy">
+        ${statusLabel ? `<span class="game-card-status ${statusClass}">${statusLabel}</span>` : ''}
+      </div>
+      <div class="game-card-body">
+        <div class="game-card-title">
+          <a class="game-card-link" href="${game.home}">${game.icon}<h2>${game.title}</h2></a>
+          <button type="button" class="game-card-help" data-help-game="${game.id}" aria-label="Anleitung für ${game.title}" title="Anleitung &amp; Techniken für ${game.title}">${icon('help')}</button>
         </div>
-        <div class="game-card-body">
-          <div class="game-card-title">${game.icon}<h2>${game.title}</h2></div>
-          <p>${game.summary}</p>
-          <div class="game-card-foot">
-            <div class="level-dots" aria-hidden="true">${levelDots}</div>
-            <span class="game-card-cta">${ctaText}${icon('arrow')}</span>
-          </div>
+        <p>${game.summary}</p>
+        <div class="game-card-foot">
+          <div class="level-dots" aria-hidden="true">${levelDots}</div>
+          <span class="game-card-cta">${ctaText}${icon('arrow')}</span>
         </div>
-      </a>
-      <button type="button" class="game-card-help" data-help-game="${game.id}" aria-label="Anleitung für ${game.title}" title="Anleitung &amp; Techniken für ${game.title}">${icon('help')}</button>
+      </div>
     </article>`;
   });
   $('#dailySummary').innerHTML = `<div class="summary-label">Heute gelöst: <b>${solvedGames} / ${GAME_MANIFEST.length}</b></div><div class="summary-dots" aria-hidden="true">${dots.join('')}</div>`;
