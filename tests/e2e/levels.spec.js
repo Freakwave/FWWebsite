@@ -7,9 +7,11 @@ for (const railway of [false, true]) {
   test(`${railway ? 'Gleiswechsel' : 'Flussschleife'} offers all sizes today and in the archive`, async ({ page }) => {
     await page.goto(railway ? '/#gleiswechsel' : '/#heute');
     const select = page.getByRole('combobox', { name: 'Schwierigkeitsstufe' });
+    await expect(page.locator('#play')).toHaveAttribute('href', /.+/);
     const links = [page.locator('#play')];
     if (await page.locator('.card').count()) links.push(page.locator('.card').first());
     for (const link of links) {
+      await expect(link).toHaveAttribute('href', /.+/);
       const expectedDate = gameDate(await link.getAttribute('href'));
       await link.tap();
       await expect(select).toBeVisible();
