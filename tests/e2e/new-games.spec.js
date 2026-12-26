@@ -80,10 +80,17 @@ test('plays, hints, solves, and animates Zeltplatz win screen', async ({ page })
   await expect(page.getByRole('status')).toContainText('Geschafft');
   const overlay = page.locator('#tentsGrid .tents-win-overlay');
   await expect(overlay).toBeVisible();
+  await expect(overlay).toHaveClass(/\bwin-overlay\b/);
 
   const overlayBox = await overlay.boundingBox();
   const ratio = overlayBox.width / overlayBox.height;
   expect(Math.abs(ratio - grid.w / grid.h)).toBeLessThan(0.08);
+  const firstCellBox = await page.locator('#tentsGrid .tents-cell[data-cell="0"]').boundingBox();
+  expect(Math.abs(firstCellBox.x - overlayBox.x)).toBeLessThan(2);
+  expect(Math.abs(firstCellBox.y - overlayBox.y)).toBeLessThan(2);
+  const lastCellBox = await page.locator(`#tentsGrid .tents-cell[data-cell="${grid.n - 1}"]`).boundingBox();
+  expect(Math.abs((lastCellBox.x + lastCellBox.width) - (overlayBox.x + overlayBox.width))).toBeLessThan(2);
+  expect(Math.abs((lastCellBox.y + lastCellBox.height) - (overlayBox.y + overlayBox.height))).toBeLessThan(2);
 
   const firefly = overlay.locator('.tents-win-firefly').first();
   await expect(firefly).toBeVisible();

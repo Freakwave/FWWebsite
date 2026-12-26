@@ -24,7 +24,7 @@ export function startTentsWinAnimation(boardEl, grid) {
   const vbH = grid.h * CELL;
 
   const overlay = svgEl('svg', {
-    class: 'tents-win-overlay',
+    class: 'win-overlay tents-win-overlay',
     viewBox: `0 0 ${vbW} ${vbH}`,
     preserveAspectRatio: 'none',
     'aria-hidden': 'true',

@@ -38,12 +38,16 @@ export function setupTents(grid, onAction, options = {}) {
     const clue = document.createElement('div');
     clue.className = 'tents-clue tents-col-clue';
     clue.dataset.col = String(x);
+    clue.style.gridColumn = String(x + 1);
+    clue.style.gridRow = '1';
     clue.textContent = String(grid.colClues[x]);
     clue.setAttribute('aria-label', `Spalte ${x + 1}: ${grid.colClues[x]} Zelte`);
     frag.appendChild(clue);
   }
   const corner = document.createElement('div');
   corner.className = 'tents-corner';
+  corner.style.gridColumn = String(grid.w + 1);
+  corner.style.gridRow = '1';
   corner.setAttribute('aria-hidden', 'true');
   frag.appendChild(corner);
 
@@ -55,6 +59,8 @@ export function setupTents(grid, onAction, options = {}) {
         const treeEl = document.createElement('div');
         treeEl.className = 'tents-cell is-tree';
         treeEl.dataset.cell = String(idx);
+        treeEl.style.gridColumn = String(x + 1);
+        treeEl.style.gridRow = String(y + 2);
         treeEl.innerHTML = TREE_SVG;
         treeEl.setAttribute('aria-label', `Baum, Spalte ${x + 1}, Zeile ${y + 1}`);
         frag.appendChild(treeEl);
@@ -63,6 +69,8 @@ export function setupTents(grid, onAction, options = {}) {
         btn.type = 'button';
         btn.className = 'tents-cell';
         btn.dataset.cell = String(idx);
+        btn.style.gridColumn = String(x + 1);
+        btn.style.gridRow = String(y + 2);
         btn.setAttribute('aria-label', `Spalte ${x + 1}, Zeile ${y + 1}: offen`);
         btn.addEventListener('click', e => {
           e.preventDefault();
@@ -86,6 +94,8 @@ export function setupTents(grid, onAction, options = {}) {
     const rowClue = document.createElement('div');
     rowClue.className = 'tents-clue tents-row-clue';
     rowClue.dataset.row = String(y);
+    rowClue.style.gridColumn = String(grid.w + 1);
+    rowClue.style.gridRow = String(y + 2);
     rowClue.textContent = String(grid.rowClues[y]);
     rowClue.setAttribute('aria-label', `Zeile ${y + 1}: ${grid.rowClues[y]} Zelte`);
     frag.appendChild(rowClue);
