@@ -6,8 +6,10 @@
   width: min(100%, calc(var(--cols) * 52px));
   margin: 0 auto 16px;
   gap: 0;
-  border: 2.5px solid #2d3846;
+  background: #1a2639;
+  border: 3px solid #141e2e;
   border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .22);
   overflow: hidden;
   touch-action: manipulation;
   user-select: none;
@@ -22,49 +24,61 @@
 }
 #akariGrid .akari-cell {
   position: relative;
-  border: 1px solid #d9d4c7;
+  border: 1px solid #2b3d57;
   padding: 0;
   font-weight: 900;
   font-size: clamp(13px, 2.8vw, 20px);
   transition: background-color .22s ease, opacity .35s ease, box-shadow .22s ease;
 }
 #akariGrid .akari-cell.is-open {
-  background: #f5f3ec;
-  color: #8c7b64;
+  background: #1e2c42;
+  color: #8ea7c9;
 }
 #akariGrid .akari-cell.is-open:disabled {
   opacity: 1;
   cursor: default;
 }
 #akariGrid .akari-cell.is-open:enabled:hover {
-  background: #efe9da;
+  background: #273955;
 }
 #akariGrid .akari-cell.is-lit {
-  background: #fff4c9;
-  border-color: #f0dfa4;
+  background: #ffea94;
+  border-color: #dfbe5a;
+  color: #6e501d;
 }
 #akariGrid .akari-cell.is-lit:enabled:hover {
-  background: #ffedb0;
+  background: #ffe070;
 }
 #akariGrid .akari-cell.is-lantern {
-  background: #ffe89e;
+  background: radial-gradient(circle, #fff5bf 0%, #ffd966 72%, #f0be46 100%);
+  border-color: #dfb94f;
 }
 #akariGrid .akari-cell.is-conflict {
-  background: #ffd8cc;
-  box-shadow: inset 0 0 0 2.5px #c83e26;
+  background: #ffd4c7;
+  box-shadow: inset 0 0 0 2.5px #d43820;
 }
 #akariGrid .akari-cell.is-wall {
-  background: #2f3b4a;
-  border-color: #232d39;
-  color: #f4f1e6;
+  background-color: #9e3f2d;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' preserveAspectRatio='none'%3E%3Crect width='48' height='48' fill='%235c2319'/%3E%3Crect x='1' y='1' width='22' height='14' rx='1.5' fill='%23b54d38'/%3E%3Crect x='25' y='1' width='22' height='14' rx='1.5' fill='%239b3b29'/%3E%3Crect x='1' y='17' width='10' height='14' rx='1.5' fill='%23923626'/%3E%3Crect x='13' y='17' width='22' height='14' rx='1.5' fill='%23bc533c'/%3E%3Crect x='37' y='17' width='10' height='14' rx='1.5' fill='%23a2412f'/%3E%3Crect x='1' y='33' width='22' height='14' rx='1.5' fill='%23a84532'/%3E%3Crect x='25' y='33' width='22' height='14' rx='1.5' fill='%238f3425'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  border-color: #4d1e15;
+  color: #fffaf2;
+  text-shadow: 0 1px 3px rgba(32, 10, 6, .95), 0 0 8px rgba(32, 10, 6, .75);
 }
 #akariGrid .akari-cell.is-wall.complete {
-  background: #254f47;
-  color: #b7f5de;
+  background-color: #265f4d;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' preserveAspectRatio='none'%3E%3Crect width='48' height='48' fill='%23163b2f'/%3E%3Crect x='1' y='1' width='22' height='14' rx='1.5' fill='%23317860'/%3E%3Crect x='25' y='1' width='22' height='14' rx='1.5' fill='%2326614d'/%3E%3Crect x='1' y='17' width='10' height='14' rx='1.5' fill='%23235a47'/%3E%3Crect x='13' y='17' width='22' height='14' rx='1.5' fill='%23358067'/%3E%3Crect x='37' y='17' width='10' height='14' rx='1.5' fill='%232a6a54'/%3E%3Crect x='1' y='33' width='22' height='14' rx='1.5' fill='%232b6e58'/%3E%3Crect x='25' y='33' width='22' height='14' rx='1.5' fill='%23225745'/%3E%3C/svg%3E");
+  border-color: #14352a;
+  color: #d6ffea;
+  text-shadow: 0 1px 3px rgba(10, 38, 28, .9), 0 0 8px rgba(10, 38, 28, .65);
 }
 #akariGrid .akari-cell.is-wall.excess {
-  background: #7c2d23;
-  color: #ffdcd4;
+  background-color: #c91f1f;
+  background-image: none;
+  border-color: #6b0f0f;
+  box-shadow: inset 0 0 0 3px #ffb8b8;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(60, 0, 0, .85);
 }
 #akariGrid .akari-svg {
   width: 82%;
@@ -73,20 +87,22 @@
   pointer-events: none;
 }
 #akariGrid .akari-cell.suggested {
-  outline: 3px dashed #bf5700;
+  outline: 3px dashed #ff9f43;
   outline-offset: -3px;
   z-index: 2;
 }
 #akariGrid .akari-cell.hint-target.hint-l {
-  box-shadow: inset 0 0 0 3px #d98212;
-  background: #ffe69a;
+  box-shadow: inset 0 0 0 3px #e88b0c;
+  background: #ffe382;
+  color: #5c4014;
 }
 #akariGrid .akari-cell.hint-target.hint-x {
-  box-shadow: inset 0 0 0 3px #6b5d4d;
-  background: #eae4d6;
+  box-shadow: inset 0 0 0 3px #7dbbff;
+  background: #2c4364;
+  color: #e6f0ff;
 }
 #akariGrid.solved .akari-cell.is-lit {
-  background: #fff1b8;
+  background: #ffea94;
   animation: akariWarmReveal .5s ease-out both;
   animation-delay: calc(var(--step, 0) * 35ms);
 }
