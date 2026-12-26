@@ -17,7 +17,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 }
 h1:focus { outline: none; }
 svg { width: 1.28em; height: 1.28em; flex: none; }
-svg:not(.thumb, #board, #snakeBoard, #bridgesBoard, .brand svg, .win-overlay, .win-icon, .zoo-avatar, .zoo-prop, .zoo-feature) {
+svg:not(.thumb, #board, #snakeBoard, #bridgesBoard, .brand svg, .win-overlay, .win-icon, .zoo-avatar, .zoo-prop, .zoo-feature, .lex-svg) {
   stroke: currentColor;
   stroke-width: 2;
   stroke-linejoin: round;

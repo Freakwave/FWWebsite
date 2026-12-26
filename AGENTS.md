@@ -55,7 +55,7 @@
 - **Mandatory for every game (`src/games/<game>/lexicon.js`):** Every puzzle game MUST provide a dedicated Rätsel-Lexikon / Deduktions-Schule module in `src/games/<game>/lexicon.js` and export it as `lexicon` on its game adapter (`src/games/<game>/index.js`). Never add a new game without its deduction school entry.
 - **Structure & content:** Each game's `lexicon` object MUST define:
   - `intro`: concise 1–2 sentence German overview of the game's deductive core.
-  - `techniques`: at least 3 concrete deduction techniques that match the game's real pure-deductive solver rules (`id`, `title`, `level` in `Grundregel` | `Fortgeschritten` | `Profi`, `summary`, `tip` as a short memorable rule of thumb, and `diagram` as a clean inline SVG `viewBox="0 0 180 96"` illustrating the pattern and forced move).
+  - `techniques`: at least 3 concrete deduction techniques that match the game's real pure-deductive solver rules (`id`, `title`, `level` in `Grundregel` | `Fortgeschritten` | `Profi`, `summary`, `tip` as a short memorable rule of thumb, and `diagram` built with `src/shared/lexicon-diagram.js` using `<svg class="lex-svg" ...>` as a grid-accurate Before → After mini-board showing real cells, walls, clues, and forced moves — never put prose text inside the SVG).
 - **Contract enforcement:** `tests/unit/game-registry.test.js` automatically verifies that every registered game exports a valid `lexicon` with `intro`, at least 3 techniques, valid `level` labels, and inline `<svg` diagrams, and `#lexikon/<gameId>` renders and links seamlessly from `#lexiconBtn`, `#guideDialog`, and the footer.
 
 ## Validation
