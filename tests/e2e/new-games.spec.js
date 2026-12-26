@@ -9,6 +9,7 @@ async function solveTents(page) {
   await page.goto('/#zeltplatz');
   await page.locator('#play').tap();
   await expect(page.locator('#tentsGrid')).toBeVisible();
+  await expect(page.locator('#tentsGrid .is-conflict')).toHaveCount(0);
 
   const day = page.url().split('/').pop();
   const grid = tentsPuzzle(day, 0);

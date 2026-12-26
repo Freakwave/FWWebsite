@@ -139,7 +139,7 @@ export function drawTents(grid, playerCells, hint = null) {
     el.classList.toggle('hint-target', hint?.cell === idx);
     el.classList.toggle('hint-t', hint?.cell === idx && hint?.value === 'T');
     el.classList.toggle('hint-x', hint?.cell === idx && hint?.value === 'X');
-    el.classList.toggle('is-conflict', !hint && conflict?.related?.includes(idx) && val === 'T');
+    el.classList.toggle('is-conflict', Boolean(!hint && conflict?.related?.includes(idx) && val === 'T'));
 
     if (!isTree) {
       el.disabled = solved;
