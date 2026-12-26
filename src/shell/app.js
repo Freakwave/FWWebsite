@@ -10,6 +10,9 @@ import {
   getLoadedGames,
   loadGameModule,
 } from './manifest.js';
+import { computeStats, formatDuration } from './stats.js';
+import { buildShareText, copyShareText } from './share.js';
+import { monthKey, renderArchiveCalendarHtml, shiftMonth } from './archive-calendar.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
@@ -27,6 +30,10 @@ let today, day, grid, state, started, activeHint = null;
 let hasRoutedOnce = false;
 let archiveVisibleCount = ARCHIVE_PAGE_SIZE;
 let archiveDatesCache = [];
+let archiveAllDatesCache = [];
+let archiveFilter = 'all';
+let archiveMonth = null;
+let shareResetTimer = null;
 const history = [];
 const redoHistory = [];
 
@@ -55,6 +62,10 @@ function isOverviewHash(hash) {
   return !hash || hash === '#' || hash === '#start';
 }
 
+function isStatsHash(hash) {
+  return hash === '#statistik';
+}
+
 function overviewGuideHtml() {
   const names = GAME_MANIFEST.map(g => `<strong>${g.title}</strong>`);
   const list = names.length > 1
@@ -79,6 +90,9 @@ function sanitizeState(gameMode, saved) {
   const merged = { ...base, ...saved };
   merged.seconds = typeof merged.seconds === 'number' && Number.isFinite(merged.seconds) && merged.seconds >= 0
     ? merged.seconds
+    : 0;
+  merged.hintsUsed = typeof merged.hintsUsed === 'number' && Number.isFinite(merged.hintsUsed) && merged.hintsUsed >= 0
+    ? Math.floor(merged.hintsUsed)
     : 0;
   merged.solved = Boolean(merged.solved);
   return merged;
@@ -126,6 +140,7 @@ function streak(overview = false) {
   const start = solved(dayKey()) ? 0 : 1;
   while (solved(dayKey(start + days))) days++;
   $('#streak b').textContent = `${days} ${days === 1 ? 'Tag' : 'Tage'}`;
+  return days;
 }
 
 function progressFor(gameMode, date) {
@@ -213,17 +228,106 @@ function renderOverview(currentDay) {
   $('#gameCards').innerHTML = cards.join('');
 }
 
+function renderStats(currentDay) {
+  const data = computeStats(GAME_MANIFEST, levels, loadFor, currentDay, firstGeneratedDay ?? currentDay);
+
+  const kpis = [
+    { value: String(data.totalSolved), label: 'Gelöste Rätsel' },
+    { value: `${data.currentStreak} ${data.currentStreak === 1 ? 'Tag' : 'Tage'}`, label: 'Aktuelle Serie' },
+    { value: `${data.longestStreak} ${data.longestStreak === 1 ? 'Tag' : 'Tage'}`, label: 'Längste Serie' },
+    { value: String(data.activeDays), label: 'Aktive Tage' },
+    { value: String(data.totalNoHint), label: 'Ohne Tipps gelöst' },
+    { value: String(data.perfectGameDays), label: 'Alle 3 Stufen geschafft' },
+  ];
+  $('#statsKpis').innerHTML = kpis.map(k =>
+    `<div class="stat-kpi"><strong>${k.value}</strong><span>${k.label}</span></div>`,
+  ).join('');
+
+  // Group 84 heatmap days into 12 columns of 7 days (Mon-Sun aligned)
+  const firstPad = data.heatmap[0]?.weekday ?? 0;
+  const cells = [
+    ...Array.from({ length: firstPad }, () => '<span class="hm-cell is-pad" aria-hidden="true"></span>'),
+    ...data.heatmap.map(d => {
+      const label = `${displayDate(d.date, true)}: ${d.count} ${d.count === 1 ? 'Rätsel' : 'Rätsel'} gelöst`;
+      return `<span class="hm-cell l${d.intensity}" title="${label}" aria-label="${label}"></span>`;
+    }),
+  ];
+  $('#statsHeatmap').innerHTML = `<div class="hm-weekdays" aria-hidden="true"><span>Mo</span><span>Mi</span><span>Fr</span><span>So</span></div><div class="hm-grid">${cells.join('')}</div>`;
+
+  $('#statsGames').innerHTML = data.perGame.map(item => {
+    const meta = GAME_META_BY_ID[item.id];
+    const levelBadges = levels.map((lvl, i) => {
+      const best = item.bestByLevel[i];
+      return `<span class="stat-level"><em>${lvl.name}</em><b>${best !== null ? formatDuration(best) : '–'}</b></span>`;
+    }).join('');
+    return `<a class="stat-game-row" href="${meta.home}" data-game="${item.id}">
+      <div class="stat-game-title">${meta.icon}<div><strong>${item.title}</strong><small>${item.solved} gelöst · Ø ${item.avgSeconds !== null ? formatDuration(item.avgSeconds) : '–'} · ${item.noHintSolved} ohne Tipp</small></div></div>
+      <div class="stat-game-levels">${levelBadges}</div>
+    </a>`;
+  }).join('');
+}
+
+function renderArchiveCalendar() {
+  const calEl = $('#archiveCalendar');
+  if (!calEl || calEl.hidden) return;
+  const availableSet = new Set(archiveAllDatesCache);
+  const minMonth = monthKey(firstGeneratedDay ?? today);
+  const maxMonth = monthKey(today);
+  if (!archiveMonth || archiveMonth < minMonth || archiveMonth > maxMonth) {
+    archiveMonth = maxMonth;
+  }
+  calEl.innerHTML = renderArchiveCalendarHtml({
+    ym: archiveMonth,
+    today,
+    minMonth,
+    maxMonth,
+    availableSet,
+    progressFn: progress,
+    levelCount: levels.length,
+  });
+}
+
+function matchesArchiveFilter(date) {
+  if (archiveFilter === 'all') return true;
+  const prog = progress(date);
+  if (archiveFilter === 'solved') return prog.complete;
+  if (archiveFilter === 'started') return prog.started || (prog.completed > 0 && !prog.complete);
+  if (archiveFilter === 'unsolved') return !prog.complete;
+  return true;
+}
+
 function renderArchivePage(dates, isFullArchive) {
   const pastDates = dates.slice(1);
+  const toolbar = $('#archiveToolbar');
+  const calEl = $('#archiveCalendar');
+
   if (!isFullArchive) {
+    toolbar.hidden = true;
+    calEl.hidden = true;
     $('#days').innerHTML = pastDates.slice(0, 6).map(archiveCard).join('');
     $('#archiveMore').hidden = true;
     return;
   }
+
+  archiveAllDatesCache = dates;
   archiveDatesCache = pastDates;
-  const shown = pastDates.slice(0, archiveVisibleCount);
-  $('#days').innerHTML = shown.map(archiveCard).join('');
-  $('#archiveMore').hidden = shown.length >= pastDates.length;
+  toolbar.hidden = false;
+  calEl.hidden = false;
+
+  for (const btn of $$('#archiveToolbar .filter-pill')) {
+    btn.classList.toggle('is-active', btn.dataset.filter === archiveFilter);
+  }
+  const unsolvedPool = dates.filter(d => !progress(d).complete);
+  $('#randomArchiveBtn').disabled = unsolvedPool.length === 0;
+
+  renderArchiveCalendar();
+
+  const filtered = pastDates.filter(matchesArchiveFilter);
+  const shown = filtered.slice(0, archiveVisibleCount);
+  $('#days').innerHTML = shown.length
+    ? shown.map(archiveCard).join('')
+    : '<p class="archive-empty">Keine Archivtage für diesen Filter gefunden.</p>';
+  $('#archiveMore').hidden = shown.length >= filtered.length;
 }
 
 function renderWinNextGames(currentDay) {
@@ -303,11 +407,13 @@ async function route() {
     day = null;
     document.title = 'Giemsa – Deine tägliche Spielpause';
     $('#overview').hidden = false;
+    $('#stats').hidden = true;
     $('#games').hidden = true;
     $('#home').hidden = true;
     $('#archive').hidden = true;
     $('#game').hidden = true;
     $('nav').hidden = true;
+    $('#statsBtn')?.removeAttribute('aria-current');
     $('#guideTitle').textContent = 'So funktioniert Giemsa';
     $('#guideBody').innerHTML = overviewGuideHtml();
     streak(true);
@@ -317,6 +423,30 @@ async function route() {
     hasRoutedOnce = true;
     return;
   }
+
+  if (isStatsHash(location.hash)) {
+    day = null;
+    document.title = 'Statistiken – Giemsa';
+    $('#overview').hidden = true;
+    $('#stats').hidden = false;
+    $('#games').hidden = true;
+    $('#home').hidden = true;
+    $('#archive').hidden = true;
+    $('#game').hidden = true;
+    $('nav').hidden = true;
+    $('#statsBtn')?.setAttribute('aria-current', 'page');
+    $('#guideTitle').textContent = 'So funktioniert Giemsa';
+    $('#guideBody').innerHTML = overviewGuideHtml();
+    streak(true);
+    renderStats(today);
+    window.scrollTo(0, 0);
+    focusHeading('#stats h1');
+    hasRoutedOnce = true;
+    return;
+  }
+
+  $('#stats').hidden = true;
+  $('#statsBtn')?.removeAttribute('aria-current');
 
   const archiveStart = firstGeneratedDay ?? today;
   const archiveLength = Math.max(0, Math.floor((Date.parse(today) - Date.parse(archiveStart)) / 86400000));
@@ -417,6 +547,8 @@ async function route() {
   } else {
     document.title = archive ? `Archiv · ${game.title} – Giemsa` : `${game.title} – Giemsa`;
     archiveVisibleCount = ARCHIVE_PAGE_SIZE;
+    archiveFilter = 'all';
+    archiveMonth = null;
     const hasToday = !!dailyRecipe(mode, today, 0);
     if (hasToday) {
       const { link, saved, status } = progress(today);
@@ -496,6 +628,9 @@ function draw(message = '', hint = null, { isHint = false } = {}) {
   $('#winMeta').hidden = !state.solved;
   $('#winActions').hidden = !state.solved;
   $('#winNextGames').hidden = !state.solved;
+  $('#shareFeedback').hidden = true;
+  $('#shareFeedback').textContent = '';
+  $('#shareResult').querySelector('span').textContent = 'Teilen';
   if (state.solved) {
     pause();
     timer();
@@ -553,6 +688,60 @@ $('#archiveMore').onclick = () => {
   renderArchivePage([today, ...archiveDatesCache], true);
 };
 
+$('#archiveToolbar').addEventListener('click', event => {
+  const pill = event.target.closest('.filter-pill');
+  if (pill) {
+    archiveFilter = pill.dataset.filter || 'all';
+    archiveVisibleCount = ARCHIVE_PAGE_SIZE;
+    renderArchivePage(archiveAllDatesCache, true);
+    return;
+  }
+  if (event.target.closest('#randomArchiveBtn')) {
+    const unsolved = archiveAllDatesCache.filter(d => !progress(d).complete);
+    if (!unsolved.length) return;
+    const chosen = unsolved[Math.floor(Math.random() * unsolved.length)];
+    location.hash = progress(chosen).link;
+  }
+});
+
+$('#archiveCalendar').addEventListener('click', event => {
+  const btn = event.target.closest('.cal-nav');
+  if (!btn || btn.disabled) return;
+  const delta = Number(btn.dataset.calShift || 0);
+  if (!delta) return;
+  archiveMonth = shiftMonth(archiveMonth ?? monthKey(today), delta);
+  renderArchiveCalendar();
+});
+
+$('#shareResult').onclick = async () => {
+  if (!day || !state?.solved) return;
+  const game = activeGame();
+  const text = buildShareText({
+    gameId: mode,
+    gameTitle: game.title,
+    date: day,
+    levelName: levels[level].name,
+    seconds: state.seconds,
+    hintsUsed: state.hintsUsed ?? 0,
+    streakDays: streak(false),
+    levelSolvedFlags: levels.map((_, i) => load(key(day, i)).solved),
+  });
+  const ok = await copyShareText(text);
+  const btnLabel = $('#shareResult span');
+  const fb = $('#shareFeedback');
+  fb.textContent = ok
+    ? 'Ergebnis spoilerfrei kopiert!'
+    : 'Kopieren nicht möglich – bitte manuell teilen.';
+  fb.hidden = false;
+  if (ok) {
+    btnLabel.textContent = 'Kopiert!';
+    clearTimeout(shareResetTimer);
+    shareResetTimer = setTimeout(() => {
+      if (btnLabel) btnLabel.textContent = 'Teilen';
+    }, 2400);
+  }
+};
+
 const confirmDialog = $('#confirmDialog');
 $('#restart').onclick = () => {
   pause();
@@ -584,6 +773,10 @@ $('#giveHint').onclick = () => {
     return;
   }
   const result = activeGame().hint(grid, state);
+  if (result.isHint && !state.solved) {
+    state.hintsUsed = (state.hintsUsed ?? 0) + 1;
+    save();
+  }
   draw(result.message, result.hint ?? null, { isHint: !!result.isHint });
 };
 

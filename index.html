@@ -25,6 +25,9 @@
     <symbol id="eraser" viewBox="0 0 24 24"><path d="M3 14 14 3l7 7-11 11H8zm5-5 7 7m-5 5h11"/></symbol>
     <symbol id="pencil" viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5a2.1 2.1 0 0 0-3-3L5.5 17zM13.5 9l3 3"/></symbol>
     <symbol id="mark-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5m5 5V6m5 10v-8"/></symbol>
+    <symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.8 15.7 6.2M8.3 13.2l7.4 4.6"/></symbol>
+    <symbol id="shuffle" viewBox="0 0 24 24"><path d="M16 4h4v4M4 18l5-5m11-9-9 9m5 7h4v-4M4 6l5 5m6 4 5 5"/></symbol>
   </svg>
   <header>
     <a class="brand" href="#start">
@@ -38,6 +41,7 @@
     </nav>
     <div class="tools">
       <span id="streak" title="Gelöste Tage in Folge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff883e" stroke="none" d="M12 1C14 8 4 9 4 15a8 8 0 0 0 16 0q0-4-3-7v4Q17 5 12 1"/><path fill="#ffe28b" stroke="none" d="M12 12c0 3-4 4-3 7a3.3 3.3 0 0 0 6-1q0-3-3-6"/></svg><b></b></span>
+      <a id="statsBtn" href="#statistik" aria-label="Statistiken" title="Statistiken"><svg aria-hidden="true"><use href="#chart"/></svg></a>
       <button id="rules" aria-label="Spielanleitung"><svg aria-hidden="true"><use href="#help"/></svg></button>
     </div>
   </header>
@@ -66,11 +70,51 @@
         <img id="heroArt" alt="">
       </div>
     </section>
+    <section id="stats" hidden>
+      <div class="stats-head">
+        <div>
+          <span class="badge"><svg aria-hidden="true"><use href="#chart"/></svg> Dein Rätsel-Tagebuch</span>
+          <h1 tabindex="-1">Statistiken</h1>
+          <p class="stats-sub">Alle Werte werden ausschließlich lokal in diesem Browser berechnet – ohne Konto und ohne Tracking.</p>
+        </div>
+        <a href="#start" class="secondary stats-back"><svg aria-hidden="true"><use href="#grid"/></svg>Alle Spiele</a>
+      </div>
+      <div id="statsKpis" class="stats-kpis"></div>
+      <div class="stats-panel">
+        <div class="stats-panel-head">
+          <h2>Aktivität der letzten 12 Wochen</h2>
+          <div class="heatmap-legend" aria-hidden="true">
+            <span>Weniger</span>
+            <span class="hm-cell l0"></span>
+            <span class="hm-cell l1"></span>
+            <span class="hm-cell l2"></span>
+            <span class="hm-cell l3"></span>
+            <span class="hm-cell l4"></span>
+            <span>Mehr</span>
+          </div>
+        </div>
+        <div id="statsHeatmap" class="stats-heatmap"></div>
+      </div>
+      <div class="stats-panel">
+        <h2>Bestzeiten &amp; Fortschritt pro Spiel</h2>
+        <div id="statsGames" class="stats-games"></div>
+      </div>
+    </section>
     <section id="archive" hidden>
       <div class="row">
         <h2></h2>
         <a href="#archiv">Ganzes Archiv <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
+      <div id="archiveToolbar" hidden>
+        <div class="archive-filters" role="group" aria-label="Archiv filtern">
+          <button type="button" class="filter-pill is-active" data-filter="all">Alle</button>
+          <button type="button" class="filter-pill" data-filter="unsolved">Ungelöst</button>
+          <button type="button" class="filter-pill" data-filter="started">Begonnen</button>
+          <button type="button" class="filter-pill" data-filter="solved">Gelöst</button>
+        </div>
+        <button type="button" id="randomArchiveBtn" class="secondary"><svg aria-hidden="true"><use href="#shuffle"/></svg>Zufälliges ungelöstes Rätsel</button>
+      </div>
+      <div id="archiveCalendar" hidden></div>
       <div id="days"></div>
       <div class="archive-more-wrap"><button id="archiveMore" class="secondary" hidden>Ältere Tage laden</button></div>
     </section>
@@ -97,8 +141,10 @@
         </div>
         <div id="winActions" hidden>
           <a id="nextLevel" class="primary" hidden><span>Nächste Stufe</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <button id="shareResult" type="button" class="secondary"><svg aria-hidden="true"><use href="#share"/></svg><span>Teilen</span></button>
           <a id="more" href="#archiv" class="primary" hidden>Weiter zum Archiv <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
+        <p id="shareFeedback" class="share-feedback" aria-live="polite" hidden></p>
         <div id="winNextGames" hidden>
           <div class="win-next-head">
             <span>Weiter mit einem anderen Spiel</span>
