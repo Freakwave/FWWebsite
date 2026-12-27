@@ -26,7 +26,7 @@ concurrency:
 jobs:
   generate:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_puzzles && github.ref == 'refs/heads/main')
-    name: Generate weekly puzzles
+    name: Generate and verify weekly puzzles
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -46,9 +46,31 @@ jobs:
         run: npm ci
 
       - name: Generate seven days of puzzles
-        run: npm run puzzles:week
+        run: |
+          mkdir -p "${{ runner.temp }}/puzzle-ci"
+          npm run puzzles:week
+          cp src/shared/daily-puzzles.json "${{ runner.temp }}/puzzle-ci/daily-puzzles.json"
+          if ! git diff --quiet -- src/shared/daily-puzzles.json; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+        id: gen
 
-      - name: Commit generated puzzle archive
+      - name: Run unit and API tests before pushing
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee "${{ runner.temp }}/puzzle-ci/unit.log"
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser tests before pushing
+        run: |
+          set -o pipefail
+          npm run test:e2e 2>&1 | tee "${{ runner.temp }}/puzzle-ci/e2e.log"
+
+      - name: Commit verified puzzle archive
         id: commit
         run: |
           git config user.name "github-actions[bot]"
@@ -60,16 +82,234 @@ jobs:
           fi
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Upload puzzle CI failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: puzzle-ci-failure
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/puzzle-ci/
+            playwright-report/
+            test-results/
+
+  auto_fix:
+    name: Auto-fix failed puzzle tests
+    needs: generate
+    if: failure() && needs.generate.result == 'failure' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_puzzles && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+    steps:
+      - name: Detect configured AI provider
+        id: provider
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$OPENAI_API_KEY" ]; then
+            echo "name=openai" >> "$GITHUB_OUTPUT"
+          elif [ -n "$ANTHROPIC_API_KEY" ]; then
+            echo "name=anthropic" >> "$GITHUB_OUTPUT"
+          elif [ -n "$GEMINI_API_KEY" ]; then
+            echo "name=gemini" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Report missing AI secret and open issue
+        if: steps.provider.outputs.name == 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          gh issue create \
+            --repo "${{ github.repository }}" \
+            --title "Auto-Fix nicht aktiv: Rätsel-Tests fehlgeschlagen ($(date -u +%F))" \
+            --body "$(cat <<EOF
+          Die geplanten Rätsel-Tests sind fehlgeschlagen. \`main\` und Produktion wurden **nicht** verändert.
+
+          Workflow-Lauf: ${RUN_URL}
+
+          Um automatisches KI-Fixing zu aktivieren, hinterlege eines dieser Repository-Secrets unter *Settings → Secrets and variables → Actions*:
+          - \`OPENAI_API_KEY\`
+          - \`ANTHROPIC_API_KEY\`
+          - \`GEMINI_API_KEY\`
+          EOF
+          )"
+          exit 1
+
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Download failure artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: puzzle-ci-failure
+          path: ${{ runner.temp }}/puzzle-ci-downloaded
+
+      - name: Restore generated puzzle archive
+        run: |
+          mkdir -p "${{ runner.temp }}/puzzle-ci"
+          find "${{ runner.temp }}/puzzle-ci-downloaded" -maxdepth 3 -type f -name 'daily-puzzles.json' -exec cp {} src/shared/daily-puzzles.json \;
+          find "${{ runner.temp }}/puzzle-ci-downloaded" -maxdepth 3 -type f -name 'unit.log' -exec cp {} "${{ runner.temp }}/puzzle-ci/unit.log" \;
+          find "${{ runner.temp }}/puzzle-ci-downloaded" -maxdepth 3 -type f -name 'e2e.log' -exec cp {} "${{ runner.temp }}/puzzle-ci/e2e.log" \;
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Build AI repair prompt
+        run: |
+          {
+            cat <<'EOF'
+          You are running in a non-interactive GitHub Actions auto-fix job after weekly puzzle generation (`src/shared/daily-puzzles.json`) caused `npm test` or `npm run test:e2e` to fail.
+
+          Your task:
+          1. Read `AGENTS.md` and strictly follow all project rules (pure deduction only, no contradiction proofs in `deduce()`, standard grid sizes, single-step hints, etc.).
+          2. Analyze the failure logs below and fix the root cause with the smallest safe change.
+          3. Keep `src/shared/daily-puzzles.json` updated (or regenerate cleanly with `npm run puzzles:week` if you fixed a generator/solver bug).
+          4. Verify your fix by running `npm test`, `npm run test:e2e`, and `npm run build`.
+
+          Strict prohibitions (enforced by CI diff guard):
+          - Do NOT delete any file under `tests/`.
+          - Do NOT add `test.skip`, `describe.skip`, `it.skip`, `test.only`, `describe.only`, `it.only`, `test.fixme`, `xit(`, `xdescribe(`, or `eslint-disable` under `tests/`.
+          - Do NOT modify `.github/`, `deploy/`, `Dockerfile`, `compose.yaml`, `package.json`, `package-lock.json`, `AGENTS.md`, `playwright.config.js`, `vitest.config.js`, or `vite.config.js`.
+          - Do NOT commit or push; the workflow commits and verifies after you finish.
+
+          EOF
+            if [ -f "${{ runner.temp }}/puzzle-ci/unit.log" ]; then
+              echo "=== unit.log (last 200 lines) ==="
+              tail -n 200 "${{ runner.temp }}/puzzle-ci/unit.log"
+              echo ""
+            fi
+            if [ -f "${{ runner.temp }}/puzzle-ci/e2e.log" ]; then
+              echo "=== e2e.log (last 250 lines) ==="
+              tail -n 250 "${{ runner.temp }}/puzzle-ci/e2e.log"
+              echo ""
+            fi
+          } > "${{ runner.temp }}/puzzle-ci/prompt.md"
+
+      - name: Run AI coding agent
+        env:
+          PROVIDER: ${{ steps.provider.outputs.name }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          PROMPT="$(cat "${{ runner.temp }}/puzzle-ci/prompt.md")"
+          case "$PROVIDER" in
+            openai)
+              npm install -g @openai/codex
+              timeout 15m codex exec -s workspace-write -a never "$PROMPT"
+              ;;
+            anthropic)
+              npm install -g @anthropic-ai/claude-code
+              timeout 15m claude -p \
+                --max-turns 15 \
+                --dangerously-skip-permissions \
+                --allowedTools "Read,Edit,Write,Grep,Glob,Bash" \
+                "$PROMPT"
+              ;;
+            gemini)
+              npm install -g @google/gemini-cli
+              timeout 15m gemini --approval-mode yolo -p "$PROMPT"
+              ;;
+            *)
+              echo "::error::Unsupported AI provider: $PROVIDER"
+              exit 1
+              ;;
+          esac
+
+      - name: Enforce AI diff guardrails
+        run: bash .github/scripts/ai-diff-guard.sh HEAD
+
+      - name: Re-run unit and API tests
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee "${{ runner.temp }}/puzzle-ci/fix-unit.log"
+
+      - name: Re-run browser tests
+        run: |
+          set -o pipefail
+          npm run test:e2e 2>&1 | tee "${{ runner.temp }}/puzzle-ci/fix-e2e.log"
+
+      - name: Build production site
+        run: npm run build
+
+      - name: Commit and push verified auto-fix
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- ':!playwright-report' ':!test-results' ':!dist'
+          if git diff --cached --quiet; then
+            echo "::error::No staged changes to commit after auto-fix."
+            exit 1
+          fi
+          git commit -m "Auto-fix puzzle CI failure ($(date -u +%F))"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload auto-fix failure artifacts
+        if: failure() && steps.provider.outputs.name != 'none'
+        run: |
+          mkdir -p "${{ runner.temp }}/puzzle-ci"
+          git diff HEAD > "${{ runner.temp }}/puzzle-ci/attempted-fix.patch" || true
+          git status --short > "${{ runner.temp }}/puzzle-ci/git-status.txt" || true
+
+      - name: Persist auto-fix failure artifacts
+        if: failure() && steps.provider.outputs.name != 'none'
+        uses: actions/upload-artifact@v4
+        with:
+          name: puzzle-ai-fix-failure
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/puzzle-ci/
+            playwright-report/
+            test-results/
+
+      - name: Open issue if auto-fix could not resolve failure
+        if: failure() && steps.provider.outputs.name != 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          gh issue create \
+            --repo "${{ github.repository }}" \
+            --title "Auto-Fix fehlgeschlagen: Rätsel-Tests ($(date -u +%F))" \
+            --body "$(cat <<EOF
+          Der automatische KI-Fix (Provider: \`${{ steps.provider.outputs.name }}\`) konnte die fehlgeschlagenen Rätsel-Tests nicht sicher beheben. \`main\` und Produktion wurden **nicht** verändert.
+
+          Workflow-Lauf & Artefakte: ${RUN_URL}
+          EOF
+          )"
+
   verify:
     name: Test and build
-    needs: generate
-    if: always() && (needs.generate.result == 'success' || needs.generate.result == 'skipped')
+    needs: [generate, auto_fix]
+    if: always() && (needs.generate.result == 'success' || needs.auto_fix.result == 'success' || (needs.generate.result == 'skipped' && needs.auto_fix.result == 'skipped'))
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          ref: ${{ needs.generate.outputs.commit || github.sha }}
+          ref: ${{ needs.auto_fix.outputs.commit || needs.generate.outputs.commit || github.sha }}
 
       - name: Set deployment release ID
         id: release
@@ -96,11 +336,22 @@ jobs:
       - name: Run browser tests
         run: npm run test:e2e
 
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            playwright-report/
+            test-results/
+
       - name: Build production site
         run: npm run build
 
       - name: Package deployable files
-        if: github.event_name == 'push' || ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_puzzles)) && needs.generate.result == 'success')
+        if: github.event_name == 'push' || ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_puzzles)) && (needs.generate.result == 'success' || needs.auto_fix.result == 'success'))
         env:
           RELEASE_ID: ${{ steps.release.outputs.release_id }}
         run: |
@@ -109,7 +360,7 @@ jobs:
           tar -C deploy-bundle -czf "fwwebsite-${RELEASE_ID}.tar.gz" .
 
       - name: Configure SSH
-        if: github.event_name == 'push' || ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_puzzles)) && needs.generate.result == 'success')
+        if: github.event_name == 'push' || ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_puzzles)) && (needs.generate.result == 'success' || needs.auto_fix.result == 'success'))
         env:
           DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
@@ -121,7 +372,7 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
 
       - name: Upload release archive
-        if: github.event_name == 'push' || ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_puzzles)) && needs.generate.result == 'success')
+        if: github.event_name == 'push' || ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_puzzles)) && (needs.generate.result == 'success' || needs.auto_fix.result == 'success'))
         env:
           DEPLOY_HOST: 31.70.118.33
           DEPLOY_USER: fwdeploy
@@ -134,7 +385,7 @@ jobs:
             "${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/fwwebsite-${RELEASE_ID}.tar.gz"
 
       - name: Deploy Docker release and verify health
-        if: github.event_name == 'push' || ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_puzzles)) && needs.generate.result == 'success')
+        if: github.event_name == 'push' || ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.generate_puzzles)) && (needs.generate.result == 'success' || needs.auto_fix.result == 'success'))
         env:
           DEPLOY_HOST: 31.70.118.33
           DEPLOY_USER: fwdeploy
