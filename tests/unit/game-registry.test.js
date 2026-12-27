@@ -4,11 +4,11 @@ import { GAME_BY_ID, GAME_ORDER, GAMES, detectGameId } from '../../src/shell/reg
 import { levels } from '../../src/shared/levels.js';
 
 describe('game-registry contract', () => {
-  it('registers all 11 games with unique ids, storage keys, and routes', () => {
-    expect(GAMES).toHaveLength(11);
+  it('registers all 12 games with unique ids, storage keys, and routes', () => {
+    expect(GAMES).toHaveLength(12);
     expect(GAME_ORDER).toEqual([
       'river', 'tracks', 'fields', 'snake', 'zoodoku', 'aquarium', 'sunpath', 'bridges',
-      'tents', 'akari', 'shikaku',
+      'tents', 'akari', 'shikaku', 'kuromasu',
     ]);
 
     const storages = new Set(GAMES.map(g => g.storage));

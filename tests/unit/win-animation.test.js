@@ -11,6 +11,7 @@ import { bridgesPuzzle } from '../../src/games/bridges/puzzle.js';
 import { tentsPuzzle } from '../../src/games/tents/puzzle.js';
 import { akariPuzzle } from '../../src/games/akari/puzzle.js';
 import { shikakuPuzzle } from '../../src/games/shikaku/puzzle.js';
+import { kuromasuPuzzle } from '../../src/games/kuromasu/puzzle.js';
 import { buildRiverCycle, startRiverWinAnimation } from '../../src/games/river/win-animation.js';
 import { buildTrackRoute, startTrackWinAnimation } from '../../src/games/tracks/win-animation.js';
 import { buildFieldsRegions, startFieldsWinAnimation } from '../../src/games/fields/win-animation.js';
@@ -22,6 +23,7 @@ import { buildBridgesTour, startBridgesWinAnimation } from '../../src/games/brid
 import { buildTentGlowPoints, startTentsWinAnimation } from '../../src/games/tents/win-animation.js';
 import { buildAkariLanternBeams, startAkariWinAnimation } from '../../src/games/akari/win-animation.js';
 import { buildShikakuBloomCenters, startShikakuWinAnimation } from '../../src/games/shikaku/win-animation.js';
+import { buildKuromasuMeadowPaths, startKuromasuWinAnimation } from '../../src/games/kuromasu/win-animation.js';
 
 const sampleDate = Object.keys(dailyPuzzles).sort()[0];
 
@@ -256,5 +258,16 @@ describe('win-animation sprite markup', () => {
       expect(bed.querySelector('.shikaku-win-sway').children.length).toBeGreaterThanOrEqual(4);
     }
     expect(shikakuOverlay.querySelector('.shikaku-win-butterfly')).toBeTruthy();
+
+    const kuromasuGrid = document.createElement('div');
+    const kuromasuData = kuromasuPuzzle(sampleDate, 0);
+    const meadow = buildKuromasuMeadowPaths(kuromasuData);
+    expect(meadow.bales.length).toBeGreaterThan(0);
+    expect(meadow.paths.length).toBeGreaterThanOrEqual(2);
+    startKuromasuWinAnimation(kuromasuGrid, kuromasuData);
+    const kuromasuOverlay = kuromasuGrid.querySelector('.kuromasu-win-overlay');
+    expect(kuromasuOverlay).toBeTruthy();
+    expect(kuromasuOverlay.querySelectorAll('.kuromasu-win-sheep').length).toBe(meadow.paths.length);
+    expect(kuromasuOverlay.querySelector('.kuromasu-win-wisp')).toBeTruthy();
   });
 });

@@ -12,6 +12,7 @@ const GAME_EMOJI = {
   tents: '⛺',
   akari: '🏮',
   shikaku: '🌻',
+  kuromasu: '🐑',
 };
 
 /**

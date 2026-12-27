@@ -12,6 +12,7 @@ import { bridgesCandidate, bridgesFromRecipe } from '../src/games/bridges/puzzle
 import { tentsCandidate, tentsFromRecipe } from '../src/games/tents/puzzle.js';
 import { akariCandidate, akariFromRecipe } from '../src/games/akari/puzzle.js';
 import { shikakuCandidate, shikakuFromRecipe } from '../src/games/shikaku/puzzle.js';
+import { kuromasuCandidate, kuromasuFromRecipe } from '../src/games/kuromasu/puzzle.js';
 import { orient } from '../src/shared/calendar.js';
 import { deduce, model, resolved } from '../src/shared/deductions.js';
 import { deduceFields, fieldsModel } from '../src/games/fields/deductions.js';
@@ -23,6 +24,7 @@ import { bridgesModel, deduceBridges } from '../src/games/bridges/deductions.js'
 import { deduceTents, tentsModel } from '../src/games/tents/deductions.js';
 import { akariModel, deduceAkari } from '../src/games/akari/deductions.js';
 import { deduceShikaku, rectKey, shikakuModel } from '../src/games/shikaku/deductions.js';
+import { deduceKuromasu, kuromasuModel } from '../src/games/kuromasu/deductions.js';
 import { levels } from '../src/shared/levels.js';
 
 const days = 366;
@@ -263,6 +265,24 @@ const GENERATORS = {
         if (result.contradiction || result.stuck) return null;
         for (let k = 0; k < grid.clues.length; k++) {
           if (!board.placed[k] || rectKey(board.placed[k]) !== rectKey(grid.solution[k])) return null;
+        }
+        return result.rules;
+      });
+    },
+  },
+  kuromasu: {
+    candidate: kuromasuCandidate,
+    toRecipe: (_grid, seed) => [seed],
+    verify(recipe, level) {
+      const layout = orient(recipe, level, 0);
+      return verifyCycles(4, cycle => {
+        const grid = kuromasuFromRecipe(layout, level, cycle);
+        if (!grid) return null;
+        const board = kuromasuModel(grid);
+        const result = deduceKuromasu(board);
+        if (result.contradiction || result.stuck) return null;
+        for (let i = 0; i < board.n; i++) {
+          if ((board.cells[i] === 1 ? 1 : 0) !== grid.solution[i]) return null;
         }
         return result.rules;
       });

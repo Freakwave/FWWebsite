@@ -71,7 +71,7 @@ test('opens game help dialogs with illustrated deduction techniques from start-p
   await page.goto('/');
   await expect(page.locator('#lexiconBtn')).toHaveCount(0);
   await expect(page.locator('#lexicon')).toHaveCount(0);
-  await expect(page.locator('#gameCards .game-card-help')).toHaveCount(11);
+  await expect(page.locator('#gameCards .game-card-help')).toHaveCount(12);
 
   // Open Gleiswechsel help directly from the start-page card's ? button without leaving overview
   await page.locator('#gameCards .game-card-help[data-help-game="tracks"]').tap();

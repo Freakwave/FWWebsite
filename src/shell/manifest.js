@@ -9,6 +9,7 @@ import bridgesArt from '../games/bridges/hero.svg';
 import tentsArt from '../games/tents/hero.svg';
 import akariArt from '../games/akari/hero.svg';
 import shikakuArt from '../games/shikaku/hero.svg';
+import kuromasuArt from '../games/kuromasu/hero.svg';
 
 /**
  * Lightweight game manifest used by the shell for overview cards, tab navigation,
@@ -226,6 +227,25 @@ export const GAME_MANIFEST = [
     createState: () => ({ rects: [], seconds: 0, solved: false }),
     isStarted: saved => saved.rects?.length ?? 0,
     load: () => import('../games/shikaku/index.js'),
+  },
+  {
+    id: 'kuromasu',
+    storage: 'schaefchenblick',
+    title: 'Schäfchenblick',
+    home: '#schaefchenblick',
+    archive: '#schaefchenarchiv',
+    play: '#schaefchen',
+    hashPrefixes: ['#schaefchen'],
+    art: kuromasuArt,
+    tint: '#f4f5dc',
+    topTint: '#d8f0fc',
+    duration: '4–10 Min.',
+    summary: 'Lege Heuballen auf die Wiese, sodass jedes Schäfchen genau seine Zahl an freien Wiesenfeldern überblickt.',
+    heroText: 'Lege goldene Heuballen auf die Wiese: Jedes Schäfchen zählt alle freien Wiesenfelder, die es geradeaus in alle vier Richtungen sieht (inklusive eigenem Feld). Heuballen dürfen sich nicht berühren und die Wiese bleibt zusammenhängend.',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="4"/><circle cx="15" cy="12" r="4"/><circle cx="12" cy="9" r="4"/><circle cx="12" cy="14" r="3.5"/><path d="M9 17.5V20M15 17.5V20"/></svg>',
+    createState: () => ({ cells: {}, seconds: 0, solved: false }),
+    isStarted: saved => Object.keys(saved.cells ?? {}).length,
+    load: () => import('../games/kuromasu/index.js'),
   },
 ];
 

@@ -1,0 +1,116 @@
+/* Schäfchenblick (Kuromasu / Range) board & win animation */
+#kuromasuGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  width: min(100%, calc(var(--cols) * 52px));
+  margin: 0 auto 16px;
+  gap: 0;
+  background: #dff2c8;
+  border: 3px solid #6b4e2e;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(64, 92, 34, .18);
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#kuromasuGrid > :not(.kuromasu-win-overlay) {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+#kuromasuGrid .kuromasu-cell {
+  position: relative;
+  border: 1px solid #b8d89c;
+  padding: 0;
+  font-weight: 900;
+  font-size: clamp(13px, 2.8vw, 20px);
+  transition: background-color .2s ease, opacity .3s ease, box-shadow .2s ease;
+}
+#kuromasuGrid .kuromasu-cell.is-open {
+  background: #eaf7da;
+  color: #4b7d3b;
+}
+#kuromasuGrid .kuromasu-cell.is-open:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#kuromasuGrid .kuromasu-cell.is-open:enabled:hover {
+  background: #dbf0c2;
+}
+#kuromasuGrid .kuromasu-cell.is-mark {
+  background: #e1f4cb;
+  color: #3a7d44;
+}
+#kuromasuGrid .kuromasu-cell.is-bale {
+  background: #f4e6be;
+  border-color: #d4b46a;
+}
+#kuromasuGrid .kuromasu-cell.is-conflict {
+  background: #ffd6cc;
+  box-shadow: inset 0 0 0 2.5px #d43820;
+}
+#kuromasuGrid .kuromasu-cell.is-clue {
+  background: #e4f5cf;
+  border-color: #b0d490;
+}
+#kuromasuGrid .kuromasu-cell.is-clue.complete {
+  background: #cbeea8;
+  box-shadow: inset 0 0 0 2px #3c9452;
+}
+#kuromasuGrid .kuromasu-cell.is-clue.excess {
+  background: #ffd4cc;
+  box-shadow: inset 0 0 0 2.5px #c91f1f;
+}
+#kuromasuGrid .kuromasu-svg {
+  width: 86%;
+  height: 86%;
+  display: block;
+  pointer-events: none;
+}
+#kuromasuGrid .kuromasu-sheep-svg {
+  width: 92%;
+  height: 92%;
+}
+#kuromasuGrid .kuromasu-cell.suggested {
+  outline: 3px dashed #e07b18;
+  outline-offset: -3px;
+  z-index: 2;
+}
+#kuromasuGrid .kuromasu-cell.hint-target.hint-h {
+  box-shadow: inset 0 0 0 3px #d98212;
+  background: #ffe69c;
+  color: #6b4308;
+}
+#kuromasuGrid .kuromasu-cell.hint-target.hint-x {
+  box-shadow: inset 0 0 0 3px #2d8a4e;
+  background: #c8f2d1;
+  color: #1c5c32;
+}
+#kuromasuGrid.solved .kuromasu-cell.is-open:not(.is-bale),
+#kuromasuGrid.solved .kuromasu-cell.is-clue {
+  background: #d7f3b5;
+  animation: kuromasuMeadowGlow .55s ease-out both;
+  animation-delay: calc(var(--step, 0) * 32ms);
+}
+#kuromasuGrid.solved .kuromasu-cell.is-mark {
+  color: transparent;
+}
+#kuromasuGrid .kuromasu-win-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+@keyframes kuromasuMeadowGlow {
+  from { filter: brightness(1.16); }
+  to { filter: brightness(1); }
+}

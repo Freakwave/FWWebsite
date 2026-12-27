@@ -9,6 +9,7 @@ import bridges from '../games/bridges/index.js';
 import tents from '../games/tents/index.js';
 import akari from '../games/akari/index.js';
 import shikaku from '../games/shikaku/index.js';
+import kuromasu from '../games/kuromasu/index.js';
 
 export const GAMES = [
   river,
@@ -22,6 +23,7 @@ export const GAMES = [
   tents,
   akari,
   shikaku,
+  kuromasu,
 ];
 
 export const GAME_ORDER = GAMES.map(game => game.id);

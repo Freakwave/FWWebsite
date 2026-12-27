@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { tentsPuzzle } from '../../src/games/tents/puzzle.js';
 import { akariPuzzle } from '../../src/games/akari/puzzle.js';
 import { shikakuPuzzle } from '../../src/games/shikaku/puzzle.js';
+import { kuromasuPuzzle } from '../../src/games/kuromasu/puzzle.js';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -75,6 +76,27 @@ async function solveShikaku(page) {
   return grid;
 }
 
+async function solveKuromasu(page) {
+  await page.goto('/#schaefchenblick');
+  await page.locator('#play').tap();
+  await expect(page.locator('#kuromasuGrid')).toBeVisible();
+
+  const day = page.url().split('/').pop();
+  const grid = kuromasuPuzzle(day, 0);
+  expect(grid).toBeTruthy();
+
+  await page.locator('#giveHint').tap();
+  await expect(page.locator('#kuromasuGrid .hint-target')).toHaveCount(1);
+  await page.locator('#giveHint').tap();
+
+  for (let i = 0; i < grid.n; i++) {
+    if (grid.solution[i] === 1) {
+      await page.locator(`#kuromasuGrid button.kuromasu-cell[data-cell="${i}"]`).tap();
+    }
+  }
+  return grid;
+}
+
 test('plays, hints, solves, and animates Zeltplatz win screen', async ({ page }) => {
   const grid = await solveTents(page);
   await expect(page.getByRole('status')).toContainText('Geschafft');
@@ -136,7 +158,25 @@ test('plays, hints, solves, and animates Gartenbeete win screen', async ({ page 
   expect(t2).not.toBe(t1);
 });
 
-test('keeps calm win animations running under prefers-reduced-motion: reduce for Zeltplatz, Laternenhof, and Gartenbeete', async ({ page }) => {
+test('plays, hints, solves, and animates Schäfchenblick win screen', async ({ page }) => {
+  const grid = await solveKuromasu(page);
+  await expect(page.getByRole('status')).toContainText('Geschafft');
+  const overlay = page.locator('#kuromasuGrid .kuromasu-win-overlay');
+  await expect(overlay).toBeVisible();
+
+  const overlayBox = await overlay.boundingBox();
+  const ratio = overlayBox.width / overlayBox.height;
+  expect(Math.abs(ratio - grid.w / grid.h)).toBeLessThan(0.08);
+
+  const sheep = overlay.locator('.kuromasu-win-sheep').first();
+  await expect(sheep).toBeVisible();
+  const t1 = await sheep.getAttribute('transform');
+  await page.waitForTimeout(350);
+  const t2 = await sheep.getAttribute('transform');
+  expect(t2).not.toBe(t1);
+});
+
+test('keeps calm win animations running under prefers-reduced-motion: reduce for Zeltplatz, Laternenhof, Gartenbeete, and Schäfchenblick', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
   await solveTents(page);
@@ -162,4 +202,12 @@ test('keeps calm win animations running under prefers-reduced-motion: reduce for
   await page.waitForTimeout(350);
   const b2 = await butterfly.getAttribute('transform');
   expect(b2).not.toBe(b1);
+
+  await solveKuromasu(page);
+  const sheep = page.locator('#kuromasuGrid .kuromasu-win-overlay .kuromasu-win-sheep').first();
+  await expect(sheep).toBeVisible();
+  const s1 = await sheep.getAttribute('transform');
+  await page.waitForTimeout(350);
+  const s2 = await sheep.getAttribute('transform');
+  expect(s2).not.toBe(s1);
 });
