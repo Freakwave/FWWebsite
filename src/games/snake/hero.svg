@@ -18,9 +18,6 @@
     <linearGradient id="snakeFront" x1="0" y1="0" x2="1" y2="0">
       <stop stop-color="#168e62"/><stop offset=".45" stop-color="#26be84"/><stop offset="1" stop-color="#137c56"/>
     </linearGradient>
-    <linearGradient id="fade">
-      <stop stop-color="#f7eed8"/><stop offset=".34" stop-color="#f7eed8" stop-opacity="0"/>
-    </linearGradient>
     <path id="cloud" d="M0 0q3-14 23-13c4-29 46-40 59-6q22-9 29 10Q132-9 137 0Z" fill="#fffdf2"/>
     <g id="palm">
       <path d="M0 0q-8-38 6-76" fill="none" stroke="#9b673c" stroke-width="8" stroke-linecap="round"/>
@@ -137,6 +134,4 @@
   <use href="#agave" transform="translate(242 422) scale(1.18)"/>
   <use href="#agave" transform="translate(132 428) scale(1.3)"/>
 
-  <!-- Left fade for hero text legibility -->
-  <path fill="url(#fade)" d="M0 0h740v440H0z"/>
 </svg>

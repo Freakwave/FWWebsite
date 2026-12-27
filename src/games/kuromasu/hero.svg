@@ -30,11 +30,6 @@
       <stop offset="0%" stop-color="#e9ae35"/>
       <stop offset="100%" stop-color="#ba7c18"/>
     </linearGradient>
-    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#f4f5dc"/>
-      <stop offset="28%" stop-color="#f4f5dc" stop-opacity="0.88"/>
-      <stop offset="52%" stop-color="#f4f5dc" stop-opacity="0"/>
-    </linearGradient>
   </defs>
 
   <!-- Sunny alpine sky -->
@@ -198,6 +193,4 @@
     </g>
   </g>
 
-  <!-- Soft left-edge fade matching card tint #f4f5dc -->
-  <rect width="740" height="440" fill="url(#fade)"/>
 </svg>

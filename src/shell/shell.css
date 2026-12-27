@@ -74,7 +74,15 @@ nav a:hover, .row a:hover, footer a:hover { color: var(--teal); text-decoration:
   overflow: hidden;
   background: var(--hero-tint, #dff6f5);
 }
-.hero img { position: absolute; height: 100%; top: 0; right: 0; z-index: -1; pointer-events: none; }
+.hero img {
+  position: absolute;
+  height: 100%;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, black 34%);
+}
 .copy { position: relative; z-index: 1; padding: 51px 0 53px 5%; }
 .badge { font-size: 15px; font-weight: 900; width: fit-content; background: #fff9dd; padding: 7px 14px; border-radius: 30px; }
 .badge svg { color: #e68c10; fill: #ffc544 !important; }

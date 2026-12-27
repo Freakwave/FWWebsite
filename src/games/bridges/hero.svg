@@ -55,12 +55,6 @@
       <stop offset="45%" stop-color="#ffc947" stop-opacity=".55"/>
       <stop offset="100%" stop-color="#ff9924" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="brFade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#fdeee6"/>
-      <stop offset="30%" stop-color="#fdeee6" stop-opacity=".86"/>
-      <stop offset="62%" stop-color="#fdeee6" stop-opacity=".18"/>
-      <stop offset="100%" stop-color="#fdeee6" stop-opacity="0"/>
-    </linearGradient>
     <g id="brPine">
       <ellipse cx="0" cy="24" rx="11" ry="3" fill="#0d4a36" opacity=".32"/>
       <rect x="-2.4" y="14" width="4.8" height="10" rx="1" fill="#704322"/>
@@ -334,6 +328,4 @@
     </g>
   </g>
 
-  <!-- Soft left-edge fade matching GAME_META.bridges.tint (#fdeee6) -->
-  <rect width="340" height="440" fill="url(#brFade)"/>
 </svg>

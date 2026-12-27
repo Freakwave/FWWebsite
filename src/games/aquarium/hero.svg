@@ -12,9 +12,6 @@
     <linearGradient id="sandNear" x2="0" y2="1">
       <stop stop-color="#f7df96"/><stop offset=".6" stop-color="#e3ba66"/><stop offset="1" stop-color="#c99848"/>
     </linearGradient>
-    <linearGradient id="fade">
-      <stop stop-color="#dff5fb"/><stop offset=".34" stop-color="#dff5fb" stop-opacity="0"/>
-    </linearGradient>
     <g id="kelp">
       <path d="M0 0q-14-44 6-88 16 42-2 88Z" fill="#179d77"/>
       <path d="M12 2q16-58-6-114-20 54 2 114Z" fill="#24be8e"/>
@@ -154,6 +151,4 @@
     <path d="M352 292h30m-14 14h18m134-102h26m78 24h22"/>
   </g>
 
-  <!-- Left fade for hero text legibility -->
-  <path fill="url(#fade)" d="M0 0h740v440H0z"/>
 </svg>

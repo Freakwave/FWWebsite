@@ -24,6 +24,7 @@ export default {
   `,
   art: heroArt,
   tint: '#dff5fb',
+  topTint: '#ccf3fc',
   summary: 'Fülle abgeschlossene Becken nach den Randzahlen mit Wasser – innerhalb jedes Beckens gilt die Schwerkraft.',
   heroText: 'Fülle die Becken mit Wasser passend zu den Randzahlen – die Schwerkraft zieht das Wasser in jedem Becken nach unten.',
   icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 12q4.5-2.5 9 0t9 0"/><circle cx="9" cy="16" r="1"/><circle cx="15" cy="15" r="1.2"/></svg>',

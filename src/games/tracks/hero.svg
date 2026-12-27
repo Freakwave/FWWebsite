@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
   <defs>
     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#94dbef"/><stop offset=".57" stop-color="#ffecbc"/></linearGradient>
-    <linearGradient id="fade"><stop stop-color="#e6f5f0"/><stop offset=".4" stop-color="#e6f5f0" stop-opacity="0"/></linearGradient>
     <g id="wheel">
       <circle r="26" fill="#153651"/><circle r="19" fill="#f2ae4e"/>
       <path d="M-18 0h36M0-18v36M-13-13l26 26M-13 13l26-26" stroke="#d46934" stroke-width="5"/>
@@ -54,5 +53,4 @@
   <use href="#wheel" x="553" y="298"/><use href="#wheel" x="668" y="298"/>
   <path d="M411 298H553" stroke="#fdf1cd" stroke-width="8" stroke-linecap="round"/>
   <g fill="#195965"><use href="#fir" x="242" y="456"/><use href="#fir" transform="translate(166 461) scale(1.7)"/><use href="#fir" x="705" y="446"/></g>
-  <path fill="url(#fade)" d="M0 0h740v440H0z"/>
 </svg>

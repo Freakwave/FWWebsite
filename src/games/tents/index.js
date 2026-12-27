@@ -23,7 +23,7 @@ export default {
     </div>
   `,
   art: heroArt,
-  tint: '#e6f3ec',
+  tint: '#dbe9ee',
   topTint: '#d8ebf6',
   summary: 'Stelle neben jeden Baum ein Zelt nach den Randzahlen – ohne dass sich Zelte berühren.',
   heroText: 'Stelle neben jeden Baum genau ein Zelt. Die Zahlen am Rand zeigen, wie viele Zelte pro Zeile und Spalte stehen – Zelte dürfen sich nicht einmal diagonal berühren.',

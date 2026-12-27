@@ -40,13 +40,6 @@
       <stop stop-color="#8fe7fa"/>
       <stop offset="1" stop-color="#33b0de"/>
     </linearGradient>
-    <!-- Left-edge fade matching GAME_META.zoodoku.tint (#fdf2dc) -->
-    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
-      <stop stop-color="#fdf2dc"/>
-      <stop offset=".26" stop-color="#fdf2dc" stop-opacity=".8"/>
-      <stop offset=".52" stop-color="#fdf2dc" stop-opacity="0"/>
-    </linearGradient>
-
     <!-- Stylized flat-topped savanna acacia tree -->
     <g id="acacia">
       <ellipse cx="0" cy="3" rx="22" ry="4.5" fill="#7d6834" opacity=".24"/>
@@ -368,6 +361,4 @@
     <circle cx="12" cy="-10" r="3.6" fill="#f78568"/>
   </g>
 
-  <!-- 8. Smooth left-edge fade matching GAME_META.zoodoku.tint (#fdf2dc) -->
-  <path fill="url(#fade)" d="M0 0h420v440H0z"/>
 </svg>

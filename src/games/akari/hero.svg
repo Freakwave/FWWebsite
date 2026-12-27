@@ -29,11 +29,6 @@
       <stop offset="60%" stop-color="#ffce63" stop-opacity="0.32"/>
       <stop offset="100%" stop-color="#ffce63" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#fcf1df"/>
-      <stop offset="28%" stop-color="#fcf1df" stop-opacity="0.88"/>
-      <stop offset="52%" stop-color="#fcf1df" stop-opacity="0"/>
-    </linearGradient>
   </defs>
 
   <!-- Warm twilight sky -->
@@ -150,6 +145,4 @@
     <circle cx="634" cy="268" r="2.1"/>
   </g>
 
-  <!-- Soft left-edge fade matching card tint #fcf1df -->
-  <rect width="740" height="440" fill="url(#fade)"/>
 </svg>

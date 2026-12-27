@@ -23,7 +23,7 @@ export default {
     </div>
   `,
   art: heroArt,
-  tint: '#f4f5dc',
+  tint: '#edf5e6',
   topTint: '#d8f0fc',
   summary: 'Lege Heuballen auf die Wiese, sodass jedes Schäfchen genau seine Zahl an freien Wiesenfeldern überblickt.',
   heroText: 'Lege goldene Heuballen auf die Wiese: Jedes Schäfchen zählt alle freien Wiesenfelder, die es geradeaus in alle vier Richtungen sieht (inklusive eigenem Feld). Heuballen dürfen sich nicht berühren und die Wiese bleibt zusammenhängend.',

@@ -39,12 +39,6 @@
       <stop offset=".55" stop-color="#7cc6fe" stop-opacity=".22"/>
       <stop offset="1" stop-color="#7cc6fe" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="spFade" x1="0" y1="0" x2="1" y2="0">
-      <stop stop-color="#fff5db"/>
-      <stop offset=".28" stop-color="#fff5db" stop-opacity=".85"/>
-      <stop offset=".65" stop-color="#fff5db" stop-opacity=".15"/>
-      <stop offset="1" stop-color="#fff5db" stop-opacity="0"/>
-    </linearGradient>
     <g id="spPine">
       <ellipse cx="0" cy="43" rx="22" ry="5.5" fill="#0d4a36" opacity=".36"/>
       <rect x="-4.8" y="26" width="9.6" height="17" rx="2" fill="#7a4a24"/>
@@ -174,6 +168,4 @@
     <path d="M688 440 q8-30 18-42 q-2 22-6 42z"/>
   </g>
 
-  <!-- Smooth left-edge fade matching GAME_META.sunpath.tint (#fff5db) -->
-  <path fill="url(#spFade)" d="M0 0h370v440H0z"/>
 </svg>

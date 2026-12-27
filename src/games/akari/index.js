@@ -23,7 +23,7 @@ export default {
     </div>
   `,
   art: heroArt,
-  tint: '#fcf1df',
+  tint: '#e9e5ee',
   topTint: '#dce8f6',
   summary: 'Erleuchte alle Felder im Hof mit Laternen passend zu den Mauerzahlen – ohne dass Laternen sich anstrahlen.',
   heroText: 'Stelle Laternen im Hof auf, sodass jedes Feld beleuchtet wird. Zahlen auf den Mauern zeigen die genaue Anzahl angrenzender Laternen, und keine zwei Laternen dürfen sich anstrahlen.',

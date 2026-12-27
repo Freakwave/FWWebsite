@@ -6,9 +6,6 @@
     <linearGradient id="water" x2=".2" y2="1">
       <stop stop-color="#bffafa"/><stop offset=".5" stop-color="#4dd6e2"/><stop offset="1" stop-color="#269dda"/>
     </linearGradient>
-    <linearGradient id="fade">
-      <stop stop-color="#dff6f5"/><stop offset=".34" stop-color="#dff6f5" stop-opacity="0"/>
-    </linearGradient>
     <g id="pine">
       <path d="M-2 0v-22h5V0" fill="#28615c"/>
       <path d="M0-100-15-63h7l-14 29h10L-27-8Q0 0 27-8L12-34h10L8-63h7Z"/>
@@ -84,5 +81,4 @@
     <path fill="#ff7839" d="M-55 36 103-35 63 36Z"/>
     <path fill="#ffcd60" d="M-100-35 0 8l-7 4Z"/>
   </g>
-  <path fill="url(#fade)" d="M0 0h740v440H0z"/>
 </svg>
