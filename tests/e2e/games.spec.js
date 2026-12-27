@@ -106,7 +106,6 @@ test('hints explain the next edge without drawing it, and the player completes t
   await expect(page.locator('#winNextGames')).toBeVisible();
   await expect(page.locator('#winGameList .win-game-chip')).toHaveCount(10);
   await page.reload();
-  await expect(page.locator('#streak')).toHaveText('1 Tag');
   await expect(page.locator('#more')).toBeVisible();
   await page.locator('#winGameList .win-game-chip[data-game="tracks"]').tap();
   await expect(page.locator('#game h1')).toHaveText('Gleiswechsel');

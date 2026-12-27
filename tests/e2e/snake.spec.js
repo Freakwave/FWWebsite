@@ -52,5 +52,5 @@ test('places snake segments, marks exclusions, undoes, persists, hints, and solv
   await expect(page.locator('#snakeBoard .snake-win-layer .snake-head')).toHaveCount(1);
   await expect(page.locator('#snakeBoard .snake-win-layer .snake-tail')).toHaveCount(1);
   await page.reload();
-  await expect(page.locator('#streak')).toHaveText('1 Tag');
+  await expect(page.locator('#snakeBoard')).toHaveClass(/solved/);
 });

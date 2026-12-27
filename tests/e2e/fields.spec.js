@@ -44,5 +44,5 @@ test('cycles cell colors, undoes, persists, hints, and solves Farbfelder', async
   await expect(page.locator('#more')).toBeVisible();
   await expect(page.locator('#fieldGrid')).toHaveClass(/solved/);
   await page.reload();
-  await expect(page.locator('#streak')).toHaveText('1 Tag');
+  await expect(page.locator('#fieldGrid')).toHaveClass(/solved/);
 });

@@ -46,7 +46,6 @@ test('starts with fresh progress instead of carrying over an old save version', 
     }));
   }, date);
   await page.goto('/#gleiswechsel');
-  await expect(page.locator('#streak')).toHaveText('0 Tage');
   await expect(page.locator('#play')).toContainText('Jetzt spielen');
 });
 
@@ -67,6 +66,5 @@ test('explains a move without placing it and accepts the complete track without 
   }
   await expect(page.getByRole('status')).toContainText('Geschafft');
   await page.reload();
-  await expect(page.locator('#streak')).toHaveText('1 Tag');
   await expect(page.locator('#palette')).toBeHidden();
 });

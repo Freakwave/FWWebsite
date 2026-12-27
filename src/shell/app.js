@@ -143,14 +143,13 @@ function save() {
   }
 }
 
-function streak(overview = false) {
+function streakDays(overview = false) {
   const solved = overview
     ? date => GAME_ORDER.some(m => levels.some((_, i) => loadFor(m, date, i).solved))
     : date => levels.some((_, i) => loadFor(mode, date, i).solved);
   let days = 0;
   const start = solved(dayKey()) ? 0 : 1;
   while (solved(dayKey(start + days))) days++;
-  $('#streak b').textContent = `${days} ${days === 1 ? 'Tag' : 'Tage'}`;
   return days;
 }
 
@@ -208,13 +207,6 @@ function renderOverview(currentDay) {
           : prog.started
             ? 'Begonnen'
             : '';
-    const ctaText = !hasToday
-      ? 'Zum Archiv'
-      : prog.complete
-        ? 'Ansehen'
-        : prog.started || prog.completed > 0
-          ? 'Weiterspielen'
-          : 'Zum Spiel';
     const levelDots = levels.map((lvl, i) => {
       const saved = prog.saves[i];
       const cls = saved.solved ? 'is-solved' : playedFor(game.id, saved) ? 'is-started' : '';
@@ -233,7 +225,6 @@ function renderOverview(currentDay) {
         <p>${game.summary}</p>
         <div class="game-card-foot">
           <div class="level-dots" aria-hidden="true">${levelDots}</div>
-          <span class="game-card-cta">${ctaText}${icon('arrow')}</span>
         </div>
       </div>
     </article>`;
@@ -402,7 +393,6 @@ function handleBoardAction(...args) {
   Object.assign(state, outcome.next);
   draw();
   save();
-  if (state.solved) streak();
   return outcome.result ?? null;
 }
 
@@ -429,7 +419,6 @@ async function route() {
     $('nav').hidden = true;
     $('#statsBtn')?.removeAttribute('aria-current');
     setOverviewGuide();
-    streak(true);
     renderOverview(today);
     window.scrollTo(0, 0);
     focusHeading('#overview h1');
@@ -449,7 +438,6 @@ async function route() {
     $('nav').hidden = true;
     $('#statsBtn')?.setAttribute('aria-current', 'page');
     setOverviewGuide();
-    streak(true);
     renderStats(today);
     window.scrollTo(0, 0);
     focusHeading('#stats h1');
@@ -514,7 +502,6 @@ async function route() {
   const past = archive || (!!day && day !== today);
   $('nav [aria-current]')?.removeAttribute('aria-current');
   $(past ? '#navArchive' : '#navToday').setAttribute('aria-current', 'page');
-  streak(false);
 
   if (day) {
     document.title = `${game.title} (${levels[level].name}) – Giemsa`;
@@ -734,7 +721,7 @@ $('#shareResult').onclick = async () => {
     levelName: levels[level].name,
     seconds: state.seconds,
     hintsUsed: state.hintsUsed ?? 0,
-    streakDays: streak(false),
+    streakDays: streakDays(false),
     levelSolvedFlags: levels.map((_, i) => load(key(day, i)).solved),
   });
   const ok = await copyShareText(text);

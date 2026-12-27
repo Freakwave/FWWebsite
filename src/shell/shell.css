@@ -24,7 +24,7 @@ svg:not(.thumb, #board, #snakeBoard, #bridgesBoard, .brand svg, .win-overlay, .w
   stroke-linecap: round;
   fill: none;
 }
-header, nav, nav a, .tools, .brand, #streak, .badge, .meta, .meta span, .primary,
+header, nav, nav a, .tools, .brand, .badge, .meta, .meta span, .primary,
 .row, .row a, .card, small, footer, #controls, #controls button, #rules {
   display: flex;
   align-items: center;
@@ -63,13 +63,10 @@ header { height: 102px; position: relative; }
 #games a[aria-current] { background: var(--ink); color: white; border-color: var(--ink); }
 #games a:hover { border-color: var(--teal); }
 nav { position: absolute; left: 50%; transform: translateX(-50%); }
-nav a, #streak, #rules { border-radius: 30px; padding: 11px 20px; }
+nav a, #rules { border-radius: 30px; padding: 11px 20px; }
 nav a[aria-current] { background: #d7f4eb; color: #00695e; }
 nav a:hover, .row a:hover, footer a:hover { color: var(--teal); text-decoration: underline; }
-#streak, #rules { border: 1px solid var(--border); background: white; height: 44px; }
-#streak { font-size: 15px; padding: 0 15px; gap: 5px; }
-#streak svg { width: 24px; height: 24px; }
-#rules { width: 44px; justify-content: center; font-size: 18px; }
+#rules { border: 1px solid var(--border); background: white; height: 44px; width: 44px; justify-content: center; font-size: 18px; }
 .hero {
   position: relative;
   isolation: isolate;
@@ -84,6 +81,7 @@ nav a:hover, .row a:hover, footer a:hover { color: var(--teal); text-decoration:
 h1, h2, p { margin: 0; }
 h1, h2 { font-weight: 1000; line-height: 1.13; letter-spacing: -.045em; }
 h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
+#home .copy h1 { margin-top: 0; }
 .copy p { font-size: 19px; line-height: 1.48; max-width: 410px; color: #37566a; }
 .meta { gap: 20px; margin: 19px 0 29px; font-weight: 800; }
 #level {
@@ -359,23 +357,6 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
 .level-pill.is-solved {
   background: #d7f4eb;
   color: #00695e;
-}
-.game-card-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 14px;
-  font-weight: 900;
-  color: var(--teal);
-  white-space: nowrap;
-}
-.game-card-cta svg {
-  width: 1.1em;
-  height: 1.1em;
-  transition: transform .18s ease;
-}
-.game-card:hover .game-card-cta svg {
-  transform: translateX(3px);
 }
 
 #archive { margin-top: 40px; }
@@ -1421,8 +1402,7 @@ dialog::backdrop { background: #102c49aa; }
   nav { bottom: 9px; gap: 4px; }
   .brand svg { width: 36px; }
   nav a { padding: 8px 13px; font-size: 14px; gap: 6px; }
-  #rules, #streak, #statsBtn { height: 38px; }
-  #rules, #statsBtn { width: 38px; padding: 0; }
+  #rules, #statsBtn { height: 38px; width: 38px; padding: 0; }
   .stats-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-game-row { flex-direction: column; align-items: flex-start; }
   .cal-cell { min-height: 38px; font-size: 13px; }
@@ -1454,14 +1434,11 @@ dialog::backdrop { background: #102c49aa; }
 @media (max-width: 480px) {
   body { width: 95%; }
   .tools { gap: 6px; }
-  #streak { padding: 0 10px; font-size: 13.5px; }
-  #streak svg { width: 19px; height: 19px; }
 }
 @media (max-width: 420px) {
   .brand { font-size: 20px; gap: 6px; }
   .brand svg { width: 30px; }
-  #rules, #streak, #statsBtn { height: 34px; }
-  #rules, #statsBtn { width: 34px; }
+  #rules, #statsBtn { height: 34px; width: 34px; }
   #winGameList { grid-template-columns: 1fr; }
 }
 
@@ -1474,7 +1451,6 @@ dialog::backdrop { background: #102c49aa; }
   }
   .game-card,
   .game-card-art img,
-  .game-card-cta svg,
   .card,
   .secondary,
   .win-game-chip {
