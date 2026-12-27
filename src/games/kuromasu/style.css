@@ -70,6 +70,8 @@
   height: 86%;
   display: block;
   pointer-events: none;
+  stroke: none;
+  fill: none;
 }
 #kuromasuGrid .kuromasu-sheep-svg {
   width: 92%;

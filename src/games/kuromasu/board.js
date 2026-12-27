@@ -25,9 +25,9 @@ export function sheepClueSvg(num) {
       <circle cx="18" cy="23.5" r="5.8"/>
     </g>
     <circle cx="18" cy="17.8" r="8.6" fill="#ffffff"/>
-    <circle cx="14.2" cy="9.2" r="1.15" fill="#3a332d"/>
-    <circle cx="21.8" cy="9.2" r="1.15" fill="#3a332d"/>
-    <text x="18" y="20.2" text-anchor="middle" dominant-baseline="central" font-family="Nunito, system-ui, sans-serif" font-size="${num >= 10 ? 12.5 : 14}" font-weight="900" fill="#1e3c24">${num}</text>
+    <circle cx="14.2" cy="8.8" r="1.15" fill="#3a332d"/>
+    <circle cx="21.8" cy="8.8" r="1.15" fill="#3a332d"/>
+    <text x="18" y="18.4" text-anchor="middle" dominant-baseline="central" font-family="Nunito, system-ui, sans-serif" font-size="${num >= 10 ? 11.5 : 13}" font-weight="800" fill="#1e3c24" stroke="none">${num}</text>
   </svg>`;
 }
 
