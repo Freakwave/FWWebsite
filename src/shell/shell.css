@@ -136,6 +136,7 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
+  max-width: 100%;
   padding: 14px 18px;
   border-radius: 20px;
   background: #ffffffd9;
@@ -146,6 +147,7 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
   font-size: 14px;
   color: #416074;
   font-weight: 800;
+  white-space: nowrap;
 }
 .summary-label b {
   color: var(--ink);
@@ -153,9 +155,12 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
 }
 .summary-dots {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
+  max-width: 100%;
 }
 .summary-dot {
+  flex: none;
   width: 14px;
   height: 14px;
   border-radius: 999px;
@@ -1385,7 +1390,7 @@ dialog::backdrop { background: #102c49aa; }
   .stats-games { grid-template-columns: 1fr; }
   #days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .overview-hero { flex-direction: column; align-items: flex-start; padding: 24px; gap: 16px; }
-  #dailySummary { align-items: flex-start; width: 100%; flex-direction: row; justify-content: space-between; }
+  #dailySummary { align-items: center; width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 10px 14px; }
   .hero { background: var(--hero-tint, #dff6f5); }
   .hero img { right: -10%; height: auto; width: 84%; bottom: 0; top: auto; }
   .copy { padding: 32px 4%; background: linear-gradient(90deg, var(--hero-tint, #dff6f5) 33%, transparent 60%); }
@@ -1409,6 +1414,7 @@ dialog::backdrop { background: #102c49aa; }
   .overview-hero { padding: 20px; border-radius: 22px; margin-bottom: 18px; }
   .overview-copy h1 { font-size: clamp(28px, 8.5vw, 38px); }
   .overview-copy p { font-size: 15px; }
+  #dailySummary { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 16px; }
   #gameCards { grid-template-columns: 1fr; gap: 14px; }
   .game-card-art { height: 154px; }
   .hero { background: var(--hero-top-tint, var(--hero-tint, #dff6f5)); border-radius: 24px; }
@@ -1434,6 +1440,7 @@ dialog::backdrop { background: #102c49aa; }
 @media (max-width: 480px) {
   body { width: 95%; }
   .tools { gap: 6px; }
+  .summary-dots { gap: 6px; }
 }
 @media (max-width: 420px) {
   .brand { font-size: 20px; gap: 6px; }
