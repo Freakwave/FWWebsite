@@ -24,10 +24,13 @@ test('plays Inselbrücken via drag, tap, hints, and persists solved state across
   ];
   const corridorScreen = edge => {
     const a = grid.islands[edge.a];
-    const b = grid.islands[edge.b];
+    // Offset 0.5 from island a stays outside island hit radius (27 > 18.5) and
+    // strictly between integer grid lines so it never lands on a crossing corridor.
+    const sx = BRIDGE_PAD + (edge.dir === 'H' ? a.x + 0.5 : a.x) * BRIDGE_STEP;
+    const sy = BRIDGE_PAD + (edge.dir === 'V' ? a.y + 0.5 : a.y) * BRIDGE_STEP;
     return [
-      box.x + ((BRIDGE_PAD + ((a.x + b.x) / 2) * BRIDGE_STEP) / vbW) * box.width,
-      box.y + ((BRIDGE_PAD + ((a.y + b.y) / 2) * BRIDGE_STEP) / vbH) * box.height,
+      box.x + (sx / vbW) * box.width,
+      box.y + (sy / vbH) * box.height,
     ];
   };
 

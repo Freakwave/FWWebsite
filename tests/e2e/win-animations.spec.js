@@ -92,13 +92,12 @@ async function solveBridgesLevel0(page) {
     box.y + (sy / vbH) * box.height,
   ];
 
-  // Tap corridor midpoints for every solution bridge (1x for single, 2x for double)
+  // Click half-grid offset from island a for every solution bridge (never lands on an integer crossing)
   for (const [edgeId, count] of Object.entries(grid.solution)) {
     const edge = grid.edgeById.get(edgeId);
     const a = grid.islands[edge.a];
-    const b = grid.islands[edge.b];
-    const mx = BRIDGE_PAD + ((a.x + b.x) / 2) * BRIDGE_STEP;
-    const my = BRIDGE_PAD + ((a.y + b.y) / 2) * BRIDGE_STEP;
+    const mx = BRIDGE_PAD + (edge.dir === 'H' ? a.x + 0.5 : a.x) * BRIDGE_STEP;
+    const my = BRIDGE_PAD + (edge.dir === 'V' ? a.y + 0.5 : a.y) * BRIDGE_STEP;
     const [tx, ty] = toScreen(mx, my);
     for (let k = 0; k < count; k++) {
       await page.mouse.click(tx, ty);
