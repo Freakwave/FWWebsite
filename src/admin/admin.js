@@ -529,13 +529,15 @@ function renderBoxPlots() {
 
   const maxSec = Math.max(60, ...items.map((item) => item.stats.max));
   const axisMax = Math.ceil(maxSec / 30) * 30;
-  const viewW = 360;
-  const padX = 8;
+  const viewW = 600;
+  const viewH = 32;
+  const padX = 12;
+  const midY = 16;
   const scaleX = (sec) => padX + ((Math.max(0, Math.min(axisMax, sec)) / axisMax) * (viewW - padX * 2));
 
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => formatDuration(Math.round(axisMax * f)));
 
-  const rowsHtml = items.map(({ title, subtitle, stats }) => {
+  const rowsHtml = items.map(({ title, subtitle, stats }, idx) => {
     const xMin = scaleX(stats.min);
     const xQ1 = scaleX(stats.q1);
     const xMed = scaleX(stats.median);
@@ -543,29 +545,37 @@ function renderBoxPlots() {
     const xQ3 = scaleX(stats.q3);
     const xP95 = scaleX(stats.p95);
     const xMax = scaleX(stats.max);
-    const boxW = Math.max(2, xQ3 - xQ1);
+    const boxW = Math.max(3, xQ3 - xQ1);
     const tooltip = `${title} (${subtitle})\nMin: ${formatDuration(stats.min)}\nQ1: ${formatDuration(stats.q1)}\nMedian: ${formatDuration(stats.median)}\nØ: ${formatDuration(stats.mean)}\nQ3: ${formatDuration(stats.q3)}\nP95: ${formatDuration(stats.p95)}\nMax: ${formatDuration(stats.max)}`;
+    const detailsId = `boxplot-details-${idx}`;
 
     return `
-      <div class="boxplot-row" title="${escapeHtml(tooltip)}">
-        <div class="boxplot-label">
-          <strong>${escapeHtml(title)}</strong>
-          <small>${escapeHtml(subtitle)}</small>
-        </div>
-        <svg class="boxplot-svg" viewBox="0 0 ${viewW} 28" role="img" aria-label="${escapeHtml(tooltip)}">
-          <line x1="${padX}" y1="14" x2="${viewW - padX}" y2="14" stroke="#e4ebe8" stroke-width="1"/>
-          <line x1="${xMin}" y1="14" x2="${xMax}" y2="14" stroke="#4b6577" stroke-width="2" stroke-linecap="round"/>
-          <line x1="${xMin}" y1="8" x2="${xMin}" y2="20" stroke="#4b6577" stroke-width="2" stroke-linecap="round"/>
-          <line x1="${xMax}" y1="8" x2="${xMax}" y2="20" stroke="#4b6577" stroke-width="2" stroke-linecap="round"/>
-          <rect x="${xQ1}" y="6" width="${boxW}" height="16" rx="3" fill="#e6f6f4" stroke="#00776d" stroke-width="1.8"/>
-          <line x1="${xMed}" y1="5" x2="${xMed}" y2="23" stroke="#123450" stroke-width="2.6" stroke-linecap="round"/>
-          <line x1="${xP95}" y1="3" x2="${xP95}" y2="25" stroke="#b42318" stroke-width="1.8" stroke-dasharray="3 2"/>
-          <polygon points="${xMean},8 ${xMean + 5},14 ${xMean},20 ${xMean - 5},14" fill="#f59824" stroke="#ffffff" stroke-width="1"/>
-        </svg>
-        <div class="boxplot-stats">
+      <div class="boxplot-row">
+        <button type="button" class="boxplot-toggle" aria-expanded="false" aria-controls="${detailsId}" title="${escapeHtml(tooltip)}">
+          <span class="boxplot-label">
+            <span class="boxplot-label-text">
+              <strong>${escapeHtml(title)}</strong>
+              <small>${escapeHtml(subtitle)}</small>
+            </span>
+            <span class="boxplot-chevron" aria-hidden="true">▾</span>
+          </span>
+          <svg class="boxplot-svg" viewBox="0 0 ${viewW} ${viewH}" role="img" aria-label="${escapeHtml(tooltip)}">
+            <line x1="${padX}" y1="${midY}" x2="${viewW - padX}" y2="${midY}" stroke="#e4ebe8" stroke-width="1.5"/>
+            <line x1="${xMin}" y1="${midY}" x2="${xMax}" y2="${midY}" stroke="#4b6577" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="${xMin}" y1="9" x2="${xMin}" y2="23" stroke="#4b6577" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="${xMax}" y1="9" x2="${xMax}" y2="23" stroke="#4b6577" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="${xQ1}" y="6" width="${boxW}" height="20" rx="3" fill="#e6f6f4" stroke="#00776d" stroke-width="2"/>
+            <line x1="${xMed}" y1="5" x2="${xMed}" y2="27" stroke="#123450" stroke-width="3" stroke-linecap="round"/>
+            <line x1="${xP95}" y1="3" x2="${xP95}" y2="29" stroke="#b42318" stroke-width="2" stroke-dasharray="4 3"/>
+            <polygon points="${xMean},9 ${xMean + 6},16 ${xMean},23 ${xMean - 6},16" fill="#f59824" stroke="#ffffff" stroke-width="1.2"/>
+          </svg>
+        </button>
+        <div id="${detailsId}" class="boxplot-stats" hidden>
           <span>Min <b>${formatDuration(stats.min)}</b></span>
+          <span>Q1 <b>${formatDuration(stats.q1)}</b></span>
           <span>Med <b>${formatDuration(stats.median)}</b></span>
           <span>Ø <b>${formatDuration(stats.mean)}</b></span>
+          <span>Q3 <b>${formatDuration(stats.q3)}</b></span>
           <span>P95 <b>${formatDuration(stats.p95)}</b></span>
           <span>Max <b>${formatDuration(stats.max)}</b></span>
         </div>
@@ -575,9 +585,8 @@ function renderBoxPlots() {
 
   host.innerHTML = `
     <div class="boxplot-axis">
-      <span></span>
+      <span class="boxplot-axis-spacer" aria-hidden="true"></span>
       <div class="boxplot-axis-ticks">${ticks.map((t) => `<span>${t}</span>`).join('')}</div>
-      <span></span>
     </div>
     ${rowsHtml}
   `;
@@ -1160,6 +1169,17 @@ $('#boxModeSelect').addEventListener('change', (event) => {
 $('#boxGameFilter').addEventListener('change', (event) => {
   state.boxGameFilter = event.target.value || '';
   renderBoxPlots();
+});
+$('#durationBoxplot')?.addEventListener('click', (event) => {
+  const toggle = event.target.closest('.boxplot-toggle');
+  if (!toggle) return;
+  const row = toggle.closest('.boxplot-row');
+  const details = row?.querySelector('.boxplot-stats');
+  if (!row || !details) return;
+  const nextOpen = toggle.getAttribute('aria-expanded') !== 'true';
+  toggle.setAttribute('aria-expanded', String(nextOpen));
+  row.classList.toggle('is-open', nextOpen);
+  details.hidden = !nextOpen;
 });
 $('#hintGameFilter').addEventListener('change', (event) => {
   state.hintGameFilter = event.target.value || '';

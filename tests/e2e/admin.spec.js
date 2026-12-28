@@ -314,6 +314,21 @@ test.describe('Admin dashboard & runtime site config', () => {
     // Tab: Spielzeiten & Spiele
     await page.click('[data-tab="games"]');
     await expect(page.locator('#durationBoxplot .boxplot-svg')).toHaveCount(1);
+    const firstBoxStats = page.locator('#durationBoxplot .boxplot-stats').first();
+    const firstBoxToggle = page.locator('#durationBoxplot .boxplot-toggle').first();
+    await expect(firstBoxStats).toBeHidden();
+    await firstBoxToggle.click();
+    await expect(firstBoxToggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(firstBoxStats).toBeVisible();
+    await expect(firstBoxStats).toContainText('Min');
+    await expect(firstBoxStats).toContainText('Q1');
+    await expect(firstBoxStats).toContainText('Med');
+    await expect(firstBoxStats).toContainText('Q3');
+    await expect(firstBoxStats).toContainText('P95');
+    await expect(firstBoxStats).toContainText('Max');
+    await firstBoxToggle.click();
+    await expect(firstBoxToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(firstBoxStats).toBeHidden();
     await page.selectOption('#boxModeSelect', 'levels');
     await expect(page.locator('#durationBoxplot .boxplot-svg')).toHaveCount(3);
     await page.selectOption('#boxModeSelect', 'puzzles');
@@ -619,6 +634,17 @@ test.describe('Admin dashboard & runtime site config', () => {
       await page.click(`[data-tab="${tab}"]`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `Tab ${tab} should not overflow horizontally on 375px viewport`).toBeLessThanOrEqual(1);
+      if (tab === 'games') {
+        const box = page.locator('#durationBoxplot');
+        if (await box.locator('.boxplot-toggle').count()) {
+          const closedBoxOverflow = await box.evaluate((el) => el.scrollWidth - el.clientWidth);
+          expect(closedBoxOverflow, 'Boxplot should not scroll horizontally when collapsed on 375px').toBeLessThanOrEqual(1);
+          await box.locator('.boxplot-toggle').first().click();
+          await expect(box.locator('.boxplot-stats').first()).toBeVisible();
+          const openBoxOverflow = await box.evaluate((el) => el.scrollWidth - el.clientWidth);
+          expect(openBoxOverflow, 'Boxplot should not scroll horizontally when expanded on 375px').toBeLessThanOrEqual(1);
+        }
+      }
     }
   });
 

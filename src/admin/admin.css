@@ -653,32 +653,68 @@ code {
 
 .boxplot-wrap {
   display: grid;
-  gap: 6px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  gap: 8px;
+  min-width: 0;
 }
 
 .boxplot-row {
   display: grid;
-  grid-template-columns: minmax(140px, 190px) minmax(240px, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 7px 10px;
   border-radius: 10px;
   background: #fafaf5;
   border: 1px solid var(--border);
-  min-width: 580px;
+  overflow: hidden;
+  min-width: 0;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.boxplot-row:hover {
+  border-color: #b7ccc7;
+}
+
+.boxplot-row.is-open {
+  border-color: var(--teal);
+  background: #f4fbfa;
+}
+
+.boxplot-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.boxplot-toggle:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+  border-radius: 9px;
 }
 
 .boxplot-label {
-  display: grid;
-  gap: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
+}
+
+.boxplot-label-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .boxplot-label strong {
   font-size: 13px;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -689,19 +725,40 @@ code {
   white-space: nowrap;
 }
 
+.boxplot-chevron {
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.boxplot-row.is-open .boxplot-chevron {
+  transform: rotate(180deg);
+  color: var(--teal);
+}
+
 .boxplot-svg {
   width: 100%;
-  height: 28px;
+  height: auto;
+  aspect-ratio: 600 / 32;
   display: block;
 }
 
 .boxplot-stats {
   display: flex;
-  gap: 8px;
-  font-size: 11px;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--border);
+  background: #fff;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
-  white-space: nowrap;
+}
+
+.boxplot-stats[hidden] {
+  display: none;
 }
 
 .boxplot-stats b {
@@ -711,18 +768,42 @@ code {
 
 .boxplot-axis {
   display: grid;
-  grid-template-columns: minmax(140px, 190px) minmax(240px, 1fr) auto;
-  gap: 12px;
-  padding: 0 10px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 12px;
   font-size: 11px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  min-width: 580px;
+}
+
+.boxplot-axis-spacer {
+  display: none;
 }
 
 .boxplot-axis-ticks {
   display: flex;
   justify-content: space-between;
+  padding: 0 2%;
+}
+
+@media (min-width: 641px) {
+  .boxplot-toggle,
+  .boxplot-axis {
+    grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .boxplot-label-text {
+    display: grid;
+    gap: 1px;
+  }
+
+  .boxplot-label strong {
+    white-space: nowrap;
+  }
+
+  .boxplot-axis-spacer {
+    display: block;
+  }
 }
 
 .hint-item {
