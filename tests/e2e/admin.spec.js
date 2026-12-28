@@ -302,12 +302,22 @@ test.describe('Admin dashboard & runtime site config', () => {
     await page.selectOption('#popularityLevelGameFilter', 'river');
     await expect(page.locator('#popularLevelsChart .bar.starts')).toHaveCount(3);
     await expect(page.locator('#popularLevelsChart .bar.solves')).toHaveCount(3);
+
+    // Tab: Spielzeiten & Spiele
+    await page.click('[data-tab="games"]');
     await expect(page.locator('#durationBoxplot .boxplot-svg')).toHaveCount(1);
     await page.selectOption('#boxModeSelect', 'levels');
     await expect(page.locator('#durationBoxplot .boxplot-svg')).toHaveCount(3);
     await page.selectOption('#boxModeSelect', 'puzzles');
     await expect(page.locator('#durationBoxplot .boxplot-row')).toContainText('2026-12-27');
     await expect(page.locator('#gamesTableBody')).toContainText('Flussschleife');
+
+    // Toggle level rows
+    await page.check('#showLevelsToggle');
+    await expect(page.locator('#gamesTableBody')).toContainText('Knifflig');
+
+    // Tab: Tipps & Abbrüche
+    await page.click('[data-tab="difficulty"]');
     await expect(page.locator('#hintRulesList')).toContainText('Sackgasse vermeiden');
     await expect(page.locator('#hintRulesList')).toContainText('Kreis schließen');
     await page.fill('#hintSearchInput', 'Kreis');
@@ -316,9 +326,10 @@ test.describe('Admin dashboard & runtime site config', () => {
     await expect(page.locator('#dropoffPatterns')).toContainText('Sackgasse vermeiden');
     await expect(page.locator('#recentAbandonedBody')).toContainText('in Bearbeitung');
 
-    // Toggle level rows
-    await page.check('#showLevelsToggle');
-    await expect(page.locator('#gamesTableBody')).toContainText('Knifflig');
+    // Tab: Nutzer & Nutzung
+    await page.click('[data-tab="users"]');
+    await expect(page.locator('#retentionCards')).toBeVisible();
+    await expect(page.locator('#activityHeatmap')).toBeVisible();
 
     // Switch to Puzzle calendar & apply hotfix lock
     await page.click('[data-tab="puzzles"]');
@@ -578,7 +589,7 @@ test.describe('Admin dashboard & runtime site config', () => {
     await page.goto('/admin.html');
     await expect(page.locator('#adminApp')).toBeVisible();
 
-    for (const tab of ['dashboard', 'puzzles', 'settings', 'system']) {
+    for (const tab of ['dashboard', 'games', 'difficulty', 'users', 'puzzles', 'settings', 'system']) {
       await page.click(`[data-tab="${tab}"]`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `Tab ${tab} should not overflow horizontally on 375px viewport`).toBeLessThanOrEqual(1);

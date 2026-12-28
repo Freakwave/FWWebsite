@@ -976,10 +976,41 @@ async function loadTab(tab) {
   });
   showGlobalStatus('');
 
-  if (tab === 'dashboard') await loadDashboard();
-  else if (tab === 'puzzles') await loadPuzzles();
-  else if (tab === 'settings') await loadSettings();
-  else if (tab === 'system') await loadSystem();
+  const ANALYTICS_META = {
+    dashboard: {
+      heading: 'Übersicht & Beliebtheit',
+      sub: 'Wichtigste Tages-Kennzahlen, Tagesverlauf sowie beliebteste Spiele und Schwierigkeitsstufen.',
+    },
+    games: {
+      heading: 'Spielzeiten & Spiele',
+      sub: 'Box-Diagramme (Min / Q1–Q3 / Median / Ø / P95 / Max), Detailtabelle je Spiel und Schwierigkeits-Kalibrierung.',
+    },
+    difficulty: {
+      heading: 'Tipps & Abbrüche',
+      sub: 'Tipp-Tiefe, sämtliche genutzten Tipp-Regeln, auffällige Rätsel sowie Abbruch-Muster und Fortschritte.',
+    },
+    users: {
+      heading: 'Nutzer & Nutzung',
+      sub: 'Retention (D1 / D7), anonyme Geräteklassen, Cross-Game-Flow und Uhrzeit-/Wochentags-Heatmap.',
+    },
+  };
+
+  const toolbar = $('#analyticsToolbar');
+  const meta = ANALYTICS_META[tab];
+  if (toolbar) toolbar.hidden = !meta;
+  if (meta) {
+    const h = $('#analyticsHeading');
+    const sub = $('#analyticsSubheading');
+    if (h) h.textContent = meta.heading;
+    if (sub) sub.textContent = meta.sub;
+    if (!state.dashboard) await loadDashboard();
+  } else if (tab === 'puzzles') {
+    await loadPuzzles();
+  } else if (tab === 'settings') {
+    await loadSettings();
+  } else if (tab === 'system') {
+    await loadSystem();
+  }
 }
 
 $('#loginForm').addEventListener('submit', async (event) => {
@@ -1010,6 +1041,7 @@ $('#loginForm').addEventListener('submit', async (event) => {
 $('#logoutBtn').addEventListener('click', async () => {
   await apiFetch('/api/admin/logout', { method: 'POST' });
   state.authenticated = false;
+  state.dashboard = null;
   await checkSession();
 });
 

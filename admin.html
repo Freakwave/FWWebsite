@@ -52,6 +52,9 @@
     <section id="adminApp" hidden>
       <nav class="tab-bar" aria-label="Admin-Bereiche" role="tablist">
         <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="dashboard">Übersicht</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="games">Spielzeiten &amp; Spiele</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="difficulty">Tipps &amp; Abbrüche</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="users">Nutzer &amp; Nutzung</button>
         <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="puzzles">Rätselkalender</button>
         <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="settings">Steuerung</button>
         <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="system">System &amp; Audit</button>
@@ -59,24 +62,24 @@
 
       <p id="globalStatus" class="alert info" role="status" aria-live="polite" hidden></p>
 
-      <!-- Tab 1: Dashboard -->
-      <div id="tab-dashboard" class="tab-panel">
-        <div class="panel-toolbar">
-          <div>
-            <h2>Anonyme Kennzahlen</h2>
-            <p class="muted">Aggregierte Ereignisse ohne Nutzerkonten, ohne Cookies und ohne gespeicherte IP-Adressen (anonyme Browser-ID im lokalen Speicher).</p>
-          </div>
-          <div class="toolbar-actions">
-            <label class="inline-label" for="daysSelect">Zeitraum</label>
-            <select id="daysSelect">
-              <option value="7">Letzte 7 Tage</option>
-              <option value="14" selected>Letzte 14 Tage</option>
-              <option value="30">Letzte 30 Tage</option>
-            </select>
-            <button id="refreshDashboard" class="ghost-btn" type="button">Aktualisieren</button>
-          </div>
+      <div id="analyticsToolbar" class="panel-toolbar analytics-toolbar">
+        <div>
+          <h2 id="analyticsHeading">Anonyme Kennzahlen</h2>
+          <p id="analyticsSubheading" class="muted">Aggregierte Ereignisse ohne Nutzerkonten, ohne Cookies und ohne gespeicherte IP-Adressen (anonyme Browser-ID im lokalen Speicher).</p>
         </div>
+        <div class="toolbar-actions">
+          <label class="inline-label" for="daysSelect">Zeitraum</label>
+          <select id="daysSelect">
+            <option value="7">Letzte 7 Tage</option>
+            <option value="14" selected>Letzte 14 Tage</option>
+            <option value="30">Letzte 30 Tage</option>
+          </select>
+          <button id="refreshDashboard" class="ghost-btn" type="button">Aktualisieren</button>
+        </div>
+      </div>
 
+      <!-- Tab 1: Übersicht -->
+      <div id="tab-dashboard" class="tab-panel">
         <div id="todayKpis" class="kpi-grid"></div>
 
         <div class="card">
@@ -124,7 +127,10 @@
             <div id="popularLevelsChart" class="bar-chart popularity-chart level-popularity-chart" aria-label="Beliebteste Schwierigkeit"></div>
           </div>
         </div>
+      </div>
 
+      <!-- Tab 2: Spielzeiten & Spiele -->
+      <div id="tab-games" class="tab-panel" hidden>
         <div id="durationBoxCard" class="card">
           <div class="card-head">
             <div>
@@ -187,33 +193,6 @@
           </div>
         </div>
 
-        <div class="two-col">
-          <div class="card">
-            <h3>Tipp-Tiefe (Tipps je Lösung)</h3>
-            <p class="muted">Wie oft ein Tipp als kleiner Impuls vs. mehrfache Hilfe benötigt wurde.</p>
-            <div id="hintDepthChart" class="bucket-chart" style="margin-top:10px"></div>
-          </div>
-          <div class="card">
-            <h3>Geräteklassen (Anonym)</h3>
-            <p class="muted">Grobe Viewport-Klasse ohne User-Agent-Speicherung.</p>
-            <div class="table-wrap" style="margin-top:10px">
-              <table class="data-table compact-table">
-                <thead>
-                  <tr>
-                    <th>Gerät</th>
-                    <th class="num">User</th>
-                    <th class="num">Starts</th>
-                    <th class="num">Quote</th>
-                    <th class="num">Median</th>
-                    <th class="num">Abbruch</th>
-                  </tr>
-                </thead>
-                <tbody id="deviceStatsBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
         <div class="card">
           <div class="card-head">
             <div>
@@ -223,27 +202,25 @@
           </div>
           <div id="calibrationList" class="compact-list"></div>
         </div>
+      </div>
 
+      <!-- Tab 3: Tipps & Abbrüche -->
+      <div id="tab-difficulty" class="tab-panel" hidden>
         <div class="two-col">
           <div class="card">
-            <h3>Retention &amp; Bindung</h3>
-            <div id="retentionCards" class="mini-kpi-grid"></div>
+            <h3>Tipp-Tiefe (Tipps je Lösung)</h3>
+            <p class="muted">Wie oft ein Tipp als kleiner Impuls vs. mehrfache Hilfe benötigt wurde.</p>
+            <div id="hintDepthChart" class="bucket-chart" style="margin-top:10px"></div>
           </div>
           <div class="card">
-            <h3>Cross-Game-Flow &amp; Sitzungen</h3>
-            <p id="sessionAvgLine" class="muted"></p>
-            <div id="crossGameList" class="compact-list" style="margin-top:10px"></div>
+            <h3>Auffällige Rätsel (niedrigste Lösungsquote)</h3>
+            <div id="hardPuzzlesList" class="compact-list"></div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-head">
-            <div>
-              <h3>Uhrzeit- &amp; Wochentags-Heatmap (UTC)</h3>
-              <p class="muted">Aktivität (Besuche, Starts, Lösungen) nach Wochentag und Stunde.</p>
-            </div>
-          </div>
-          <div id="activityHeatmap" class="heatmap-wrap"></div>
+          <h3>Abbruch-Muster &amp; Gemeinsamkeiten</h3>
+          <div id="dropoffPatterns" class="compact-list"></div>
         </div>
 
         <div class="card">
@@ -260,17 +237,6 @@
             </div>
           </div>
           <div id="hintRulesList" class="compact-list"></div>
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <h3>Abbruch-Muster &amp; Gemeinsamkeiten</h3>
-            <div id="dropoffPatterns" class="compact-list"></div>
-          </div>
-          <div class="card">
-            <h3>Auffällige Rätsel (niedrigste Lösungsquote)</h3>
-            <div id="hardPuzzlesList" class="compact-list"></div>
-          </div>
         </div>
 
         <div id="dropoffSection" class="card">
@@ -326,6 +292,51 @@
               </table>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Nutzer & Nutzung -->
+      <div id="tab-users" class="tab-panel" hidden>
+        <div class="card">
+          <h3>Retention &amp; Bindung</h3>
+          <div id="retentionCards" class="mini-kpi-grid"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Geräteklassen (Anonym)</h3>
+            <p class="muted">Grobe Viewport-Klasse ohne User-Agent-Speicherung.</p>
+            <div class="table-wrap" style="margin-top:10px">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Gerät</th>
+                    <th class="num">User</th>
+                    <th class="num">Starts</th>
+                    <th class="num">Quote</th>
+                    <th class="num">Median</th>
+                    <th class="num">Abbruch</th>
+                  </tr>
+                </thead>
+                <tbody id="deviceStatsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Cross-Game-Flow &amp; Sitzungen</h3>
+            <p id="sessionAvgLine" class="muted"></p>
+            <div id="crossGameList" class="compact-list" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Uhrzeit- &amp; Wochentags-Heatmap (UTC)</h3>
+              <p class="muted">Aktivität (Besuche, Starts, Lösungen) nach Wochentag und Stunde.</p>
+            </div>
+          </div>
+          <div id="activityHeatmap" class="heatmap-wrap"></div>
         </div>
       </div>
 

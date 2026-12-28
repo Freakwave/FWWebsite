@@ -230,6 +230,10 @@ code {
   flex-wrap: wrap;
 }
 
+.analytics-toolbar {
+  margin-bottom: 18px;
+}
+
 .toolbar-actions {
   display: flex;
   align-items: center;
