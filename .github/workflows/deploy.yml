@@ -358,6 +358,7 @@ jobs:
           mkdir -p deploy-bundle/src/shared
           cp -a dist server package.json package-lock.json Dockerfile compose.yaml deploy-bundle/
           cp -a src/shared/daily-puzzles.json deploy-bundle/src/shared/daily-puzzles.json
+          cp -a src/shared/routes.js deploy-bundle/src/shared/routes.js
           tar -C deploy-bundle -czf "fwwebsite-${RELEASE_ID}.tar.gz" .
 
       - name: Configure SSH
