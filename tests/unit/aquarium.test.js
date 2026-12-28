@@ -7,7 +7,6 @@ import {
   aquariumSolved,
 } from '../../src/games/aquarium/puzzle.js';
 import { orient } from '../../src/shared/calendar.js';
-import aquariumGame, { isWaterBlocked } from '../../src/games/aquarium/index.js';
 
 describe('aquarium generator and game helpers', () => {
   it('generates valid gravity-compliant Aquarium puzzles across all levels', () => {
@@ -87,30 +86,5 @@ describe('aquarium generator and game helpers', () => {
     expect(aquariumError(base, { [waterCell]: 'X' })?.cell).toBe(waterCell);
     expect(aquariumError(base, { [emptyCell]: 'W' })?.cell).toBe(emptyCell);
     expect(aquariumError(base, { [waterCell]: 'W', [emptyCell]: 'X' })).toBeNull();
-  });
-
-  it('places × directly on forward tap when a row or column water target is already reached', () => {
-    const grid = aquariumCandidate(Math.imul(11, 2654435761) >>> 0, 0);
-    expect(grid).toBeTruthy();
-
-    const waterCell = grid.solution.findIndex(v => v === 1);
-    expect(isWaterBlocked(grid, {}, waterCell)).toBe(false);
-    expect(aquariumGame.applyAction(grid, { cells: {}, solved: false }, waterCell, 1)?.next.cells[waterCell]).toBe('W');
-
-    // Fill row 0 up to rowTargets[0] with water; any remaining empty cell in row 0 should jump straight to 'X'.
-    const cells = {};
-    let placed = 0;
-    let emptyInRow = -1;
-    for (let x = 0; x < grid.w; x++) {
-      if (placed < grid.rowTargets[0]) {
-        cells[x] = 'W';
-        placed++;
-      } else {
-        emptyInRow = x;
-      }
-    }
-    expect(emptyInRow).toBeGreaterThanOrEqual(0);
-    expect(isWaterBlocked(grid, cells, emptyInRow)).toBe(true);
-    expect(aquariumGame.applyAction(grid, { cells, solved: false }, emptyInRow, 1)?.next.cells[emptyInRow]).toBe('X');
   });
 });

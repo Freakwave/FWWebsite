@@ -11,18 +11,10 @@ import { tentsLexicon } from './lexicon.js';
 const TENTS_CYCLE = ['', 'T', 'X'];
 
 export function isTentBlocked(grid, cells, cell) {
-  const { w, h, treeSet, rowClues, colClues } = grid;
+  const { w, h, treeSet } = grid;
   if (treeSet.has(cell)) return true;
   if (touchNeighbors(w, h, cell).some(nb => cells[nb] === 'T')) return true;
   if (!orthoNeighbors(w, h, cell).some(nb => treeSet.has(nb))) return true;
-  const x = cell % w;
-  const y = Math.floor(cell / w);
-  let rowCount = 0;
-  for (let cx = 0; cx < w; cx++) if (cells[y * w + cx] === 'T') rowCount++;
-  if (rowCount >= rowClues[y]) return true;
-  let colCount = 0;
-  for (let cy = 0; cy < h; cy++) if (cells[cy * w + x] === 'T') colCount++;
-  if (colCount >= colClues[x]) return true;
   return false;
 }
 
@@ -52,7 +44,7 @@ export default {
     <p>Auf der Lichtung stehen <strong>Bäume</strong>. Zu jedem Baum gehört genau ein <strong>Zelt</strong>, das waagerecht oder senkrecht direkt angrenzt.</p>
     <p><strong>Abstand:</strong> Zwei Zelte dürfen sich niemals berühren – auch nicht über Eck (diagonal).</p>
     <p><strong>Randzahlen:</strong> Oben steht die Anzahl der Zelte pro Spalte, rechts die Anzahl pro Zeile. Grün bedeutet erreicht, Rot bedeutet überschritten.</p>
-    <p><strong>Steuerung:</strong> Tippe einmal für ein <strong>Zelt</strong>, zweimal für <strong>× (Gras)</strong> und dreimal zum Leeren (Rechtsklick wechselt rückwärts). Neben einem gesetzten Zelt, ohne angrenzenden Baum oder in bereits vollen Zeilen/Spalten setzt ein Tipp direkt ein ×. Freie Grasfelder müssen für den Sieg nicht markiert werden.</p>
+    <p><strong>Steuerung:</strong> Tippe einmal für ein <strong>Zelt</strong>, zweimal für <strong>× (Gras)</strong> und dreimal zum Leeren (Rechtsklick wechselt rückwärts). Neben einem gesetzten Zelt oder ohne angrenzenden Baum setzt ein Tipp direkt ein ×. Freie Grasfelder müssen für den Sieg nicht markiert werden.</p>
   `,
   levelLabel: i => `${levels[i].name} · ${levels[i].w} × ${levels[i].h}`,
   thumbnail(date) {
