@@ -138,7 +138,7 @@ export function createAdminAuth({
   }
 
   function setSessionCookie(response, request, token) {
-    const isSecure = request.secure || request.get('x-forwarded-proto') === 'https' || process.env.NODE_ENV === 'production';
+    const isSecure = request.secure || request.get('x-forwarded-proto') === 'https';
     const maxAgeSec = Math.floor(ttlMs / 1000);
     const parts = [
       `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}`,
@@ -152,7 +152,7 @@ export function createAdminAuth({
   }
 
   function clearSessionCookie(response, request) {
-    const isSecure = request.secure || request.get('x-forwarded-proto') === 'https' || process.env.NODE_ENV === 'production';
+    const isSecure = request.secure || request.get('x-forwarded-proto') === 'https';
     const parts = [
       `${ADMIN_COOKIE_NAME}=`,
       'Path=/',

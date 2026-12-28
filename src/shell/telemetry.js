@@ -1,4 +1,4 @@
-let telemetryEnabled = false;
+let telemetryEnabled = true;
 let announcement = null;
 const overrides = new Map();
 const sentStarts = new Set();
@@ -16,7 +16,9 @@ export async function loadSiteConfig() {
     });
     if (!response.ok) return null;
     const data = await response.json();
-    telemetryEnabled = Boolean(data?.telemetryEnabled);
+    if (typeof data?.telemetryEnabled === 'boolean') {
+      telemetryEnabled = data.telemetryEnabled;
+    }
     announcement = data?.announcement ?? null;
     overrides.clear();
     if (Array.isArray(data?.overrides)) {
@@ -28,7 +30,6 @@ export async function loadSiteConfig() {
     }
     return { announcement, telemetryEnabled, overrides };
   } catch {
-    telemetryEnabled = false;
     return null;
   }
 }
