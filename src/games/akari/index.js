@@ -1,6 +1,7 @@
 import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
+import { akariOrtho, visibleCells } from './deductions.js';
 import { akariError, akariHint, akariPuzzle, akariStates } from './puzzle.js';
 import { cleanupAkariBoard, drawAkari, setupAkari } from './board.js';
 import { startAkariWinAnimation } from './win-animation.js';
@@ -8,6 +9,21 @@ import heroArt from './hero.svg';
 import { akariLexicon } from './lexicon.js';
 
 const AKARI_CYCLE = ['', 'L', 'X'];
+
+export function isLanternBlocked(grid, cells, cell) {
+  const { w, h, walls } = grid;
+  if (walls[cell] !== -2) return true;
+  if (visibleCells(w, h, walls, cell).some(v => v !== cell && cells[v] === 'L')) return true;
+  for (const nb of akariOrtho(w, h, cell)) {
+    const wv = walls[nb];
+    if (wv >= 0) {
+      let cnt = 0;
+      for (const wnb of akariOrtho(w, h, nb)) if (cells[wnb] === 'L') cnt++;
+      if (cnt >= wv) return true;
+    }
+  }
+  return false;
+}
 
 export default {
   id: 'akari',
@@ -35,7 +51,7 @@ export default {
     <p>Erleuchte jedes Feld im Hof mit <strong>Laternen</strong>. Jede Laterne strahlt waagerecht und senkrecht in alle vier Richtungen bis zur nächsten Backsteinmauer.</p>
     <p><strong>Mauerzahlen:</strong> Eine Zahl auf einer Mauer verrät, wie viele Laternen waagerecht oder senkrecht direkt an diese Mauer grenzen. Grün bedeutet erreicht, Rot bedeutet überschritten.</p>
     <p><strong>Blendfrei:</strong> Keine zwei Laternen dürfen in derselben freien Reihe oder Spalte stehen, ohne dass eine Mauer dazwischen liegt.</p>
-    <p><strong>Steuerung:</strong> Tippe einmal für eine <strong>Laterne</strong>, zweimal für <strong>× (keine Laterne)</strong> und dreimal zum Leeren (Rechtsklick wechselt rückwärts).</p>
+    <p><strong>Steuerung:</strong> Tippe einmal für eine <strong>Laterne</strong>, zweimal für <strong>× (keine Laterne)</strong> und dreimal zum Leeren (Rechtsklick wechselt rückwärts). Auf bereits beleuchteten Feldern oder neben erfüllten bzw. 0-Mauern setzt ein Tipp direkt ein ×.</p>
   `,
   levelLabel: i => `${levels[i].name} · ${levels[i].w} × ${levels[i].h}`,
   thumbnail(date) {
@@ -61,7 +77,9 @@ export default {
     if (state.solved || grid.walls[cell] !== -2) return null;
     const current = state.cells[cell] ?? '';
     const nextVal = typeof action === 'number'
-      ? AKARI_CYCLE[(AKARI_CYCLE.indexOf(current) + action + AKARI_CYCLE.length) % AKARI_CYCLE.length]
+      ? (action === 1 && current === '' && isLanternBlocked(grid, state.cells, cell)
+        ? 'X'
+        : AKARI_CYCLE[(AKARI_CYCLE.indexOf(current) + action + AKARI_CYCLE.length) % AKARI_CYCLE.length])
       : action;
     if (nextVal === current) return null;
     const nextCells = { ...state.cells };

@@ -95,7 +95,7 @@
   animation-delay: calc(var(--step, 0) * 45ms);
 }
 #tentsGrid.solved .tents-cell.is-grass {
-  opacity: .35;
+  color: transparent;
 }
 #tentsGrid .tents-win-overlay {
   grid-column: 1 / span var(--cols);

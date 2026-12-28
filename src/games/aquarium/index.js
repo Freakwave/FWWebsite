@@ -9,6 +9,19 @@ import { aquariumLexicon } from './lexicon.js';
 
 const AQUARIUM_CYCLE = ['', 'W', 'X'];
 
+export function isWaterBlocked(grid, cells, cell) {
+  const { w, h, rowClues, colClues } = grid;
+  const x = cell % w;
+  const y = Math.floor(cell / w);
+  let rowCount = 0;
+  for (let cx = 0; cx < w; cx++) if (cells[y * w + cx] === 'W') rowCount++;
+  if (rowCount >= rowClues[y]) return true;
+  let colCount = 0;
+  for (let cy = 0; cy < h; cy++) if (cells[cy * w + x] === 'W') colCount++;
+  if (colCount >= colClues[x]) return true;
+  return false;
+}
+
 export default {
   id: 'aquarium',
   storage: 'aquarium',
@@ -35,7 +48,7 @@ export default {
     <p>Das Spielfeld ist durch dicke Wände in abgeschlossene <strong>Becken</strong> unterteilt. Fülle die richtigen Felder mit <strong>Wasser</strong>.</p>
     <p><strong>Randzahlen:</strong> Oben steht, wie viele Felder pro Spalte mit Wasser gefüllt sind, rechts die Anzahl pro Zeile. Grün bedeutet erreicht, Rot bedeutet überschritten.</p>
     <p><strong>Schwerkraft:</strong> Innerhalb jedes Beckens sinkt das Wasser nach unten: Ist ein Feld mit Wasser gefüllt, müssen auch alle Felder auf derselben Höhe und darunter im selben Becken gefüllt sein.</p>
-    <p><strong>Steuerung:</strong> Tippe einmal für <strong>Wasser</strong>, zweimal für <strong>× (leer)</strong> und dreimal zum Leeren (Rechtsklick wechselt rückwärts). Halte ein Feld kurz gedrückt, um das ganze Becken hervorzuheben. Leere Felder müssen für den Sieg nicht mit × markiert werden.</p>
+    <p><strong>Steuerung:</strong> Tippe einmal für <strong>Wasser</strong>, zweimal für <strong>× (leer)</strong> und dreimal zum Leeren (Rechtsklick wechselt rückwärts). In bereits vollen oder 0-Zeilen/-Spalten setzt ein Tipp direkt ein ×. Halte ein Feld kurz gedrückt, um das ganze Becken hervorzuheben. Leere Felder müssen für den Sieg nicht mit × markiert werden.</p>
   `,
   levelLabel: i => `${levels[i].name} · ${levels[i].w} × ${levels[i].h}`,
   thumbnail(date) {
@@ -56,11 +69,13 @@ export default {
   loadPuzzle: (day, level) => aquariumPuzzle(day, level),
   setup: setupAquarium,
   draw: (grid, state, hint) => drawAquarium(grid, state.cells, hint),
-  applyAction(_grid, state, cell, action = 1) {
+  applyAction(grid, state, cell, action = 1) {
     if (state.solved) return null;
     const current = state.cells[cell] ?? '';
     const nextVal = typeof action === 'number'
-      ? AQUARIUM_CYCLE[(AQUARIUM_CYCLE.indexOf(current) + action + AQUARIUM_CYCLE.length) % AQUARIUM_CYCLE.length]
+      ? (action === 1 && current === '' && isWaterBlocked(grid, state.cells, cell)
+        ? 'X'
+        : AQUARIUM_CYCLE[(AQUARIUM_CYCLE.indexOf(current) + action + AQUARIUM_CYCLE.length) % AQUARIUM_CYCLE.length])
       : action;
     if (nextVal === current) return null;
     const nextCells = { ...state.cells };

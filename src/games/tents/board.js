@@ -1,4 +1,27 @@
-import { isTentsSolved, tentsError } from './puzzle.js';
+import { orthoNeighbors, touchNeighbors } from './deductions.js';
+import { isTentsSolved } from './puzzle.js';
+
+function computeVisibleTentConflicts(grid, playerCells) {
+  const { w, h, n, treeSet } = grid;
+  const placedTents = [];
+  for (let i = 0; i < n; i++) {
+    if (!treeSet.has(i) && playerCells[i] === 'T') placedTents.push(i);
+  }
+  const tentSet = new Set(placedTents);
+  const conflicting = new Set();
+  for (const idx of placedTents) {
+    for (const nb of touchNeighbors(w, h, idx)) {
+      if (tentSet.has(nb)) {
+        conflicting.add(idx);
+        conflicting.add(nb);
+      }
+    }
+    if (!orthoNeighbors(w, h, idx).some(nb => treeSet.has(nb))) {
+      conflicting.add(idx);
+    }
+  }
+  return conflicting;
+}
 
 const TREE_SVG = `<svg class="tents-svg" viewBox="0 0 36 36" aria-hidden="true">
   <ellipse cx="18" cy="31.5" rx="9" ry="2.6" fill="#2d5f3e" opacity=".28"/>
@@ -109,7 +132,7 @@ export function drawTents(grid, playerCells, hint = null) {
   if (!host) return false;
 
   const solved = isTentsSolved(grid, playerCells);
-  const conflict = solved ? null : tentsError(grid, playerCells);
+  const conflicting = solved ? new Set() : computeVisibleTentConflicts(grid, playerCells);
   const relatedSet = new Set(hint?.related ?? []);
 
   host.classList.toggle('solved', solved);
@@ -149,7 +172,7 @@ export function drawTents(grid, playerCells, hint = null) {
     el.classList.toggle('hint-target', hint?.cell === idx);
     el.classList.toggle('hint-t', hint?.cell === idx && hint?.value === 'T');
     el.classList.toggle('hint-x', hint?.cell === idx && hint?.value === 'X');
-    el.classList.toggle('is-conflict', Boolean(!hint && conflict?.related?.includes(idx) && val === 'T'));
+    el.classList.toggle('is-conflict', Boolean(!hint && conflicting.has(idx) && val === 'T'));
 
     if (!isTree) {
       el.disabled = solved;

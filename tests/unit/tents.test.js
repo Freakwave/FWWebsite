@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { levels } from '../../src/shared/levels.js';
-import { deduceTents, tentsHint, tentsModel } from '../../src/games/tents/deductions.js';
+import { deduceTents, orthoNeighbors, tentsHint, tentsModel, touchNeighbors } from '../../src/games/tents/deductions.js';
 import { isTentsSolved, tentsCandidate, tentsError, tentsFromRecipe } from '../../src/games/tents/puzzle.js';
+import tentsGame, { isTentBlocked } from '../../src/games/tents/index.js';
 
 describe('Zeltplatz (Tents & Trees)', () => {
   it('generates deductively solvable puzzles with standard dimensions and no empty rows/columns', () => {
@@ -97,5 +98,29 @@ describe('Zeltplatz (Tents & Trees)', () => {
     const err = tentsError(grid, { [a]: 'T', [b]: 'T' });
     expect(err).toBeTruthy();
     expect(err.message).toContain('berühren');
+  });
+
+  it('places × directly on forward tap when a tent is obviously blocked', () => {
+    let grid = null;
+    for (let s = 1; s <= 100 && !grid; s++) {
+      grid = tentsCandidate(Math.imul(s, 2654435761) >>> 0, 0);
+    }
+    const firstTent = grid.solution.findIndex(v => v === 1);
+    expect(isTentBlocked(grid, {}, firstTent)).toBe(false);
+    expect(tentsGame.applyAction(grid, { cells: {}, solved: false }, firstTent, 1)?.next.cells[firstTent]).toBe('T');
+
+    // Touching an already placed tent -> directly X
+    const neighbor = touchNeighbors(grid.w, grid.h, firstTent).find(nb => !grid.treeSet.has(nb));
+    expect(neighbor).toBeDefined();
+    expect(isTentBlocked(grid, { [firstTent]: 'T' }, neighbor)).toBe(true);
+    expect(tentsGame.applyAction(grid, { cells: { [firstTent]: 'T' }, solved: false }, neighbor, 1)?.next.cells[neighbor]).toBe('X');
+
+    // Cell with no adjacent tree -> directly X
+    const noTree = Array.from({ length: grid.n }, (_, i) => i)
+      .find(i => !grid.treeSet.has(i) && !orthoNeighbors(grid.w, grid.h, i).some(nb => grid.treeSet.has(nb)));
+    if (noTree !== undefined) {
+      expect(isTentBlocked(grid, {}, noTree)).toBe(true);
+      expect(tentsGame.applyAction(grid, { cells: {}, solved: false }, noTree, 1)?.next.cells[noTree]).toBe('X');
+    }
   });
 });

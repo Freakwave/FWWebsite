@@ -1,6 +1,7 @@
 import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
+import { kuromasuOrtho } from './deductions.js';
 import { kuromasuError, kuromasuHint, kuromasuPuzzle, kuromasuStates } from './puzzle.js';
 import { cleanupKuromasuBoard, drawKuromasu, setupKuromasu } from './board.js';
 import { startKuromasuWinAnimation } from './win-animation.js';
@@ -8,6 +9,11 @@ import heroArt from './hero.svg';
 import { kuromasuLexicon } from './lexicon.js';
 
 const KUROMASU_CYCLE = ['', 'H', 'X'];
+
+export function isHayBaleBlocked(grid, cells, cell) {
+  if (grid.clues[cell] > 0) return true;
+  return kuromasuOrtho(grid.w, grid.h, cell).some(nb => cells[nb] === 'H');
+}
 
 export default {
   id: 'kuromasu',
@@ -35,7 +41,7 @@ export default {
     <p>Jedes <strong>Schäfchen</strong> auf der Wiese trägt eine Zahl. Sie verrät, wie viele freie <strong>Wiesenfelder</strong> es waagerecht und senkrecht geradeaus sieht – <strong>sein eigenes Feld zählt mit</strong>.</p>
     <p><strong>Heuballen:</strong> Goldene Heuballen versperren den Blick der Schäfchen. Zwei Heuballen dürfen niemals waagerecht oder senkrecht direkt nebeneinander liegen.</p>
     <p><strong>Zusammenhängende Wiese:</strong> Alle freien Wiesenfelder (einschließlich der Schäfchen) müssen eine einzige zusammenhängende Fläche bilden, damit alle Schäfchen zueinander laufen können.</p>
-    <p><strong>Steuerung:</strong> Tippe einmal für einen <strong>Heuballen</strong>, zweimal für <strong>× (freie Wiese)</strong> und dreimal zum Leeren (Rechtsklick wechselt rückwärts). Freie Wiesenfelder müssen für den Sieg nicht markiert werden.</p>
+    <p><strong>Steuerung:</strong> Tippe einmal für einen <strong>Heuballen</strong>, zweimal für <strong>× (freie Wiese)</strong> und dreimal zum Leeren (Rechtsklick wechselt rückwärts). Direkt neben einem gesetzten Heuballen setzt ein Tipp sofort ein ×. Freie Wiesenfelder müssen für den Sieg nicht markiert werden.</p>
   `,
   levelLabel: i => `${levels[i].name} · ${levels[i].w} × ${levels[i].h}`,
   thumbnail(date) {
@@ -60,7 +66,9 @@ export default {
     if (state.solved || grid.clues[cell] > 0) return null;
     const current = state.cells[cell] ?? '';
     const nextVal = typeof action === 'number'
-      ? KUROMASU_CYCLE[(KUROMASU_CYCLE.indexOf(current) + action + KUROMASU_CYCLE.length) % KUROMASU_CYCLE.length]
+      ? (action === 1 && current === '' && isHayBaleBlocked(grid, state.cells, cell)
+        ? 'X'
+        : KUROMASU_CYCLE[(KUROMASU_CYCLE.indexOf(current) + action + KUROMASU_CYCLE.length) % KUROMASU_CYCLE.length])
       : action;
     if (nextVal === current) return null;
     const nextCells = { ...state.cells };
