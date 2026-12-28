@@ -10,15 +10,15 @@ import { aquariumLexicon } from './lexicon.js';
 const AQUARIUM_CYCLE = ['', 'W', 'X'];
 
 export function isWaterBlocked(grid, cells, cell) {
-  const { w, h, rowClues, colClues } = grid;
+  const { w, h, rowTargets, colTargets } = grid;
   const x = cell % w;
   const y = Math.floor(cell / w);
   let rowCount = 0;
   for (let cx = 0; cx < w; cx++) if (cells[y * w + cx] === 'W') rowCount++;
-  if (rowCount >= rowClues[y]) return true;
+  if (rowCount >= rowTargets[y]) return true;
   let colCount = 0;
   for (let cy = 0; cy < h; cy++) if (cells[cy * w + x] === 'W') colCount++;
-  if (colCount >= colClues[x]) return true;
+  if (colCount >= colTargets[x]) return true;
   return false;
 }
 
