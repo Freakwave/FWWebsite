@@ -355,8 +355,9 @@ jobs:
         env:
           RELEASE_ID: ${{ steps.release.outputs.release_id }}
         run: |
-          mkdir -p deploy-bundle
+          mkdir -p deploy-bundle/src/shared
           cp -a dist server package.json package-lock.json Dockerfile compose.yaml deploy-bundle/
+          cp -a src/shared/daily-puzzles.json deploy-bundle/src/shared/daily-puzzles.json
           tar -C deploy-bundle -czf "fwwebsite-${RELEASE_ID}.tar.gz" .
 
       - name: Configure SSH
