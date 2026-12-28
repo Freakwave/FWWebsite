@@ -8,6 +8,11 @@ const state = {
   puzzles: null,
   selectedDate: null,
   overrideTarget: null,
+  boxMode: 'games',
+  boxGameFilter: '',
+  hintGameFilter: '',
+  hintSearch: '',
+  popularityLevelGameFilter: '',
 };
 
 function escapeHtml(value) {
@@ -115,15 +120,66 @@ async function checkSession() {
   }
 }
 
+function populateGameFilterSelects(perGame) {
+  const options = ['<option value="">Alle Spiele</option>']
+    .concat(perGame.map((g) => `<option value="${escapeHtml(g.gameId)}">${escapeHtml(g.title)}</option>`))
+    .join('');
+
+  const boxSel = $('#boxGameFilter');
+  if (boxSel) {
+    boxSel.innerHTML = options;
+    boxSel.value = state.boxGameFilter;
+  }
+  const hintSel = $('#hintGameFilter');
+  if (hintSel) {
+    hintSel.innerHTML = options;
+    hintSel.value = state.hintGameFilter;
+  }
+  const popLevelSel = $('#popularityLevelGameFilter');
+  if (popLevelSel) {
+    popLevelSel.innerHTML = options;
+    popLevelSel.value = state.popularityLevelGameFilter;
+  }
+}
+
 function renderDashboard(data) {
   state.dashboard = data;
-  const { today, periodTotals, dailySeries, perGame, topHintRules, lowestSolveRatePuzzles } = data;
+  const {
+    today,
+    periodTotals,
+    visitors,
+    dailySeries,
+    perGame,
+    lowestSolveRatePuzzles,
+    dropoffAnalysis,
+  } = data;
+
+  populateGameFilterSelects(perGame);
+
+  const vToday = visitors?.today ?? { uniqueVisitors: 0, startedAtLeastOne: 0, activationRate: null };
+  const vPeriod = visitors?.period ?? { uniqueVisitors: 0, startedAtLeastOne: 0, activationRate: null };
+  const dropoff = dropoffAnalysis ?? { totalAbandoned: 0, totalStartedAttempts: 0, totalResets: 0 };
 
   const kpis = [
+    {
+      label: 'Unique User heute',
+      value: vToday.uniqueVisitors,
+      sub: `Zeitraum (${data.days}T): ${vPeriod.uniqueVisitors} Unique User`,
+    },
+    {
+      label: 'Mind. 1 Rätsel gestartet',
+      value: `${vPeriod.startedAtLeastOne} (${formatPercent(vPeriod.activationRate)})`,
+      sub: `Heute: ${vToday.startedAtLeastOne} (${formatPercent(vToday.activationRate)})`,
+    },
     { label: 'Starts heute', value: today.starts, sub: `Zeitraum (${data.days}T): ${periodTotals.starts}` },
     { label: 'Gelöst heute', value: today.solves, sub: `Zeitraum (${data.days}T): ${periodTotals.solves}` },
     { label: 'Lösungsquote heute', value: formatPercent(today.solveRate), sub: `Stand: ${today.date}` },
     { label: 'Tipps heute', value: today.hints, sub: `Zeitraum (${data.days}T): ${periodTotals.hints}` },
+    {
+      label: 'Unbeendet / abgebrochen',
+      value: dropoff.totalAbandoned,
+      sub: `${dropoff.totalResets} Resets im Zeitraum`,
+    },
     { label: 'Archiv-Lösungen heute', value: today.archiveSolves, sub: `Zeitraum (${data.days}T): ${periodTotals.archiveSolves}` },
   ];
 
@@ -140,8 +196,11 @@ function renderDashboard(data) {
     const startH = Math.round((day.starts / maxVal) * 108);
     const solveH = Math.round((day.solves / maxVal) * 108);
     const label = day.date.slice(5);
+    const visitorNote = typeof day.uniqueVisitors === 'number'
+      ? `, ${day.uniqueVisitors} Unique User (${day.activeStarters ?? 0} aktiv)`
+      : '';
     return `
-      <div class="bar-col" title="${escapeHtml(day.date)}: ${day.starts} Starts, ${day.solves} gelöst, ${day.hints} Tipps">
+      <div class="bar-col" title="${escapeHtml(day.date)}: ${day.starts} Starts, ${day.solves} gelöst, ${day.hints} Tipps${escapeHtml(visitorNote)}">
         <div class="bar-pair">
           <div class="bar starts" style="height:${startH}px"></div>
           <div class="bar solves" style="height:${solveH}px"></div>
@@ -151,19 +210,11 @@ function renderDashboard(data) {
     `;
   }).join('');
 
+  renderPopularityCharts();
+  renderBoxPlots();
   renderGamesTable();
-
-  $('#hintRulesList').innerHTML = topHintRules.length
-    ? topHintRules.map((item) => `
-      <div class="compact-item">
-        <div>
-          <strong>${escapeHtml(item.rule)}</strong>
-          <div class="muted">${escapeHtml(item.title)}</div>
-        </div>
-        <span class="badge-soft">${item.count}×</span>
-      </div>
-    `).join('')
-    : '<p class="muted">Noch keine Tipp-Regeln im gewählten Zeitraum erfasst.</p>';
+  renderHintRules();
+  renderDropoffAnalysis();
 
   $('#hardPuzzlesList').innerHTML = lowestSolveRatePuzzles.length
     ? lowestSolveRatePuzzles.map((item) => `
@@ -178,18 +229,337 @@ function renderDashboard(data) {
     : '<p class="muted">Keine auffälligen Rätsel (mind. 3 Starts erforderlich).</p>';
 }
 
+function renderGroupedBarChart(host, items, emptyMessage) {
+  if (!host) return;
+  if (!items.length) {
+    host.innerHTML = `<p class="muted">${escapeHtml(emptyMessage)}</p>`;
+    return;
+  }
+  const maxVal = Math.max(1, ...items.flatMap((item) => [item.starts, item.solves]));
+  host.innerHTML = items.map((item) => {
+    const startH = item.starts > 0 ? Math.max(3, Math.round((item.starts / maxVal) * 98)) : 2;
+    const solveH = item.solves > 0 ? Math.max(3, Math.round((item.solves / maxVal) * 98)) : 2;
+    const rateText = item.starts > 0
+      ? `${Math.min(100, Math.round((item.solves / item.starts) * 100))} %`
+      : '–';
+    const tooltip = `${item.label}: ${item.starts} Starts, ${item.solves} Abschlüsse (${rateText})`;
+    return `
+      <div class="bar-col" title="${escapeHtml(tooltip)}">
+        <div class="bar-values">
+          <span class="bar-val-starts">${item.starts}</span>
+          <span class="bar-val-solves">${item.solves}</span>
+        </div>
+        <div class="bar-pair">
+          <div class="bar starts" style="height:${startH}px"></div>
+          <div class="bar solves" style="height:${solveH}px"></div>
+        </div>
+        <span class="bar-label">${escapeHtml(item.label)}</span>
+        <span class="bar-sub">${escapeHtml(rateText)}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderPopularGamesChart() {
+  const host = $('#popularGamesChart');
+  if (!host || !state.dashboard) return;
+  const items = (state.dashboard.perGame ?? [])
+    .filter((g) => g.starts > 0 || g.solves > 0)
+    .sort((a, b) => b.starts - a.starts || b.solves - a.solves || a.title.localeCompare(b.title))
+    .map((g) => ({
+      label: g.title,
+      starts: g.starts,
+      solves: g.solves,
+    }));
+  renderGroupedBarChart(host, items, 'Noch keine Spiel-Starts oder Abschlüsse im gewählten Zeitraum.');
+}
+
+function renderPopularLevelsChart() {
+  const host = $('#popularLevelsChart');
+  if (!host || !state.dashboard) return;
+  const gameFilter = state.popularityLevelGameFilter;
+  const totals = new Map([
+    [0, { label: 'Leicht', starts: 0, solves: 0 }],
+    [1, { label: 'Mittel', starts: 0, solves: 0 }],
+    [2, { label: 'Knifflig', starts: 0, solves: 0 }],
+  ]);
+
+  for (const game of state.dashboard.perGame ?? []) {
+    if (gameFilter && game.gameId !== gameFilter) continue;
+    for (const lvl of game.levels ?? []) {
+      const entry = totals.get(lvl.level);
+      if (!entry) continue;
+      entry.label = lvl.name || entry.label;
+      entry.starts += lvl.starts ?? 0;
+      entry.solves += lvl.solves ?? 0;
+    }
+  }
+
+  const items = [...totals.values()];
+  const hasAny = items.some((i) => i.starts > 0 || i.solves > 0);
+  renderGroupedBarChart(
+    host,
+    hasAny ? items : [],
+    'Noch keine Stufen-Daten für diese Auswahl im gewählten Zeitraum.',
+  );
+}
+
+function renderPopularityCharts() {
+  renderPopularGamesChart();
+  renderPopularLevelsChart();
+}
+
+function renderBoxPlots() {
+  const host = $('#durationBoxplot');
+  if (!host || !state.dashboard) return;
+
+  const { perGame = [], puzzleDurations = [] } = state.dashboard;
+  const gameFilter = state.boxGameFilter;
+  const mode = state.boxMode;
+
+  let items = [];
+  if (mode === 'games') {
+    items = perGame
+      .filter((g) => (!gameFilter || g.gameId === gameFilter) && g.durationStats)
+      .map((g) => ({
+        title: g.title,
+        subtitle: `n = ${g.durationStats.count}`,
+        stats: g.durationStats,
+      }));
+  } else if (mode === 'levels') {
+    for (const g of perGame) {
+      if (gameFilter && g.gameId !== gameFilter) continue;
+      for (const lvl of g.levels ?? []) {
+        if (!lvl.durationStats) continue;
+        items.push({
+          title: `${g.title} · ${lvl.name}`,
+          subtitle: `n = ${lvl.durationStats.count}`,
+          stats: lvl.durationStats,
+        });
+      }
+    }
+  } else {
+    items = puzzleDurations
+      .filter((p) => (!gameFilter || p.gameId === gameFilter) && p.durationStats)
+      .map((p) => ({
+        title: `${p.title} · ${p.levelName}`,
+        subtitle: `${p.puzzleDate} · n = ${p.durationStats.count}`,
+        stats: p.durationStats,
+      }));
+  }
+
+  if (!items.length) {
+    host.innerHTML = '<p class="muted">Noch keine gelösten Rätsel mit Zeitdaten für diese Auswahl vorhanden.</p>';
+    return;
+  }
+
+  const maxSec = Math.max(60, ...items.map((item) => item.stats.max));
+  const axisMax = Math.ceil(maxSec / 30) * 30;
+  const viewW = 360;
+  const padX = 8;
+  const scaleX = (sec) => padX + ((Math.max(0, Math.min(axisMax, sec)) / axisMax) * (viewW - padX * 2));
+
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => formatDuration(Math.round(axisMax * f)));
+
+  const rowsHtml = items.map(({ title, subtitle, stats }) => {
+    const xMin = scaleX(stats.min);
+    const xQ1 = scaleX(stats.q1);
+    const xMed = scaleX(stats.median);
+    const xMean = scaleX(stats.mean);
+    const xQ3 = scaleX(stats.q3);
+    const xP95 = scaleX(stats.p95);
+    const xMax = scaleX(stats.max);
+    const boxW = Math.max(2, xQ3 - xQ1);
+    const tooltip = `${title} (${subtitle})\nMin: ${formatDuration(stats.min)}\nQ1: ${formatDuration(stats.q1)}\nMedian: ${formatDuration(stats.median)}\nØ: ${formatDuration(stats.mean)}\nQ3: ${formatDuration(stats.q3)}\nP95: ${formatDuration(stats.p95)}\nMax: ${formatDuration(stats.max)}`;
+
+    return `
+      <div class="boxplot-row" title="${escapeHtml(tooltip)}">
+        <div class="boxplot-label">
+          <strong>${escapeHtml(title)}</strong>
+          <small>${escapeHtml(subtitle)}</small>
+        </div>
+        <svg class="boxplot-svg" viewBox="0 0 ${viewW} 28" role="img" aria-label="${escapeHtml(tooltip)}">
+          <line x1="${padX}" y1="14" x2="${viewW - padX}" y2="14" stroke="#e4ebe8" stroke-width="1"/>
+          <line x1="${xMin}" y1="14" x2="${xMax}" y2="14" stroke="#4b6577" stroke-width="2" stroke-linecap="round"/>
+          <line x1="${xMin}" y1="8" x2="${xMin}" y2="20" stroke="#4b6577" stroke-width="2" stroke-linecap="round"/>
+          <line x1="${xMax}" y1="8" x2="${xMax}" y2="20" stroke="#4b6577" stroke-width="2" stroke-linecap="round"/>
+          <rect x="${xQ1}" y="6" width="${boxW}" height="16" rx="3" fill="#e6f6f4" stroke="#00776d" stroke-width="1.8"/>
+          <line x1="${xMed}" y1="5" x2="${xMed}" y2="23" stroke="#123450" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="${xP95}" y1="3" x2="${xP95}" y2="25" stroke="#b42318" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <polygon points="${xMean},8 ${xMean + 5},14 ${xMean},20 ${xMean - 5},14" fill="#f59824" stroke="#ffffff" stroke-width="1"/>
+        </svg>
+        <div class="boxplot-stats">
+          <span>Min <b>${formatDuration(stats.min)}</b></span>
+          <span>Med <b>${formatDuration(stats.median)}</b></span>
+          <span>Ø <b>${formatDuration(stats.mean)}</b></span>
+          <span>P95 <b>${formatDuration(stats.p95)}</b></span>
+          <span>Max <b>${formatDuration(stats.max)}</b></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  host.innerHTML = `
+    <div class="boxplot-axis">
+      <span></span>
+      <div class="boxplot-axis-ticks">${ticks.map((t) => `<span>${t}</span>`).join('')}</div>
+      <span></span>
+    </div>
+    ${rowsHtml}
+  `;
+}
+
+function renderHintRules() {
+  const host = $('#hintRulesList');
+  if (!host || !state.dashboard) return;
+  const source = state.dashboard.allHintRules ?? state.dashboard.topHintRules ?? [];
+  const gameFilter = state.hintGameFilter;
+  const query = state.hintSearch.trim().toLowerCase();
+
+  const filtered = source.filter((item) => {
+    if (gameFilter && item.gameId !== gameFilter) return false;
+    if (query) {
+      const hay = `${item.rule} ${item.title}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    host.innerHTML = '<p class="muted">Keine Tipp-Regeln für diese Auswahl im gewählten Zeitraum erfasst.</p>';
+    return;
+  }
+
+  const maxCount = Math.max(1, ...filtered.map((item) => item.count));
+  host.innerHTML = filtered.map((item) => {
+    const barPct = Math.max(4, Math.round((item.count / maxCount) * 100));
+    const levelNote = Array.isArray(item.byLevel)
+      ? `<span>L: ${item.byLevel[0]} · M: ${item.byLevel[1]} · K: ${item.byLevel[2]}</span>`
+      : '';
+    const shareText = typeof item.sharePct === 'number' ? `${item.sharePct} %` : '';
+    return `
+      <div class="hint-item">
+        <div>
+          <strong>${escapeHtml(item.rule)}</strong>
+          <div class="hint-meta">
+            <span>${escapeHtml(item.title)}</span>
+            ${levelNote}
+          </div>
+          <div class="hint-bar-track"><div class="hint-bar-fill" style="width:${barPct}%"></div></div>
+        </div>
+        <div class="hint-count-col">
+          <span class="badge-soft">${item.count}×</span>
+          ${shareText ? `<span class="hint-share">${escapeHtml(shareText)}</span>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderDropoffAnalysis() {
+  const dropoff = state.dashboard?.dropoffAnalysis;
+  const summaryBadge = $('#dropoffSummaryBadge');
+  const patternsHost = $('#dropoffPatterns');
+  const bucketsHost = $('#moveBucketsChart');
+  const gamesBody = $('#dropoffGamesBody');
+  const recentBody = $('#recentAbandonedBody');
+
+  if (!dropoff) {
+    if (summaryBadge) summaryBadge.textContent = '0 offen';
+    if (patternsHost) patternsHost.innerHTML = '<p class="muted">Noch keine Abbruch-Daten vorhanden.</p>';
+    if (bucketsHost) bucketsHost.innerHTML = '<p class="muted">Noch keine Daten.</p>';
+    if (gamesBody) gamesBody.innerHTML = '<tr><td colspan="6" class="muted">Keine offenen Versuche erfasst.</td></tr>';
+    if (recentBody) recentBody.innerHTML = '<tr><td colspan="7" class="muted">Keine offenen Versuche erfasst.</td></tr>';
+    return;
+  }
+
+  if (summaryBadge) {
+    summaryBadge.textContent = `${dropoff.totalAbandoned} offen · ${dropoff.totalResets} Resets`;
+  }
+
+  if (patternsHost) {
+    const patterns = dropoff.commonPatterns ?? [];
+    patternsHost.innerHTML = patterns.length
+      ? patterns.map((p) => `
+        <div class="pattern-item is-${escapeHtml(p.severity || 'info')}">
+          <div>
+            <strong>${escapeHtml(p.title)}</strong>
+            <div class="muted">${escapeHtml(p.text)}</div>
+          </div>
+        </div>
+      `).join('')
+      : '<p class="muted">Noch keine auffälligen Abbruch-Muster erkannt.</p>';
+  }
+
+  if (bucketsHost) {
+    const buckets = dropoff.moveBuckets ?? [];
+    const maxBucket = Math.max(1, ...buckets.map((b) => b.count));
+    bucketsHost.innerHTML = buckets.map((b) => {
+      const pct = b.count > 0 ? Math.max(4, Math.round((b.count / maxBucket) * 100)) : 0;
+      return `
+        <div class="bucket-row">
+          <span class="bucket-label">${escapeHtml(b.label)}</span>
+          <div class="bucket-track"><div class="bucket-fill" style="width:${pct}%"></div></div>
+          <span class="bucket-count">${b.count}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  if (gamesBody) {
+    const perGame = dropoff.perGame ?? [];
+    gamesBody.innerHTML = perGame.length
+      ? perGame.map((g) => `
+        <tr>
+          <td><strong>${escapeHtml(g.title)}</strong></td>
+          <td class="num">${g.abandonedCount}</td>
+          <td class="num">${g.resetCount}</td>
+          <td class="num">${formatPercent(g.zeroMoveRate)}</td>
+          <td class="num">${g.avgMoves}</td>
+          <td>${g.topLastHintRule ? `${escapeHtml(g.topLastHintRule.rule)} (${g.topLastHintRule.count}×)` : '–'}</td>
+        </tr>
+      `).join('')
+      : '<tr><td colspan="6" class="muted">Keine offenen oder abgebrochenen Versuche im Zeitraum.</td></tr>';
+  }
+
+  if (recentBody) {
+    const recent = dropoff.recentAbandoned ?? [];
+    recentBody.innerHTML = recent.length
+      ? recent.map((r) => {
+        const badgeCls = r.status === 'zurückgesetzt' ? 'danger' : (r.status === 'in Bearbeitung' ? 'warn' : '');
+        return `
+          <tr>
+            <td><span class="badge-soft ${badgeCls}">${escapeHtml(r.status)}</span></td>
+            <td><strong>${escapeHtml(r.title)}</strong> · ${escapeHtml(r.levelName)} <span class="muted">(${escapeHtml(r.puzzleDate)})</span></td>
+            <td class="num">${r.movesCount}</td>
+            <td class="num">${r.filledCount}</td>
+            <td class="num">${formatDuration(r.durationSec)}</td>
+            <td class="num">${r.hintsUsed}</td>
+            <td>${r.lastHintRule ? escapeHtml(r.lastHintRule) : '–'}</td>
+          </tr>
+        `;
+      }).join('')
+      : '<tr><td colspan="7" class="muted">Keine offenen Versuche erfasst.</td></tr>';
+  }
+}
+
 function renderGamesTable() {
   if (!state.dashboard) return;
   const showLevels = $('#showLevelsToggle').checked;
   const rows = [];
   for (const game of state.dashboard.perGame) {
+    const ds = game.durationStats;
     rows.push(`
       <tr>
         <td><strong>${escapeHtml(game.title)}</strong></td>
         <td class="num">${game.starts}</td>
         <td class="num">${game.solves}</td>
         <td class="num">${formatPercent(game.solveRate)}</td>
+        <td class="num">${formatDuration(ds?.min)}</td>
         <td class="num">${formatDuration(game.medianSeconds)}</td>
+        <td class="num">${formatDuration(ds?.mean)}</td>
+        <td class="num">${formatDuration(ds?.p95)}</td>
+        <td class="num">${formatDuration(ds?.max)}</td>
         <td class="num">${formatPercent(game.noHintRate)}</td>
         <td class="num">${game.hints}</td>
         <td class="num">${game.archiveSolves}</td>
@@ -197,13 +567,18 @@ function renderGamesTable() {
     `);
     if (showLevels) {
       for (const lvl of game.levels) {
+        const lds = lvl.durationStats;
         rows.push(`
           <tr class="level-row">
             <td>↳ ${escapeHtml(lvl.name)}</td>
             <td class="num">${lvl.starts}</td>
             <td class="num">${lvl.solves}</td>
             <td class="num">${formatPercent(lvl.solveRate)}</td>
+            <td class="num">${formatDuration(lds?.min)}</td>
             <td class="num">${formatDuration(lvl.medianSeconds)}</td>
+            <td class="num">${formatDuration(lds?.mean)}</td>
+            <td class="num">${formatDuration(lds?.p95)}</td>
+            <td class="num">${formatDuration(lds?.max)}</td>
             <td class="num">${formatPercent(lvl.noHintRate)}</td>
             <td class="num">${lvl.hints}</td>
             <td class="num">–</td>
@@ -409,6 +784,26 @@ $('#daysSelect').addEventListener('change', (event) => {
 
 $('#refreshDashboard').addEventListener('click', loadDashboard);
 $('#showLevelsToggle').addEventListener('change', renderGamesTable);
+$('#boxModeSelect').addEventListener('change', (event) => {
+  state.boxMode = event.target.value || 'games';
+  renderBoxPlots();
+});
+$('#boxGameFilter').addEventListener('change', (event) => {
+  state.boxGameFilter = event.target.value || '';
+  renderBoxPlots();
+});
+$('#hintGameFilter').addEventListener('change', (event) => {
+  state.hintGameFilter = event.target.value || '';
+  renderHintRules();
+});
+$('#hintSearchInput').addEventListener('input', (event) => {
+  state.hintSearch = event.target.value || '';
+  renderHintRules();
+});
+$('#popularityLevelGameFilter').addEventListener('change', (event) => {
+  state.popularityLevelGameFilter = event.target.value || '';
+  renderPopularLevelsChart();
+});
 $('#refreshSystem').addEventListener('click', loadSystem);
 
 $('#puzzleDateSelect').addEventListener('change', (event) => {

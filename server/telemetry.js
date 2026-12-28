@@ -2,37 +2,110 @@ import express from 'express';
 import { KNOWN_GAME_IDS } from './db.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const ALLOWED_TYPES = new Set(['start', 'solve', 'hint', 'reset']);
+const VISITOR_ID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
+const ALLOWED_TYPES = new Set(['visit', 'start', 'solve', 'hint', 'reset', 'progress']);
+const ALLOWED_TRIGGERS = new Set(['pause', 'leave', 'reset']);
 const TELEMETRY_WINDOW_MS = 60_000;
-const TELEMETRY_MAX_PER_WINDOW = 120;
+const TELEMETRY_MAX_PER_WINDOW = 180;
+
+function parseBoundedInt(value, min, max) {
+  if (value === undefined || value === null) return null;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < min || n > max) return undefined;
+  return Math.floor(n);
+}
 
 export function validateTelemetryPayload(body) {
   if (!body || typeof body !== 'object') return null;
-  const { type, gameId, puzzleDate, level, durationSec, hintsUsed, hintRule } = body;
+  const {
+    type,
+    gameId,
+    puzzleDate,
+    level,
+    durationSec,
+    hintsUsed,
+    hintRule,
+    visitorId,
+    movesCount,
+    filledCount,
+    lastHintRule,
+    trigger,
+  } = body;
+
   if (!ALLOWED_TYPES.has(type)) return null;
+
+  let cleanVisitorId = null;
+  if (visitorId !== undefined && visitorId !== null) {
+    if (typeof visitorId !== 'string' || !VISITOR_ID_RE.test(visitorId)) return null;
+    cleanVisitorId = visitorId;
+  }
+
+  // Page-level visit events do not require a gameId/level.
+  if (type === 'visit') {
+    const cleanDate = typeof puzzleDate === 'string' && DATE_RE.test(puzzleDate) ? puzzleDate : null;
+    return {
+      type,
+      gameId: '',
+      puzzleDate: cleanDate,
+      level: 0,
+      durationSec: null,
+      hintsUsed: null,
+      hintRule: null,
+      visitorId: cleanVisitorId,
+      movesCount: null,
+      filledCount: null,
+      lastHintRule: null,
+      trigger: null,
+    };
+  }
+
   if (typeof gameId !== 'string' || !KNOWN_GAME_IDS.has(gameId)) return null;
   if (typeof puzzleDate !== 'string' || !DATE_RE.test(puzzleDate)) return null;
   const parsedLevel = Number(level);
   if (!Number.isInteger(parsedLevel) || parsedLevel < 0 || parsedLevel > 2) return null;
 
   let cleanDuration = null;
-  if (type === 'solve' && durationSec !== undefined && durationSec !== null) {
-    const d = Number(durationSec);
-    if (!Number.isFinite(d) || d < 0 || d > 86_400) return null;
-    cleanDuration = Math.floor(d);
+  if (type === 'solve' || type === 'progress' || type === 'reset') {
+    const d = parseBoundedInt(durationSec, 0, 86_400);
+    if (d === undefined) return null;
+    cleanDuration = d;
   }
 
   let cleanHints = null;
-  if (type === 'solve' && hintsUsed !== undefined && hintsUsed !== null) {
-    const h = Number(hintsUsed);
-    if (!Number.isInteger(h) || h < 0 || h > 500) return null;
+  if (type === 'solve' || type === 'progress' || type === 'reset') {
+    const h = parseBoundedInt(hintsUsed, 0, 500);
+    if (h === undefined) return null;
     cleanHints = h;
+  }
+
+  let cleanMoves = null;
+  let cleanFilled = null;
+  if (type === 'progress' || type === 'reset' || type === 'solve') {
+    const m = parseBoundedInt(movesCount, 0, 100_000);
+    if (m === undefined) return null;
+    cleanMoves = m;
+    const f = parseBoundedInt(filledCount, 0, 10_000);
+    if (f === undefined) return null;
+    cleanFilled = f;
   }
 
   let cleanRule = null;
   if (type === 'hint' && typeof hintRule === 'string') {
     const trimmed = hintRule.trim().slice(0, 80);
     if (trimmed) cleanRule = trimmed;
+  }
+
+  let cleanLastRule = null;
+  if ((type === 'progress' || type === 'reset' || type === 'solve') && typeof lastHintRule === 'string') {
+    const trimmed = lastHintRule.trim().slice(0, 80);
+    if (trimmed) cleanLastRule = trimmed;
+  }
+
+  let cleanTrigger = null;
+  if ((type === 'progress' || type === 'reset') && typeof trigger === 'string' && ALLOWED_TRIGGERS.has(trigger)) {
+    cleanTrigger = trigger;
+  } else if (type === 'reset') {
+    cleanTrigger = 'reset';
   }
 
   return {
@@ -43,6 +116,11 @@ export function validateTelemetryPayload(body) {
     durationSec: cleanDuration,
     hintsUsed: cleanHints,
     hintRule: cleanRule,
+    visitorId: cleanVisitorId,
+    movesCount: cleanMoves,
+    filledCount: cleanFilled,
+    lastHintRule: cleanLastRule,
+    trigger: cleanTrigger,
   };
 }
 

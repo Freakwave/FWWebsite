@@ -20,9 +20,11 @@ import {
   getPuzzleOverride,
   loadSiteConfig,
   trackHint,
+  trackProgress,
   trackReset,
   trackSolve,
   trackStart,
+  trackVisit,
 } from './telemetry.js';
 
 const $ = selector => document.querySelector(selector);
@@ -150,6 +152,12 @@ function sanitizeState(gameMode, saved) {
   merged.hintsUsed = typeof merged.hintsUsed === 'number' && Number.isFinite(merged.hintsUsed) && merged.hintsUsed >= 0
     ? Math.floor(merged.hintsUsed)
     : 0;
+  merged.movesCount = typeof merged.movesCount === 'number' && Number.isFinite(merged.movesCount) && merged.movesCount >= 0
+    ? Math.floor(merged.movesCount)
+    : 0;
+  merged.lastHintRule = typeof merged.lastHintRule === 'string' && merged.lastHintRule.trim()
+    ? merged.lastHintRule.trim().slice(0, 80)
+    : null;
   merged.solved = Boolean(merged.solved);
   return merged;
 }
@@ -425,6 +433,17 @@ function focusHeading(selectorStr) {
   if (heading) heading.focus({ preventScroll: true });
 }
 
+function progressSnapshot() {
+  if (!state) return {};
+  return {
+    movesCount: state.movesCount ?? 0,
+    filledCount: Number(activeMeta()?.isStarted?.(state)) || 0,
+    durationSec: Math.floor(elapsed() || state.seconds || 0),
+    hintsUsed: state.hintsUsed ?? 0,
+    lastHintRule: state.lastHintRule ?? null,
+  };
+}
+
 function handleBoardAction(...args) {
   const outcome = activeGame().applyAction(grid, state, ...args);
   if (!outcome) return null;
@@ -436,6 +455,7 @@ function handleBoardAction(...args) {
   if (history.length > MAX_HISTORY) history.shift();
   redoHistory.length = 0;
   Object.assign(state, outcome.next);
+  state.movesCount = (state.movesCount ?? 0) + 1;
   draw();
   save();
   return outcome.result ?? null;
@@ -451,6 +471,7 @@ async function route() {
   $('#boardHost').replaceChildren();
   $('#game').classList.remove('solved', ...getLoadedGames().map(g => g.gameClass).filter(Boolean));
   today = dayKey();
+  trackVisit(today);
 
   const parsed = parseAppRoute(location.pathname);
 
@@ -645,7 +666,12 @@ function timer() {
 }
 
 function pause() {
-  if (started != null) save();
+  if (started != null) {
+    save();
+    if (day && state && !state.solved) {
+      trackProgress(mode, day, level, { ...progressSnapshot(), trigger: 'pause' });
+    }
+  }
   started = null;
 }
 
@@ -684,7 +710,8 @@ function draw(message = '', hint = null, { isHint = false } = {}) {
   state.solved = game.draw(grid, state, hint);
   if (state.solved) activeHint = null;
   if (!wasSolved && state.solved && day) {
-    trackSolve(mode, day, level, Math.floor(elapsed() || state.seconds || 0), state.hintsUsed ?? 0);
+    const snap = progressSnapshot();
+    trackSolve(mode, day, level, snap.durationSec, snap.hintsUsed, snap);
   }
   $('#giveHint').setAttribute('aria-pressed', String(!!activeHint));
   const paletteEl = $('#palette');
@@ -816,7 +843,7 @@ $('#restart').onclick = () => {
 };
 confirmDialog.onclose = () => {
   if (confirmDialog.returnValue === 'confirm') {
-    if (day) trackReset(mode, day, level);
+    if (day) trackReset(mode, day, level, progressSnapshot());
     history.length = 0;
     redoHistory.length = 0;
     state = freshState();
@@ -841,8 +868,10 @@ $('#giveHint').onclick = () => {
   }
   const result = activeGame().hint(grid, state);
   if (result.isHint && !state.solved) {
+    const ruleName = result.hint?.rule ?? result.rule ?? null;
     state.hintsUsed = (state.hintsUsed ?? 0) + 1;
-    if (day) trackHint(mode, day, level, result.hint?.rule ?? result.rule ?? null);
+    if (ruleName) state.lastHintRule = String(ruleName).slice(0, 80);
+    if (day) trackHint(mode, day, level, ruleName);
     save();
   }
   draw(result.message, result.hint ?? null, { isHint: !!result.isHint });

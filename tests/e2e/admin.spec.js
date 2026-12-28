@@ -58,9 +58,13 @@ test.describe('Admin dashboard & runtime site config', () => {
             endDate: '2026-12-27',
             today: { date: '2026-12-27', starts: 12, solves: 9, hints: 3, resets: 1, archiveSolves: 2, solveRate: 75 },
             periodTotals: { starts: 120, solves: 95, hints: 24, archiveSolves: 18 },
+            visitors: {
+              today: { uniqueVisitors: 18, startedAtLeastOne: 12, activationRate: 67, solvedAtLeastOne: 9, solveActivationRate: 50 },
+              period: { uniqueVisitors: 64, startedAtLeastOne: 48, activationRate: 75, solvedAtLeastOne: 39, solveActivationRate: 61 },
+            },
             dailySeries: [
-              { date: '2026-12-26', starts: 10, solves: 8, hints: 2, archiveSolves: 1 },
-              { date: '2026-12-27', starts: 12, solves: 9, hints: 3, archiveSolves: 2 },
+              { date: '2026-12-26', starts: 10, solves: 8, hints: 2, archiveSolves: 1, uniqueVisitors: 14, activeStarters: 10 },
+              { date: '2026-12-27', starts: 12, solves: 9, hints: 3, archiveSolves: 2, uniqueVisitors: 18, activeStarters: 12 },
             ],
             perGame: [
               {
@@ -73,16 +77,117 @@ test.describe('Admin dashboard & runtime site config', () => {
                 archiveSolves: 5,
                 solveRate: 80,
                 medianSeconds: 185,
+                durationStats: { count: 32, min: 75, q1: 140, median: 185, mean: 210, q3: 260, p95: 420, max: 510 },
                 noHintRate: 75,
                 levels: [
-                  { level: 0, name: 'Leicht', starts: 20, solves: 18, hints: 1, solveRate: 90, medianSeconds: 110, noHintRate: 90 },
-                  { level: 1, name: 'Mittel', starts: 12, solves: 9, hints: 2, solveRate: 75, medianSeconds: 195, noHintRate: 67 },
-                  { level: 2, name: 'Knifflig', starts: 8, solves: 5, hints: 3, solveRate: 63, medianSeconds: 320, noHintRate: 40 },
+                  {
+                    level: 0,
+                    name: 'Leicht',
+                    starts: 20,
+                    solves: 18,
+                    hints: 1,
+                    solveRate: 90,
+                    medianSeconds: 110,
+                    durationStats: { count: 18, min: 75, q1: 95, median: 110, mean: 120, q3: 145, p95: 190, max: 210 },
+                    noHintRate: 90,
+                  },
+                  {
+                    level: 1,
+                    name: 'Mittel',
+                    starts: 12,
+                    solves: 9,
+                    hints: 2,
+                    solveRate: 75,
+                    medianSeconds: 195,
+                    durationStats: { count: 9, min: 150, q1: 170, median: 195, mean: 205, q3: 230, p95: 290, max: 310 },
+                    noHintRate: 67,
+                  },
+                  {
+                    level: 2,
+                    name: 'Knifflig',
+                    starts: 8,
+                    solves: 5,
+                    hints: 3,
+                    solveRate: 63,
+                    medianSeconds: 320,
+                    durationStats: { count: 5, min: 250, q1: 280, median: 320, mean: 340, q3: 410, p95: 495, max: 510 },
+                    noHintRate: 40,
+                  },
                 ],
               },
             ],
+            puzzleDurations: [
+              {
+                puzzleDate: '2026-12-27',
+                gameId: 'river',
+                title: 'Flussschleife',
+                level: 0,
+                levelName: 'Leicht',
+                starts: 10,
+                solves: 9,
+                hints: 1,
+                durationStats: { count: 9, min: 75, q1: 95, median: 110, mean: 120, q3: 145, p95: 185, max: 200 },
+              },
+            ],
             topHintRules: [{ gameId: 'river', title: 'Flussschleife', rule: 'Sackgasse vermeiden', count: 4 }],
+            allHintRules: [
+              { gameId: 'river', title: 'Flussschleife', rule: 'Sackgasse vermeiden', count: 4, sharePct: 67, byLevel: [1, 2, 1] },
+              { gameId: 'river', title: 'Flussschleife', rule: 'Kreis schließen', count: 2, sharePct: 33, byLevel: [0, 1, 1] },
+            ],
             lowestSolveRatePuzzles: [],
+            dropoffAnalysis: {
+              totalStartedAttempts: 12,
+              totalAbandoned: 3,
+              totalResets: 1,
+              moveBuckets: [
+                { key: '0', label: '0 Züge', count: 1 },
+                { key: '1-3', label: '1-3 Züge', count: 0 },
+                { key: '4-10', label: '4-10 Züge', count: 2 },
+                { key: '11-20', label: '11-20 Züge', count: 0 },
+                { key: '21-40', label: '21-40 Züge', count: 0 },
+                { key: '41+', label: '41+ Züge', count: 0 },
+              ],
+              perGame: [
+                {
+                  gameId: 'river',
+                  title: 'Flussschleife',
+                  abandonedCount: 3,
+                  resetCount: 1,
+                  zeroMoveRate: 33,
+                  medianMoves: 6,
+                  avgMoves: 5.3,
+                  medianDurationSec: 80,
+                  avgHintsUsed: 0.7,
+                  topLastHintRule: { rule: 'Sackgasse vermeiden', count: 2 },
+                },
+              ],
+              commonPatterns: [
+                {
+                  type: 'stuck_after_hint',
+                  severity: 'danger',
+                  gameId: 'river',
+                  title: 'Flussschleife',
+                  text: '2× abgebrochen direkt nach Tipp „Sackgasse vermeiden“.',
+                },
+              ],
+              recentAbandoned: [
+                {
+                  status: 'in Bearbeitung',
+                  lastSeenAt: '2026-12-27T11:45:00.000Z',
+                  puzzleDate: '2026-12-27',
+                  gameId: 'river',
+                  title: 'Flussschleife',
+                  level: 1,
+                  levelName: 'Mittel',
+                  movesCount: 7,
+                  filledCount: 5,
+                  durationSec: 85,
+                  hintsUsed: 1,
+                  lastHintRule: 'Sackgasse vermeiden',
+                  resets: 0,
+                },
+              ],
+            },
           }),
         });
       }
@@ -184,8 +289,32 @@ test.describe('Admin dashboard & runtime site config', () => {
     await page.click('#loginSubmit');
     await expect(page.locator('#adminApp')).toBeVisible();
     await expect(page.locator('#todayKpis')).toContainText('75 %');
+    await expect(page.locator('#todayKpis')).toContainText('18');
+    await expect(page.locator('#todayKpis')).toContainText('48 (75 %)');
+    await expect(page.locator('#popularGamesChart .bar-col')).toHaveCount(1);
+    await expect(page.locator('#popularGamesChart')).toContainText('Flussschleife');
+    await expect(page.locator('#popularGamesChart .bar.starts')).toHaveCount(1);
+    await expect(page.locator('#popularGamesChart .bar.solves')).toHaveCount(1);
+    await expect(page.locator('#popularLevelsChart .bar-col')).toHaveCount(3);
+    await expect(page.locator('#popularLevelsChart')).toContainText('Leicht');
+    await expect(page.locator('#popularLevelsChart')).toContainText('Mittel');
+    await expect(page.locator('#popularLevelsChart')).toContainText('Knifflig');
+    await page.selectOption('#popularityLevelGameFilter', 'river');
+    await expect(page.locator('#popularLevelsChart .bar.starts')).toHaveCount(3);
+    await expect(page.locator('#popularLevelsChart .bar.solves')).toHaveCount(3);
+    await expect(page.locator('#durationBoxplot .boxplot-svg')).toHaveCount(1);
+    await page.selectOption('#boxModeSelect', 'levels');
+    await expect(page.locator('#durationBoxplot .boxplot-svg')).toHaveCount(3);
+    await page.selectOption('#boxModeSelect', 'puzzles');
+    await expect(page.locator('#durationBoxplot .boxplot-row')).toContainText('2026-12-27');
     await expect(page.locator('#gamesTableBody')).toContainText('Flussschleife');
     await expect(page.locator('#hintRulesList')).toContainText('Sackgasse vermeiden');
+    await expect(page.locator('#hintRulesList')).toContainText('Kreis schließen');
+    await page.fill('#hintSearchInput', 'Kreis');
+    await expect(page.locator('#hintRulesList .hint-item')).toHaveCount(1);
+    await page.fill('#hintSearchInput', '');
+    await expect(page.locator('#dropoffPatterns')).toContainText('Sackgasse vermeiden');
+    await expect(page.locator('#recentAbandonedBody')).toContainText('in Bearbeitung');
 
     // Toggle level rows
     await page.check('#showLevelsToggle');
@@ -255,13 +384,17 @@ test.describe('Admin dashboard & runtime site config', () => {
     });
 
     await page.goto('/flussschleife/2026-12-27');
-    await expect.poll(() => telemetryEvents.length).toBeGreaterThan(0);
-    expect(telemetryEvents[0]).toMatchObject({
+    await expect.poll(() => telemetryEvents.some((ev) => ev.type === 'start')).toBe(true);
+    const visitEvent = telemetryEvents.find((ev) => ev.type === 'visit');
+    expect(visitEvent?.visitorId).toMatch(/^[a-zA-Z0-9_-]{8,64}$/);
+    const startEvent = telemetryEvents.find((ev) => ev.type === 'start');
+    expect(startEvent).toMatchObject({
       type: 'start',
       gameId: 'river',
       puzzleDate: '2026-12-27',
       level: 0,
     });
+    expect(startEvent.visitorId).toBe(visitEvent.visitorId);
   });
 
   test('admin dashboard has no horizontal overflow on mobile viewport (375px)', async ({ page }) => {
@@ -285,12 +418,18 @@ test.describe('Admin dashboard & runtime site config', () => {
             endDate: '2026-12-27',
             today: { date: '2026-12-27', starts: 12, solves: 9, hints: 3, resets: 1, archiveSolves: 2, solveRate: 75 },
             periodTotals: { starts: 120, solves: 95, hints: 24, archiveSolves: 18 },
+            visitors: {
+              today: { uniqueVisitors: 18, startedAtLeastOne: 12, activationRate: 67, solvedAtLeastOne: 9, solveActivationRate: 50 },
+              period: { uniqueVisitors: 64, startedAtLeastOne: 48, activationRate: 75, solvedAtLeastOne: 39, solveActivationRate: 61 },
+            },
             dailySeries: Array.from({ length: 14 }, (_, i) => ({
               date: `2026-12-${String(i + 14).padStart(2, '0')}`,
               starts: 10 + i,
               solves: 8 + i,
               hints: 2,
               archiveSolves: 1,
+              uniqueVisitors: 15 + i,
+              activeStarters: 10 + i,
             })),
             perGame: [
               {
@@ -303,12 +442,70 @@ test.describe('Admin dashboard & runtime site config', () => {
                 archiveSolves: 5,
                 solveRate: 80,
                 medianSeconds: 185,
+                durationStats: { count: 32, min: 75, q1: 140, median: 185, mean: 210, q3: 260, p95: 420, max: 510 },
                 noHintRate: 75,
                 levels: [],
               },
             ],
+            puzzleDurations: [],
             topHintRules: [],
+            allHintRules: [
+              { gameId: 'river', title: 'Flussschleife', rule: 'Sackgasse vermeiden mit sehr langem Regelnamen', count: 4, sharePct: 100, byLevel: [1, 2, 1] },
+            ],
             lowestSolveRatePuzzles: [],
+            dropoffAnalysis: {
+              totalStartedAttempts: 12,
+              totalAbandoned: 3,
+              totalResets: 1,
+              moveBuckets: [
+                { key: '0', label: '0 Züge', count: 1 },
+                { key: '1-3', label: '1-3 Züge', count: 1 },
+                { key: '4-10', label: '4-10 Züge', count: 1 },
+                { key: '11-20', label: '11-20 Züge', count: 0 },
+                { key: '21-40', label: '21-40 Züge', count: 0 },
+                { key: '41+', label: '41+ Züge', count: 0 },
+              ],
+              perGame: [
+                {
+                  gameId: 'river',
+                  title: 'Flussschleife',
+                  abandonedCount: 3,
+                  resetCount: 1,
+                  zeroMoveRate: 33,
+                  medianMoves: 4,
+                  avgMoves: 4.0,
+                  medianDurationSec: 60,
+                  avgHintsUsed: 0.3,
+                  topLastHintRule: { rule: 'Sackgasse vermeiden', count: 2 },
+                },
+              ],
+              commonPatterns: [
+                {
+                  type: 'stuck_after_hint',
+                  severity: 'danger',
+                  gameId: 'river',
+                  title: 'Flussschleife',
+                  text: '2× abgebrochen direkt nach Tipp „Sackgasse vermeiden“.',
+                },
+              ],
+              recentAbandoned: [
+                {
+                  status: 'in Bearbeitung',
+                  lastSeenAt: '2026-12-27T11:45:00.000Z',
+                  puzzleDate: '2026-12-27',
+                  gameId: 'river',
+                  title: 'Flussschleife',
+                  level: 1,
+                  levelName: 'Mittel',
+                  movesCount: 7,
+                  filledCount: 5,
+                  durationSec: 85,
+                  hintsUsed: 1,
+                  lastHintRule: 'Sackgasse vermeiden',
+                  resets: 0,
+                },
+              ],
+            },
           }),
         });
       }

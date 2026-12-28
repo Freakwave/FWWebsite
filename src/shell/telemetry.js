@@ -1,11 +1,50 @@
+const ANON_ID_KEY = 'giemsa:anon_id';
+const VISIT_KEY_PREFIX = 'giemsa:visit_sent:';
+
 let telemetryEnabled = true;
 let announcement = null;
 const overrides = new Map();
 const sentStarts = new Set();
 const sentSolves = new Set();
+const sentProgressSnapshots = new Map();
+const sentVisits = new Set();
+let memoryVisitorId = null;
 
 function overrideKey(puzzleDate, gameId, level) {
   return `${puzzleDate}|${gameId}|${level}`;
+}
+
+function generateVisitorId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(12);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export function getVisitorId() {
+  if (memoryVisitorId) return memoryVisitorId;
+  try {
+    const existing = window.localStorage?.getItem(ANON_ID_KEY);
+    if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing)) {
+      memoryVisitorId = existing;
+      return existing;
+    }
+    const created = generateVisitorId();
+    window.localStorage?.setItem(ANON_ID_KEY, created);
+    memoryVisitorId = created;
+    return created;
+  } catch {
+    memoryVisitorId = generateVisitorId();
+    return memoryVisitorId;
+  }
 }
 
 export async function loadSiteConfig() {
@@ -44,16 +83,35 @@ export function getPuzzleOverride(puzzleDate, gameId, level) {
 
 function postEvent(payload) {
   if (!telemetryEnabled) return;
+  const enriched = {
+    visitorId: getVisitorId(),
+    ...payload,
+  };
   try {
     fetch('/api/telemetry', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(enriched),
       keepalive: true,
     }).catch(() => {});
   } catch {
     // ignore offline / unsupported errors
   }
+}
+
+export function trackVisit(dateStr = new Date().toISOString().slice(0, 10)) {
+  if (sentVisits.has(dateStr)) return;
+  try {
+    if (window.localStorage?.getItem(`${VISIT_KEY_PREFIX}${dateStr}`)) {
+      sentVisits.add(dateStr);
+      return;
+    }
+    window.localStorage?.setItem(`${VISIT_KEY_PREFIX}${dateStr}`, '1');
+  } catch {
+    // ignore storage errors
+  }
+  sentVisits.add(dateStr);
+  postEvent({ type: 'visit', puzzleDate: dateStr });
 }
 
 export function trackStart(gameId, puzzleDate, level) {
@@ -63,7 +121,7 @@ export function trackStart(gameId, puzzleDate, level) {
   postEvent({ type: 'start', gameId, puzzleDate, level });
 }
 
-export function trackSolve(gameId, puzzleDate, level, durationSec, hintsUsed) {
+export function trackSolve(gameId, puzzleDate, level, durationSec, hintsUsed, extras = {}) {
   const key = overrideKey(puzzleDate, gameId, level);
   if (sentSolves.has(key)) return;
   sentSolves.add(key);
@@ -74,6 +132,9 @@ export function trackSolve(gameId, puzzleDate, level, durationSec, hintsUsed) {
     level,
     durationSec: Math.max(0, Math.floor(durationSec || 0)),
     hintsUsed: Math.max(0, Math.floor(hintsUsed || 0)),
+    ...(extras.movesCount !== undefined ? { movesCount: Math.max(0, Math.floor(extras.movesCount || 0)) } : {}),
+    ...(extras.filledCount !== undefined ? { filledCount: Math.max(0, Math.floor(extras.filledCount || 0)) } : {}),
+    ...(extras.lastHintRule ? { lastHintRule: String(extras.lastHintRule).slice(0, 80) } : {}),
   });
 }
 
@@ -87,6 +148,56 @@ export function trackHint(gameId, puzzleDate, level, hintRule = null) {
   });
 }
 
-export function trackReset(gameId, puzzleDate, level) {
-  postEvent({ type: 'reset', gameId, puzzleDate, level });
+export function trackProgress(gameId, puzzleDate, level, {
+  movesCount = 0,
+  filledCount = 0,
+  durationSec = 0,
+  hintsUsed = 0,
+  lastHintRule = null,
+  trigger = 'pause',
+} = {}) {
+  const key = overrideKey(puzzleDate, gameId, level);
+  const cleanMoves = Math.max(0, Math.floor(movesCount || 0));
+  const cleanFilled = Math.max(0, Math.floor(filledCount || 0));
+  const cleanDuration = Math.max(0, Math.floor(durationSec || 0));
+  const cleanHints = Math.max(0, Math.floor(hintsUsed || 0));
+  const cleanRule = lastHintRule ? String(lastHintRule).slice(0, 80) : null;
+
+  if (cleanMoves === 0 && cleanFilled === 0 && cleanHints === 0 && cleanDuration < 5) {
+    return;
+  }
+
+  const fingerprint = `${cleanMoves}|${cleanFilled}|${cleanHints}|${cleanRule ?? ''}|${Math.floor(cleanDuration / 15)}`;
+  if (sentProgressSnapshots.get(key) === fingerprint) return;
+  sentProgressSnapshots.set(key, fingerprint);
+
+  postEvent({
+    type: 'progress',
+    gameId,
+    puzzleDate,
+    level,
+    movesCount: cleanMoves,
+    filledCount: cleanFilled,
+    durationSec: cleanDuration,
+    hintsUsed: cleanHints,
+    ...(cleanRule ? { lastHintRule: cleanRule } : {}),
+    trigger,
+  });
+}
+
+export function trackReset(gameId, puzzleDate, level, extras = {}) {
+  const key = overrideKey(puzzleDate, gameId, level);
+  sentProgressSnapshots.delete(key);
+  postEvent({
+    type: 'reset',
+    gameId,
+    puzzleDate,
+    level,
+    ...(extras.movesCount !== undefined ? { movesCount: Math.max(0, Math.floor(extras.movesCount || 0)) } : {}),
+    ...(extras.filledCount !== undefined ? { filledCount: Math.max(0, Math.floor(extras.filledCount || 0)) } : {}),
+    ...(extras.durationSec !== undefined ? { durationSec: Math.max(0, Math.floor(extras.durationSec || 0)) } : {}),
+    ...(extras.hintsUsed !== undefined ? { hintsUsed: Math.max(0, Math.floor(extras.hintsUsed || 0)) } : {}),
+    ...(extras.lastHintRule ? { lastHintRule: String(extras.lastHintRule).slice(0, 80) } : {}),
+    trigger: 'reset',
+  });
 }

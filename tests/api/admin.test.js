@@ -195,6 +195,127 @@ describe('Admin & anonymous telemetry API', () => {
     app.locals.adminStore.close();
   });
 
+  it('computes duration box-plot stats, all hint rules without truncation, unique visitors, and drop-off patterns', async () => {
+    const fixedDate = new Date('2026-12-27T12:00:00.000Z');
+    const app = createApp({
+      staticDirectory,
+      admin: {
+        password: 'secret',
+        now: () => fixedDate,
+        nowMs: () => fixedDate.getTime(),
+      },
+    });
+
+    const send = (ev) => request(app).post('/api/telemetry').send(ev).expect(204);
+
+    // 3 unique visitors: v1 visits only, v2 solves 5 river puzzles, v3 starts 2 puzzles and abandons after hints/reset
+    await send({ type: 'visit', visitorId: 'visitor_one_001', puzzleDate: '2026-12-27' });
+    await send({ type: 'visit', visitorId: 'visitor_two_002', puzzleDate: '2026-12-27' });
+    await send({ type: 'visit', visitorId: 'visitor_three_03', puzzleDate: '2026-12-27' });
+
+    const durations = [60, 120, 180, 240, 600];
+    for (let i = 0; i < durations.length; i += 1) {
+      const pDate = `2026-12-${String(23 + i).padStart(2, '0')}`;
+      await send({ type: 'start', visitorId: 'visitor_two_002', gameId: 'river', puzzleDate: pDate, level: 0 });
+      await send({
+        type: 'solve',
+        visitorId: 'visitor_two_002',
+        gameId: 'river',
+        puzzleDate: pDate,
+        level: 0,
+        durationSec: durations[i],
+        hintsUsed: 0,
+        movesCount: 15 + i,
+        filledCount: 15 + i,
+      });
+    }
+
+    // 14 distinct hint rules on v2's solved river puzzle to verify allHintRules does NOT truncate at 12
+    for (let i = 1; i <= 14; i += 1) {
+      await send({
+        type: 'hint',
+        visitorId: 'visitor_two_002',
+        gameId: 'river',
+        puzzleDate: '2026-12-27',
+        level: 0,
+        hintRule: `Regel ${i}`,
+      });
+    }
+
+    // v3 abandons two bridges puzzles right after the same hint rule and resets once
+    await send({ type: 'start', visitorId: 'visitor_three_03', gameId: 'bridges', puzzleDate: '2026-12-27', level: 1 });
+    await send({ type: 'hint', visitorId: 'visitor_three_03', gameId: 'bridges', puzzleDate: '2026-12-27', level: 1, hintRule: 'Insel voll' });
+    await send({
+      type: 'progress',
+      visitorId: 'visitor_three_03',
+      gameId: 'bridges',
+      puzzleDate: '2026-12-27',
+      level: 1,
+      movesCount: 7,
+      filledCount: 5,
+      durationSec: 95,
+      hintsUsed: 1,
+      lastHintRule: 'Insel voll',
+      trigger: 'pause',
+    });
+
+    await send({ type: 'start', visitorId: 'visitor_three_03', gameId: 'bridges', puzzleDate: '2026-12-26', level: 1 });
+    await send({ type: 'hint', visitorId: 'visitor_three_03', gameId: 'bridges', puzzleDate: '2026-12-26', level: 1, hintRule: 'Insel voll' });
+    await send({
+      type: 'reset',
+      visitorId: 'visitor_three_03',
+      gameId: 'bridges',
+      puzzleDate: '2026-12-26',
+      level: 1,
+      movesCount: 12,
+      filledCount: 8,
+      durationSec: 150,
+      hintsUsed: 1,
+      lastHintRule: 'Insel voll',
+      trigger: 'reset',
+    });
+
+    // Reject invalid visitorId
+    await request(app).post('/api/telemetry').send({ type: 'visit', visitorId: 'bad' }).expect(400);
+
+    const agent = request.agent(app);
+    await agent.post('/api/admin/login').set('X-Requested-With', 'fetch').send({ password: 'secret' }).expect(200);
+    const dash = await agent.get('/api/admin/dashboard?days=14').expect(200);
+
+    expect(dash.body.visitors.period).toMatchObject({
+      uniqueVisitors: 3,
+      startedAtLeastOne: 2,
+      activationRate: 67,
+      solvedAtLeastOne: 1,
+    });
+
+    const river = dash.body.perGame.find((g) => g.gameId === 'river');
+    expect(river.durationStats).toMatchObject({
+      count: 5,
+      min: 60,
+      q1: 120,
+      median: 180,
+      mean: 240,
+      q3: 240,
+      p95: 528,
+      max: 600,
+    });
+
+    expect(dash.body.allHintRules).toHaveLength(15); // 14 river + 1 bridges rule
+    expect(dash.body.topHintRules).toHaveLength(12);
+    expect(dash.body.puzzleDurations.length).toBe(5);
+
+    const dropoff = dash.body.dropoffAnalysis;
+    expect(dropoff.totalAbandoned).toBe(2);
+    expect(dropoff.totalResets).toBe(1);
+    expect(dropoff.commonPatterns.some((p) => p.type === 'stuck_after_hint' && p.gameId === 'bridges')).toBe(true);
+    expect(dropoff.moveBuckets.find((b) => b.key === '4-10').count).toBe(1);
+    expect(dropoff.moveBuckets.find((b) => b.key === '11-20').count).toBe(1);
+    expect(dropoff.recentAbandoned).toHaveLength(2);
+
+    app.locals.adminStore.close();
+  });
+
   it('manages puzzle overrides, announcement banner, feature flags, and audit log', async () => {
     const app = createApp({
       staticDirectory,

@@ -64,7 +64,7 @@
         <div class="panel-toolbar">
           <div>
             <h2>Anonyme Kennzahlen</h2>
-            <p class="muted">Aggregierte Ereignisse ohne Nutzerkonten, ohne Cookies und ohne gespeicherte IP-Adressen.</p>
+            <p class="muted">Aggregierte Ereignisse ohne Nutzerkonten, ohne Cookies und ohne gespeicherte IP-Adressen (anonyme Browser-ID im lokalen Speicher).</p>
           </div>
           <div class="toolbar-actions">
             <label class="inline-label" for="daysSelect">Zeitraum</label>
@@ -90,9 +90,71 @@
           <div id="dailyChart" class="bar-chart" aria-label="Tagesverlauf"></div>
         </div>
 
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Beliebteste Spiele</h3>
+                <p class="muted">Starts und Abschlüsse nebeneinander, sortiert nach Starts.</p>
+              </div>
+              <div class="legend">
+                <span><i class="swatch starts"></i>Starts</span>
+                <span><i class="swatch solves"></i>Abschlüsse</span>
+              </div>
+            </div>
+            <div id="popularGamesChart" class="bar-chart popularity-chart" aria-label="Beliebteste Spiele"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Beliebteste Schwierigkeit</h3>
+                <p class="muted">Starts und Abschlüsse je Stufe.</p>
+              </div>
+              <div class="toolbar-actions">
+                <select id="popularityLevelGameFilter" aria-label="Schwierigkeit nach Spiel filtern">
+                  <option value="">Alle Spiele</option>
+                </select>
+              </div>
+            </div>
+            <div class="legend popularity-legend">
+              <span><i class="swatch starts"></i>Starts</span>
+              <span><i class="swatch solves"></i>Abschlüsse</span>
+            </div>
+            <div id="popularLevelsChart" class="bar-chart popularity-chart level-popularity-chart" aria-label="Beliebteste Schwierigkeit"></div>
+          </div>
+        </div>
+
+        <div id="durationBoxCard" class="card">
+          <div class="card-head">
+            <div>
+              <h3>Spielzeiten-Verteilung (Box-Diagramm)</h3>
+              <p class="muted">Schnellste Zeit (Min), Quartile (Q1–Q3), Median, Durchschnitt (Ø), 95-Prozentil (P95) und längste Zeit (Max).</p>
+            </div>
+            <div class="toolbar-actions">
+              <select id="boxModeSelect" aria-label="Box-Diagramm Ansicht">
+                <option value="games">Je Spiel</option>
+                <option value="levels">Nach Stufe</option>
+                <option value="puzzles">Einzelne Rätsel</option>
+              </select>
+              <select id="boxGameFilter" aria-label="Spiel filtern">
+                <option value="">Alle Spiele</option>
+              </select>
+            </div>
+          </div>
+          <div class="legend boxplot-legend">
+            <span><i class="swatch whisker"></i>Min – Max</span>
+            <span><i class="swatch qbox"></i>Q1 – Q3</span>
+            <span><i class="swatch median"></i>Median</span>
+            <span><i class="swatch mean"></i>Ø Mittelwert</span>
+            <span><i class="swatch p95"></i>95-Prozentil</span>
+          </div>
+          <div id="durationBoxplot" class="boxplot-wrap"></div>
+        </div>
+
         <div class="card">
           <div class="card-head">
-            <h3>Beliebtheit, Lösungsquote &amp; Median-Zeit je Spiel</h3>
+            <h3>Beliebtheit, Lösungsquote &amp; Spielzeiten je Spiel</h3>
             <label class="toggle-inline">
               <input id="showLevelsToggle" type="checkbox">
               <span>Stufen (Leicht / Mittel / Knifflig) einblenden</span>
@@ -106,7 +168,11 @@
                   <th class="num">Starts</th>
                   <th class="num">Gelöst</th>
                   <th class="num">Quote</th>
-                  <th class="num">Median-Zeit</th>
+                  <th class="num">Min</th>
+                  <th class="num">Median</th>
+                  <th class="num">Ø</th>
+                  <th class="num">P95</th>
+                  <th class="num">Max</th>
                   <th class="num">Ohne Tipp</th>
                   <th class="num">Tipps</th>
                   <th class="num">Archiv</th>
@@ -117,14 +183,85 @@
           </div>
         </div>
 
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Alle genutzten Tipps</h3>
+              <p class="muted">Vollständige Liste aller im Zeitraum abgerufenen Tipp-Regeln (inkl. Leicht / Mittel / Knifflig).</p>
+            </div>
+            <div class="toolbar-actions">
+              <select id="hintGameFilter" aria-label="Tipps nach Spiel filtern">
+                <option value="">Alle Spiele</option>
+              </select>
+              <input id="hintSearchInput" class="search-input" type="search" placeholder="Regel suchen …" aria-label="Tipp-Regel suchen">
+            </div>
+          </div>
+          <div id="hintRulesList" class="compact-list"></div>
+        </div>
+
         <div class="two-col">
           <div class="card">
-            <h3>Häufigste Tipp-Regeln</h3>
-            <div id="hintRulesList" class="compact-list"></div>
+            <h3>Abbruch-Muster &amp; Gemeinsamkeiten</h3>
+            <div id="dropoffPatterns" class="compact-list"></div>
           </div>
           <div class="card">
             <h3>Auffällige Rätsel (niedrigste Lösungsquote)</h3>
             <div id="hardPuzzlesList" class="compact-list"></div>
+          </div>
+        </div>
+
+        <div id="dropoffSection" class="card">
+          <div class="card-head">
+            <div>
+              <h3>Abbruch- &amp; Fortschrittsanalyse</h3>
+              <p class="muted">Bei welchem Spielstatus (Züge, Zeit, letzter Tipp) Rätsel verlassen oder zurückgesetzt wurden.</p>
+            </div>
+            <div id="dropoffSummaryBadge" class="badge-soft">0 offen</div>
+          </div>
+
+          <div class="two-col dropoff-grid">
+            <div>
+              <h4 class="subhead">Züge bei Abbruch / offenem Spiel</h4>
+              <div id="moveBucketsChart" class="bucket-chart"></div>
+            </div>
+            <div>
+              <h4 class="subhead">Übersicht nach Spiel</h4>
+              <div class="table-wrap">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Spiel</th>
+                      <th class="num">Offen</th>
+                      <th class="num">Resets</th>
+                      <th class="num">0 Züge</th>
+                      <th class="num">Ø Züge</th>
+                      <th>Letzter Tipp</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dropoffGamesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="dropoff-recent-wrap">
+            <h4 class="subhead">Zuletzt abgebrochene / laufende Versuche</h4>
+            <div class="table-wrap">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Rätsel</th>
+                    <th class="num">Züge</th>
+                    <th class="num">Felder</th>
+                    <th class="num">Zeit</th>
+                    <th class="num">Tipps</th>
+                    <th>Letzter Tipp</th>
+                  </tr>
+                </thead>
+                <tbody id="recentAbandonedBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
