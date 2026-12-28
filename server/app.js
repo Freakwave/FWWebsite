@@ -7,6 +7,7 @@ import { createAdminRouter } from './admin.js';
 import { createAdminAuth } from './admin-auth.js';
 import { createContactRouter } from './contact.js';
 import { createAdminStore } from './db.js';
+import { createServerMetrics } from './metrics.js';
 import { createTelemetryRouter } from './telemetry.js';
 import { parseAppRoute } from '../src/shared/routes.js';
 
@@ -22,6 +23,7 @@ export function createApp({ staticDirectory = distDirectory, contact, admin = {}
   const isTestEnv = Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
   const dbPath = admin.dbPath ?? process.env.ADMIN_DB_PATH ?? (isTestEnv ? ':memory:' : defaultDataPath);
   const store = admin.store ?? createAdminStore({ dbPath, now: admin.now });
+  const metrics = admin.metrics ?? createServerMetrics({ now: admin.now });
   const auth = admin.auth ?? createAdminAuth({
     store,
     passwordHash: admin.passwordHash,
@@ -31,6 +33,7 @@ export function createApp({ staticDirectory = distDirectory, contact, admin = {}
     now: admin.nowMs,
   });
   app.locals.adminStore = store;
+  app.locals.serverMetrics = metrics;
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -50,9 +53,10 @@ export function createApp({ staticDirectory = distDirectory, contact, admin = {}
     crossOriginEmbedderPolicy: false,
   }));
   app.use(compression());
+  app.use(metrics.middleware);
   app.get('/healthz', (_request, response) => response.status(200).json({ status: 'ok' }));
-  app.use('/api/admin', createAdminRouter({ store, auth, puzzlesPath: admin.puzzlesPath }));
-  app.use('/api', createTelemetryRouter({ store, now: admin.nowMs }));
+  app.use('/api/admin', createAdminRouter({ store, auth, metrics, puzzlesPath: admin.puzzlesPath }));
+  app.use('/api', createTelemetryRouter({ store, metrics, now: admin.nowMs }));
   app.use('/api', createContactRouter(contact));
   app.use(express.static(staticDirectory, {
     index: false,
@@ -101,10 +105,16 @@ export function createApp({ staticDirectory = distDirectory, contact, admin = {}
     }
     return response.status(404).json({ error: 'Not found' });
   });
-  app.use((error, _request, response, _next) => {
+  app.use((error, request, response, _next) => {
     if (error?.type === 'entity.parse.failed' || error?.status === 400) {
       return response.status(400).json({ error: 'Ungültige Anfrage.' });
     }
+    metrics.recordError({
+      source: 'server',
+      route: request?.path ?? '',
+      code: error?.code || String(error?.status || 500),
+      message: error?.message || 'Interner Serverfehler',
+    });
     console.error('Unhandled server error:', error);
     return response.status(500).json({ error: 'Interner Serverfehler.' });
   });

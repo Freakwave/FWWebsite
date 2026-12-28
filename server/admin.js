@@ -53,6 +53,7 @@ function loadDailyPuzzles(puzzlesPath) {
 export function createAdminRouter({
   store,
   auth,
+  metrics = null,
   puzzlesPath = defaultPuzzlesPath,
 } = {}) {
   const router = express.Router();
@@ -86,6 +87,7 @@ export function createAdminRouter({
       ip: request.ip || 'unknown',
     });
     if (!result.ok) {
+      if (result.status === 429) metrics?.recordRateLimit('adminLogin');
       return response.status(result.status).json({ error: result.error });
     }
     auth.setSessionCookie(response, request, result.token);
@@ -288,7 +290,14 @@ export function createAdminRouter({
   router.get('/system', (_request, response) => {
     const puzzlesData = loadDailyPuzzles(puzzlesPath);
     const puzzleDates = Object.keys(puzzlesData).filter((k) => DATE_RE.test(k)).sort();
+    const lastDate = puzzleDates[puzzleDates.length - 1] ?? null;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const daysRemaining = lastDate
+      ? Math.max(0, Math.floor((Date.parse(`${lastDate}T00:00:00Z`) - Date.parse(`${todayStr}T00:00:00Z`)) / 86_400_000))
+      : 0;
+    const runwayStatus = daysRemaining < 3 ? 'danger' : daysRemaining < 7 ? 'warn' : 'ok';
     const memory = process.memoryUsage();
+    const database = store.getDatabaseStats();
     return response.status(200).json({
       version: appVersion,
       nodeVersion: process.version,
@@ -299,17 +308,33 @@ export function createAdminRouter({
         heapUsedMb: Math.round((memory.heapUsed / 1024 / 1024) * 10) / 10,
         heapTotalMb: Math.round((memory.heapTotal / 1024 / 1024) * 10) / 10,
       },
-      database: store.getDatabaseStats(),
+      database,
+      health: metrics ? metrics.getSnapshot(database.dbDir) : null,
       puzzles: {
         totalDays: puzzleDates.length,
         firstDate: puzzleDates[0] ?? null,
-        lastDate: puzzleDates[puzzleDates.length - 1] ?? null,
+        lastDate,
+        daysRemaining,
+        runwayStatus,
         gamesCount: KNOWN_GAMES.length,
       },
       auth: {
         totpRequired: auth.isTotpRequired(),
       },
     });
+  });
+
+  router.post('/maintenance/prune', (request, response) => {
+    const rawDays = Number.parseInt(String(request.body?.days ?? '90'), 10);
+    const retentionDays = Number.isFinite(rawDays) ? Math.min(365, Math.max(7, rawDays)) : 90;
+    const result = store.pruneOldTelemetry(retentionDays);
+    store.recordAudit({
+      action: 'telemetry.prune',
+      actor: 'admin',
+      target: 'telemetry_events',
+      details: result,
+    });
+    return response.status(200).json(result);
   });
 
   router.get('/audit', (request, response) => {

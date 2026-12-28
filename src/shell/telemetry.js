@@ -81,10 +81,23 @@ export function getPuzzleOverride(puzzleDate, gameId, level) {
   return overrides.get(overrideKey(puzzleDate, gameId, level)) ?? null;
 }
 
+const sentClientErrors = new Set();
+
+export function getDeviceClass() {
+  if (typeof window === 'undefined') return null;
+  const w = window.innerWidth || 0;
+  if (w > 0 && w < 768) return 'mobile';
+  if (w >= 768 && w < 1024) return 'tablet';
+  if (w >= 1024) return 'desktop';
+  return null;
+}
+
 function postEvent(payload) {
   if (!telemetryEnabled) return;
+  const deviceClass = getDeviceClass();
   const enriched = {
     visitorId: getVisitorId(),
+    ...(deviceClass ? { deviceClass } : {}),
     ...payload,
   };
   try {
@@ -134,6 +147,7 @@ export function trackSolve(gameId, puzzleDate, level, durationSec, hintsUsed, ex
     hintsUsed: Math.max(0, Math.floor(hintsUsed || 0)),
     ...(extras.movesCount !== undefined ? { movesCount: Math.max(0, Math.floor(extras.movesCount || 0)) } : {}),
     ...(extras.filledCount !== undefined ? { filledCount: Math.max(0, Math.floor(extras.filledCount || 0)) } : {}),
+    ...(extras.undoCount !== undefined ? { undoCount: Math.max(0, Math.floor(extras.undoCount || 0)) } : {}),
     ...(extras.lastHintRule ? { lastHintRule: String(extras.lastHintRule).slice(0, 80) } : {}),
   });
 }
@@ -148,11 +162,74 @@ export function trackHint(gameId, puzzleDate, level, hintRule = null) {
   });
 }
 
+export function trackUndo(gameId, puzzleDate, level) {
+  postEvent({ type: 'undo', gameId, puzzleDate, level });
+}
+
+export function trackHelpOpen(gameId, source = 'rules', puzzleDate = null, level = 0) {
+  postEvent({
+    type: 'help_open',
+    gameId,
+    source: source === 'card' ? 'card' : 'rules',
+    ...(puzzleDate ? { puzzleDate } : {}),
+    level,
+  });
+}
+
+export function trackShare(gameId, puzzleDate = null, level = 0) {
+  postEvent({
+    type: 'share',
+    gameId,
+    ...(puzzleDate ? { puzzleDate } : {}),
+    level,
+  });
+}
+
+export function trackNextGame(fromGameId, toGameId, puzzleDate = null) {
+  postEvent({
+    type: 'next_game',
+    gameId: fromGameId,
+    source: toGameId,
+    ...(puzzleDate ? { puzzleDate } : {}),
+  });
+}
+
+export function trackChunkRecovery(route = '') {
+  postEvent({
+    type: 'chunk_recovery',
+    source: String(route || '').slice(0, 40),
+  });
+}
+
+export function reportClientError({ message, route = '', code = 'js_error' } = {}) {
+  if (!telemetryEnabled) return;
+  const cleanMsg = String(message || '').trim().slice(0, 240);
+  if (!cleanMsg) return;
+  const key = `${code}|${cleanMsg}`;
+  if (sentClientErrors.has(key) || sentClientErrors.size >= 10) return;
+  sentClientErrors.add(key);
+  try {
+    fetch('/api/client-error', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: cleanMsg,
+        route: String(route || '').slice(0, 120),
+        code: String(code || 'js_error').slice(0, 40),
+      }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // ignore
+  }
+}
+
 export function trackProgress(gameId, puzzleDate, level, {
   movesCount = 0,
   filledCount = 0,
   durationSec = 0,
   hintsUsed = 0,
+  undoCount = 0,
   lastHintRule = null,
   trigger = 'pause',
 } = {}) {
@@ -161,13 +238,14 @@ export function trackProgress(gameId, puzzleDate, level, {
   const cleanFilled = Math.max(0, Math.floor(filledCount || 0));
   const cleanDuration = Math.max(0, Math.floor(durationSec || 0));
   const cleanHints = Math.max(0, Math.floor(hintsUsed || 0));
+  const cleanUndos = Math.max(0, Math.floor(undoCount || 0));
   const cleanRule = lastHintRule ? String(lastHintRule).slice(0, 80) : null;
 
   if (cleanMoves === 0 && cleanFilled === 0 && cleanHints === 0 && cleanDuration < 5) {
     return;
   }
 
-  const fingerprint = `${cleanMoves}|${cleanFilled}|${cleanHints}|${cleanRule ?? ''}|${Math.floor(cleanDuration / 15)}`;
+  const fingerprint = `${cleanMoves}|${cleanFilled}|${cleanHints}|${cleanUndos}|${cleanRule ?? ''}|${Math.floor(cleanDuration / 15)}`;
   if (sentProgressSnapshots.get(key) === fingerprint) return;
   sentProgressSnapshots.set(key, fingerprint);
 
@@ -180,6 +258,7 @@ export function trackProgress(gameId, puzzleDate, level, {
     filledCount: cleanFilled,
     durationSec: cleanDuration,
     hintsUsed: cleanHints,
+    undoCount: cleanUndos,
     ...(cleanRule ? { lastHintRule: cleanRule } : {}),
     trigger,
   });
@@ -197,6 +276,7 @@ export function trackReset(gameId, puzzleDate, level, extras = {}) {
     ...(extras.filledCount !== undefined ? { filledCount: Math.max(0, Math.floor(extras.filledCount || 0)) } : {}),
     ...(extras.durationSec !== undefined ? { durationSec: Math.max(0, Math.floor(extras.durationSec || 0)) } : {}),
     ...(extras.hintsUsed !== undefined ? { hintsUsed: Math.max(0, Math.floor(extras.hintsUsed || 0)) } : {}),
+    ...(extras.undoCount !== undefined ? { undoCount: Math.max(0, Math.floor(extras.undoCount || 0)) } : {}),
     ...(extras.lastHintRule ? { lastHintRule: String(extras.lastHintRule).slice(0, 80) } : {}),
     trigger: 'reset',
   });

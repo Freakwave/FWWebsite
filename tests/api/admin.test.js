@@ -316,6 +316,111 @@ describe('Admin & anonymous telemetry API', () => {
     app.locals.adminStore.close();
   });
 
+  it('tracks retention, cross-game flow, heatmap, device classes, undo/help/share, server health, client errors, and pruning', async () => {
+    let currentNow = new Date('2026-12-27T14:30:00.000Z');
+    const app = createApp({
+      staticDirectory,
+      admin: {
+        password: 'secret',
+        now: () => currentNow,
+        nowMs: () => currentNow.getTime(),
+      },
+    });
+
+    const send = (ev) => request(app).post('/api/telemetry').send(ev).expect(204);
+
+    // Day 1 (2026-12-26) for returning visitor v1 on mobile
+    currentNow = new Date('2026-12-26T10:15:00.000Z');
+    await send({ type: 'visit', visitorId: 'ret_visitor_001', deviceClass: 'mobile', puzzleDate: '2026-12-26' });
+    await send({ type: 'start', visitorId: 'ret_visitor_001', deviceClass: 'mobile', gameId: 'river', puzzleDate: '2026-12-26', level: 0 });
+    await send({ type: 'undo', visitorId: 'ret_visitor_001', deviceClass: 'mobile', gameId: 'river', puzzleDate: '2026-12-26', level: 0 });
+    await send({
+      type: 'solve',
+      visitorId: 'ret_visitor_001',
+      deviceClass: 'mobile',
+      gameId: 'river',
+      puzzleDate: '2026-12-26',
+      level: 0,
+      durationSec: 180,
+      hintsUsed: 0,
+      movesCount: 14,
+      filledCount: 14,
+      undoCount: 1,
+    });
+    await send({ type: 'help_open', visitorId: 'ret_visitor_001', deviceClass: 'mobile', gameId: 'river', source: 'rules', puzzleDate: '2026-12-26', level: 0 });
+    await send({ type: 'share', visitorId: 'ret_visitor_001', deviceClass: 'mobile', gameId: 'river', puzzleDate: '2026-12-26', level: 0 });
+    await send({ type: 'start', visitorId: 'ret_visitor_001', deviceClass: 'mobile', gameId: 'tracks', puzzleDate: '2026-12-26', level: 0 });
+    await send({ type: 'next_game', visitorId: 'ret_visitor_001', deviceClass: 'mobile', gameId: 'river', source: 'tracks', puzzleDate: '2026-12-26' });
+
+    // Very old event (> 90 days) for prune test
+    currentNow = new Date('2026-06-01T08:00:00.000Z');
+    await send({ type: 'visit', visitorId: 'old_visitor_999', deviceClass: 'desktop', puzzleDate: '2026-06-01' });
+
+    // Day 2 (2026-12-27) return of v1 on desktop + chunk recovery + client error
+    currentNow = new Date('2026-12-27T14:30:00.000Z');
+    await send({ type: 'visit', visitorId: 'ret_visitor_001', deviceClass: 'desktop', puzzleDate: '2026-12-27' });
+    await send({ type: 'chunk_recovery', visitorId: 'ret_visitor_001', deviceClass: 'desktop', source: '/river' });
+    await request(app).post('/api/client-error').send({
+      message: 'Failed to load chunk xyz',
+      route: '/river',
+      code: 'chunk_error',
+    }).expect(204);
+
+    const agent = request.agent(app);
+    await agent.post('/api/admin/login').set('X-Requested-With', 'fetch').send({ password: 'secret' }).expect(200);
+
+    const dash = await agent.get('/api/admin/dashboard?days=14').expect(200);
+    expect(dash.body.retention).toMatchObject({
+      returningVisitors: 1,
+      d1Eligible: 1,
+      d1Returned: 1,
+      d1Rate: 100,
+    });
+    expect(dash.body.crossGameFlow.avgPuzzlesPerSession).toBe(2);
+    expect(dash.body.crossGameFlow.transitions[0]).toMatchObject({
+      fromGameId: 'river',
+      toGameId: 'tracks',
+    });
+    expect(dash.body.heatmap.max).toBeGreaterThan(0);
+    expect(dash.body.hintDepth.find((h) => h.key === '0').count).toBe(1);
+    expect(dash.body.deviceStats.find((d) => d.deviceClass === 'mobile')).toMatchObject({
+      starts: 2,
+      solves: 1,
+      solveRate: 50,
+    });
+    expect(dash.body.engagement).toMatchObject({
+      cleanSolveRate: 100,
+      totalUndos: 1,
+      undoRate: 100,
+      totalShares: 1,
+      chunkRecoveries: 1,
+    });
+    expect(dash.body.engagement.helpOpens).toMatchObject({ total: 1, rules: 1, card: 0 });
+
+    const sys = await agent.get('/api/admin/system').expect(200);
+    expect(sys.body.health.http.totalRequests).toBeGreaterThan(0);
+    expect(sys.body.health.recentErrors[0]).toMatchObject({
+      source: 'client',
+      route: '/river',
+      code: 'chunk_error',
+      message: 'Failed to load chunk xyz',
+    });
+    expect(typeof sys.body.puzzles.daysRemaining).toBe('number');
+    expect(['ok', 'warn', 'danger']).toContain(sys.body.puzzles.runwayStatus);
+    expect(sys.body.database.oldestTelemetryAt).toContain('2026-06-01');
+
+    // Prune events older than 90 days
+    const prune = await agent
+      .post('/api/admin/maintenance/prune')
+      .set('X-Requested-With', 'fetch')
+      .send({ days: 90 })
+      .expect(200);
+    expect(prune.body.deletedCount).toBe(1);
+
+    app.locals.serverMetrics?.close();
+    app.locals.adminStore.close();
+  });
+
   it('manages puzzle overrides, announcement banner, feature flags, and audit log', async () => {
     const app = createApp({
       staticDirectory,

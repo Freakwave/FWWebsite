@@ -114,6 +114,19 @@ const MIGRATIONS = [
         ON telemetry_events(visitor_id, puzzle_date, game_id, level);
     `,
   },
+  {
+    version: 3,
+    name: 'extended_analytics_dimensions',
+    sql: `
+      ALTER TABLE telemetry_events ADD COLUMN device_class TEXT;
+      ALTER TABLE telemetry_events ADD COLUMN undo_count INTEGER;
+      ALTER TABLE telemetry_events ADD COLUMN event_source TEXT;
+      ALTER TABLE telemetry_events ADD COLUMN event_hour INTEGER;
+
+      CREATE INDEX IF NOT EXISTS idx_telemetry_device_date
+        ON telemetry_events(event_date, device_class);
+    `,
+  },
 ];
 
 export function computeMedian(values) {
@@ -197,8 +210,9 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       INSERT INTO telemetry_events (
         created_at, event_date, event_type, game_id, puzzle_date,
         level, duration_sec, hints_used, hint_rule, is_archive,
-        visitor_id, moves_count, filled_count, last_hint_rule, event_trigger
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        visitor_id, moves_count, filled_count, last_hint_rule, event_trigger,
+        device_class, undo_count, event_source, event_hour
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `),
     getSetting: db.prepare('SELECT value, updated_at FROM site_settings WHERE key = ?'),
     upsertSetting: db.prepare(`
@@ -253,6 +267,8 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
     pruneSessions: db.prepare('DELETE FROM admin_sessions WHERE expires_at <= ?'),
     countActiveSessions: db.prepare('SELECT COUNT(*) AS count FROM admin_sessions WHERE expires_at > ?'),
     countTelemetry: db.prepare('SELECT COUNT(*) AS count FROM telemetry_events'),
+    oldestTelemetry: db.prepare('SELECT MIN(created_at) AS oldest FROM telemetry_events'),
+    deleteOldTelemetry: db.prepare('DELETE FROM telemetry_events WHERE event_date < ?'),
     countOverrides: db.prepare('SELECT COUNT(*) AS count FROM puzzle_overrides'),
     countAudit: db.prepare('SELECT COUNT(*) AS count FROM admin_audit_log'),
   };
@@ -275,7 +291,8 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
     const timestamp = now();
     const eventDate = isoDateUtc(timestamp);
     const puzzleDate = event.puzzleDate || eventDate;
-    const isArchive = event.type !== 'visit' && puzzleDate !== eventDate ? 1 : 0;
+    const isArchive = !['visit', 'chunk_recovery', 'help_open'].includes(event.type) && puzzleDate !== eventDate ? 1 : 0;
+    const eventHour = timestamp.getUTCHours();
     stmts.insertTelemetry.run(
       timestamp.toISOString(),
       eventDate,
@@ -292,6 +309,10 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       event.filledCount ?? null,
       event.lastHintRule ?? null,
       event.trigger ?? null,
+      event.deviceClass ?? null,
+      event.undoCount ?? null,
+      event.source ?? null,
+      eventHour,
     );
   }
 
@@ -312,7 +333,8 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
     const rows = db.prepare(`
       SELECT created_at, event_date, event_type, game_id, puzzle_date, level,
              duration_sec, hints_used, hint_rule, is_archive,
-             visitor_id, moves_count, filled_count, last_hint_rule, event_trigger
+             visitor_id, moves_count, filled_count, last_hint_rule, event_trigger,
+             device_class, undo_count, event_source, event_hour
       FROM telemetry_events
       WHERE event_date >= ?
       ORDER BY id ASC
@@ -337,6 +359,26 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
     }
 
     const periodVisitorSets = { all: new Set(), starters: new Set(), solvers: new Set() };
+    const visitorDates = new Map();
+    const sessionGameSeq = new Map();
+    const transitionCounts = new Map();
+    const heatmapMatrix = Array.from({ length: 7 }, () => Array(24).fill(0));
+    const deviceMap = new Map([
+      ['mobile', { deviceClass: 'mobile', label: 'Mobil', visitors: new Set(), starts: 0, solves: 0, abandoned: 0, durations: [], abandonMoves: [] }],
+      ['tablet', { deviceClass: 'tablet', label: 'Tablet', visitors: new Set(), starts: 0, solves: 0, abandoned: 0, durations: [], abandonMoves: [] }],
+      ['desktop', { deviceClass: 'desktop', label: 'Desktop', visitors: new Set(), starts: 0, solves: 0, abandoned: 0, durations: [], abandonMoves: [] }],
+    ]);
+    const hintDepthKeys = ['0', '1', '2', '3-4', '5+'];
+    const hintDepthMap = new Map(hintDepthKeys.map((k) => [k, 0]));
+    const helpOpensByGame = new Map();
+    const sharesByGame = new Map();
+    let totalHelpOpens = 0;
+    let totalHelpRules = 0;
+    let totalHelpCard = 0;
+    let totalShares = 0;
+    let totalChunkRecoveries = 0;
+    let totalUndos = 0;
+    let solvesWithUndo = 0;
 
     const perGameMap = new Map();
     for (const game of KNOWN_GAMES) {
@@ -347,15 +389,24 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
         solves: 0,
         hints: 0,
         resets: 0,
+        undos: 0,
+        solvesWithUndo: 0,
+        shares: 0,
+        helpOpens: 0,
+        helpRules: 0,
+        helpCard: 0,
+        cleanSolves: 0,
         archiveSolves: 0,
         durations: [],
         noHintSolves: 0,
+        hintsPerSolveSum: 0,
         levels: LEVEL_NAMES.map((name, level) => ({
           level,
           name,
           starts: 0,
           solves: 0,
           hints: 0,
+          hintsPerSolveSum: 0,
           durations: [],
           noHintSolves: 0,
         })),
@@ -374,10 +425,13 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       const daily = dailyMap.get(row.event_date);
       const dailyV = dailyVisitorSets.get(row.event_date);
       const visitorId = row.visitor_id || null;
+      const deviceClass = row.device_class && deviceMap.has(row.device_class) ? row.device_class : null;
 
       if (visitorId) {
         periodVisitorSets.all.add(visitorId);
         if (dailyV) dailyV.all.add(visitorId);
+        if (!visitorDates.has(visitorId)) visitorDates.set(visitorId, new Set());
+        visitorDates.get(visitorId).add(row.event_date);
         if (row.event_type === 'start' || row.event_type === 'progress' || row.event_type === 'hint' || row.event_type === 'solve') {
           periodVisitorSets.starters.add(visitorId);
           if (dailyV) dailyV.starters.add(visitorId);
@@ -388,7 +442,76 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
         }
       }
 
+      if (deviceClass) {
+        const dEntry = deviceMap.get(deviceClass);
+        if (visitorId) dEntry.visitors.add(visitorId);
+        if (row.event_type === 'start') dEntry.starts += 1;
+        else if (row.event_type === 'solve') {
+          dEntry.solves += 1;
+          if (typeof row.duration_sec === 'number') dEntry.durations.push(row.duration_sec);
+        }
+      }
+
+      // Weekday × Hour heatmap (Mo=0 .. So=6)
+      if (['visit', 'start', 'solve'].includes(row.event_type)) {
+        const dt = Date.parse(row.created_at);
+        if (Number.isFinite(dt)) {
+          const d = new Date(dt);
+          const weekday = (d.getUTCDay() + 6) % 7;
+          const hour = typeof row.event_hour === 'number' && row.event_hour >= 0 && row.event_hour <= 23
+            ? row.event_hour
+            : d.getUTCHours();
+          heatmapMatrix[weekday][hour] += 1;
+        }
+      }
+
       if (row.event_type === 'visit') continue;
+
+      if (row.event_type === 'chunk_recovery') {
+        totalChunkRecoveries += 1;
+        continue;
+      }
+
+      if (row.event_type === 'help_open') {
+        totalHelpOpens += 1;
+        const src = row.event_source === 'card' ? 'card' : 'rules';
+        if (src === 'card') totalHelpCard += 1;
+        else totalHelpRules += 1;
+        const hg = perGameMap.get(row.game_id);
+        if (hg) {
+          hg.helpOpens += 1;
+          if (src === 'card') hg.helpCard += 1;
+          else hg.helpRules += 1;
+          const prev = helpOpensByGame.get(row.game_id) ?? { gameId: row.game_id, title: hg.title, total: 0, rules: 0, card: 0 };
+          prev.total += 1;
+          if (src === 'card') prev.card += 1;
+          else prev.rules += 1;
+          helpOpensByGame.set(row.game_id, prev);
+        }
+        continue;
+      }
+
+      if (row.event_type === 'share') {
+        totalShares += 1;
+        const sg = perGameMap.get(row.game_id);
+        if (sg) {
+          sg.shares += 1;
+          const prev = sharesByGame.get(row.game_id) ?? { gameId: row.game_id, title: sg.title, count: 0 };
+          prev.count += 1;
+          sharesByGame.set(row.game_id, prev);
+        }
+        continue;
+      }
+
+      if (row.event_type === 'next_game') {
+        const fromId = row.game_id;
+        const toId = row.event_source;
+        if (perGameMap.has(fromId) && perGameMap.has(toId) && fromId !== toId) {
+          const tKey = `${fromId}->${toId}`;
+          transitionCounts.set(tKey, (transitionCounts.get(tKey) ?? 0) + 1);
+        }
+        continue;
+      }
 
       const gameEntry = perGameMap.get(row.game_id);
       const levelEntry = gameEntry?.levels[row.level];
@@ -423,6 +546,8 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
             filledCount: 0,
             durationSec: 0,
             hintsUsed: 0,
+            undoCount: 0,
+            deviceClass: deviceClass ?? null,
             lastHintRule: null,
             resets: 0,
             lastTrigger: null,
@@ -430,6 +555,7 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
           visitorAttempts.set(aKey, attempt);
         }
         attempt.lastSeenAt = row.created_at;
+        if (deviceClass && !attempt.deviceClass) attempt.deviceClass = deviceClass;
         if (typeof row.moves_count === 'number' && row.moves_count >= attempt.movesCount) {
           attempt.movesCount = row.moves_count;
         }
@@ -441,6 +567,9 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
         }
         if (typeof row.hints_used === 'number' && row.hints_used > attempt.hintsUsed) {
           attempt.hintsUsed = row.hints_used;
+        }
+        if (typeof row.undo_count === 'number' && row.undo_count > attempt.undoCount) {
+          attempt.undoCount = row.undo_count;
         }
         if (row.event_trigger) {
           attempt.lastTrigger = row.event_trigger;
@@ -465,7 +594,39 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
         if (gameEntry) gameEntry.starts += 1;
         if (levelEntry) levelEntry.starts += 1;
         pEntry.starts += 1;
+        if (visitorId && gameEntry) {
+          const sKey = `${visitorId}|${row.event_date}`;
+          if (!sessionGameSeq.has(sKey)) sessionGameSeq.set(sKey, []);
+          const seq = sessionGameSeq.get(sKey);
+          if (seq[seq.length - 1] !== row.game_id) {
+            if (seq.length > 0) {
+              const tKey = `${seq[seq.length - 1]}->${row.game_id}`;
+              transitionCounts.set(tKey, (transitionCounts.get(tKey) ?? 0) + 1);
+            }
+            seq.push(row.game_id);
+          }
+        }
+      } else if (row.event_type === 'undo') {
+        totalUndos += 1;
+        if (gameEntry) gameEntry.undos += 1;
+        if (visitorId && gameEntry) {
+          const aKey = `${visitorId}|${row.puzzle_date}|${row.game_id}|${row.level}`;
+          const attempt = visitorAttempts.get(aKey);
+          if (attempt) attempt.undoCount += 1;
+        }
       } else if (row.event_type === 'solve') {
+        const solveHints = row.hints_used ?? 0;
+        const solveUndos = row.undo_count ?? 0;
+        const dKey = solveHints <= 0 ? '0' : solveHints === 1 ? '1' : solveHints === 2 ? '2' : solveHints <= 4 ? '3-4' : '5+';
+        hintDepthMap.set(dKey, (hintDepthMap.get(dKey) ?? 0) + 1);
+        if (solveUndos > 0) solvesWithUndo += 1;
+
+        const attemptRef = visitorId && gameEntry
+          ? visitorAttempts.get(`${visitorId}|${row.puzzle_date}|${row.game_id}|${row.level}`)
+          : null;
+        const hadReset = attemptRef ? attemptRef.resets > 0 : false;
+        const effectiveHints = attemptRef ? Math.max(solveHints, attemptRef.hintsUsed) : solveHints;
+
         if (row.event_date === today) {
           todaySummary.solves += 1;
           if (row.is_archive) todaySummary.archiveSolves += 1;
@@ -476,14 +637,18 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
         }
         if (gameEntry) {
           gameEntry.solves += 1;
+          gameEntry.hintsPerSolveSum += effectiveHints;
           if (row.is_archive) gameEntry.archiveSolves += 1;
           if (typeof row.duration_sec === 'number') gameEntry.durations.push(row.duration_sec);
-          if ((row.hints_used ?? 0) === 0) gameEntry.noHintSolves += 1;
+          if (solveHints === 0) gameEntry.noHintSolves += 1;
+          if (effectiveHints === 0 && !hadReset) gameEntry.cleanSolves += 1;
+          if (solveUndos > 0 || (attemptRef && attemptRef.undoCount > 0)) gameEntry.solvesWithUndo += 1;
         }
         if (levelEntry) {
           levelEntry.solves += 1;
+          levelEntry.hintsPerSolveSum += effectiveHints;
           if (typeof row.duration_sec === 'number') levelEntry.durations.push(row.duration_sec);
-          if ((row.hints_used ?? 0) === 0) levelEntry.noHintSolves += 1;
+          if (solveHints === 0) levelEntry.noHintSolves += 1;
         }
         pEntry.solves += 1;
         if (typeof row.duration_sec === 'number') pEntry.durations.push(row.duration_sec);
@@ -565,6 +730,14 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       solves: entry.solves,
       hints: entry.hints,
       resets: entry.resets,
+      undos: entry.undos,
+      undoRate: entry.solves > 0 ? Math.round((entry.solvesWithUndo / entry.solves) * 100) : null,
+      shares: entry.shares,
+      helpOpens: entry.helpOpens,
+      helpRules: entry.helpRules,
+      helpCard: entry.helpCard,
+      cleanSolveRate: entry.solves > 0 ? Math.round((entry.cleanSolves / entry.solves) * 100) : null,
+      avgHintsPerSolve: entry.solves > 0 ? Math.round((entry.hintsPerSolveSum / entry.solves) * 10) / 10 : null,
       archiveSolves: entry.archiveSolves,
       solveRate: entry.starts > 0 ? Math.min(100, Math.round((entry.solves / entry.starts) * 100)) : null,
       medianSeconds: computeMedian(entry.durations),
@@ -576,6 +749,7 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
         starts: lvl.starts,
         solves: lvl.solves,
         hints: lvl.hints,
+        avgHintsPerSolve: lvl.solves > 0 ? Math.round((lvl.hintsPerSolveSum / lvl.solves) * 10) / 10 : null,
         solveRate: lvl.starts > 0 ? Math.min(100, Math.round((lvl.solves / lvl.starts) * 100)) : null,
         medianSeconds: computeMedian(lvl.durations),
         durationStats: computeDurationStats(lvl.durations),
@@ -753,6 +927,161 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       solves: perGame.reduce((sum, g) => sum + g.solves, 0),
       hints: perGame.reduce((sum, g) => sum + g.hints, 0),
       archiveSolves: perGame.reduce((sum, g) => sum + g.archiveSolves, 0),
+      undos: totalUndos,
+      shares: totalShares,
+      helpOpens: totalHelpOpens,
+    };
+
+    // Hint depth histogram
+    const hintDepth = hintDepthKeys.map((key) => ({
+      key,
+      label: key === '0' ? '0 Tipps' : key === '1' ? '1 Tipp' : `${key} Tipps`,
+      count: hintDepthMap.get(key) ?? 0,
+    }));
+
+    // Difficulty calibration per game (flag inversions where easier level appears harder)
+    const difficultyCalibration = perGame
+      .filter((g) => g.levels.some((l) => l.solves > 0 || l.starts > 0))
+      .map((g) => {
+        const inversions = [];
+        for (let i = 0; i < g.levels.length - 1; i += 1) {
+          const easier = g.levels[i];
+          const harder = g.levels[i + 1];
+          if (easier.solves >= 2 && harder.solves >= 2
+            && typeof easier.medianSeconds === 'number' && typeof harder.medianSeconds === 'number'
+            && easier.medianSeconds > harder.medianSeconds * 1.1) {
+            inversions.push(`${easier.name} (${easier.medianSeconds}s) langsamer als ${harder.name} (${harder.medianSeconds}s)`);
+          }
+        }
+        return {
+          gameId: g.gameId,
+          title: g.title,
+          inversions,
+          levels: g.levels.map((l) => ({
+            level: l.level,
+            name: l.name,
+            starts: l.starts,
+            solves: l.solves,
+            solveRate: l.solveRate,
+            medianSeconds: l.medianSeconds,
+            avgHintsPerSolve: l.avgHintsPerSolve,
+          })),
+        };
+      });
+
+    // Retention (D1 / D7) from visitor_id + event_date
+    let d1Eligible = 0;
+    let d1Returned = 0;
+    let d7Eligible = 0;
+    let d7Returned = 0;
+    let returningVisitors = 0;
+    const todayMs = Date.parse(`${today}T00:00:00Z`);
+    for (const dateSet of visitorDates.values()) {
+      const sortedDates = [...dateSet].sort();
+      if (sortedDates.length >= 2) returningVisitors += 1;
+      const firstDate = sortedDates[0];
+      const firstMs = Date.parse(`${firstDate}T00:00:00Z`);
+      const daysSinceFirst = Math.floor((todayMs - firstMs) / 86_400_000);
+      if (daysSinceFirst >= 1) {
+        d1Eligible += 1;
+        if (dateSet.has(shiftIsoDate(firstDate, 1))) d1Returned += 1;
+      }
+      if (daysSinceFirst >= 7) {
+        d7Eligible += 1;
+        let cameBack = false;
+        for (let offset = 1; offset <= 7; offset += 1) {
+          if (dateSet.has(shiftIsoDate(firstDate, offset))) {
+            cameBack = true;
+            break;
+          }
+        }
+        if (cameBack) d7Returned += 1;
+      }
+    }
+    const retention = {
+      returningVisitors,
+      d1Eligible,
+      d1Returned,
+      d1Rate: d1Eligible > 0 ? Math.round((d1Returned / d1Eligible) * 100) : null,
+      d7Eligible,
+      d7Returned,
+      d7Rate: d7Eligible > 0 ? Math.round((d7Returned / d7Eligible) * 100) : null,
+    };
+
+    // Cross-game flow & average puzzles per visitor-day session
+    const sessionLengths = [...sessionGameSeq.values()].map((seq) => seq.length);
+    const avgPuzzlesPerSession = sessionLengths.length > 0
+      ? Math.round((sessionLengths.reduce((acc, v) => acc + v, 0) / sessionLengths.length) * 10) / 10
+      : null;
+    const transitions = [...transitionCounts.entries()]
+      .map(([key, count]) => {
+        const [fromGameId, toGameId] = key.split('->');
+        return {
+          fromGameId,
+          fromTitle: perGameMap.get(fromGameId)?.title ?? fromGameId,
+          toGameId,
+          toTitle: perGameMap.get(toGameId)?.title ?? toGameId,
+          count,
+        };
+      })
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+    const crossGameFlow = {
+      sessionsCount: sessionLengths.length,
+      avgPuzzlesPerSession,
+      transitions,
+    };
+
+    // Device class breakdown (populate abandoned stats from visitorAttempts)
+    for (const attempt of abandonedAttempts) {
+      if (attempt.deviceClass && deviceMap.has(attempt.deviceClass)) {
+        const dEntry = deviceMap.get(attempt.deviceClass);
+        dEntry.abandoned += 1;
+        dEntry.abandonMoves.push(attempt.movesCount);
+      }
+    }
+    const deviceStats = [...deviceMap.values()].map((d) => ({
+      deviceClass: d.deviceClass,
+      label: d.label,
+      uniqueVisitors: d.visitors.size,
+      starts: d.starts,
+      solves: d.solves,
+      abandoned: d.abandoned,
+      solveRate: d.starts > 0 ? Math.min(100, Math.round((d.solves / d.starts) * 100)) : null,
+      medianSeconds: computeMedian(d.durations),
+      avgMovesOnAbandon: d.abandonMoves.length > 0
+        ? Math.round((d.abandonMoves.reduce((acc, v) => acc + v, 0) / d.abandonMoves.length) * 10) / 10
+        : null,
+    }));
+
+    let heatmapMax = 0;
+    for (const row of heatmapMatrix) {
+      for (const val of row) {
+        if (val > heatmapMax) heatmapMax = val;
+      }
+    }
+    const heatmap = {
+      labels: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+      matrix: heatmapMatrix,
+      max: heatmapMax,
+    };
+
+    const totalSolvesAll = periodTotals.solves;
+    const engagement = {
+      cleanSolveRate: totalSolvesAll > 0
+        ? Math.round((perGame.reduce((sum, g) => sum + (perGameMap.get(g.gameId)?.cleanSolves ?? 0), 0) / totalSolvesAll) * 100)
+        : null,
+      totalUndos,
+      undoRate: totalSolvesAll > 0 ? Math.round((solvesWithUndo / totalSolvesAll) * 100) : null,
+      totalShares,
+      sharesByGame: [...sharesByGame.values()].sort((a, b) => b.count - a.count),
+      helpOpens: {
+        total: totalHelpOpens,
+        rules: totalHelpRules,
+        card: totalHelpCard,
+        byGame: [...helpOpensByGame.values()].sort((a, b) => b.total - a.total),
+      },
+      chunkRecoveries: totalChunkRecoveries,
     };
 
     return {
@@ -767,6 +1096,13 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       puzzleDurations,
       topHintRules,
       allHintRules,
+      hintDepth,
+      difficultyCalibration,
+      retention,
+      crossGameFlow,
+      heatmap,
+      deviceStats,
+      engagement,
       lowestSolveRatePuzzles,
       dropoffAnalysis,
     };
@@ -921,19 +1257,46 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
     stmts.deleteSession.run(tokenHash);
   }
 
-  function getDatabaseStats() {
-    const currentIso = now().toISOString();
-    let fileSizeBytes = null;
-    if (dbPath !== ':memory:') {
-      try {
-        fileSizeBytes = fs.statSync(dbPath).size;
-      } catch {
-        fileSizeBytes = null;
-      }
+  function safeFileSize(targetPath) {
+    try {
+      return fs.statSync(targetPath).size;
+    } catch {
+      return null;
     }
+  }
+
+  function pruneOldTelemetry(retentionDays = 90) {
+    const safeDays = Math.min(365, Math.max(7, Number(retentionDays) || 90));
+    const cutoffDate = shiftIsoDate(isoDateUtc(now()), -safeDays);
+    const info = stmts.deleteOldTelemetry.run(cutoffDate);
     return {
-      dbPath: dbPath === ':memory:' ? ':memory:' : path.basename(dbPath),
+      retentionDays: safeDays,
+      cutoffDate,
+      deletedCount: Number(info.changes) || 0,
+    };
+  }
+
+  function getDatabaseStats() {
+    const current = now();
+    const currentIso = current.toISOString();
+    const isFile = dbPath !== ':memory:';
+    const fileSizeBytes = isFile ? safeFileSize(dbPath) : null;
+    const walSizeBytes = isFile ? safeFileSize(`${dbPath}-wal`) : null;
+    const shmSizeBytes = isFile ? safeFileSize(`${dbPath}-shm`) : null;
+    const oldestRow = stmts.oldestTelemetry.get();
+    const oldestTelemetryAt = oldestRow?.oldest ?? null;
+    const oldestTelemetryAgeDays = oldestTelemetryAt
+      ? Math.max(0, Math.floor((current.getTime() - Date.parse(oldestTelemetryAt)) / 86_400_000))
+      : null;
+
+    return {
+      dbPath: isFile ? path.basename(dbPath) : ':memory:',
+      dbDir: isFile ? path.dirname(dbPath) : null,
       fileSizeBytes,
+      walSizeBytes,
+      shmSizeBytes,
+      oldestTelemetryAt,
+      oldestTelemetryAgeDays,
       telemetryEvents: Number(stmts.countTelemetry.get().count) || 0,
       puzzleOverrides: Number(stmts.countOverrides.get().count) || 0,
       auditEntries: Number(stmts.countAudit.get().count) || 0,
@@ -961,6 +1324,7 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
     validateSession,
     deleteSession,
     getDatabaseStats,
+    pruneOldTelemetry,
     close,
   };
 }

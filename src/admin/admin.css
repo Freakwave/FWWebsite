@@ -840,6 +840,132 @@ code {
 .pattern-item.is-warn { border-color: #f7d79a; background: #fff9eb; }
 .pattern-item.is-info { border-color: #a9dfd9; background: #f2fbfa; }
 
+.mini-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  gap: 8px;
+}
+
+.mini-kpi {
+  background: #fafaf5;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 2px;
+}
+
+.mini-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.mini-kpi-value {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-kpi-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.calib-item {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fafaf5;
+  border: 1px solid var(--border);
+}
+
+.calib-item.has-inversion {
+  border-color: #f7d79a;
+  background: #fff9eb;
+}
+
+.calib-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.calib-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.calib-levels b {
+  color: var(--ink);
+}
+
+.heatmap-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.heatmap-table {
+  border-collapse: separate;
+  border-spacing: 3px;
+  width: 100%;
+  min-width: 560px;
+  font-size: 11px;
+}
+
+.heatmap-table th {
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+  padding: 2px 0;
+}
+
+.heatmap-table th.hm-day {
+  text-align: left;
+  width: 28px;
+  padding-right: 6px;
+}
+
+.hm-cell {
+  height: 18px;
+  border-radius: 4px;
+  background: #eef3f1;
+}
+
+.hm-cell.l1 { background: #cfece7; }
+.hm-cell.l2 { background: #8ed5c9; }
+.hm-cell.l3 { background: #2ba89a; }
+.hm-cell.l4 { background: #00776d; }
+
+.retention-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 8px;
+}
+
+.alert.success {
+  background: var(--teal-soft);
+  color: #0a5851;
+  border: 1px solid #a9dfd9;
+}
+
+#recentErrorsBody td:last-child {
+  white-space: normal;
+  word-break: break-word;
+  min-width: 160px;
+  max-width: 320px;
+}
+
 @media (max-width: 640px) {
   body {
     width: 100%;

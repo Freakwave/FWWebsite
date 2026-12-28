@@ -213,6 +213,12 @@ function renderDashboard(data) {
   renderPopularityCharts();
   renderBoxPlots();
   renderGamesTable();
+  renderHintDepth();
+  renderDeviceStats();
+  renderCalibration();
+  renderRetention();
+  renderCrossGameFlow();
+  renderHeatmap();
   renderHintRules();
   renderDropoffAnalysis();
 
@@ -227,6 +233,141 @@ function renderDashboard(data) {
       </div>
     `).join('')
     : '<p class="muted">Keine auffälligen Rätsel (mind. 3 Starts erforderlich).</p>';
+}
+
+function renderHintDepth() {
+  const host = $('#hintDepthChart');
+  if (!host || !state.dashboard) return;
+  const items = state.dashboard.hintDepth ?? [];
+  if (!items.length || items.every((i) => i.count === 0)) {
+    host.innerHTML = '<p class="muted">Noch keine gelösten Rätsel im Zeitraum.</p>';
+    return;
+  }
+  const maxVal = Math.max(1, ...items.map((i) => i.count));
+  host.innerHTML = items.map((item) => {
+    const pct = item.count > 0 ? Math.max(4, Math.round((item.count / maxVal) * 100)) : 0;
+    return `
+      <div class="bucket-row">
+        <span class="bucket-label">${escapeHtml(item.label)}</span>
+        <div class="bucket-track"><div class="bucket-fill" style="width:${pct}%"></div></div>
+        <span class="bucket-count">${item.count}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderDeviceStats() {
+  const body = $('#deviceStatsBody');
+  if (!body || !state.dashboard) return;
+  const devices = state.dashboard.deviceStats ?? [];
+  if (!devices.some((d) => d.uniqueVisitors > 0 || d.starts > 0)) {
+    body.innerHTML = '<tr><td colspan="6" class="muted">Noch keine Gerätedaten erfasst.</td></tr>';
+    return;
+  }
+  body.innerHTML = devices.map((d) => `
+    <tr>
+      <td><strong>${escapeHtml(d.label)}</strong></td>
+      <td class="num">${d.uniqueVisitors}</td>
+      <td class="num">${d.starts}</td>
+      <td class="num">${formatPercent(d.solveRate)}</td>
+      <td class="num">${formatDuration(d.medianSeconds)}</td>
+      <td class="num">${d.abandoned}</td>
+    </tr>
+  `).join('');
+}
+
+function renderCalibration() {
+  const host = $('#calibrationList');
+  if (!host || !state.dashboard) return;
+  const items = state.dashboard.difficultyCalibration ?? [];
+  if (!items.length) {
+    host.innerHTML = '<p class="muted">Noch keine Stufendaten für eine Kalibrierung vorhanden.</p>';
+    return;
+  }
+  host.innerHTML = items.map((item) => {
+    const hasInv = item.inversions?.length > 0;
+    const badge = hasInv
+      ? `<span class="badge-soft warn">Inversion</span>`
+      : `<span class="badge-soft">OK</span>`;
+    const lvlLine = item.levels.map((l) => `<span>${escapeHtml(l.name)}: <b>${formatDuration(l.medianSeconds)}</b> (${formatPercent(l.solveRate)}, Ø ${l.avgHintsPerSolve ?? '–'} Tipps)</span>`).join('');
+    return `
+      <div class="calib-item ${hasInv ? 'has-inversion' : ''}">
+        <div class="calib-head">
+          <strong>${escapeHtml(item.title)}</strong>
+          ${badge}
+        </div>
+        <div class="calib-levels">${lvlLine}</div>
+        ${hasInv ? `<div class="muted">${escapeHtml(item.inversions.join(' · '))}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderRetention() {
+  const host = $('#retentionCards');
+  if (!host || !state.dashboard) return;
+  const r = state.dashboard.retention ?? {};
+  const eng = state.dashboard.engagement ?? {};
+  const cards = [
+    { label: 'D1-Retention', value: formatPercent(r.d1Rate), sub: `${r.d1Returned ?? 0} / ${r.d1Eligible ?? 0}` },
+    { label: 'D7-Retention', value: formatPercent(r.d7Rate), sub: `${r.d7Returned ?? 0} / ${r.d7Eligible ?? 0}` },
+    { label: 'Wiederkehrer', value: r.returningVisitors ?? 0, sub: 'an >= 2 Tagen aktiv' },
+    { label: 'Clean-Solve', value: formatPercent(eng.cleanSolveRate), sub: '0 Tipps & 0 Resets' },
+    { label: 'Undo-Quote', value: formatPercent(eng.undoRate), sub: `${eng.totalUndos ?? 0} Undos` },
+    { label: 'Hilfe / Lexikon', value: eng.helpOpens?.total ?? 0, sub: `${eng.helpOpens?.rules ?? 0} Regeln · ${eng.helpOpens?.card ?? 0} Karte` },
+    { label: 'Teilen-Klicks', value: eng.totalShares ?? 0, sub: 'spoilerfrei kopiert' },
+    { label: 'Chunk-Recovery', value: eng.chunkRecoveries ?? 0, sub: 'Auto-Reloads' },
+  ];
+  host.innerHTML = cards.map((c) => `
+    <div class="mini-kpi">
+      <span class="mini-kpi-label">${escapeHtml(c.label)}</span>
+      <strong class="mini-kpi-value">${escapeHtml(c.value)}</strong>
+      <span class="mini-kpi-sub">${escapeHtml(c.sub)}</span>
+    </div>
+  `).join('');
+}
+
+function renderCrossGameFlow() {
+  const avgEl = $('#sessionAvgLine');
+  const host = $('#crossGameList');
+  if (!host || !state.dashboard) return;
+  const flow = state.dashboard.crossGameFlow ?? {};
+  if (avgEl) {
+    avgEl.textContent = flow.sessionsCount > 0
+      ? `Ø ${flow.avgPuzzlesPerSession ?? '–'} Spiele pro Besucher-Tag (${flow.sessionsCount} Sitzungen)`
+      : 'Noch keine Mehrfach-Sitzungen erfasst.';
+  }
+  const transitions = flow.transitions ?? [];
+  host.innerHTML = transitions.length
+    ? transitions.map((t) => `
+      <div class="compact-item">
+        <span><strong>${escapeHtml(t.fromTitle)}</strong> → <strong>${escapeHtml(t.toTitle)}</strong></span>
+        <span class="badge-soft">${t.count}×</span>
+      </div>
+    `).join('')
+    : '<p class="muted">Noch keine Spielwechsel erfasst.</p>';
+}
+
+function renderHeatmap() {
+  const host = $('#activityHeatmap');
+  if (!host || !state.dashboard) return;
+  const hm = state.dashboard.heatmap;
+  if (!hm || !hm.matrix?.length) {
+    host.innerHTML = '<p class="muted">Noch keine Aktivitätsdaten.</p>';
+    return;
+  }
+  const max = Math.max(1, hm.max || 0);
+  const hourHeaders = Array.from({ length: 24 }, (_, h) => `<th>${String(h).padStart(2, '0')}</th>`).join('');
+  const rows = hm.matrix.map((row, dayIdx) => {
+    const dayLabel = hm.labels?.[dayIdx] ?? String(dayIdx);
+    const cells = row.map((val, h) => {
+      const ratio = hm.max > 0 ? val / max : 0;
+      const cls = val === 0 ? '' : ratio <= 0.25 ? 'l1' : ratio <= 0.5 ? 'l2' : ratio <= 0.75 ? 'l3' : 'l4';
+      return `<td class="hm-cell ${cls}" title="${escapeHtml(dayLabel)} ${String(h).padStart(2, '0')}:00 UTC · ${val} Ereignisse"></td>`;
+    }).join('');
+    return `<tr><th class="hm-day">${escapeHtml(dayLabel)}</th>${cells}</tr>`;
+  }).join('');
+  host.innerHTML = `<table class="heatmap-table"><thead><tr><th class="hm-day"></th>${hourHeaders}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function renderGroupedBarChart(host, items, emptyMessage) {
@@ -561,7 +702,11 @@ function renderGamesTable() {
         <td class="num">${formatDuration(ds?.p95)}</td>
         <td class="num">${formatDuration(ds?.max)}</td>
         <td class="num">${formatPercent(game.noHintRate)}</td>
+        <td class="num">${formatPercent(game.cleanSolveRate)}</td>
+        <td class="num">${formatPercent(game.undoRate)}</td>
         <td class="num">${game.hints}</td>
+        <td class="num">${game.helpOpens ?? 0}</td>
+        <td class="num">${game.shares ?? 0}</td>
         <td class="num">${game.archiveSolves}</td>
       </tr>
     `);
@@ -580,7 +725,11 @@ function renderGamesTable() {
             <td class="num">${formatDuration(lds?.p95)}</td>
             <td class="num">${formatDuration(lds?.max)}</td>
             <td class="num">${formatPercent(lvl.noHintRate)}</td>
+            <td class="num">–</td>
+            <td class="num">–</td>
             <td class="num">${lvl.hints}</td>
+            <td class="num">–</td>
+            <td class="num">–</td>
             <td class="num">–</td>
           </tr>
         `);
@@ -690,11 +839,49 @@ async function loadSystem() {
 
   if (sysRes.ok && sysRes.data) {
     const s = sysRes.data;
+    const h = s.health;
+    const runway = s.puzzles?.daysRemaining;
+    const runwayStatus = s.puzzles?.runwayStatus ?? 'ok';
+    const alertEl = $('#puzzleRunwayAlert');
+    if (alertEl) {
+      if (typeof runway === 'number') {
+        alertEl.hidden = false;
+        alertEl.className = `alert ${runwayStatus === 'danger' ? 'error' : runwayStatus === 'warn' ? 'warning' : 'success'}`;
+        alertEl.textContent = runwayStatus === 'danger'
+          ? `Achtung: Nur noch ${runway} Tag(e) Rätsel-Vorlauf (bis ${s.puzzles.lastDate || 'unbekannt'}). Bitte zeitnah neue Rätsel generieren.`
+          : runwayStatus === 'warn'
+            ? `Hinweis: Noch ${runway} Tage Rätsel-Vorlauf (bis ${s.puzzles.lastDate}).`
+            : `Rätsel-Vorlauf OK: ${runway} Tage im Voraus generiert (bis ${s.puzzles.lastDate}).`;
+      } else {
+        alertEl.hidden = true;
+      }
+    }
+
+    const walNote = s.database.walSizeBytes != null
+      ? ` · WAL ${formatBytes(s.database.walSizeBytes)}`
+      : '';
+    const diskCard = h?.disk
+      ? {
+        label: 'Speicherplatz (Volume)',
+        value: `${formatBytes(h.disk.freeBytes)} frei`,
+        sub: `${h.disk.usedPct ?? '–'} % belegt von ${formatBytes(h.disk.totalBytes)}`,
+      }
+      : {
+        label: 'Speicherplatz (Volume)',
+        value: '–',
+        sub: 'In-Memory / nicht verfügbar',
+      };
+    const lagText = h?.eventLoop?.p95Ms != null ? `${h.eventLoop.p95Ms} ms p95` : '–';
+    const cpuText = typeof h?.cpuPercent === 'number' ? `${h.cpuPercent} % CPU` : 'CPU –';
+
     const cards = [
       { label: 'App-Version', value: `v${s.version}`, sub: `${s.nodeVersion} · ${s.environment}` },
-      { label: 'Uptime', value: formatUptime(s.uptimeSeconds), sub: `RAM: ${s.memory.rssMb} MB (Heap ${s.memory.heapUsedMb} MB)` },
-      { label: 'Datenbank', value: formatBytes(s.database.fileSizeBytes), sub: `${s.database.telemetryEvents} Events · ${s.database.puzzleOverrides} Overrides` },
+      { label: 'Uptime & Last', value: formatUptime(s.uptimeSeconds), sub: `${cpuText} · Loop ${lagText}` },
+      { label: 'RAM (Node)', value: `${s.memory.rssMb} MB`, sub: `Heap ${s.memory.heapUsedMb} / ${s.memory.heapTotalMb} MB` },
+      { label: 'Datenbank', value: formatBytes(s.database.fileSizeBytes), sub: `${s.database.telemetryEvents} Events${walNote}` },
+      diskCard,
       { label: 'Rätsel-Abdeckung', value: `${s.puzzles.totalDays} Tage`, sub: s.puzzles.firstDate ? `${s.puzzles.firstDate} bis ${s.puzzles.lastDate}` : 'Keine Daten' },
+      { label: 'HTTP 5xx-Quote', value: h?.http ? `${h.http.errorRate5xx} %` : '–', sub: h?.http ? `${h.http.totalRequests} Anfragen (${h.http.total4xx} 4xx / ${h.http.total5xx} 5xx)` : 'Keine Daten' },
       { label: 'Sicherheit', value: s.auth.totpRequired ? '2FA aktiv' : 'Nur Passwort', sub: `${s.database.activeSessions} aktive Sitzung(en)` },
     ];
     $('#systemCards').innerHTML = cards.map((c) => `
@@ -704,6 +891,61 @@ async function loadSystem() {
         <span class="kpi-sub">${escapeHtml(c.sub)}</span>
       </div>
     `).join('');
+
+    const httpBody = $('#httpMetricsBody');
+    if (httpBody) {
+      const groups = h?.http?.groups ?? {};
+      const rows = Object.entries(groups).map(([name, g]) => `
+        <tr>
+          <td><code>${escapeHtml(name)}</code></td>
+          <td class="num">${g.total}</td>
+          <td class="num">${g.errors4xx}</td>
+          <td class="num">${g.errors5xx}</td>
+          <td class="num">${g.p50Ms != null ? `${g.p50Ms} ms` : '–'}</td>
+          <td class="num">${g.p95Ms != null ? `${g.p95Ms} ms` : '–'}</td>
+        </tr>
+      `).join('');
+      httpBody.innerHTML = rows || '<tr><td colspan="6" class="muted">Noch keine HTTP-Metriken.</td></tr>';
+    }
+
+    const rateHost = $('#rateLimitCards');
+    if (rateHost) {
+      const rl = h?.rateLimits ?? {};
+      rateHost.innerHTML = [
+        { label: 'Telemetrie (429)', value: rl.telemetry ?? 0 },
+        { label: 'Admin-Login (429)', value: rl.adminLogin ?? 0 },
+        { label: 'Client-Fehler (429)', value: rl.clientError ?? 0 },
+        { label: 'Kontakt (429)', value: rl.contact ?? 0 },
+      ].map((item) => `
+        <div class="mini-kpi">
+          <span class="mini-kpi-label">${escapeHtml(item.label)}</span>
+          <strong class="mini-kpi-value">${item.value}</strong>
+        </div>
+      `).join('');
+    }
+
+    const oldestNote = $('#oldestTelemetryNote');
+    if (oldestNote) {
+      oldestNote.textContent = s.database.oldestTelemetryAt
+        ? `Ältester Telemetrie-Eintrag: ${s.database.oldestTelemetryAt.slice(0, 10)} (${s.database.oldestTelemetryAgeDays ?? 0} Tage alt)`
+        : 'Noch keine Telemetrie-Einträge in der Datenbank.';
+    }
+
+    const errBody = $('#recentErrorsBody');
+    if (errBody) {
+      const errs = h?.recentErrors ?? [];
+      errBody.innerHTML = errs.length
+        ? errs.map((e) => `
+          <tr>
+            <td>${escapeHtml(e.at.replace('T', ' ').slice(0, 19))}</td>
+            <td><span class="badge-soft ${e.source === 'server' ? 'danger' : 'warn'}">${escapeHtml(e.source)}</span></td>
+            <td><code>${escapeHtml(e.route || '–')}</code></td>
+            <td>${escapeHtml(e.code || '–')}</td>
+            <td>${escapeHtml(e.message)}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="5" class="muted">Keine Fehler im Ringbuffer.</td></tr>';
+    }
   }
 
   if (auditRes.ok && auditRes.data) {
@@ -805,6 +1047,20 @@ $('#popularityLevelGameFilter').addEventListener('change', (event) => {
   renderPopularLevelsChart();
 });
 $('#refreshSystem').addEventListener('click', loadSystem);
+$('#pruneTelemetryBtn')?.addEventListener('click', async () => {
+  const feedback = $('#pruneFeedback');
+  if (feedback) feedback.textContent = 'Bereinige …';
+  const { ok, data } = await apiFetch('/api/admin/maintenance/prune', {
+    method: 'POST',
+    body: JSON.stringify({ days: 90 }),
+  });
+  if (ok && data) {
+    if (feedback) feedback.textContent = `${data.deletedCount} alte Einträge gelöscht (älter als ${data.cutoffDate}).`;
+    await loadSystem();
+  } else if (feedback) {
+    feedback.textContent = data?.error ?? 'Bereinigung fehlgeschlagen.';
+  }
+});
 
 $('#puzzleDateSelect').addEventListener('change', (event) => {
   loadPuzzles(event.target.value);

@@ -19,11 +19,17 @@ import {
   getAnnouncement,
   getPuzzleOverride,
   loadSiteConfig,
+  reportClientError,
+  trackChunkRecovery,
+  trackHelpOpen,
   trackHint,
+  trackNextGame,
   trackProgress,
   trackReset,
+  trackShare,
   trackSolve,
   trackStart,
+  trackUndo,
   trackVisit,
 } from './telemetry.js';
 
@@ -70,6 +76,7 @@ function recoverFromChunkError(error) {
   if (isReloadingForChunk) return true;
   if (isChunkLoadError(error) && shouldAttemptChunkReload(window.sessionStorage)) {
     isReloadingForChunk = true;
+    trackChunkRecovery(location.pathname);
     location.reload();
     return true;
   }
@@ -154,6 +161,9 @@ function sanitizeState(gameMode, saved) {
     : 0;
   merged.movesCount = typeof merged.movesCount === 'number' && Number.isFinite(merged.movesCount) && merged.movesCount >= 0
     ? Math.floor(merged.movesCount)
+    : 0;
+  merged.undoCount = typeof merged.undoCount === 'number' && Number.isFinite(merged.undoCount) && merged.undoCount >= 0
+    ? Math.floor(merged.undoCount)
     : 0;
   merged.lastHintRule = typeof merged.lastHintRule === 'string' && merged.lastHintRule.trim()
     ? merged.lastHintRule.trim().slice(0, 80)
@@ -440,6 +450,7 @@ function progressSnapshot() {
     filledCount: Number(activeMeta()?.isStarted?.(state)) || 0,
     durationSec: Math.floor(elapsed() || state.seconds || 0),
     hintsUsed: state.hintsUsed ?? 0,
+    undoCount: state.undoCount ?? 0,
     lastHintRule: state.lastHintRule ?? null,
   };
 }
@@ -761,6 +772,8 @@ function undoMove() {
   const entry = history.pop();
   redoHistory.push(entry);
   Object.assign(state, entry.prev);
+  state.undoCount = (state.undoCount ?? 0) + 1;
+  trackUndo(mode, day, level);
   draw();
   save();
 }
@@ -820,6 +833,7 @@ $('#shareResult').onclick = async () => {
     levelSolvedFlags: levels.map((_, i) => load(key(day, i)).solved),
   });
   const ok = await copyShareText(text);
+  trackShare(mode, day, level);
   const btnLabel = $('#shareResult span');
   const fb = $('#shareFeedback');
   fb.textContent = ok
@@ -880,6 +894,7 @@ $('#giveHint').onclick = () => {
 const guideDialog = $('#guideDialog');
 $('#rules').onclick = () => {
   pause();
+  trackHelpOpen(mode, 'rules', day, level);
   const body = guideDialog.querySelector('.dialog-body');
   if (body) body.scrollTop = 0;
   guideDialog.showModal();
@@ -889,6 +904,12 @@ guideDialog.onclose = () => {
   resume();
 };
 
+$('#winNextGames')?.addEventListener('click', event => {
+  const chip = event.target.closest('.win-game-chip[data-game]');
+  if (!chip || !chip.dataset.game) return;
+  trackNextGame(mode, chip.dataset.game, day);
+});
+
 $('#gameCards').addEventListener('click', async event => {
   const helpBtn = event.target.closest('.game-card-help');
   if (!helpBtn) return;
@@ -896,6 +917,7 @@ $('#gameCards').addEventListener('click', async event => {
   event.stopPropagation();
   const gameId = helpBtn.dataset.helpGame;
   if (!gameId) return;
+  trackHelpOpen(gameId, 'card');
   try {
     const game = await loadGameModule(gameId);
     setGameGuide(game);
@@ -929,9 +951,18 @@ window.addEventListener('vite:preloadError', event => {
   }
   if (shouldAttemptChunkReload(window.sessionStorage)) {
     isReloadingForChunk = true;
+    trackChunkRecovery(location.pathname);
     event.preventDefault();
     location.reload();
   }
+});
+window.addEventListener('error', event => {
+  if (!event?.message) return;
+  reportClientError({ message: event.message, route: location.pathname, code: 'js_error' });
+});
+window.addEventListener('unhandledrejection', event => {
+  const msg = event?.reason?.message ?? String(event?.reason ?? 'Unhandled rejection');
+  reportClientError({ message: msg, route: location.pathname, code: 'unhandled_rejection' });
 });
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0) return;

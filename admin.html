@@ -174,13 +174,76 @@
                   <th class="num">P95</th>
                   <th class="num">Max</th>
                   <th class="num">Ohne Tipp</th>
+                  <th class="num">Clean</th>
+                  <th class="num">Undo</th>
                   <th class="num">Tipps</th>
+                  <th class="num">Hilfe</th>
+                  <th class="num">Teilen</th>
                   <th class="num">Archiv</th>
                 </tr>
               </thead>
               <tbody id="gamesTableBody"></tbody>
             </table>
           </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Tipp-Tiefe (Tipps je Lösung)</h3>
+            <p class="muted">Wie oft ein Tipp als kleiner Impuls vs. mehrfache Hilfe benötigt wurde.</p>
+            <div id="hintDepthChart" class="bucket-chart" style="margin-top:10px"></div>
+          </div>
+          <div class="card">
+            <h3>Geräteklassen (Anonym)</h3>
+            <p class="muted">Grobe Viewport-Klasse ohne User-Agent-Speicherung.</p>
+            <div class="table-wrap" style="margin-top:10px">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Gerät</th>
+                    <th class="num">User</th>
+                    <th class="num">Starts</th>
+                    <th class="num">Quote</th>
+                    <th class="num">Median</th>
+                    <th class="num">Abbruch</th>
+                  </tr>
+                </thead>
+                <tbody id="deviceStatsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Schwierigkeits-Kalibrierung (Leicht / Mittel / Knifflig)</h3>
+              <p class="muted">Vergleich der Median-Zeit je Stufe – markiert automatisch Inversionen, wenn eine leichtere Stufe schwerer ausfällt.</p>
+            </div>
+          </div>
+          <div id="calibrationList" class="compact-list"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Retention &amp; Bindung</h3>
+            <div id="retentionCards" class="mini-kpi-grid"></div>
+          </div>
+          <div class="card">
+            <h3>Cross-Game-Flow &amp; Sitzungen</h3>
+            <p id="sessionAvgLine" class="muted"></p>
+            <div id="crossGameList" class="compact-list" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Uhrzeit- &amp; Wochentags-Heatmap (UTC)</h3>
+              <p class="muted">Aktivität (Besuche, Starts, Lösungen) nach Wochentag und Stunde.</p>
+            </div>
+          </div>
+          <div id="activityHeatmap" class="heatmap-wrap"></div>
         </div>
 
         <div class="card">
@@ -350,7 +413,60 @@
           </div>
         </div>
 
+        <div id="puzzleRunwayAlert" class="alert" hidden></div>
+
         <div id="systemCards" class="kpi-grid"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>HTTP-Latenzen &amp; Fehlerraten</h3>
+            <div class="table-wrap">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Bereich</th>
+                    <th class="num">Anfragen</th>
+                    <th class="num">4xx</th>
+                    <th class="num">5xx</th>
+                    <th class="num">p50</th>
+                    <th class="num">p95</th>
+                  </tr>
+                </thead>
+                <tbody id="httpMetricsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Rate-Limits &amp; Daten-Retention</h3>
+            <div id="rateLimitCards" class="mini-kpi-grid"></div>
+            <div class="retention-actions">
+              <span id="oldestTelemetryNote" class="muted"></span>
+              <div class="toolbar-actions">
+                <button id="pruneTelemetryBtn" class="ghost-btn danger" type="button">Events &gt; 90 Tage bereinigen</button>
+              </div>
+              <span id="pruneFeedback" class="muted" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Letzte Server- &amp; Client-Fehler (Ringbuffer)</h3>
+          <div class="table-wrap">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>Zeitpunkt</th>
+                  <th>Quelle</th>
+                  <th>Route</th>
+                  <th>Code</th>
+                  <th>Meldung</th>
+                </tr>
+              </thead>
+              <tbody id="recentErrorsBody"></tbody>
+            </table>
+          </div>
+        </div>
 
         <div class="card">
           <h3>Audit- &amp; Sicherheitsprotokoll</h3>
