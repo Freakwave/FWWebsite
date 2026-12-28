@@ -53,6 +53,16 @@ describe('Zoodoku puzzles', () => {
         expect(hint).toBeTruthy();
         expect(hint.steps).toEqual([]);
         expect(hint.reason.length).toBeGreaterThan(10);
+        expect(hint.message).not.toContain('Deshalb passen die übrigen Felder nicht mehr.');
+        if (
+          !hint.placement &&
+          hint.rule !== 'rowHiddenSingle' &&
+          hint.rule !== 'colHiddenSingle' &&
+          hint.cell === undefined &&
+          hint.markCells?.length
+        ) {
+          expect(hint.message).toContain('ausgeschlossenen Felder');
+        }
 
         if (hint.placement) {
           expect(hint.animal).toBeDefined();

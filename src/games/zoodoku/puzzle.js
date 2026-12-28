@@ -1036,6 +1036,11 @@ export function zoodokuHint(grid, state) {
         ? markCells
         : remainingCells;
 
+  const usesMarkCells = !move.cells?.length && move.cell === undefined && markCells.length > 0;
+  const message = usesMarkCells
+    ? `${move.reason.replace(/\s*Markiert sind .*$/, '')} Markiert sind die nun für alle Tiere ausgeschlossenen Felder (×).`
+    : move.reason;
+
   return {
     animal: move.animal,
     cell: move.cell,
@@ -1045,8 +1050,8 @@ export function zoodokuHint(grid, state) {
     narrowed,
     placement: false,
     rule: move.rule,
-    reason: move.reason,
+    reason: message,
     steps: [],
-    message: move.reason,
+    message,
   };
 }

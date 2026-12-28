@@ -524,7 +524,7 @@ function applyPlacementSingles(board, recordMove) {
         recordMove('rowHiddenSingle', {
           animal: a,
           cells,
-          reason: `In Zeile ${r + 1} kann nur ${animalName(board, a)} stehen – alle anderen Zeilen sind für ${animalName(board, a)} ausgeschlossen.`,
+          reason: `In Zeile ${r + 1} kann nur ${animalName(board, a)} stehen – alle anderen Zeilen sind für ${animalName(board, a)} ausgeschlossen. Markiert sind die noch möglichen Felder.`,
         });
         return true;
       }
@@ -571,7 +571,7 @@ function applyPlacementSingles(board, recordMove) {
         recordMove('colHiddenSingle', {
           animal: a,
           cells,
-          reason: `In Spalte ${c + 1} kann nur ${animalName(board, a)} stehen – alle anderen Spalten sind für ${animalName(board, a)} ausgeschlossen.`,
+          reason: `In Spalte ${c + 1} kann nur ${animalName(board, a)} stehen – alle anderen Spalten sind für ${animalName(board, a)} ausgeschlossen. Markiert sind die noch möglichen Felder.`,
         });
         return true;
       }
@@ -693,15 +693,23 @@ function applyRelationalClues(board, recordMove) {
       const cellsB = candidateCells(board, b);
 
       let clueChanged = false;
+      let changedA = false;
+      let changedB = false;
       for (const ca of cellsA) {
         if (!cellsB.some(cb => binaryCompatible(board, clue, ca, cb))) {
-          if (eliminateCellForAnimal(board, a, ca)) clueChanged = true;
+          if (eliminateCellForAnimal(board, a, ca)) {
+            clueChanged = true;
+            changedA = true;
+          }
         }
       }
-      const nextA = clueChanged ? candidateCells(board, a) : cellsA;
+      const nextA = changedA ? candidateCells(board, a) : cellsA;
       for (const cb of cellsB) {
         if (!nextA.some(ca => binaryCompatible(board, clue, ca, cb))) {
-          if (eliminateCellForAnimal(board, b, cb)) clueChanged = true;
+          if (eliminateCellForAnimal(board, b, cb)) {
+            clueChanged = true;
+            changedB = true;
+          }
         }
       }
 
@@ -722,8 +730,14 @@ function applyRelationalClues(board, recordMove) {
           if (occupiedByOther.has(r)) {
             for (let i = 0; i < board.n; i++) {
               if (rooms[i] === r) {
-                if (eliminateCellForAnimal(board, a, i)) clueChanged = true;
-                if (eliminateCellForAnimal(board, b, i)) clueChanged = true;
+                if (eliminateCellForAnimal(board, a, i)) {
+                  clueChanged = true;
+                  changedA = true;
+                }
+                if (eliminateCellForAnimal(board, b, i)) {
+                  clueChanged = true;
+                  changedB = true;
+                }
               }
             }
           }
@@ -745,9 +759,22 @@ function applyRelationalClues(board, recordMove) {
       if (clueChanged) {
         changed = true;
         const relText = describeRelationalClue(board, clue);
+        const focusAnimal = changedA ? a : changedB ? b : a;
+        const focusName = animalName(board, focusAnimal);
+        const focusCells = candidateCells(board, focusAnimal);
+        const focusRooms = candidateRooms(board, focusAnimal);
+        let reason;
+        if (focusCells.length === 1) {
+          reason = `${relText} Damit bleibt für ${focusName} nur noch ${formatCell(focusCells[0], size)} als einziges mögliches Feld übrig.`;
+        } else if ((clue.type === 'sameRoom' || clue.type === 'aloneWith') && focusRooms.size === 1) {
+          const r = [...focusRooms][0];
+          reason = `${relText} Damit kann ${focusName} nur noch im Gehege ${roomName(board, r)} stehen. Markiert sind die noch möglichen Felder.`;
+        } else {
+          reason = `${relText} Damit bleiben für ${focusName} nur noch die markierten Felder (${focusCells.length}) möglich.`;
+        }
         recordMove('relationalClue', {
-          animal: a,
-          reason: `${relText} Deshalb passen die übrigen Felder nicht mehr.`,
+          animal: focusAnimal,
+          reason,
         });
         return true;
       }
@@ -784,9 +811,11 @@ function applyRelationalClues(board, recordMove) {
       }
       if (clueChanged) {
         changed = true;
+        const roomsAfter = candidateRooms(board, a);
+        const roomLabel = roomsAfter.size === 1 ? ` ${roomName(board, [...roomsAfter][0])}` : '';
         recordMove('aloneClue', {
           animal: a,
-          reason: `${animalName(board, a)} war allein im Gehege – andere Tiere können dort nicht stehen.`,
+          reason: `${animalName(board, a)} war allein im Gehege${roomLabel} – dort können keine anderen Tiere stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
         });
         return true;
       }
@@ -842,7 +871,7 @@ function applyRelationalClues(board, recordMove) {
         changed = true;
         recordMove('notAloneClue', {
           animal: a,
-          reason: `${animalName(board, a)} war nicht allein im Gehege – es muss mindestens ein weiteres Tier dort stehen.`,
+          reason: `${animalName(board, a)} war nicht allein im Gehege – es muss mindestens ein weiteres Tier dort stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
         });
         return true;
       }
@@ -912,7 +941,7 @@ function applyRelationalClues(board, recordMove) {
         changed = true;
         recordMove('culpritClue', {
           animal: victim,
-          reason: `${animalName(board, victim)} war genau mit dem Nasch-Dieb allein im Gehege (${roomName(board, [...candidateRooms(board, victim)][0] ?? 0)}) – weitere Tiere sind dort ausgeschlossen.`,
+          reason: `${animalName(board, victim)} war genau mit dem Nasch-Dieb allein im Gehege (${roomName(board, [...candidateRooms(board, victim)][0] ?? 0)}) – weitere Tiere sind dort ausgeschlossen. Markiert sind die noch möglichen Felder.`,
         });
         return true;
       }
@@ -953,7 +982,7 @@ function applyIntersectingCells(board, recordMove) {
       if (narrowed) {
         recordMove('lineClaim', {
           animal: a,
-          reason: `${animalName(board, a)} kann nur in Zeile ${r + 1} stehen – dort ist kein Platz für andere Tiere.`,
+          reason: `${animalName(board, a)} kann nur in Zeile ${r + 1} stehen – andere Tiere sind dort ausgeschlossen. Markiert sind die möglichen Felder für ${animalName(board, a)}.`,
         });
         return true;
       }
@@ -971,7 +1000,7 @@ function applyIntersectingCells(board, recordMove) {
       if (narrowed) {
         recordMove('lineClaim', {
           animal: a,
-          reason: `${animalName(board, a)} kann nur in Spalte ${c + 1} stehen – dort ist kein Platz für andere Tiere.`,
+          reason: `${animalName(board, a)} kann nur in Spalte ${c + 1} stehen – andere Tiere sind dort ausgeschlossen. Markiert sind die möglichen Felder für ${animalName(board, a)}.`,
         });
         return true;
       }
@@ -1062,7 +1091,7 @@ function applyOverloadedLines(board, recordMove) {
         if (changed) {
           recordMove('overloadedLines', {
             animal: a,
-            reason: `${animalName(board, a)} und ${animalName(board, b)} belegen zusammen genau zwei Spalten – dort kann kein anderes Tier stehen.`,
+            reason: `${animalName(board, a)} und ${animalName(board, b)} belegen zusammen genau zwei Spalten – dort kann kein anderes Tier stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
           });
           return true;
         }
@@ -1082,7 +1111,7 @@ function applyOverloadedLines(board, recordMove) {
         if (changed) {
           recordMove('overloadedLines', {
             animal: a,
-            reason: `${animalName(board, a)} und ${animalName(board, b)} belegen zusammen genau zwei Zeilen – dort kann kein anderes Tier stehen.`,
+            reason: `${animalName(board, a)} und ${animalName(board, b)} belegen zusammen genau zwei Zeilen – dort kann kein anderes Tier stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
           });
           return true;
         }
@@ -1110,7 +1139,7 @@ function applyOverloadedLines(board, recordMove) {
             if (changed) {
               recordMove('overloadedLines', {
                 animal: a,
-                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} können zusammen nur in drei Spalten stehen – dort ist kein Platz mehr für andere Tiere.`,
+                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} können zusammen nur in drei Spalten stehen – dort ist kein Platz mehr für andere Tiere. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
               });
               return true;
             }
@@ -1129,7 +1158,7 @@ function applyOverloadedLines(board, recordMove) {
             if (changed) {
               recordMove('overloadedLines', {
                 animal: a,
-                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} können zusammen nur in drei Zeilen stehen – dort ist kein Platz mehr für andere Tiere.`,
+                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} können zusammen nur in drei Zeilen stehen – dort ist kein Platz mehr für andere Tiere. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
               });
               return true;
             }
