@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { fieldColors, fieldHint, fieldsError, fieldsPuzzle } from './puzzle.js';
@@ -12,10 +13,9 @@ export default {
   id: 'fields',
   storage: 'farbfelder',
   title: 'Farbfelder',
-  home: '#farbfelder',
-  archive: '#felderarchiv',
-  play: '#felder',
-  hashPrefixes: ['#farbfelder', '#felder'],
+  home: gameHomePath('fields'),
+  archive: gameArchivePath('fields'),
+  play: gameHomePath('fields'),
   boardEl: '#fieldGrid',
   boardMarkup: `
     <div id="fields">

@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { puzzle as riverPuzzle, suggestEdge } from './puzzle.js';
@@ -14,10 +15,9 @@ export default {
   id: 'river',
   storage: 'flussschleife',
   title: 'Flussschleife',
-  home: '#heute',
-  archive: '#archiv',
-  play: '#spiel',
-  hashPrefixes: ['#heute', '#archiv', '#spiel'],
+  home: gameHomePath('river'),
+  archive: gameArchivePath('river'),
+  play: gameHomePath('river'),
   boardEl: '#board',
   boardMarkup: '<svg id="board" tabindex="0" role="application" aria-label="Flussschleife. Pfeiltasten bewegen, Umschalt zeichnet, Alt markiert."></svg>',
   art: heroArt,

@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { bridgesError, bridgesHint, bridgesLevels, bridgesPuzzle } from './puzzle.js';
 import { cleanupBridgesBoard, drawBridges, setupBridges } from './board.js';
@@ -9,10 +10,9 @@ export default {
   id: 'bridges',
   storage: 'inselbruecken',
   title: 'Inselbrücken',
-  home: '#inselbruecken',
-  archive: '#brueckenarchiv',
-  play: '#bruecke',
-  hashPrefixes: ['#inselbr', '#bruecke'],
+  home: gameHomePath('bridges'),
+  archive: gameArchivePath('bridges'),
+  play: gameHomePath('bridges'),
   boardEl: '#bridgesBoard',
   boardMarkup: `
     <div id="bridges">

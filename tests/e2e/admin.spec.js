@@ -224,7 +224,7 @@ test.describe('Admin dashboard & runtime site config', () => {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        announcement: { enabled: true, text: 'Neues Wochenrätsel online!', tone: 'celebration', link: '#start' },
+        announcement: { enabled: true, text: 'Neues Wochenrätsel online!', tone: 'celebration', link: '/' },
         telemetryEnabled: false,
         overrides: [
           { puzzleDate: '2026-12-27', gameId: 'river', level: 0, status: 'disabled', reason: 'Dieses Rätsel wird kurz geprüft.' },
@@ -232,7 +232,7 @@ test.describe('Admin dashboard & runtime site config', () => {
       }),
     }));
 
-    await page.goto('/#spiel/2026-12-27');
+    await page.goto('/flussschleife/2026-12-27');
     await expect(page.locator('#siteBanner')).toBeVisible();
     await expect(page.locator('#siteBanner')).toContainText('Neues Wochenrätsel online!');
     await expect(page.locator('#feedback')).toContainText('Dieses Rätsel wird kurz geprüft.');
@@ -254,7 +254,7 @@ test.describe('Admin dashboard & runtime site config', () => {
       return route.fulfill({ status: 204 });
     });
 
-    await page.goto('/#spiel/2026-12-27');
+    await page.goto('/flussschleife/2026-12-27');
     await expect.poll(() => telemetryEvents.length).toBeGreaterThan(0);
     expect(telemetryEvents[0]).toMatchObject({
       type: 'start',

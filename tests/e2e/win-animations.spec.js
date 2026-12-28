@@ -7,7 +7,7 @@ import { BRIDGE_PAD, BRIDGE_STEP } from '../../src/games/bridges/board.js';
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
 test('animates the fish jumping from basin to basin on the Aquarium win screen', async ({ page }) => {
-  await page.goto('/#aquarium');
+  await page.goto('/aquarium');
   await page.locator('#play').tap();
   await expect(page.locator('#aquariumGrid')).toBeVisible();
 
@@ -40,7 +40,7 @@ test('animates the fish jumping from basin to basin on the Aquarium win screen',
 });
 
 test('animates the thief with the golden apple fleeing from Pippa on the Zoodoku win screen', async ({ page }) => {
-  await page.goto('/#zoodoku');
+  await page.goto('/zoodoku');
   await page.locator('#play').tap();
   await expect(page.locator('#zooBoard')).toBeVisible();
 
@@ -76,7 +76,7 @@ test('animates the thief with the golden apple fleeing from Pippa on the Zoodoku
 });
 
 async function solveBridgesLevel0(page) {
-  await page.goto('/#inselbruecken');
+  await page.goto('/inselbruecken');
   await page.locator('#play').tap();
   await expect(page.locator('#bridgesBoard')).toBeVisible();
 
@@ -130,7 +130,7 @@ test('animates the lighthouse beam, bridge lanterns, and strolling lantern-keepe
 test('still plays calm Aquarium, Zoodoku, and Inselbrücken win animations under prefers-reduced-motion: reduce', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
-  await page.goto('/#aquarium');
+  await page.goto('/aquarium');
   await page.locator('#play').tap();
   await expect(page.locator('#aquariumGrid')).toBeVisible();
   const aqDay = page.url().split('/').pop();
@@ -147,7 +147,7 @@ test('still plays calm Aquarium, Zoodoku, and Inselbrücken win animations under
   const f2 = await fish.getAttribute('transform');
   expect(f2).not.toBe(f1);
 
-  await page.goto('/#zoodoku');
+  await page.goto('/zoodoku');
   await page.locator('#play').tap();
   await expect(page.locator('#zooBoard')).toBeVisible();
   const zDay = page.url().split('/').pop();

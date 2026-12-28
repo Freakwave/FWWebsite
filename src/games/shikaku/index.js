@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { shikakuError, shikakuHint, shikakuPuzzle } from './puzzle.js';
@@ -10,10 +11,9 @@ export default {
   id: 'shikaku',
   storage: 'gartenbeete',
   title: 'Gartenbeete',
-  home: '#gartenbeete',
-  archive: '#beetearchiv',
-  play: '#beet',
-  hashPrefixes: ['#gartenbeete', '#beet'],
+  home: gameHomePath('shikaku'),
+  archive: gameArchivePath('shikaku'),
+  play: gameHomePath('shikaku'),
   boardEl: '#shikakuGrid',
   boardMarkup: `
     <div id="shikaku">

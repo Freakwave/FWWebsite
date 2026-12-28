@@ -56,7 +56,7 @@ test('draws, erases, marks and resumes each day separately', async ({ page }) =>
 });
 
 test('hints explain the next edge without drawing it, and the player completes the loop', async ({ page }) => {
-  await page.goto('/#heute');
+  await page.goto('/flussschleife');
   await page.locator('#play').tap();
   await expect(page.locator('#board')).toBeVisible();
   const { solution, edges } = puzzle(page.url().split('/').pop());

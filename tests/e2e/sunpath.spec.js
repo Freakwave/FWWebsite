@@ -4,7 +4,7 @@ import { sunpathPuzzle } from '../../src/games/sunpath/puzzle.js';
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
 test('renders uniform border clues, rainbow ray overlay, toolbar, help guide, and solves Sonnenpfad', async ({ page }) => {
-  await page.goto('/#sonnenpfad');
+  await page.goto('/sonnenpfad');
   await page.locator('#play').tap();
   await expect(page.locator('#sunpathBoard')).toBeVisible();
 

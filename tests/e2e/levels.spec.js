@@ -5,7 +5,7 @@ test.use({ viewport: { width: 360, height: 800 }, hasTouch: true });
 
 for (const railway of [false, true]) {
   test(`${railway ? 'Gleiswechsel' : 'Flussschleife'} offers all sizes today and in the archive`, async ({ page }) => {
-    await page.goto(railway ? '/#gleiswechsel' : '/#heute');
+    await page.goto(railway ? '/gleiswechsel' : '/flussschleife');
     const select = page.getByRole('combobox', { name: 'Schwierigkeitsstufe' });
     await expect(page.locator('#play')).toHaveAttribute('href', /.+/);
     const links = [page.locator('#play')];
@@ -46,7 +46,7 @@ for (const railway of [false, true]) {
 }
 
 test('keeps progress separate by level across switches and reloads', async ({ page }) => {
-  await page.goto('/#gleiswechsel');
+  await page.goto('/gleiswechsel');
   await page.locator('#play').tap();
   const field = page.locator('#railway button:enabled').first();
   await field.tap();

@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { akariError, akariHint, akariPuzzle, akariStates } from './puzzle.js';
@@ -12,10 +13,9 @@ export default {
   id: 'akari',
   storage: 'laternenhof',
   title: 'Laternenhof',
-  home: '#laternenhof',
-  archive: '#laternenarchiv',
-  play: '#laterne',
-  hashPrefixes: ['#laterne'],
+  home: gameHomePath('akari'),
+  archive: gameArchivePath('akari'),
+  play: gameHomePath('akari'),
   boardEl: '#akariGrid',
   boardMarkup: `
     <div id="akari">

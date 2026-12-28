@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { kuromasuError, kuromasuHint, kuromasuPuzzle, kuromasuStates } from './puzzle.js';
@@ -12,10 +13,9 @@ export default {
   id: 'kuromasu',
   storage: 'schaefchenblick',
   title: 'Schäfchenblick',
-  home: '#schaefchenblick',
-  archive: '#schaefchenarchiv',
-  play: '#schaefchen',
-  hashPrefixes: ['#schaefchen'],
+  home: gameHomePath('kuromasu'),
+  archive: gameArchivePath('kuromasu'),
+  play: gameHomePath('kuromasu'),
   boardEl: '#kuromasuGrid',
   boardMarkup: `
     <div id="kuromasu">

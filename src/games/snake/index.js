@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { nextSnakeEdgeState, snakeError, snakeHint, snakePuzzle } from './puzzle.js';
@@ -10,10 +11,9 @@ export default {
   id: 'snake',
   storage: 'schlangenring',
   title: 'Schlangenring',
-  home: '#schlangenring',
-  archive: '#schlangenarchiv',
-  play: '#schlange',
-  hashPrefixes: ['#schlang'],
+  home: gameHomePath('snake'),
+  archive: gameArchivePath('snake'),
+  play: gameHomePath('snake'),
   boardEl: '#snakeBoard',
   boardMarkup: `
     <div id="snake">

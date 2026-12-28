@@ -8,6 +8,7 @@ import { createAdminAuth } from './admin-auth.js';
 import { createContactRouter } from './contact.js';
 import { createAdminStore } from './db.js';
 import { createTelemetryRouter } from './telemetry.js';
+import { parseAppRoute } from '../src/shared/routes.js';
 
 const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(serverDirectory, '..');
@@ -76,9 +77,10 @@ export function createApp({ staticDirectory = distDirectory, contact, admin = {}
       if (error) next(error);
     });
   });
-  app.get('/', (_request, response, next) => {
+  app.get(/^\/(?!api\/|assets\/|admin(?:\/|$)|datenschutz(?:\.html|$)|healthz$).*/, (request, response, next) => {
+    if (!parseAppRoute(request.path)) return next();
     response.setHeader('Cache-Control', 'no-cache');
-    response.sendFile(path.join(staticDirectory, pageName), (error) => {
+    return response.sendFile(path.join(staticDirectory, pageName), (error) => {
       if (error) next(error);
     });
   });

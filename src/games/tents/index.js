@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { tentsError, tentsHint, tentsPuzzle, tentsStates } from './puzzle.js';
@@ -12,10 +13,9 @@ export default {
   id: 'tents',
   storage: 'zeltplatz',
   title: 'Zeltplatz',
-  home: '#zeltplatz',
-  archive: '#zeltarchiv',
-  play: '#zelt',
-  hashPrefixes: ['#zelt'],
+  home: gameHomePath('tents'),
+  archive: gameArchivePath('tents'),
+  play: gameHomePath('tents'),
   boardEl: '#tentsGrid',
   boardMarkup: `
     <div id="tents">

@@ -1,3 +1,4 @@
+import { parseAppRoute } from '../shared/routes.js';
 import river from '../games/river/index.js';
 import tracks from '../games/tracks/index.js';
 import fields from '../games/fields/index.js';
@@ -29,10 +30,6 @@ export const GAMES = [
 export const GAME_ORDER = GAMES.map(game => game.id);
 export const GAME_BY_ID = Object.fromEntries(GAMES.map(game => [game.id, game]));
 
-export function detectGameId(hash) {
-  for (const game of GAMES) {
-    if (game.id === 'river') continue;
-    if (game.hashPrefixes.some(prefix => hash.startsWith(prefix))) return game.id;
-  }
-  return 'river';
+export function detectGameId(pathname) {
+  return parseAppRoute(pathname)?.gameId ?? null;
 }

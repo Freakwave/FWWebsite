@@ -46,7 +46,17 @@ describe('Express application', () => {
     expect(fingerprintedAsset.headers['cache-control']).toContain('immutable');
   });
 
+  it('serves the app shell for valid clean routes', async () => {
+    for (const route of ['/schlangenring', '/schlangenring/archiv', '/schlangenring/2026-12-28', '/schlangenring/2026-12-28/1', '/statistik']) {
+      const response = await request(app).get(route).expect(200);
+      expect(response.text).toContain('<title>Giemsa</title>');
+      expect(response.headers['cache-control']).toBe('no-cache');
+    }
+  });
+
   it('returns JSON 404 for unknown resources', async () => {
     await request(app).get('/missing').expect(404, { error: 'Not found' });
+    await request(app).get('/schlangenring/not-a-date').expect(404, { error: 'Not found' });
+    await request(app).get('/schlangenring/2026-12-28/9').expect(404, { error: 'Not found' });
   });
 });

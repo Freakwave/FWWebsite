@@ -7,7 +7,7 @@ import { kuromasuPuzzle } from '../../src/games/kuromasu/puzzle.js';
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
 async function solveTents(page) {
-  await page.goto('/#zeltplatz');
+  await page.goto('/zeltplatz');
   await page.locator('#play').tap();
   await expect(page.locator('#tentsGrid')).toBeVisible();
   await expect(page.locator('#tentsGrid .is-conflict')).toHaveCount(0);
@@ -29,7 +29,7 @@ async function solveTents(page) {
 }
 
 async function solveAkari(page) {
-  await page.goto('/#laternenhof');
+  await page.goto('/laternenhof');
   await page.locator('#play').tap();
   await expect(page.locator('#akariGrid')).toBeVisible();
 
@@ -50,7 +50,7 @@ async function solveAkari(page) {
 }
 
 async function solveShikaku(page) {
-  await page.goto('/#gartenbeete');
+  await page.goto('/gartenbeete');
   await page.locator('#play').tap();
   await expect(page.locator('#shikakuGrid')).toBeVisible();
 
@@ -77,7 +77,7 @@ async function solveShikaku(page) {
 }
 
 async function solveKuromasu(page) {
-  await page.goto('/#schaefchenblick');
+  await page.goto('/schaefchenblick');
   await page.locator('#play').tap();
   await expect(page.locator('#kuromasuGrid')).toBeVisible();
 

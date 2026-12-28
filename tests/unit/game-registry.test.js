@@ -50,13 +50,13 @@ describe('game-registry contract', () => {
     }
   });
 
-  it('detects every game from its home, archive, and play hash routes', () => {
+  it('detects every game from its home, archive, and play path routes', () => {
     for (const game of GAMES) {
       expect(detectGameId(game.home)).toBe(game.id);
       expect(detectGameId(game.archive)).toBe(game.id);
       expect(detectGameId(`${game.play}/2026-04-12/1`)).toBe(game.id);
     }
-    expect(detectGameId('#unknown')).toBe('river');
+    expect(detectGameId('/unknown')).toBeNull();
   });
 
   it('requires every registered game to provide an illustrated deduction school lexicon', () => {

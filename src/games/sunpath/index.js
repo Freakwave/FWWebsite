@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { sunpathError, sunpathHint, sunpathLevels, sunpathObjects, sunpathPuzzle } from './puzzle.js';
 import { drawSunpath, setupSunpath } from './board.js';
@@ -18,10 +19,9 @@ export default {
   id: 'sunpath',
   storage: 'sonnenpfad',
   title: 'Sonnenpfad',
-  home: '#sonnenpfad',
-  archive: '#sonnenarchiv',
-  play: '#sonne',
-  hashPrefixes: ['#sonne'],
+  home: gameHomePath('sunpath'),
+  archive: gameArchivePath('sunpath'),
+  play: gameHomePath('sunpath'),
   boardEl: '#sunpathBoard',
   boardMarkup: `
     <div id="sunpath">

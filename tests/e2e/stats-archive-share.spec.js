@@ -16,7 +16,7 @@ test('shares spoiler-free results, tracks local statistics, and supports archive
   });
 
   // 1. Solve today's Zeltplatz Leicht without hints
-  await page.goto('/#zeltplatz');
+  await page.goto('/zeltplatz');
   await page.locator('#play').tap();
   await expect(page.locator('#tentsGrid')).toBeVisible();
 
@@ -50,7 +50,7 @@ test('shares spoiler-free results, tracks local statistics, and supports archive
   await expect(page.locator('#statsGames .stat-game-row[data-game="tents"]')).toContainText('1 gelöst');
 
   // 4. Open Zeltplatz full archive and verify month calendar, filters, and random unsolved button
-  await page.goto('/#zeltarchiv');
+  await page.goto('/zeltplatz/archiv');
   await expect(page.locator('#archiveCalendar')).toBeVisible();
   await expect(page.locator('#archiveCalendar .cal-cell.is-today')).toHaveClass(/is-partial/);
   await expect(page.locator('#archiveToolbar .filter-pill')).toHaveCount(4);
@@ -86,7 +86,7 @@ test('opens game help dialogs with illustrated deduction techniques from start-p
   await expect(dialog).toBeHidden();
 
   // Open help from inside a game (Gartenbeete) and verify integrated deduction techniques
-  await page.goto('/#gartenbeete');
+  await page.goto('/gartenbeete');
   await page.locator('#rules').tap();
   await expect(dialog).toBeVisible();
   await expect(page.locator('#guideTitle')).toHaveText('So geht Gartenbeete');

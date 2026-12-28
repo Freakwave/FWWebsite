@@ -30,22 +30,23 @@
     <symbol id="shuffle" viewBox="0 0 24 24"><path d="M16 4h4v4M4 18l5-5m11-9-9 9m5 7h4v-4M4 6l5 5m6 4 5 5"/></symbol>
   </svg>
   <header>
-    <a class="brand" href="#start">
+    <a class="brand" href="/">
       <svg viewBox="0 0 48 44" aria-hidden="true"><path fill="#13b8ac" d="M1 31C12 30 9 4 28 4q13 0 18 14C35 10 24 16 28 24c3 6 10 4 18 1-6 14-31 19-45 6"/><path fill="none" stroke="#12618a" stroke-width="5" stroke-linecap="round" d="M4 34q9 7 20 3t19-5"/><circle fill="#ffaf3b" cx="8" cy="9" r="4"/></svg>
       Giemsa
     </a>
     <nav aria-label="Hauptnavigation">
-      <a id="navStart" href="#start"><svg aria-hidden="true"><use href="#grid"/></svg>Spiele</a>
-      <a id="navToday" href="#heute"><svg aria-hidden="true"><use href="#sun"/></svg>Heute</a>
-      <a id="navArchive" href="#archiv"><svg aria-hidden="true"><use href="#calendar"/></svg>Archiv</a>
+      <a id="navStart" href="/"><svg aria-hidden="true"><use href="#grid"/></svg>Spiele</a>
+      <a id="navToday" href="/flussschleife"><svg aria-hidden="true"><use href="#sun"/></svg>Heute</a>
+      <a id="navArchive" href="/flussschleife/archiv"><svg aria-hidden="true"><use href="#calendar"/></svg>Archiv</a>
     </nav>
     <div class="tools">
-      <a id="statsBtn" href="#statistik" aria-label="Statistiken" title="Statistiken"><svg aria-hidden="true"><use href="#chart"/></svg></a>
+      <a id="statsBtn" href="/statistik" aria-label="Statistiken" title="Statistiken"><svg aria-hidden="true"><use href="#chart"/></svg></a>
       <button id="rules" aria-label="Spielanleitung"><svg aria-hidden="true"><use href="#help"/></svg></button>
     </div>
   </header>
   <main>
     <div id="siteBanner" class="site-banner" role="status" hidden></div>
+    <p id="warning" role="alert"></p>
     <section id="overview">
       <div class="overview-hero">
         <div class="overview-copy">
@@ -76,7 +77,7 @@
           <h1 tabindex="-1">Statistiken</h1>
           <p class="stats-sub">Alle Werte werden ausschließlich lokal in diesem Browser berechnet – ohne Konto und ohne Tracking.</p>
         </div>
-        <a href="#start" class="secondary stats-back"><svg aria-hidden="true"><use href="#grid"/></svg>Alle Spiele</a>
+        <a href="/" class="secondary stats-back"><svg aria-hidden="true"><use href="#grid"/></svg>Alle Spiele</a>
       </div>
       <div id="statsKpis" class="stats-kpis"></div>
       <div class="stats-panel">
@@ -102,7 +103,7 @@
     <section id="archive" hidden>
       <div class="row">
         <h2></h2>
-        <a href="#archiv">Ganzes Archiv <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="/flussschleife/archiv">Ganzes Archiv <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
       <div id="archiveToolbar" hidden>
         <div class="archive-filters" role="group" aria-label="Archiv filtern">
@@ -142,13 +143,13 @@
         <div id="winActions" hidden>
           <a id="nextLevel" class="primary" hidden><span>Nächste Stufe</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <button id="shareResult" type="button" class="secondary"><svg aria-hidden="true"><use href="#share"/></svg><span>Teilen</span></button>
-          <a id="more" href="#archiv" class="primary" hidden>Weiter zum Archiv <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a id="more" href="/flussschleife/archiv" class="primary" hidden>Weiter zum Archiv <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <p id="shareFeedback" class="share-feedback" aria-live="polite" hidden></p>
         <div id="winNextGames" hidden>
           <div class="win-next-head">
             <span>Weiter mit einem anderen Spiel</span>
-            <a href="#start" class="win-overview-link">Alle Spiele</a>
+            <a href="/" class="win-overview-link">Alle Spiele</a>
           </div>
           <div id="winGameList" role="group" aria-label="Zu einem anderen Spiel wechseln"></div>
         </div>
@@ -159,7 +160,6 @@
       </details>
       <button id="restart">Neu starten</button>
     </section>
-    <p id="warning" role="alert"></p>
   </main>
   <footer><span>Giemsa · Jeden Tag ein neues Rätsel</span><a href="/datenschutz.html">Datenschutz &amp; Kontakt</a></footer>
   <dialog id="guideDialog" aria-labelledby="guideTitle">

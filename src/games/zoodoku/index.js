@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { zoodokuError, zoodokuHint, zoodokuLevels, zoodokuPuzzle } from './puzzle.js';
 import { cleanupZoodokuBoard, drawZoodoku, setupZoodoku } from './board.js';
@@ -17,10 +18,9 @@ export default {
   id: 'zoodoku',
   storage: 'zoodoku',
   title: 'Zoodoku',
-  home: '#zoodoku',
-  archive: '#zooarchiv',
-  play: '#zoo',
-  hashPrefixes: ['#zoo'],
+  home: gameHomePath('zoodoku'),
+  archive: gameArchivePath('zoodoku'),
+  play: gameHomePath('zoodoku'),
   boardEl: '#zooBoard',
   gameClass: 'mode-zoodoku',
   boardMarkup: `

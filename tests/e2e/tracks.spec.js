@@ -29,7 +29,7 @@ test('keeps train notes separate from river saves and archived days', async ({ p
     await expect(empty).toHaveText('');
     await page.locator('#back').tap();
   } else {
-    await page.goto('/#gleiswechsel');
+    await page.goto('/gleiswechsel');
   }
   await page.getByRole('link', { name: 'Flussschleife' }).tap();
   await page.locator('#navToday').tap();
@@ -45,12 +45,12 @@ test('starts with fresh progress instead of carrying over an old save version', 
       tiles: {}, seconds: 120, solved: true, updated: Date.now(),
     }));
   }, date);
-  await page.goto('/#gleiswechsel');
+  await page.goto('/gleiswechsel');
   await expect(page.locator('#play')).toContainText('Jetzt spielen');
 });
 
 test('explains a move without placing it and accepts the complete track without crosses', async ({ page }) => {
-  await page.goto('/#gleiswechsel');
+  await page.goto('/gleiswechsel');
   await page.locator('#play').tap();
   await page.locator('#giveHint').tap();
   await expect(page.locator('#railway .suggested')).toHaveCount(1);

@@ -2,11 +2,11 @@ import '@fontsource-variable/nunito';
 import { levels } from '../shared/levels.js';
 import { dailyRecipe, dayKey, firstGeneratedDay } from '../shared/calendar.js';
 import { stopWinAnimation } from '../shared/win-fx.js';
+import { gamePlayPath, parseAppRoute } from '../shared/routes.js';
 import {
   GAME_MANIFEST,
   GAME_META_BY_ID,
   GAME_ORDER,
-  detectGameId,
   getLoadedGames,
   loadGameModule,
 } from './manifest.js';
@@ -14,6 +14,7 @@ import { computeStats, formatDuration } from './stats.js';
 import { buildShareText, copyShareText } from './share.js';
 import { monthKey, renderArchiveCalendarHtml, shiftMonth } from './archive-calendar.js';
 import { renderGuideTechniquesHtml } from './lexicon.js';
+import { isChunkLoadError, shouldAttemptChunkReload } from './chunk-recovery.js';
 import {
   getAnnouncement,
   getPuzzleOverride,
@@ -44,8 +45,34 @@ let archiveAllDatesCache = [];
 let archiveFilter = 'all';
 let archiveMonth = null;
 let shareResetTimer = null;
+let isReloadingForChunk = false;
 const history = [];
 const redoHistory = [];
+
+function showLoadError(message, { showReload = false } = {}) {
+  const warning = $('#warning');
+  if (!warning) return;
+  warning.textContent = message;
+  if (showReload) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'warning-reload';
+    btn.textContent = 'Seite neu laden';
+    btn.onclick = () => location.reload();
+    warning.append(' ', btn);
+  }
+  window.scrollTo(0, 0);
+}
+
+function recoverFromChunkError(error) {
+  if (isReloadingForChunk) return true;
+  if (isChunkLoadError(error) && shouldAttemptChunkReload(window.sessionStorage)) {
+    isReloadingForChunk = true;
+    location.reload();
+    return true;
+  }
+  return false;
+}
 
 const saveVersion = 5;
 const activeGame = () => currentGame;
@@ -53,8 +80,7 @@ const activeMeta = () => GAME_META_BY_ID[mode];
 const keyFor = (gameMode, date, index, version = saveVersion) =>
   `${GAME_META_BY_ID[gameMode].storage}:${version}:${date}:${index}`;
 const key = (date, index, version = saveVersion) => keyFor(mode, date, index, version);
-const playLinkFor = (gameMode, date, index) =>
-  `${GAME_META_BY_ID[gameMode].play}/${date}${index ? `/${index}` : ''}`;
+const playLinkFor = (gameMode, date, index) => gamePlayPath(gameMode, date, index);
 const playLink = (date, index) => playLinkFor(mode, date, index);
 const freshStateFor = gameMode => GAME_META_BY_ID[gameMode].createState();
 const freshState = () => freshStateFor(mode);
@@ -68,12 +94,22 @@ const displayDate = (dayValue, year = false) => new Date(dayValue).toLocaleDateS
   ...(year && { year: 'numeric' }),
 });
 
-function isOverviewHash(hash) {
-  return !hash || hash === '#' || hash === '#start';
+function navigate(path, { replace = false } = {}) {
+  if (path === location.pathname && !replace) return;
+  if (replace) {
+    window.history.replaceState(null, '', path);
+  } else {
+    window.history.pushState(null, '', path);
+  }
+  route();
 }
 
-function isStatsHash(hash) {
-  return hash === '#statistik';
+function isOverviewPath(pathname) {
+  return parseAppRoute(pathname)?.type === 'overview';
+}
+
+function isStatsPath(pathname) {
+  return parseAppRoute(pathname)?.type === 'stats';
 }
 
 function setGameGuide(game) {
@@ -374,7 +410,7 @@ function renderWinNextGames(currentDay) {
 
 const selector = $('#level');
 levels.forEach((lvl, i) => selector.add(new Option(lvl.name, i)));
-selector.onchange = () => { location.hash = playLink(day, Number(selector.value)); };
+selector.onchange = () => { navigate(playLink(day, Number(selector.value))); };
 renderGameTabs();
 
 function dismissHint() {
@@ -416,7 +452,9 @@ async function route() {
   $('#game').classList.remove('solved', ...getLoadedGames().map(g => g.gameClass).filter(Boolean));
   today = dayKey();
 
-  if (isOverviewHash(location.hash)) {
+  const parsed = parseAppRoute(location.pathname);
+
+  if (!parsed || parsed.type === 'overview') {
     day = null;
     document.title = 'Giemsa – Deine tägliche Spielpause';
     $('#overview').hidden = false;
@@ -435,7 +473,7 @@ async function route() {
     return;
   }
 
-  if (isStatsHash(location.hash)) {
+  if (parsed.type === 'stats') {
     day = null;
     document.title = 'Statistiken – Giemsa';
     $('#overview').hidden = true;
@@ -460,21 +498,23 @@ async function route() {
   const archiveStart = firstGeneratedDay ?? today;
   const archiveLength = Math.max(0, Math.floor((Date.parse(today) - Date.parse(archiveStart)) / 86400000));
   const dates = Array.from({ length: archiveLength + 1 }, (_, i) => dayKey(i));
-  mode = detectGameId(location.hash);
+  mode = parsed.gameId;
   let game;
   try {
     game = await loadGameModule(mode);
   } catch (error) {
     console.error(error);
-    $('#warning').textContent = 'Das Spiel konnte nicht geladen werden. Bitte lade die Seite neu.';
+    if (token !== routeToken) return;
+    if (recoverFromChunkError(error)) return;
+    showLoadError('Das Spiel konnte nicht geladen werden. Bitte lade die Seite neu.', { showReload: true });
     return;
   }
   if (token !== routeToken) return;
   currentGame = game;
 
-  const archive = location.hash === game.archive;
-  level = Number(location.hash.split('/')[2] ?? 0);
-  day = levels[level] && dates.find(date => location.hash === playLink(date, level));
+  const archive = parsed.type === 'archive';
+  level = parsed.type === 'play' ? parsed.level : 0;
+  day = parsed.type === 'play' && levels[level] ? dates.find(date => date === parsed.date) : null;
   levels.forEach((_, i) => { selector.options[i].textContent = game.levelLabel(i); });
 
   $('#overview').hidden = true;
@@ -726,7 +766,7 @@ $('#archiveToolbar').addEventListener('click', event => {
     const unsolved = archiveAllDatesCache.filter(d => !progress(d).complete);
     if (!unsolved.length) return;
     const chosen = unsolved[Math.floor(Math.random() * unsolved.length)];
-    location.hash = progress(chosen).link;
+    navigate(progress(chosen).link);
   }
 });
 
@@ -816,7 +856,7 @@ $('#rules').onclick = () => {
   guideDialog.showModal();
 };
 guideDialog.onclose = () => {
-  if (isOverviewHash(location.hash) || isStatsHash(location.hash)) setOverviewGuide();
+  if (isOverviewPath(location.pathname) || isStatsPath(location.pathname)) setOverviewGuide();
   resume();
 };
 
@@ -835,7 +875,8 @@ $('#gameCards').addEventListener('click', async event => {
     guideDialog.showModal();
   } catch (error) {
     console.error(error);
-    $('#warning').textContent = 'Die Spielanleitung konnte nicht geladen werden.';
+    if (recoverFromChunkError(error)) return;
+    showLoadError('Die Spielanleitung konnte nicht geladen werden.', { showReload: true });
   }
 });
 
@@ -852,7 +893,30 @@ document.addEventListener('keydown', event => {
   }
 });
 
-window.addEventListener('hashchange', route);
+window.addEventListener('vite:preloadError', event => {
+  if (isReloadingForChunk) {
+    event.preventDefault();
+    return;
+  }
+  if (shouldAttemptChunkReload(window.sessionStorage)) {
+    isReloadingForChunk = true;
+    event.preventDefault();
+    location.reload();
+  }
+});
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href]');
+  if (!link || link.hasAttribute('download')) return;
+  if (link.target && link.target !== '_self') return;
+  const url = new URL(link.href, location.origin);
+  if (url.origin !== location.origin) return;
+  if (!parseAppRoute(url.pathname)) return;
+  event.preventDefault();
+  navigate(url.pathname);
+});
+window.addEventListener('popstate', route);
 window.addEventListener('pagehide', pause);
 window.addEventListener('pageshow', resume);
 document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()));

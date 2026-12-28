@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { pieces, trackHint, trackPuzzle } from './puzzle.js';
@@ -10,10 +11,9 @@ export default {
   id: 'tracks',
   storage: 'gleiswechsel',
   title: 'Gleiswechsel',
-  home: '#gleiswechsel',
-  archive: '#gleisarchiv',
-  play: '#gleis',
-  hashPrefixes: ['#gleis'],
+  home: gameHomePath('tracks'),
+  archive: gameArchivePath('tracks'),
+  play: gameHomePath('tracks'),
   boardEl: '#railway',
   boardMarkup: `
     <div id="tracks">

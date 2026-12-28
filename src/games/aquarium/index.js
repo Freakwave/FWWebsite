@@ -1,3 +1,4 @@
+import { gameArchivePath, gameHomePath } from '../../shared/routes.js';
 import { levels } from '../../shared/levels.js';
 import { buildThumbnail } from '../../shared/thumbnail.js';
 import { aquariumError, aquariumHint, aquariumPuzzle, aquariumStates } from './puzzle.js';
@@ -12,10 +13,9 @@ export default {
   id: 'aquarium',
   storage: 'aquarium',
   title: 'Aquarium',
-  home: '#aquarium',
-  archive: '#aquariumarchiv',
-  play: '#becken',
-  hashPrefixes: ['#aquarium', '#becken'],
+  home: gameHomePath('aquarium'),
+  archive: gameArchivePath('aquarium'),
+  play: gameHomePath('aquarium'),
   boardEl: '#aquariumGrid',
   boardMarkup: `
     <div id="aquarium">
