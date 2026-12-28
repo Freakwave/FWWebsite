@@ -19,6 +19,7 @@ export default defineConfig({
       input: [
         path.resolve(root, 'index.html'),
         path.resolve(root, 'datenschutz.html'),
+        path.resolve(root, 'admin.html'),
       ],
     },
   },

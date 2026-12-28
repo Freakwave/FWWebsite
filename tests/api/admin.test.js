@@ -1,0 +1,287 @@
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import request from 'supertest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { generateTotpCode, hashPassword, verifyPassword, verifyTotp } from '../../server/admin-auth.js';
+import { createApp } from '../../server/app.js';
+
+describe('Admin & anonymous telemetry API', () => {
+  let staticDirectory;
+
+  beforeEach(async () => {
+    staticDirectory = await mkdtemp(path.join(os.tmpdir(), 'fwwebsite-admin-'));
+    await writeFile(path.join(staticDirectory, 'index.html'), '<!doctype html><title>Giemsa</title>');
+    await writeFile(path.join(staticDirectory, 'admin.html'), '<!doctype html><title>Admin – Giemsa</title>');
+  });
+
+  afterEach(async () => {
+    await rm(staticDirectory, { recursive: true, force: true });
+  });
+
+  it('hashes and verifies passwords and TOTP codes', () => {
+    const hash = hashPassword('super-secret-pass');
+    expect(hash.startsWith('scrypt:')).toBe(true);
+    expect(verifyPassword('super-secret-pass', hash)).toBe(true);
+    expect(verifyPassword('wrong-pass', hash)).toBe(false);
+
+    const secret = 'JBSWY3DPEHPK3PXP';
+    const fixedTime = 1_700_000_000_000;
+    const code = generateTotpCode(secret, fixedTime);
+    expect(code).toMatch(/^\d{6}$/);
+    expect(verifyTotp(code, secret, fixedTime)).toBe(true);
+    expect(verifyTotp('000000', secret, fixedTime)).toBe(false);
+  });
+
+  it('reports unconfigured admin access safely when no password is set', async () => {
+    const app = createApp({ staticDirectory, admin: { passwordHash: '', password: '' } });
+
+    const sessionRes = await request(app).get('/api/admin/session').expect(200);
+    expect(sessionRes.body).toMatchObject({
+      configured: false,
+      authenticated: false,
+      totpRequired: false,
+    });
+
+    await request(app)
+      .post('/api/admin/login')
+      .set('X-Requested-With', 'fetch')
+      .send({ password: 'anything' })
+      .expect(503);
+
+    await request(app).get('/api/admin/dashboard').expect(503);
+    app.locals.adminStore.close();
+  });
+
+  it('serves /admin with no-store and noindex headers', async () => {
+    const app = createApp({ staticDirectory, admin: { password: 'secret' } });
+
+    const res = await request(app).get('/admin').expect(200);
+    expect(res.text).toContain('Admin – Giemsa');
+    expect(res.headers['cache-control']).toBe('no-store');
+    expect(res.headers['x-robots-tag']).toBe('noindex, nofollow');
+    app.locals.adminStore.close();
+  });
+
+  it('enforces CSRF, TOTP 2FA, login rate-limiting, session auth, and logout', async () => {
+    const totpSecret = 'JBSWY3DPEHPK3PXP';
+    const fixedNowMs = 1_766_850_000_000;
+    const app = createApp({
+      staticDirectory,
+      admin: {
+        passwordHash: hashPassword('correct-horse'),
+        totpSecret,
+        nowMs: () => fixedNowMs,
+        now: () => new Date(fixedNowMs),
+      },
+    });
+
+    // Missing CSRF header & Origin
+    await request(app)
+      .post('/api/admin/login')
+      .send({ password: 'correct-horse' })
+      .expect(403);
+
+    // Unauthenticated access blocked
+    await request(app).get('/api/admin/dashboard').expect(401);
+
+    // Missing TOTP rejected
+    await request(app)
+      .post('/api/admin/login')
+      .set('X-Requested-With', 'fetch')
+      .send({ password: 'correct-horse', totpCode: '000000' })
+      .expect(401);
+
+    // Valid password + TOTP succeeds
+    const validTotp = generateTotpCode(totpSecret, fixedNowMs);
+    const agent = request.agent(app);
+    const loginRes = await agent
+      .post('/api/admin/login')
+      .set('X-Requested-With', 'fetch')
+      .send({ password: 'correct-horse', totpCode: validTotp })
+      .expect(200);
+
+    expect(loginRes.body.authenticated).toBe(true);
+    const setCookie = loginRes.headers['set-cookie']?.[0] ?? '';
+    expect(setCookie).toContain('giemsa_admin_session=');
+    expect(setCookie).toContain('HttpOnly');
+    expect(setCookie).toContain('SameSite=Strict');
+
+    // Authenticated requests succeed
+    const sysRes = await agent.get('/api/admin/system').expect(200);
+    expect(sysRes.body.auth.totpRequired).toBe(true);
+    expect(sysRes.body.puzzles.gamesCount).toBe(12);
+
+    // Logout revokes session
+    await agent.post('/api/admin/logout').set('X-Requested-With', 'fetch').expect(200);
+    await agent.get('/api/admin/dashboard').expect(401);
+
+    // 5 failed attempts trigger rate limit (429)
+    for (let i = 0; i < 5; i += 1) {
+      await request(app)
+        .post('/api/admin/login')
+        .set('X-Requested-With', 'fetch')
+        .send({ password: 'wrong', totpCode: validTotp })
+        .expect(401);
+    }
+    await request(app)
+      .post('/api/admin/login')
+      .set('X-Requested-With', 'fetch')
+      .send({ password: 'correct-horse', totpCode: validTotp })
+      .expect(429);
+
+    app.locals.adminStore.close();
+  });
+
+  it('ingests anonymous telemetry and aggregates KPIs, medians, hint rules, and archive counts', async () => {
+    const fixedDate = new Date('2026-12-27T12:00:00.000Z');
+    const app = createApp({
+      staticDirectory,
+      admin: {
+        password: 'secret',
+        now: () => fixedDate,
+        nowMs: () => fixedDate.getTime(),
+      },
+    });
+
+    // Reject invalid payloads
+    await request(app).post('/api/telemetry').send({ type: 'solve', gameId: 'unknown', puzzleDate: '2026-12-27', level: 0 }).expect(400);
+    await request(app).post('/api/telemetry').send({ type: 'solve', gameId: 'river', puzzleDate: 'invalid', level: 0 }).expect(400);
+
+    // Record anonymous events (today + archive)
+    const events = [
+      { type: 'start', gameId: 'river', puzzleDate: '2026-12-27', level: 0 },
+      { type: 'start', gameId: 'river', puzzleDate: '2026-12-27', level: 0 },
+      { type: 'start', gameId: 'river', puzzleDate: '2026-12-27', level: 0 },
+      { type: 'hint', gameId: 'river', puzzleDate: '2026-12-27', level: 0, hintRule: 'Sackgasse vermeiden' },
+      { type: 'solve', gameId: 'river', puzzleDate: '2026-12-27', level: 0, durationSec: 120, hintsUsed: 1 },
+      { type: 'solve', gameId: 'river', puzzleDate: '2026-12-20', level: 1, durationSec: 240, hintsUsed: 0 },
+    ];
+    for (const ev of events) {
+      await request(app).post('/api/telemetry').send(ev).expect(204);
+    }
+
+    const agent = request.agent(app);
+    await agent.post('/api/admin/login').set('X-Requested-With', 'fetch').send({ password: 'secret' }).expect(200);
+
+    const dash = await agent.get('/api/admin/dashboard?days=7').expect(200);
+    expect(dash.body.today).toMatchObject({
+      date: '2026-12-27',
+      starts: 3,
+      solves: 2,
+      hints: 1,
+      archiveSolves: 1,
+      solveRate: 67,
+    });
+    const river = dash.body.perGame.find((g) => g.gameId === 'river');
+    expect(river).toMatchObject({
+      starts: 3,
+      solves: 2,
+      hints: 1,
+      medianSeconds: 180,
+      noHintRate: 50,
+      archiveSolves: 1,
+    });
+    expect(dash.body.topHintRules).toEqual([
+      { gameId: 'river', title: 'Flussschleife', rule: 'Sackgasse vermeiden', count: 1 },
+    ]);
+    expect(dash.body.lowestSolveRatePuzzles[0]).toMatchObject({
+      puzzleDate: '2026-12-27',
+      gameId: 'river',
+      level: 0,
+      solveRate: 33,
+    });
+
+    app.locals.adminStore.close();
+  });
+
+  it('manages puzzle overrides, announcement banner, feature flags, and audit log', async () => {
+    const app = createApp({
+      staticDirectory,
+      admin: { password: 'secret' },
+    });
+    const agent = request.agent(app);
+    await agent.post('/api/admin/login').set('X-Requested-With', 'fetch').send({ password: 'secret' }).expect(200);
+
+    // Fetch puzzle calendar
+    const cal = await agent.get('/api/admin/puzzles').expect(200);
+    expect(cal.body.dates.length).toBeGreaterThan(0);
+    expect(cal.body.games).toHaveLength(12);
+    const chosenDate = cal.body.selectedDate;
+
+    // Set hotfix lock override
+    await agent
+      .put('/api/admin/puzzles/override')
+      .set('X-Requested-With', 'fetch')
+      .send({
+        puzzleDate: chosenDate,
+        gameId: 'river',
+        level: 0,
+        status: 'disabled',
+        reason: 'Wird geprüft',
+      })
+      .expect(200);
+
+    // Reject javascript: banner link
+    await agent
+      .put('/api/admin/settings')
+      .set('X-Requested-With', 'fetch')
+      .send({
+        announcement: { enabled: true, text: 'Test', tone: 'info', link: 'javascript:alert(1)' },
+      })
+      .expect(400);
+
+    // Save valid banner and disable telemetry
+    await agent
+      .put('/api/admin/settings')
+      .set('X-Requested-With', 'fetch')
+      .send({
+        announcement: { enabled: true, text: 'Neues Spiel live!', tone: 'celebration', link: '#kuromasu' },
+        featureFlags: { telemetryEnabled: false },
+      })
+      .expect(200);
+
+    // Public site-config reflects banner, override, and telemetry flag
+    const cfg = await request(app).get('/api/site-config').expect(200);
+    expect(cfg.body.announcement).toMatchObject({
+      enabled: true,
+      text: 'Neues Spiel live!',
+      tone: 'celebration',
+      link: '#kuromasu',
+    });
+    expect(cfg.body.telemetryEnabled).toBe(false);
+    expect(cfg.body.overrides).toHaveLength(1);
+    expect(cfg.body.overrides[0]).toMatchObject({
+      puzzleDate: chosenDate,
+      gameId: 'river',
+      level: 0,
+      status: 'disabled',
+      reason: 'Wird geprüft',
+    });
+
+    // Telemetry is ignored when telemetryEnabled is false
+    await request(app)
+      .post('/api/telemetry')
+      .send({ type: 'start', gameId: 'river', puzzleDate: chosenDate, level: 0 })
+      .expect(204);
+    const sys = await agent.get('/api/admin/system').expect(200);
+    expect(sys.body.database.telemetryEvents).toBe(0);
+
+    // Remove override
+    await agent
+      .delete('/api/admin/puzzles/override')
+      .set('X-Requested-With', 'fetch')
+      .send({ puzzleDate: chosenDate, gameId: 'river', level: 0 })
+      .expect(200, { removed: true });
+
+    // Audit log recorded all actions
+    const audit = await agent.get('/api/admin/audit?limit=10').expect(200);
+    const actions = audit.body.entries.map((e) => e.action);
+    expect(actions).toContain('login.success');
+    expect(actions).toContain('puzzle.override');
+    expect(actions).toContain('settings.update');
+    expect(actions).toContain('puzzle.override.delete');
+
+    app.locals.adminStore.close();
+  });
+});

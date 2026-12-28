@@ -9,6 +9,8 @@ RUN npm ci --omit=dev --no-audit --no-fund
 
 COPY --chown=node:node dist ./dist
 COPY --chown=node:node server ./server
+COPY --chown=node:node src/shared/daily-puzzles.json ./src/shared/daily-puzzles.json
+RUN mkdir -p /app/data && chown node:node /app/data
 
 USER node
 EXPOSE 3000

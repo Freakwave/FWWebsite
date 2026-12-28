@@ -3,15 +3,33 @@ import express from 'express';
 import helmet from 'helmet';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createAdminRouter } from './admin.js';
+import { createAdminAuth } from './admin-auth.js';
 import { createContactRouter } from './contact.js';
+import { createAdminStore } from './db.js';
+import { createTelemetryRouter } from './telemetry.js';
 
 const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(serverDirectory, '..');
 const distDirectory = path.join(projectRoot, 'dist');
+const defaultDataPath = path.join(projectRoot, 'data', 'admin.sqlite');
 const pageName = 'index.html';
+const adminPageName = 'admin.html';
 
-export function createApp({ staticDirectory = distDirectory, contact } = {}) {
+export function createApp({ staticDirectory = distDirectory, contact, admin = {} } = {}) {
   const app = express();
+  const isTestEnv = Boolean(process.env.VITEST || process.env.NODE_ENV === 'test');
+  const dbPath = admin.dbPath ?? process.env.ADMIN_DB_PATH ?? (isTestEnv ? ':memory:' : defaultDataPath);
+  const store = admin.store ?? createAdminStore({ dbPath, now: admin.now });
+  const auth = admin.auth ?? createAdminAuth({
+    store,
+    passwordHash: admin.passwordHash,
+    password: admin.password,
+    totpSecret: admin.totpSecret,
+    sessionTtlMinutes: admin.sessionTtlMinutes,
+    now: admin.nowMs,
+  });
+  app.locals.adminStore = store;
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -32,6 +50,8 @@ export function createApp({ staticDirectory = distDirectory, contact } = {}) {
   }));
   app.use(compression());
   app.get('/healthz', (_request, response) => response.status(200).json({ status: 'ok' }));
+  app.use('/api/admin', createAdminRouter({ store, auth, puzzlesPath: admin.puzzlesPath }));
+  app.use('/api', createTelemetryRouter({ store, now: admin.nowMs }));
   app.use('/api', createContactRouter(contact));
   app.use(express.static(staticDirectory, {
     index: false,
@@ -40,12 +60,22 @@ export function createApp({ staticDirectory = distDirectory, contact } = {}) {
       const normalized = filePath.split(path.sep).join('/');
       if (normalized.includes('/assets/') && /-[a-z0-9_-]{8,}\.[a-z0-9]+$/i.test(path.basename(filePath))) {
         response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (path.basename(filePath) === adminPageName) {
+        response.setHeader('Cache-Control', 'no-store');
+        response.setHeader('X-Robots-Tag', 'noindex, nofollow');
       } else if (filePath.endsWith('.html')) {
         response.setHeader('Cache-Control', 'no-cache');
       }
     },
   }));
   app.get('/datenschutz', (_request, response) => response.redirect(301, '/datenschutz.html'));
+  app.get(['/admin', '/admin/'], (_request, response, next) => {
+    response.setHeader('Cache-Control', 'no-store');
+    response.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    response.sendFile(path.join(staticDirectory, adminPageName), (error) => {
+      if (error) next(error);
+    });
+  });
   app.get('/', (_request, response, next) => {
     response.setHeader('Cache-Control', 'no-cache');
     response.sendFile(path.join(staticDirectory, pageName), (error) => {

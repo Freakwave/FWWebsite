@@ -10,7 +10,14 @@ const server = app.listen(port, host, () => {
 
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.on(signal, () => {
-    server.close(() => process.exit(0));
+    server.close(() => {
+      try {
+        app.locals.adminStore?.close();
+      } catch {
+        // ignore close errors during shutdown
+      }
+      process.exit(0);
+    });
     setTimeout(() => process.exit(1), 5000).unref();
   });
 }

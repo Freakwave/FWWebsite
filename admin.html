@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin – Giemsa</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/admin/admin.css">
+</head>
+<body>
+  <header class="admin-header">
+    <div class="header-left">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 48 44" aria-hidden="true"><path fill="#13b8ac" d="M1 31C12 30 9 4 28 4q13 0 18 14C35 10 24 16 28 24c3 6 10 4 18 1-6 14-31 19-45 6"/><path fill="none" stroke="#12618a" stroke-width="5" stroke-linecap="round" d="M4 34q9 7 20 3t19-5"/><circle fill="#ffaf3b" cx="8" cy="9" r="4"/></svg>
+        Giemsa
+      </a>
+      <span class="admin-pill">Admin</span>
+    </div>
+    <div class="header-right">
+      <a class="ghost-btn" href="/">Zur Startseite</a>
+      <button id="logoutBtn" class="ghost-btn danger" type="button" hidden>Abmelden</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="loginView" class="login-shell" hidden>
+      <div class="card login-card">
+        <h1>Admin-Anmeldung</h1>
+        <p class="muted">Geschützter Bereich für anonyme Kennzahlen, Rätselkalender und Betriebssteuerung.</p>
+
+        <div id="unconfiguredNotice" class="alert warning" hidden>
+          <strong>Admin-Zugang nicht konfiguriert.</strong>
+          Setze <code>ADMIN_PASSWORD_HASH</code> (oder <code>ADMIN_PASSWORD</code>) in der Server-Umgebung und starte den Server neu.
+        </div>
+
+        <form id="loginForm" class="stack" novalidate>
+          <div class="field">
+            <label for="adminPassword">Passwort</label>
+            <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <div id="totpField" class="field" hidden>
+            <label for="adminTotp">2FA-Code (Authenticator)</label>
+            <input id="adminTotp" name="totpCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="123456">
+          </div>
+          <p id="loginError" class="alert error" role="alert" hidden></p>
+          <button id="loginSubmit" class="primary-btn" type="submit">Anmelden</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="adminApp" hidden>
+      <nav class="tab-bar" aria-label="Admin-Bereiche" role="tablist">
+        <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="dashboard">Übersicht</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="puzzles">Rätselkalender</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="settings">Steuerung</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="system">System &amp; Audit</button>
+      </nav>
+
+      <p id="globalStatus" class="alert info" role="status" aria-live="polite" hidden></p>
+
+      <!-- Tab 1: Dashboard -->
+      <div id="tab-dashboard" class="tab-panel">
+        <div class="panel-toolbar">
+          <div>
+            <h2>Anonyme Kennzahlen</h2>
+            <p class="muted">Aggregierte Ereignisse ohne Nutzerkonten, ohne Cookies und ohne gespeicherte IP-Adressen.</p>
+          </div>
+          <div class="toolbar-actions">
+            <label class="inline-label" for="daysSelect">Zeitraum</label>
+            <select id="daysSelect">
+              <option value="7">Letzte 7 Tage</option>
+              <option value="14" selected>Letzte 14 Tage</option>
+              <option value="30">Letzte 30 Tage</option>
+            </select>
+            <button id="refreshDashboard" class="ghost-btn" type="button">Aktualisieren</button>
+          </div>
+        </div>
+
+        <div id="todayKpis" class="kpi-grid"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Tagesverlauf (Starts vs. Lösungen)</h3>
+            <div class="legend">
+              <span><i class="swatch starts"></i>Starts</span>
+              <span><i class="swatch solves"></i>Gelöst</span>
+            </div>
+          </div>
+          <div id="dailyChart" class="bar-chart" aria-label="Tagesverlauf"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Beliebtheit, Lösungsquote &amp; Median-Zeit je Spiel</h3>
+            <label class="toggle-inline">
+              <input id="showLevelsToggle" type="checkbox">
+              <span>Stufen (Leicht / Mittel / Knifflig) einblenden</span>
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Spiel</th>
+                  <th class="num">Starts</th>
+                  <th class="num">Gelöst</th>
+                  <th class="num">Quote</th>
+                  <th class="num">Median-Zeit</th>
+                  <th class="num">Ohne Tipp</th>
+                  <th class="num">Tipps</th>
+                  <th class="num">Archiv</th>
+                </tr>
+              </thead>
+              <tbody id="gamesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Häufigste Tipp-Regeln</h3>
+            <div id="hintRulesList" class="compact-list"></div>
+          </div>
+          <div class="card">
+            <h3>Auffällige Rätsel (niedrigste Lösungsquote)</h3>
+            <div id="hardPuzzlesList" class="compact-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Puzzles & Hotfix -->
+      <div id="tab-puzzles" class="tab-panel" hidden>
+        <div class="panel-toolbar">
+          <div>
+            <h2>Rätselkalender &amp; Hotfix-Steuerung</h2>
+            <p class="muted">Alle generierten Tage aus <code>daily-puzzles.json</code> mit Live-Statistik und Sperr-/Hinweis-Option ohne Deploy.</p>
+          </div>
+          <div class="toolbar-actions">
+            <label class="inline-label" for="puzzleDateSelect">Datum</label>
+            <select id="puzzleDateSelect"></select>
+          </div>
+        </div>
+
+        <div id="puzzleDateStrip" class="date-strip"></div>
+        <div id="puzzleCalendarGrid" class="puzzle-grid"></div>
+      </div>
+
+      <!-- Tab 3: Settings & Banner -->
+      <div id="tab-settings" class="tab-panel" hidden>
+        <div class="panel-toolbar">
+          <div>
+            <h2>Steuerung &amp; Ankündigungs-Banner</h2>
+            <p class="muted">Änderungen greifen sofort für alle Besuchenden ohne Neustart oder Deploy.</p>
+          </div>
+        </div>
+
+        <form id="settingsForm" class="stack-lg">
+          <div class="card stack">
+            <h3>Ankündigungs-Banner auf der Startseite</h3>
+            <label class="toggle-inline">
+              <input id="bannerEnabled" type="checkbox">
+              <span>Banner aktiv anzeigen</span>
+            </label>
+            <div class="two-col">
+              <div class="field">
+                <label for="bannerTone">Stil</label>
+                <select id="bannerTone">
+                  <option value="info">Hinweis (Blau/Türkis)</option>
+                  <option value="celebration">Neuigkeit / Event (Gold)</option>
+                  <option value="warning">Wartung / Warnung (Orange)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bannerLink">Optionaler Link (z. B. #kuromasu oder /datenschutz.html)</label>
+                <input id="bannerLink" type="text" maxlength="200" placeholder="#start">
+              </div>
+            </div>
+            <div class="field">
+              <label for="bannerText">Banner-Text</label>
+              <input id="bannerText" type="text" maxlength="280" placeholder="z. B. Neu: Schäfchenblick ist jetzt live!">
+            </div>
+            <div id="bannerPreviewWrap" class="preview-wrap" hidden>
+              <span class="muted">Live-Vorschau:</span>
+              <div id="bannerPreview" class="site-banner"></div>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <h3>Feature-Flags</h3>
+            <label class="toggle-inline">
+              <input id="flagTelemetry" type="checkbox">
+              <span>Anonyme Telemetrie aktiv (Starts, Lösungen, Tipps erfassen)</span>
+            </label>
+          </div>
+
+          <div class="actions-row">
+            <button class="primary-btn" type="submit">Einstellungen speichern</button>
+            <span id="settingsFeedback" class="muted" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 4: System & Audit -->
+      <div id="tab-system" class="tab-panel" hidden>
+        <div class="panel-toolbar">
+          <div>
+            <h2>Systemstatus &amp; Audit-Protokoll</h2>
+            <p class="muted">Betriebsdaten, Datenbankgröße und alle protokollierten Admin- &amp; Sicherheitsereignisse.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button id="refreshSystem" class="ghost-btn" type="button">Aktualisieren</button>
+          </div>
+        </div>
+
+        <div id="systemCards" class="kpi-grid"></div>
+
+        <div class="card">
+          <h3>Audit- &amp; Sicherheitsprotokoll</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Zeitpunkt</th>
+                  <th>Aktion</th>
+                  <th>Akteur</th>
+                  <th>Ziel</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="overrideDialog" class="admin-dialog">
+    <form id="overrideForm" class="stack" method="dialog">
+      <h3 id="overrideTitle">Rätsel-Steuerung</h3>
+      <p id="overrideSubtitle" class="muted"></p>
+      <div class="field">
+        <label for="overrideStatus">Maßnahme</label>
+        <select id="overrideStatus">
+          <option value="notice">Hinweis anzeigen (spielbar)</option>
+          <option value="disabled">Rätsel sperren (Hotfix)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="overrideReason">Begründung / Text für Spielende</label>
+        <textarea id="overrideReason" rows="3" maxlength="280" placeholder="z. B. Dieses Rätsel wird gerade überprüft und steht bald wieder bereit."></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button id="overrideDeleteBtn" class="ghost-btn danger" type="button" hidden>Sperre/Hinweis entfernen</button>
+        <div class="spacer"></div>
+        <button id="overrideCancelBtn" class="ghost-btn" type="button">Abbrechen</button>
+        <button class="primary-btn" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/src/admin/admin.js"></script>
+</body>
+</html>

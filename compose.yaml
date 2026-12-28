@@ -12,6 +12,10 @@ services:
         required: false
       - path: /var/www/fwwebsite/.env
         required: false
+    environment:
+      ADMIN_DB_PATH: /app/data/admin.sqlite
+    volumes:
+      - admin_data:/app/data
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
@@ -24,3 +28,6 @@ services:
       timeout: 5s
       start_period: 10s
       retries: 3
+
+volumes:
+  admin_data:

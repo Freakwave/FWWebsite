@@ -14,6 +14,15 @@ import { computeStats, formatDuration } from './stats.js';
 import { buildShareText, copyShareText } from './share.js';
 import { monthKey, renderArchiveCalendarHtml, shiftMonth } from './archive-calendar.js';
 import { renderGuideTechniquesHtml } from './lexicon.js';
+import {
+  getAnnouncement,
+  getPuzzleOverride,
+  loadSiteConfig,
+  trackHint,
+  trackReset,
+  trackSolve,
+  trackStart,
+} from './telemetry.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
@@ -512,7 +521,19 @@ async function route() {
     $('#back').href = past ? game.archive : game.home;
     $('#back span').textContent = past ? 'Archiv' : 'Heute';
     $('#date').textContent = displayDate(day, true);
-    if (!grid) {
+    const puzzleOverride = getPuzzleOverride(day, mode, level);
+    const noticeEl = $('#puzzleNotice');
+    if (noticeEl) {
+      if (puzzleOverride?.status === 'notice' && puzzleOverride.reason) {
+        noticeEl.textContent = puzzleOverride.reason;
+        noticeEl.hidden = false;
+      } else {
+        noticeEl.textContent = '';
+        noticeEl.hidden = true;
+      }
+    }
+    if (!grid || puzzleOverride?.status === 'disabled') {
+      $('#boardHost').innerHTML = '';
       $('#controls').hidden = true;
       $('#restart').hidden = true;
       $('#proof').hidden = true;
@@ -522,7 +543,9 @@ async function route() {
       $('#winActions').hidden = false;
       $('#winNextGames').hidden = true;
       $('#nextLevel').hidden = true;
-      $('#feedback').textContent = 'Für diesen Tag wurde noch kein Spiel generiert.';
+      $('#feedback').textContent = puzzleOverride?.status === 'disabled'
+        ? (puzzleOverride.reason || 'Dieses Rätsel ist vorübergehend nicht verfügbar.')
+        : 'Für diesen Tag wurde noch kein Spiel generiert.';
       $('#more').className = 'primary';
       $('#more').hidden = false;
       window.scrollTo(0, 0);
@@ -531,6 +554,7 @@ async function route() {
       return;
     }
     state = load(key(day, level));
+    if (!state.solved) trackStart(mode, day, level);
     $('#controls').hidden = false;
     $('#restart').hidden = false;
     $('#timer').hidden = false;
@@ -616,8 +640,12 @@ function draw(message = '', hint = null, { isHint = false } = {}) {
       return item;
     }));
   }
+  const wasSolved = Boolean(state.solved);
   state.solved = game.draw(grid, state, hint);
   if (state.solved) activeHint = null;
+  if (!wasSolved && state.solved && day) {
+    trackSolve(mode, day, level, Math.floor(elapsed() || state.seconds || 0), state.hintsUsed ?? 0);
+  }
   $('#giveHint').setAttribute('aria-pressed', String(!!activeHint));
   const paletteEl = $('#palette');
   if (paletteEl) paletteEl.hidden = state.solved;
@@ -748,6 +776,7 @@ $('#restart').onclick = () => {
 };
 confirmDialog.onclose = () => {
   if (confirmDialog.returnValue === 'confirm') {
+    if (day) trackReset(mode, day, level);
     history.length = 0;
     redoHistory.length = 0;
     state = freshState();
@@ -773,6 +802,7 @@ $('#giveHint').onclick = () => {
   const result = activeGame().hint(grid, state);
   if (result.isHint && !state.solved) {
     state.hintsUsed = (state.hintsUsed ?? 0) + 1;
+    if (day) trackHint(mode, day, level, result.hint?.rule ?? result.rule ?? null);
     save();
   }
   draw(result.message, result.hint ?? null, { isHint: !!result.isHint });
@@ -831,4 +861,45 @@ setInterval(() => {
   if (started != null) timer();
 }, 1000);
 
+function renderSiteBanner() {
+  const banner = $('#siteBanner');
+  if (!banner) return;
+  const info = getAnnouncement();
+  if (!info || !info.enabled || !info.text) {
+    banner.hidden = true;
+    banner.innerHTML = '';
+    return;
+  }
+  const tone = ['info', 'warning', 'celebration'].includes(info.tone) ? info.tone : 'info';
+  banner.className = `site-banner tone-${tone}`;
+  const textSpan = document.createElement('span');
+  textSpan.textContent = info.text;
+  if (info.link && /^(\/|#|https?:\/\/)/.test(info.link)) {
+    const space = document.createTextNode(' ');
+    const anchor = document.createElement('a');
+    anchor.href = info.link;
+    anchor.textContent = 'Mehr erfahren';
+    if (/^https?:\/\//.test(info.link)) {
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+    }
+    textSpan.append(space, anchor);
+  }
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'site-banner-close';
+  closeBtn.setAttribute('aria-label', 'Hinweis schließen');
+  closeBtn.textContent = '×';
+  closeBtn.onclick = () => { banner.hidden = true; };
+  banner.replaceChildren(textSpan, closeBtn);
+  banner.hidden = false;
+}
+
 route();
+loadSiteConfig().then((cfg) => {
+  if (!cfg) return;
+  renderSiteBanner();
+  if (day && getPuzzleOverride(day, mode, level)) {
+    route();
+  }
+});
