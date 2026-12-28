@@ -109,6 +109,41 @@ export function createAdminAuth({
   const ttlMs = Math.max(5, Number.isFinite(sessionTtlMinutes) ? sessionTtlMinutes : 120) * 60_000;
 
   const loginFailures = new Map();
+  const passkeyChallenges = new Map();
+  const CHALLENGE_TTL_MS = 5 * 60 * 1000;
+
+  function pruneChallenges() {
+    const current = now();
+    for (const [challenge, entry] of passkeyChallenges.entries()) {
+      if (current >= entry.expiresAt) passkeyChallenges.delete(challenge);
+    }
+  }
+
+  function createPasskeyChallenge(kind, { rpId, origin }) {
+    pruneChallenges();
+    const challenge = crypto.randomBytes(32)
+      .toString('base64')
+      .replaceAll('+', '-')
+      .replaceAll('/', '_')
+      .replace(/=+$/g, '');
+    passkeyChallenges.set(challenge, {
+      kind,
+      rpId,
+      origin,
+      expiresAt: now() + CHALLENGE_TTL_MS,
+    });
+    return challenge;
+  }
+
+  function consumePasskeyChallenge(challenge, expectedKind) {
+    pruneChallenges();
+    if (typeof challenge !== 'string' || !challenge) return null;
+    const entry = passkeyChallenges.get(challenge);
+    if (!entry) return null;
+    passkeyChallenges.delete(challenge);
+    if (entry.kind !== expectedKind || now() >= entry.expiresAt) return null;
+    return entry;
+  }
 
   function isConfigured() {
     return Boolean(effectiveHash);
@@ -210,6 +245,15 @@ export function createAdminAuth({
     return next();
   }
 
+  function createSessionForAdmin(ip, auditAction = 'login.success', auditDetails = {}) {
+    clearFailures(ip);
+    const token = crypto.randomBytes(32).toString('hex');
+    const tokenHash = hashSessionToken(token);
+    const session = store.createSession(tokenHash, ttlMs);
+    store.recordAudit({ action: auditAction, actor: 'admin', target: 'admin', details: auditDetails });
+    return { token, session };
+  }
+
   function authenticate({ password: candidatePassword, totpCode, ip }) {
     if (!isConfigured()) {
       return { ok: false, status: 503, error: 'Admin-Zugang ist auf diesem Server nicht konfiguriert.' };
@@ -235,17 +279,19 @@ export function createAdminAuth({
       };
     }
 
-    clearFailures(ip);
-    const token = crypto.randomBytes(32).toString('hex');
-    const tokenHash = hashSessionToken(token);
-    const session = store.createSession(tokenHash, ttlMs);
-    store.recordAudit({ action: 'login.success', actor: 'admin', target: 'admin' });
+    const { token, session } = createSessionForAdmin(ip, 'login.success');
     return { ok: true, token, session };
   }
 
   return {
     isConfigured,
     isTotpRequired,
+    checkRateLimit,
+    recordFailure,
+    clearFailures,
+    createPasskeyChallenge,
+    consumePasskeyChallenge,
+    createSessionForAdmin,
     getSessionFromRequest,
     setSessionCookie,
     clearSessionCookie,

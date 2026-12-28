@@ -1,8 +1,16 @@
 import express from 'express';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KNOWN_GAMES, KNOWN_GAME_IDS, LEVEL_NAMES } from './db.js';
+import {
+  SUPPORTED_COSE_ALGS,
+  base64urlEncode,
+  resolveRpContext,
+  verifyAuthenticationResponse,
+  verifyRegistrationResponse,
+} from './webauthn.js';
 
 const serverDir = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(serverDir, '..');
@@ -71,10 +79,12 @@ export function createAdminRouter({
   router.get('/session', (request, response) => {
     const configured = auth.isConfigured();
     const session = configured ? auth.getSessionFromRequest(request) : null;
+    const passkeysAvailable = configured && store.countPasskeys() > 0;
     return response.status(200).json({
       configured,
       authenticated: Boolean(session),
       totpRequired: auth.isTotpRequired(),
+      passkeysAvailable,
       expiresAt: session?.expiresAt ?? null,
     });
   });
@@ -94,6 +104,94 @@ export function createAdminRouter({
     return response.status(200).json({
       authenticated: true,
       expiresAt: result.session.expiresAt,
+    });
+  });
+
+  router.post('/passkey/login/options', (request, response) => {
+    if (!auth.isConfigured()) {
+      return response.status(503).json({ error: 'Admin-Zugang ist auf diesem Server nicht konfiguriert.' });
+    }
+    const ip = request.ip || 'unknown';
+    if (!auth.checkRateLimit(ip)) {
+      metrics?.recordRateLimit('adminLogin');
+      store.recordAudit({ action: 'login.rate_limited', actor: 'anonymous', target: 'admin', details: { method: 'passkey' } });
+      return response.status(429).json({ error: 'Zu viele fehlgeschlagene Anmeldeversuche. Bitte warte 15 Minuten.' });
+    }
+    const passkeys = store.listPasskeys();
+    if (!passkeys.length) {
+      return response.status(404).json({ error: 'Es ist noch kein Passkey registriert.' });
+    }
+    const { rpId, origin } = resolveRpContext(request);
+    const challenge = auth.createPasskeyChallenge('login', { rpId, origin });
+    return response.status(200).json({
+      options: {
+        challenge,
+        rpId,
+        timeout: 60_000,
+        userVerification: 'preferred',
+        allowCredentials: passkeys.map((pk) => ({
+          type: 'public-key',
+          id: pk.credentialId,
+          ...(pk.transports.length ? { transports: pk.transports } : {}),
+        })),
+      },
+    });
+  });
+
+  router.post('/passkey/login/verify', (request, response) => {
+    if (!auth.isConfigured()) {
+      return response.status(503).json({ error: 'Admin-Zugang ist auf diesem Server nicht konfiguriert.' });
+    }
+    const ip = request.ip || 'unknown';
+    if (!auth.checkRateLimit(ip)) {
+      metrics?.recordRateLimit('adminLogin');
+      store.recordAudit({ action: 'login.rate_limited', actor: 'anonymous', target: 'admin', details: { method: 'passkey' } });
+      return response.status(429).json({ error: 'Zu viele fehlgeschlagene Anmeldeversuche. Bitte warte 15 Minuten.' });
+    }
+
+    const { challenge, credential } = request.body ?? {};
+    const challengeEntry = auth.consumePasskeyChallenge(challenge, 'login');
+    if (!challengeEntry) {
+      auth.recordFailure(ip);
+      store.recordAudit({ action: 'login.passkey.failed', actor: 'anonymous', target: 'admin', details: { reason: 'challenge' } });
+      return response.status(401).json({ error: 'Anmelde-Challenge ungültig oder abgelaufen. Bitte versuche es erneut.' });
+    }
+
+    const credentialId = typeof credential?.id === 'string' ? credential.id : '';
+    const storedPasskey = credentialId ? store.getPasskey(credentialId) : null;
+    if (!storedPasskey) {
+      auth.recordFailure(ip);
+      store.recordAudit({ action: 'login.passkey.failed', actor: 'anonymous', target: 'admin', details: { reason: 'unknown_credential' } });
+      return response.status(401).json({ error: 'Dieser Passkey ist nicht registriert.' });
+    }
+
+    const verification = verifyAuthenticationResponse({
+      credential,
+      expectedChallenge: challenge,
+      expectedOrigin: challengeEntry.origin,
+      expectedRpId: challengeEntry.rpId,
+      storedPasskey,
+    });
+
+    if (!verification.ok) {
+      auth.recordFailure(ip);
+      store.recordAudit({
+        action: 'login.passkey.failed',
+        actor: 'anonymous',
+        target: 'admin',
+        details: { reason: 'verification', passkey: storedPasskey.name },
+      });
+      return response.status(401).json({ error: verification.error });
+    }
+
+    store.updatePasskeyUsage(storedPasskey.credentialId, verification.newSignCount, verification.backedUp);
+    const { token, session } = auth.createSessionForAdmin(ip, 'login.passkey.success', {
+      passkey: storedPasskey.name,
+    });
+    auth.setSessionCookie(response, request, token);
+    return response.status(200).json({
+      authenticated: true,
+      expiresAt: session.expiresAt,
     });
   });
 
@@ -320,8 +418,123 @@ export function createAdminRouter({
       },
       auth: {
         totpRequired: auth.isTotpRequired(),
+        passkeyCount: store.countPasskeys(),
       },
     });
+  });
+
+  router.get('/passkeys', (_request, response) => {
+    const passkeys = store.listPasskeys().map((pk) => ({
+      credentialId: pk.credentialId,
+      name: pk.name,
+      transports: pk.transports,
+      backedUp: pk.backedUp,
+      createdAt: pk.createdAt,
+      lastUsedAt: pk.lastUsedAt,
+    }));
+    return response.status(200).json({ passkeys });
+  });
+
+  router.post('/passkey/register/options', (request, response) => {
+    const { rpId, origin } = resolveRpContext(request);
+    const challenge = auth.createPasskeyChallenge('register', { rpId, origin });
+    const existing = store.listPasskeys();
+    return response.status(200).json({
+      options: {
+        challenge,
+        rp: {
+          name: 'Giemsa Admin',
+          id: rpId,
+        },
+        user: {
+          id: base64urlEncode(crypto.createHash('sha256').update('giemsa-admin').digest().subarray(0, 16)),
+          name: 'admin',
+          displayName: 'Giemsa Admin',
+        },
+        pubKeyCredParams: SUPPORTED_COSE_ALGS,
+        timeout: 60_000,
+        attestation: 'none',
+        authenticatorSelection: {
+          residentKey: 'preferred',
+          userVerification: 'preferred',
+        },
+        excludeCredentials: existing.map((pk) => ({
+          type: 'public-key',
+          id: pk.credentialId,
+          ...(pk.transports.length ? { transports: pk.transports } : {}),
+        })),
+      },
+    });
+  });
+
+  router.post('/passkey/register/verify', (request, response) => {
+    const { challenge, credential, name } = request.body ?? {};
+    const challengeEntry = auth.consumePasskeyChallenge(challenge, 'register');
+    if (!challengeEntry) {
+      return response.status(400).json({ error: 'Registrierungs-Challenge ungültig oder abgelaufen.' });
+    }
+
+    const verification = verifyRegistrationResponse({
+      credential,
+      expectedChallenge: challenge,
+      expectedOrigin: challengeEntry.origin,
+      expectedRpId: challengeEntry.rpId,
+    });
+    if (!verification.ok) {
+      return response.status(400).json({ error: verification.error });
+    }
+
+    if (store.getPasskey(verification.credentialId)) {
+      return response.status(409).json({ error: 'Dieser Passkey ist bereits registriert.' });
+    }
+
+    const count = store.countPasskeys();
+    const rawName = typeof name === 'string' ? name.trim().slice(0, 60) : '';
+    const label = rawName || `Passkey ${count + 1}`;
+    const saved = store.createPasskey({
+      credentialId: verification.credentialId,
+      name: label,
+      publicKeyPem: verification.publicKeyPem,
+      algorithm: verification.algorithm,
+      signCount: verification.signCount,
+      transports: verification.transports,
+      backedUp: verification.backedUp,
+    });
+
+    store.recordAudit({
+      action: 'passkey.register',
+      actor: 'admin',
+      target: label,
+      details: { backedUp: saved.backedUp, transports: saved.transports },
+    });
+
+    return response.status(201).json({
+      passkey: {
+        credentialId: saved.credentialId,
+        name: saved.name,
+        transports: saved.transports,
+        backedUp: saved.backedUp,
+        createdAt: saved.createdAt,
+        lastUsedAt: saved.lastUsedAt,
+      },
+    });
+  });
+
+  router.delete('/passkeys/:id', (request, response) => {
+    const credentialId = String(request.params.id ?? '');
+    const existing = credentialId ? store.getPasskey(credentialId) : null;
+    if (!existing) {
+      return response.status(404).json({ error: 'Passkey nicht gefunden.' });
+    }
+    const removed = store.deletePasskey(credentialId);
+    if (removed) {
+      store.recordAudit({
+        action: 'passkey.delete',
+        actor: 'admin',
+        target: existing.name,
+      });
+    }
+    return response.status(200).json({ removed });
   });
 
   router.post('/maintenance/prune', (request, response) => {

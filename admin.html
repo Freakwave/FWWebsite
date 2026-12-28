@@ -34,6 +34,19 @@
           Setze <code>ADMIN_PASSWORD_HASH</code> (oder <code>ADMIN_PASSWORD</code>) in der Server-Umgebung und starte den Server neu.
         </div>
 
+        <div id="passkeyLoginWrap" class="passkey-login-wrap" hidden>
+          <button id="passkeyLoginBtn" class="passkey-btn" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="11" r="4"/>
+              <path d="M12 11h9"/>
+              <path d="M18 11v3"/>
+              <path d="M21 11v2"/>
+            </svg>
+            <span>Mit Passkey anmelden</span>
+          </button>
+          <p class="auth-divider"><span>oder mit Passwort</span></p>
+        </div>
+
         <form id="loginForm" class="stack" novalidate>
           <div class="field">
             <label for="adminPassword">Passwort</label>
@@ -427,6 +440,26 @@
         <div id="puzzleRunwayAlert" class="alert" hidden></div>
 
         <div id="systemCards" class="kpi-grid"></div>
+
+        <div id="passkeysCard" class="card stack">
+          <div class="card-head">
+            <div>
+              <h3>Passkeys &amp; Anmeldung</h3>
+              <p class="muted">Melde dich mit Face ID, Touch ID, Windows Hello oder einem Sicherheitsschlüssel statt der Authenticator-App an.</p>
+            </div>
+          </div>
+
+          <p id="passkeyUnsupportedNote" class="alert warning" hidden>
+            Dieser Browser unterstützt keine Passkeys (WebAuthn).
+          </p>
+
+          <form id="passkeyAddForm" class="passkey-add-row">
+            <input id="passkeyNameInput" class="search-input" type="text" maxlength="60" placeholder="Name (z. B. MacBook Touch ID, iPhone)" aria-label="Passkey-Name">
+            <button id="passkeyAddBtn" class="primary-btn" type="submit">Passkey hinzufügen</button>
+          </form>
+          <p id="passkeyFeedback" class="muted" role="status" aria-live="polite" hidden></p>
+          <div id="passkeysList" class="compact-list"></div>
+        </div>
 
         <div class="two-col">
           <div class="card">

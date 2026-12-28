@@ -256,8 +256,16 @@ test.describe('Admin dashboard & runtime site config', () => {
             memory: { rssMb: 42.1, heapUsedMb: 18.4, heapTotalMb: 24.0 },
             database: { dbPath: ':memory:', fileSizeBytes: null, telemetryEvents: 12, puzzleOverrides: 0, auditEntries: 2, activeSessions: 1 },
             puzzles: { totalDays: 14, firstDate: '2026-12-20', lastDate: '2027-01-02', gamesCount: 12 },
-            auth: { totpRequired: false },
+            auth: { totpRequired: false, passkeyCount: 0 },
           }),
+        });
+      }
+
+      if (url.pathname === '/api/admin/passkeys') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ passkeys: [] }),
         });
       }
 
@@ -568,7 +576,25 @@ test.describe('Admin dashboard & runtime site config', () => {
             memory: { rssMb: 42.1, heapUsedMb: 18.4, heapTotalMb: 24.0 },
             database: { dbPath: 'admin.sqlite', fileSizeBytes: 24576, telemetryEvents: 12, puzzleOverrides: 0, auditEntries: 2, activeSessions: 1 },
             puzzles: { totalDays: 14, firstDate: '2026-12-20', lastDate: '2027-01-02', gamesCount: 12 },
-            auth: { totpRequired: false },
+            auth: { totpRequired: false, passkeyCount: 0 },
+          }),
+        });
+      }
+      if (url.pathname === '/api/admin/passkeys') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            passkeys: [
+              {
+                credentialId: 'demo-cred-1',
+                name: 'MacBook Touch ID',
+                transports: ['internal'],
+                backedUp: true,
+                createdAt: '2026-12-27T10:00:00.000Z',
+                lastUsedAt: '2026-12-27T12:00:00.000Z',
+              },
+            ],
           }),
         });
       }
@@ -594,5 +620,216 @@ test.describe('Admin dashboard & runtime site config', () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `Tab ${tab} should not overflow horizontally on 375px viewport`).toBeLessThanOrEqual(1);
     }
+  });
+
+  test('supports logging in with a passkey instead of TOTP and managing passkeys', async ({ page }) => {
+    let authenticated = false;
+    let passkeys = [
+      {
+        credentialId: 'cred-initial-1',
+        name: 'iPhone Face ID',
+        transports: ['internal'],
+        backedUp: true,
+        createdAt: '2026-12-26T10:00:00.000Z',
+        lastUsedAt: null,
+      },
+    ];
+
+    await page.addInitScript(() => {
+      const dummyBytes = (n) => new Uint8Array([n, 2, 3, 4]).buffer;
+      if (!window.PublicKeyCredential) {
+        window.PublicKeyCredential = function PublicKeyCredential() {};
+      }
+      Object.defineProperty(navigator, 'credentials', {
+        configurable: true,
+        value: {
+          async get() {
+            return {
+              id: 'cred-initial-1',
+              rawId: dummyBytes(1),
+              type: 'public-key',
+              response: {
+                clientDataJSON: dummyBytes(2),
+                authenticatorData: dummyBytes(3),
+                signature: dummyBytes(4),
+              },
+            };
+          },
+          async create() {
+            return {
+              id: 'cred-new-2',
+              rawId: dummyBytes(5),
+              type: 'public-key',
+              response: {
+                clientDataJSON: dummyBytes(6),
+                attestationObject: dummyBytes(7),
+                getTransports: () => ['internal'],
+              },
+            };
+          },
+        },
+      });
+    });
+
+    await page.route('**/api/admin/**', async (route) => {
+      const url = new URL(route.request().url());
+      const method = route.request().method();
+
+      if (url.pathname === '/api/admin/session') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            configured: true,
+            authenticated,
+            totpRequired: true,
+            passkeysAvailable: passkeys.length > 0,
+            expiresAt: authenticated ? '2026-12-28T23:00:00.000Z' : null,
+          }),
+        });
+      }
+
+      if (url.pathname === '/api/admin/passkey/login/options' && method === 'POST') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            options: {
+              challenge: 'dGVzdC1jaGFsbGVuZ2U',
+              rpId: 'localhost',
+              timeout: 60000,
+              userVerification: 'preferred',
+              allowCredentials: [{ type: 'public-key', id: 'cred-initial-1', transports: ['internal'] }],
+            },
+          }),
+        });
+      }
+
+      if (url.pathname === '/api/admin/passkey/login/verify' && method === 'POST') {
+        authenticated = true;
+        passkeys[0].lastUsedAt = '2026-12-28T10:00:00.000Z';
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ authenticated: true, expiresAt: '2026-12-28T23:00:00.000Z' }),
+        });
+      }
+
+      if (url.pathname === '/api/admin/dashboard') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            days: 14,
+            startDate: '2026-12-14',
+            endDate: '2026-12-28',
+            today: { date: '2026-12-28', starts: 0, solves: 0, hints: 0, resets: 0, archiveSolves: 0, solveRate: null },
+            periodTotals: { starts: 0, solves: 0, hints: 0, archiveSolves: 0 },
+            visitors: { today: { uniqueVisitors: 0, startedAtLeastOne: 0, activationRate: null }, period: { uniqueVisitors: 0, startedAtLeastOne: 0, activationRate: null } },
+            dailySeries: [],
+            perGame: [],
+            puzzleDurations: [],
+            topHintRules: [],
+            allHintRules: [],
+            lowestSolveRatePuzzles: [],
+            dropoffAnalysis: { totalStartedAttempts: 0, totalAbandoned: 0, totalResets: 0, moveBuckets: [], perGame: [], commonPatterns: [], recentAbandoned: [] },
+          }),
+        });
+      }
+
+      if (url.pathname === '/api/admin/system') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            version: '1.0.0',
+            nodeVersion: 'v22.0.0',
+            environment: 'test',
+            uptimeSeconds: 60,
+            memory: { rssMb: 40, heapUsedMb: 18, heapTotalMb: 24 },
+            database: { dbPath: ':memory:', fileSizeBytes: null, telemetryEvents: 0, puzzleOverrides: 0, auditEntries: 1, activeSessions: 1 },
+            puzzles: { totalDays: 14, firstDate: '2026-12-20', lastDate: '2027-01-02', gamesCount: 12 },
+            auth: { totpRequired: true, passkeyCount: passkeys.length },
+          }),
+        });
+      }
+
+      if (url.pathname === '/api/admin/passkeys' && method === 'GET') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ passkeys }),
+        });
+      }
+
+      if (url.pathname === '/api/admin/passkey/register/options' && method === 'POST') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            options: {
+              challenge: 'cmVnLWNoYWxsZW5nZQ',
+              rp: { name: 'Giemsa Admin', id: 'localhost' },
+              user: { id: 'dXNlci1pZA', name: 'admin', displayName: 'Giemsa Admin' },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+              excludeCredentials: [],
+            },
+          }),
+        });
+      }
+
+      if (url.pathname === '/api/admin/passkey/register/verify' && method === 'POST') {
+        const body = route.request().postDataJSON();
+        const created = {
+          credentialId: body.credential.id,
+          name: body.name || 'Passkey 2',
+          transports: ['internal'],
+          backedUp: true,
+          createdAt: '2026-12-28T10:05:00.000Z',
+          lastUsedAt: null,
+        };
+        passkeys = [created, ...passkeys];
+        return route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ passkey: created }),
+        });
+      }
+
+      if (url.pathname.startsWith('/api/admin/passkeys/') && method === 'DELETE') {
+        const id = decodeURIComponent(url.pathname.split('/').pop());
+        passkeys = passkeys.filter((pk) => pk.credentialId !== id);
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ removed: true }) });
+      }
+
+      if (url.pathname === '/api/admin/audit') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ entries: [] }) });
+      }
+
+      return route.fulfill({ status: 404, body: '{}' });
+    });
+
+    await page.goto('/admin.html');
+    await expect(page.locator('#passkeyLoginBtn')).toBeVisible();
+    await expect(page.locator('#totpField')).toBeVisible();
+
+    // Sign in directly with Passkey (skipping password & TOTP)
+    await page.click('#passkeyLoginBtn');
+    await expect(page.locator('#adminApp')).toBeVisible();
+
+    // Manage passkeys in System & Audit tab
+    await page.click('[data-tab="system"]');
+    await expect(page.locator('#systemCards')).toContainText('Passkey + 2FA');
+    await expect(page.locator('#passkeysList')).toContainText('iPhone Face ID');
+
+    // Add a second passkey
+    await page.fill('#passkeyNameInput', 'MacBook Touch ID');
+    await page.click('#passkeyAddBtn');
+    await expect(page.locator('#passkeysList')).toContainText('MacBook Touch ID');
+
+    // Delete the newly added passkey
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.click('[data-delete-passkey="cred-new-2"]');
+    await expect(page.locator('#passkeysList')).not.toContainText('MacBook Touch ID');
   });
 });

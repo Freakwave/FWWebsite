@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -5,6 +6,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { generateTotpCode, hashPassword, verifyPassword, verifyTotp } from '../../server/admin-auth.js';
 import { createApp } from '../../server/app.js';
+import { base64urlEncode } from '../../server/webauthn.js';
 
 describe('Admin & anonymous telemetry API', () => {
   let staticDirectory;
@@ -507,6 +509,326 @@ describe('Admin & anonymous telemetry API', () => {
     expect(actions).toContain('puzzle.override');
     expect(actions).toContain('settings.update');
     expect(actions).toContain('puzzle.override.delete');
+
+    app.locals.adminStore.close();
+  });
+
+  it('registers, authenticates, validates security constraints, and deletes passkeys as alternative to TOTP', async () => {
+    function encodeCborHeader(majorType, length) {
+      const prefix = majorType << 5;
+      if (length < 24) return Buffer.from([prefix | length]);
+      if (length <= 0xff) return Buffer.from([prefix | 24, length]);
+      if (length <= 0xffff) {
+        const b = Buffer.alloc(3);
+        b[0] = prefix | 25;
+        b.writeUInt16BE(length, 1);
+        return b;
+      }
+      const b = Buffer.alloc(5);
+      b[0] = prefix | 26;
+      b.writeUInt32BE(length, 1);
+      return b;
+    }
+
+    function encodeCbor(value) {
+      if (typeof value === 'number') {
+        if (value >= 0) return encodeCborHeader(0, value);
+        return encodeCborHeader(1, -1 - value);
+      }
+      if (Buffer.isBuffer(value)) {
+        return Buffer.concat([encodeCborHeader(2, value.length), value]);
+      }
+      if (typeof value === 'string') {
+        const strBuf = Buffer.from(value, 'utf8');
+        return Buffer.concat([encodeCborHeader(3, strBuf.length), strBuf]);
+      }
+      if (value instanceof Map) {
+        const parts = [encodeCborHeader(5, value.size)];
+        for (const [k, v] of value.entries()) {
+          parts.push(encodeCbor(k), encodeCbor(v));
+        }
+        return Buffer.concat(parts);
+      }
+      throw new Error(`Unsupported CBOR test type: ${typeof value}`);
+    }
+
+    function buildRegistrationPayload({ keyPair, credentialIdBuf, rpId, origin, challenge, signCount = 0, flags = 0x5d }) {
+      const jwk = keyPair.publicKey.export({ format: 'jwk' });
+      const coseMap = new Map([
+        [1, 2], // EC2
+        [3, -7], // ES256
+        [-1, 1], // P-256
+        [-2, Buffer.from(jwk.x, 'base64url')],
+        [-3, Buffer.from(jwk.y, 'base64url')],
+      ]);
+      const rpIdHash = crypto.createHash('sha256').update(rpId).digest();
+      const counterBuf = Buffer.alloc(4);
+      counterBuf.writeUInt32BE(signCount, 0);
+      const aaguid = Buffer.alloc(16);
+      const credIdLenBuf = Buffer.alloc(2);
+      credIdLenBuf.writeUInt16BE(credentialIdBuf.length, 0);
+      const authData = Buffer.concat([
+        rpIdHash,
+        Buffer.from([flags]),
+        counterBuf,
+        aaguid,
+        credIdLenBuf,
+        credentialIdBuf,
+        encodeCbor(coseMap),
+      ]);
+      const attestationObject = encodeCbor(new Map([
+        ['fmt', 'none'],
+        ['attStmt', new Map()],
+        ['authData', authData],
+      ]));
+      const clientDataJSON = Buffer.from(JSON.stringify({
+        type: 'webauthn.create',
+        challenge,
+        origin,
+      }));
+      return {
+        id: base64urlEncode(credentialIdBuf),
+        rawId: base64urlEncode(credentialIdBuf),
+        type: 'public-key',
+        response: {
+          clientDataJSON: base64urlEncode(clientDataJSON),
+          attestationObject: base64urlEncode(attestationObject),
+          transports: ['internal'],
+        },
+      };
+    }
+
+    function buildAssertionPayload({ keyPair, credentialIdBuf, rpId, origin, challenge, signCount = 1, flags = 0x1d }) {
+      const rpIdHash = crypto.createHash('sha256').update(rpId).digest();
+      const counterBuf = Buffer.alloc(4);
+      counterBuf.writeUInt32BE(signCount, 0);
+      const authData = Buffer.concat([rpIdHash, Buffer.from([flags]), counterBuf]);
+      const clientDataJSON = Buffer.from(JSON.stringify({
+        type: 'webauthn.get',
+        challenge,
+        origin,
+      }));
+      const clientDataHash = crypto.createHash('sha256').update(clientDataJSON).digest();
+      const signedData = Buffer.concat([authData, clientDataHash]);
+      const signature = crypto.sign('sha256', signedData, keyPair.privateKey);
+      return {
+        id: base64urlEncode(credentialIdBuf),
+        rawId: base64urlEncode(credentialIdBuf),
+        type: 'public-key',
+        response: {
+          clientDataJSON: base64urlEncode(clientDataJSON),
+          authenticatorData: base64urlEncode(authData),
+          signature: base64urlEncode(signature),
+        },
+      };
+    }
+
+    const totpSecret = 'JBSWY3DPEHPK3PXP';
+    const fixedNowMs = 1_766_850_000_000;
+    const app = createApp({
+      staticDirectory,
+      admin: {
+        passwordHash: hashPassword('correct-horse'),
+        totpSecret,
+        nowMs: () => fixedNowMs,
+        now: () => new Date(fixedNowMs),
+      },
+    });
+
+    const origin = 'http://localhost:3000';
+    const host = 'localhost:3000';
+    const rpId = 'localhost';
+
+    // Initially no passkeys registered
+    const initialSession = await request(app).get('/api/admin/session').expect(200);
+    expect(initialSession.body.passkeysAvailable).toBe(false);
+    expect(initialSession.body.totpRequired).toBe(true);
+
+    // Unauthenticated user cannot list or register passkeys
+    await request(app).get('/api/admin/passkeys').expect(401);
+    await request(app)
+      .post('/api/admin/passkey/register/options')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .expect(401);
+
+    // Log in with password + TOTP to register a passkey
+    const adminAgent = request.agent(app);
+    await adminAgent
+      .post('/api/admin/login')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .send({ password: 'correct-horse', totpCode: generateTotpCode(totpSecret, fixedNowMs) })
+      .expect(200);
+
+    const regOptRes = await adminAgent
+      .post('/api/admin/passkey/register/options')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .expect(200);
+    expect(regOptRes.body.options.rp.id).toBe(rpId);
+
+    const keyPair = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    const credentialIdBuf = crypto.randomBytes(32);
+    const regCredential = buildRegistrationPayload({
+      keyPair,
+      credentialIdBuf,
+      rpId,
+      origin,
+      challenge: regOptRes.body.options.challenge,
+      signCount: 1,
+    });
+
+    const regVerifyRes = await adminAgent
+      .post('/api/admin/passkey/register/verify')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .send({ challenge: regOptRes.body.options.challenge, name: 'MacBook Touch ID', credential: regCredential })
+      .expect(201);
+
+    expect(regVerifyRes.body.passkey).toMatchObject({
+      credentialId: base64urlEncode(credentialIdBuf),
+      name: 'MacBook Touch ID',
+      backedUp: true,
+    });
+    expect(regVerifyRes.body.passkey.publicKeyPem).toBeUndefined();
+
+    // System endpoint reports passkeyCount = 1
+    const sysRes = await adminAgent.get('/api/admin/system').expect(200);
+    expect(sysRes.body.auth).toEqual({ totpRequired: true, passkeyCount: 1 });
+
+    // Log out and verify session reports passkeysAvailable = true
+    await adminAgent
+      .post('/api/admin/logout')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .expect(200);
+    const afterRegSession = await request(app).get('/api/admin/session').expect(200);
+    expect(afterRegSession.body.passkeysAvailable).toBe(true);
+
+    // Reject wrong signature
+    const badOpt = await request(app)
+      .post('/api/admin/passkey/login/options')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .expect(200);
+    const wrongKeyPair = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    await request(app)
+      .post('/api/admin/passkey/login/verify')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .send({
+        challenge: badOpt.body.options.challenge,
+        credential: buildAssertionPayload({
+          keyPair: wrongKeyPair,
+          credentialIdBuf,
+          rpId,
+          origin,
+          challenge: badOpt.body.options.challenge,
+          signCount: 2,
+        }),
+      })
+      .expect(401);
+
+    // Reusing the same challenge fails
+    await request(app)
+      .post('/api/admin/passkey/login/verify')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .send({
+        challenge: badOpt.body.options.challenge,
+        credential: buildAssertionPayload({
+          keyPair,
+          credentialIdBuf,
+          rpId,
+          origin,
+          challenge: badOpt.body.options.challenge,
+          signCount: 2,
+        }),
+      })
+      .expect(401);
+
+    // Valid passkey login succeeds WITHOUT password or TOTP!
+    const loginOpt = await request(app)
+      .post('/api/admin/passkey/login/options')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .expect(200);
+    expect(loginOpt.body.options.allowCredentials).toEqual([
+      { type: 'public-key', id: base64urlEncode(credentialIdBuf), transports: ['internal'] },
+    ]);
+
+    const passkeyAgent = request.agent(app);
+    const loginVerify = await passkeyAgent
+      .post('/api/admin/passkey/login/verify')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .send({
+        challenge: loginOpt.body.options.challenge,
+        credential: buildAssertionPayload({
+          keyPair,
+          credentialIdBuf,
+          rpId,
+          origin,
+          challenge: loginOpt.body.options.challenge,
+          signCount: 2,
+        }),
+      })
+      .expect(200);
+    expect(loginVerify.body.authenticated).toBe(true);
+
+    // Cloned authenticator (non-increasing signCount) is rejected
+    const cloneOpt = await request(app)
+      .post('/api/admin/passkey/login/options')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .expect(200);
+    await request(app)
+      .post('/api/admin/passkey/login/verify')
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .send({
+        challenge: cloneOpt.body.options.challenge,
+        credential: buildAssertionPayload({
+          keyPair,
+          credentialIdBuf,
+          rpId,
+          origin,
+          challenge: cloneOpt.body.options.challenge,
+          signCount: 2,
+        }),
+      })
+      .expect(401);
+
+    // Delete passkey & check audit log
+    await passkeyAgent
+      .delete(`/api/admin/passkeys/${encodeURIComponent(base64urlEncode(credentialIdBuf))}`)
+      .set('Origin', origin)
+      .set('Host', host)
+      .set('X-Requested-With', 'fetch')
+      .expect(200, { removed: true });
+
+    const listAfterDelete = await passkeyAgent.get('/api/admin/passkeys').expect(200);
+    expect(listAfterDelete.body.passkeys).toEqual([]);
+
+    const audit = await passkeyAgent.get('/api/admin/audit?limit=20').expect(200);
+    const actions = audit.body.entries.map((e) => e.action);
+    expect(actions).toContain('passkey.register');
+    expect(actions).toContain('login.passkey.success');
+    expect(actions).toContain('login.passkey.failed');
+    expect(actions).toContain('passkey.delete');
 
     app.locals.adminStore.close();
   });

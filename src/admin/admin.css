@@ -1034,3 +1034,98 @@ code {
   .dialog-actions { flex-direction: column-reverse; align-items: stretch; }
   .dialog-actions .spacer { display: none; }
 }
+
+.passkey-login-wrap {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.passkey-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: 2px solid var(--teal);
+  background: var(--teal-soft);
+  color: #0a5851;
+  font-weight: 800;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.passkey-btn:hover {
+  background: #d2f0ec;
+  transform: translateY(-1px);
+}
+
+.passkey-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.passkey-add-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.passkey-add-row .search-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.passkey-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fafaf5;
+  border: 1px solid var(--border);
+}
+
+.passkey-item-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.passkey-item-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.passkey-item-meta small {
+  color: var(--muted);
+  font-size: 12px;
+}
+

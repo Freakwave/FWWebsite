@@ -127,6 +127,23 @@ const MIGRATIONS = [
         ON telemetry_events(event_date, device_class);
     `,
   },
+  {
+    version: 4,
+    name: 'admin_passkeys',
+    sql: `
+      CREATE TABLE IF NOT EXISTS admin_passkeys (
+        credential_id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        public_key_pem TEXT NOT NULL,
+        algorithm INTEGER NOT NULL,
+        sign_count INTEGER NOT NULL DEFAULT 0,
+        transports TEXT NOT NULL DEFAULT '[]',
+        backed_up INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        last_used_at TEXT
+      );
+    `,
+  },
 ];
 
 export function computeMedian(values) {
@@ -271,6 +288,28 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
     deleteOldTelemetry: db.prepare('DELETE FROM telemetry_events WHERE event_date < ?'),
     countOverrides: db.prepare('SELECT COUNT(*) AS count FROM puzzle_overrides'),
     countAudit: db.prepare('SELECT COUNT(*) AS count FROM admin_audit_log'),
+    listPasskeys: db.prepare(`
+      SELECT credential_id, name, public_key_pem, algorithm, sign_count, transports, backed_up, created_at, last_used_at
+      FROM admin_passkeys
+      ORDER BY created_at DESC
+    `),
+    getPasskey: db.prepare(`
+      SELECT credential_id, name, public_key_pem, algorithm, sign_count, transports, backed_up, created_at, last_used_at
+      FROM admin_passkeys
+      WHERE credential_id = ?
+    `),
+    countPasskeys: db.prepare('SELECT COUNT(*) AS count FROM admin_passkeys'),
+    insertPasskey: db.prepare(`
+      INSERT INTO admin_passkeys (
+        credential_id, name, public_key_pem, algorithm, sign_count, transports, backed_up, created_at, last_used_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)
+    `),
+    updatePasskeyUsage: db.prepare(`
+      UPDATE admin_passkeys
+      SET sign_count = ?, backed_up = ?, last_used_at = ?
+      WHERE credential_id = ?
+    `),
+    deletePasskey: db.prepare('DELETE FROM admin_passkeys WHERE credential_id = ?'),
   };
 
   function getJsonSetting(key, fallback) {
@@ -1257,6 +1296,75 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
     stmts.deleteSession.run(tokenHash);
   }
 
+  function mapPasskeyRow(row, { includePublicKey = false } = {}) {
+    let transports = [];
+    try {
+      const parsed = JSON.parse(row.transports);
+      if (Array.isArray(parsed)) transports = parsed;
+    } catch {
+      transports = [];
+    }
+    const base = {
+      credentialId: row.credential_id,
+      name: row.name,
+      algorithm: Number(row.algorithm),
+      signCount: Number(row.sign_count) || 0,
+      transports,
+      backedUp: Boolean(row.backed_up),
+      createdAt: row.created_at,
+      lastUsedAt: row.last_used_at ?? null,
+    };
+    if (includePublicKey) {
+      base.publicKeyPem = row.public_key_pem;
+    }
+    return base;
+  }
+
+  function listPasskeys({ includePublicKey = false } = {}) {
+    return stmts.listPasskeys.all().map((row) => mapPasskeyRow(row, { includePublicKey }));
+  }
+
+  function getPasskey(credentialId) {
+    const row = stmts.getPasskey.get(credentialId);
+    return row ? mapPasskeyRow(row, { includePublicKey: true }) : null;
+  }
+
+  function countPasskeys() {
+    return Number(stmts.countPasskeys.get().count) || 0;
+  }
+
+  function createPasskey({
+    credentialId,
+    name,
+    publicKeyPem,
+    algorithm,
+    signCount = 0,
+    transports = [],
+    backedUp = false,
+  }) {
+    const createdAt = now().toISOString();
+    stmts.insertPasskey.run(
+      credentialId,
+      name,
+      publicKeyPem,
+      algorithm,
+      signCount,
+      JSON.stringify(transports),
+      backedUp ? 1 : 0,
+      createdAt,
+    );
+    return getPasskey(credentialId);
+  }
+
+  function updatePasskeyUsage(credentialId, signCount, backedUp = false) {
+    stmts.updatePasskeyUsage.run(signCount, backedUp ? 1 : 0, now().toISOString(), credentialId);
+  }
+
+  function deletePasskey(credentialId) {
+    const info = stmts.deletePasskey.run(credentialId);
+    return info.changes > 0;
+  }
+
   function safeFileSize(targetPath) {
     try {
       return fs.statSync(targetPath).size;
@@ -1301,6 +1409,7 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       puzzleOverrides: Number(stmts.countOverrides.get().count) || 0,
       auditEntries: Number(stmts.countAudit.get().count) || 0,
       activeSessions: Number(stmts.countActiveSessions.get(currentIso).count) || 0,
+      passkeys: countPasskeys(),
     };
   }
 
@@ -1323,6 +1432,12 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
     createSession,
     validateSession,
     deleteSession,
+    listPasskeys,
+    getPasskey,
+    countPasskeys,
+    createPasskey,
+    updatePasskeyUsage,
+    deletePasskey,
     getDatabaseStats,
     pruneOldTelemetry,
     close,

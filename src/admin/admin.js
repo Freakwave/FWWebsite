@@ -53,6 +53,31 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function isPasskeySupported() {
+  return Boolean(window.PublicKeyCredential && navigator.credentials?.create && navigator.credentials?.get);
+}
+
+function base64urlToUint8Array(base64url) {
+  const padded = String(base64url ?? '').replaceAll('-', '+').replaceAll('_', '/');
+  const mod = padded.length % 4;
+  const full = mod === 0 ? padded : padded + '='.repeat(4 - mod);
+  const binary = atob(full);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function arrayBufferToBase64url(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/g, '');
+}
+
 async function apiFetch(url, options = {}) {
   const headers = {
     'X-Requested-With': 'fetch',
@@ -72,7 +97,7 @@ async function apiFetch(url, options = {}) {
   }
   if (response.status === 401 && state.authenticated) {
     state.authenticated = false;
-    showLogin({ configured: true, totpRequired: false });
+    showLogin({ configured: true, totpRequired: false, passkeysAvailable: false });
   }
   return { ok: response.ok, status: response.status, data };
 }
@@ -88,13 +113,17 @@ function showGlobalStatus(message) {
   el.hidden = false;
 }
 
-function showLogin({ configured, totpRequired }) {
+function showLogin({ configured, totpRequired, passkeysAvailable = false }) {
   $('#loginView').hidden = false;
   $('#adminApp').hidden = true;
   $('#logoutBtn').hidden = true;
   $('#unconfiguredNotice').hidden = configured;
   $('#loginSubmit').disabled = !configured;
   $('#totpField').hidden = !totpRequired;
+  const passkeyWrap = $('#passkeyLoginWrap');
+  if (passkeyWrap) {
+    passkeyWrap.hidden = !(configured && passkeysAvailable && isPasskeySupported());
+  }
   $('#loginError').hidden = true;
 }
 
@@ -107,7 +136,7 @@ function showApp() {
 async function checkSession() {
   const { ok, data } = await apiFetch('/api/admin/session');
   if (!ok || !data) {
-    showLogin({ configured: false, totpRequired: false });
+    showLogin({ configured: false, totpRequired: false, passkeysAvailable: false });
     return;
   }
   if (data.authenticated) {
@@ -116,7 +145,11 @@ async function checkSession() {
     await loadTab(state.activeTab);
   } else {
     state.authenticated = false;
-    showLogin({ configured: Boolean(data.configured), totpRequired: Boolean(data.totpRequired) });
+    showLogin({
+      configured: Boolean(data.configured),
+      totpRequired: Boolean(data.totpRequired),
+      passkeysAvailable: Boolean(data.passkeysAvailable),
+    });
   }
 }
 
@@ -831,11 +864,62 @@ async function loadSettings() {
   updateBannerPreview();
 }
 
+function renderPasskeys(passkeys) {
+  const host = $('#passkeysList');
+  const unsupported = $('#passkeyUnsupportedNote');
+  const addForm = $('#passkeyAddForm');
+  const supported = isPasskeySupported();
+  if (unsupported) unsupported.hidden = supported;
+  if (addForm) addForm.hidden = !supported;
+  if (!host) return;
+
+  if (!passkeys.length) {
+    host.innerHTML = '<p class="muted">Noch kein Passkey registriert.</p>';
+    return;
+  }
+
+  host.innerHTML = passkeys.map((pk) => {
+    const created = pk.createdAt ? pk.createdAt.slice(0, 10) : '–';
+    const lastUsed = pk.lastUsedAt ? pk.lastUsedAt.replace('T', ' ').slice(0, 16) : 'noch nie genutzt';
+    const badge = pk.backedUp ? '<span class="badge-soft">Synchronisiert</span>' : '<span class="badge-soft">Gerätegebunden</span>';
+    return `
+      <div class="passkey-item">
+        <div class="passkey-item-meta">
+          <div class="passkey-item-title">
+            <strong>${escapeHtml(pk.name)}</strong>
+            ${badge}
+          </div>
+          <small>Erstellt: ${escapeHtml(created)} · Zuletzt genutzt: ${escapeHtml(lastUsed)}</small>
+        </div>
+        <button type="button" class="mini-btn danger" data-delete-passkey="${escapeHtml(pk.credentialId)}" data-passkey-name="${escapeHtml(pk.name)}">
+          Löschen
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function loadPasskeys() {
+  const { ok, data } = await apiFetch('/api/admin/passkeys');
+  if (ok && data) {
+    renderPasskeys(data.passkeys ?? []);
+  } else {
+    renderPasskeys([]);
+  }
+}
+
 async function loadSystem() {
-  const [sysRes, auditRes] = await Promise.all([
+  const [sysRes, auditRes, passkeyRes] = await Promise.all([
     apiFetch('/api/admin/system'),
     apiFetch('/api/admin/audit?limit=50'),
+    apiFetch('/api/admin/passkeys'),
   ]);
+
+  if (passkeyRes.ok && passkeyRes.data) {
+    renderPasskeys(passkeyRes.data.passkeys ?? []);
+  } else {
+    renderPasskeys([]);
+  }
 
   if (sysRes.ok && sysRes.data) {
     const s = sysRes.data;
@@ -873,6 +957,17 @@ async function loadSystem() {
       };
     const lagText = h?.eventLoop?.p95Ms != null ? `${h.eventLoop.p95Ms} ms p95` : '–';
     const cpuText = typeof h?.cpuPercent === 'number' ? `${h.cpuPercent} % CPU` : 'CPU –';
+    const passkeyCount = Number(s.auth?.passkeyCount) || 0;
+    const securityValue = s.auth?.totpRequired && passkeyCount > 0
+      ? 'Passkey + 2FA'
+      : passkeyCount > 0
+        ? 'Passkey aktiv'
+        : s.auth?.totpRequired
+          ? '2FA aktiv'
+          : 'Nur Passwort';
+    const securitySub = passkeyCount > 0
+      ? `${passkeyCount} Passkey(s) · ${s.database.activeSessions} Sitzung(en)`
+      : `${s.database.activeSessions} aktive Sitzung(en)`;
 
     const cards = [
       { label: 'App-Version', value: `v${s.version}`, sub: `${s.nodeVersion} · ${s.environment}` },
@@ -882,7 +977,7 @@ async function loadSystem() {
       diskCard,
       { label: 'Rätsel-Abdeckung', value: `${s.puzzles.totalDays} Tage`, sub: s.puzzles.firstDate ? `${s.puzzles.firstDate} bis ${s.puzzles.lastDate}` : 'Keine Daten' },
       { label: 'HTTP 5xx-Quote', value: h?.http ? `${h.http.errorRate5xx} %` : '–', sub: h?.http ? `${h.http.totalRequests} Anfragen (${h.http.total4xx} 4xx / ${h.http.total5xx} 5xx)` : 'Keine Daten' },
-      { label: 'Sicherheit', value: s.auth.totpRequired ? '2FA aktiv' : 'Nur Passwort', sub: `${s.database.activeSessions} aktive Sitzung(en)` },
+      { label: 'Sicherheit', value: securityValue, sub: securitySub },
     ];
     $('#systemCards').innerHTML = cards.map((c) => `
       <div class="kpi-card">
@@ -1191,6 +1286,174 @@ $('#settingsForm').addEventListener('submit', async (event) => {
   feedback.textContent = ok
     ? 'Gespeichert.'
     : (data?.error ?? 'Speichern fehlgeschlagen.');
+});
+
+$('#passkeyLoginBtn')?.addEventListener('click', async () => {
+  const errorEl = $('#loginError');
+  const btn = $('#passkeyLoginBtn');
+  errorEl.hidden = true;
+  btn.disabled = true;
+
+  try {
+    const optRes = await apiFetch('/api/admin/passkey/login/options', { method: 'POST' });
+    if (!optRes.ok || !optRes.data?.options) {
+      throw new Error(optRes.data?.error ?? 'Passkey-Anmeldung konnte nicht gestartet werden.');
+    }
+
+    const opts = optRes.data.options;
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        ...opts,
+        challenge: base64urlToUint8Array(opts.challenge),
+        allowCredentials: (opts.allowCredentials ?? []).map((cred) => ({
+          ...cred,
+          id: base64urlToUint8Array(cred.id),
+        })),
+      },
+    });
+    if (!assertion) {
+      throw new Error('Passkey-Anmeldung wurde abgebrochen.');
+    }
+
+    const credentialPayload = {
+      id: assertion.id,
+      rawId: arrayBufferToBase64url(assertion.rawId),
+      type: assertion.type,
+      response: {
+        clientDataJSON: arrayBufferToBase64url(assertion.response.clientDataJSON),
+        authenticatorData: arrayBufferToBase64url(assertion.response.authenticatorData),
+        signature: arrayBufferToBase64url(assertion.response.signature),
+        ...(assertion.response.userHandle
+          ? { userHandle: arrayBufferToBase64url(assertion.response.userHandle) }
+          : {}),
+      },
+    };
+
+    const verifyRes = await apiFetch('/api/admin/passkey/login/verify', {
+      method: 'POST',
+      body: JSON.stringify({ challenge: opts.challenge, credential: credentialPayload }),
+    });
+    if (!verifyRes.ok) {
+      throw new Error(verifyRes.data?.error ?? 'Passkey-Anmeldung fehlgeschlagen.');
+    }
+
+    state.authenticated = true;
+    showApp();
+    await loadTab('dashboard');
+  } catch (error) {
+    const message = error?.name === 'NotAllowedError'
+      ? 'Passkey-Anmeldung wurde abgebrochen oder nicht freigegeben.'
+      : (error?.message ?? 'Passkey-Anmeldung fehlgeschlagen.');
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('#passkeyAddForm')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const feedback = $('#passkeyFeedback');
+  const btn = $('#passkeyAddBtn');
+  const nameInput = $('#passkeyNameInput');
+  const showFeedback = (text) => {
+    if (!feedback) return;
+    feedback.textContent = text;
+    feedback.hidden = !text;
+  };
+
+  showFeedback('Passkey wird erstellt …');
+  btn.disabled = true;
+
+  try {
+    const optRes = await apiFetch('/api/admin/passkey/register/options', { method: 'POST' });
+    if (!optRes.ok || !optRes.data?.options) {
+      throw new Error(optRes.data?.error ?? 'Passkey-Registrierung konnte nicht gestartet werden.');
+    }
+
+    const opts = optRes.data.options;
+    const attestation = await navigator.credentials.create({
+      publicKey: {
+        ...opts,
+        challenge: base64urlToUint8Array(opts.challenge),
+        user: {
+          ...opts.user,
+          id: base64urlToUint8Array(opts.user.id),
+        },
+        excludeCredentials: (opts.excludeCredentials ?? []).map((cred) => ({
+          ...cred,
+          id: base64urlToUint8Array(cred.id),
+        })),
+      },
+    });
+    if (!attestation) {
+      throw new Error('Passkey-Erstellung wurde abgebrochen.');
+    }
+
+    const transports = typeof attestation.response.getTransports === 'function'
+      ? attestation.response.getTransports()
+      : [];
+    const credentialPayload = {
+      id: attestation.id,
+      rawId: arrayBufferToBase64url(attestation.rawId),
+      type: attestation.type,
+      response: {
+        clientDataJSON: arrayBufferToBase64url(attestation.response.clientDataJSON),
+        attestationObject: arrayBufferToBase64url(attestation.response.attestationObject),
+        transports,
+      },
+    };
+
+    const verifyRes = await apiFetch('/api/admin/passkey/register/verify', {
+      method: 'POST',
+      body: JSON.stringify({
+        challenge: opts.challenge,
+        name: nameInput?.value.trim() ?? '',
+        credential: credentialPayload,
+      }),
+    });
+    if (!verifyRes.ok) {
+      throw new Error(verifyRes.data?.error ?? 'Passkey konnte nicht gespeichert werden.');
+    }
+
+    if (nameInput) nameInput.value = '';
+    showFeedback(`Passkey „${verifyRes.data?.passkey?.name ?? 'Passkey'}“ wurde hinzugefügt.`);
+    await loadSystem();
+  } catch (error) {
+    const message = error?.name === 'NotAllowedError'
+      ? 'Passkey-Erstellung wurde abgebrochen.'
+      : (error?.message ?? 'Passkey konnte nicht erstellt werden.');
+    showFeedback(message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('#passkeysList')?.addEventListener('click', async (event) => {
+  const btn = event.target.closest('[data-delete-passkey]');
+  if (!btn) return;
+  const credentialId = btn.dataset.deletePasskey;
+  const passkeyName = btn.dataset.passkeyName || 'diesen Passkey';
+  if (!window.confirm(`Passkey „${passkeyName}“ wirklich löschen?`)) return;
+
+  btn.disabled = true;
+  const { ok, data } = await apiFetch(`/api/admin/passkeys/${encodeURIComponent(credentialId)}`, {
+    method: 'DELETE',
+  });
+  const feedback = $('#passkeyFeedback');
+  if (ok) {
+    if (feedback) {
+      feedback.textContent = `Passkey „${passkeyName}“ wurde entfernt.`;
+      feedback.hidden = false;
+    }
+    await loadSystem();
+  } else {
+    btn.disabled = false;
+    if (feedback) {
+      feedback.textContent = data?.error ?? 'Passkey konnte nicht gelöscht werden.';
+      feedback.hidden = false;
+    }
+  }
 });
 
 checkSession();
