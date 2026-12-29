@@ -1,148 +1,191 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
   <defs>
-    <linearGradient id="duskSky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#3c527a"/>
-      <stop offset="48%" stop-color="#7d84a6"/>
-      <stop offset="85%" stop-color="#e3b79c"/>
-      <stop offset="100%" stop-color="#f7dfb8"/>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#243559"/>
+      <stop offset=".48" stop-color="#5a6791"/>
+      <stop offset=".84" stop-color="#d89e86"/>
+      <stop offset="1" stop-color="#f7dfb6"/>
     </linearGradient>
-    <linearGradient id="courtyardFloor" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#d8c3a5"/>
-      <stop offset="100%" stop-color="#a89073"/>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#4e526b"/>
+      <stop offset=".55" stop-color="#3a3f59"/>
+      <stop offset="1" stop-color="#282d45"/>
     </linearGradient>
-    <linearGradient id="stoneWall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#6c686e"/>
-      <stop offset="100%" stop-color="#484752"/>
+    <linearGradient id="beamH" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#ffcf54" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#ffe88c" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#ffcf54" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="stoneWallWarm" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#8b7d72"/>
-      <stop offset="100%" stop-color="#5a5357"/>
+    <linearGradient id="beamV" x2="0" y2="1">
+      <stop stop-color="#ffe88c" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#ffbe3b" stop-opacity=".06"/>
     </linearGradient>
-    <radialGradient id="lanternAura" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff9cf" stop-opacity="0.96"/>
-      <stop offset="38%" stop-color="#ffd56b" stop-opacity="0.58"/>
-      <stop offset="72%" stop-color="#f59e33" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#f59e33" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="floorPool" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff4be" stop-opacity="0.72"/>
-      <stop offset="60%" stop-color="#ffce63" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#ffce63" stop-opacity="0"/>
-    </radialGradient>
+    <g id="cypress">
+      <path d="M0-92C-10-70-13-36-9-10Q0-5 9-10C13-36 10-70 0-92Z" fill="#1d4448"/>
+      <path d="M0-92C10-70 13-36 9-10Q4-7 0-7Z" fill="#112b36" opacity=".52"/>
+    </g>
+    <path id="star" d="M0-5.5L1.3-1.3 5.5 0 1.3 1.3 0 5.5-1.3 1.3-5.5 0-1.3-1.3Z" fill="#fff6d1"/>
+    <!-- Finely crafted stone & wrought-iron courtyard lantern (outline-free 2-tone) -->
+    <g id="lantern">
+      <!-- Crisp layered flat light halo -->
+      <circle cy="-76" r="66" fill="#ffca4a" opacity=".12"/>
+      <circle cy="-76" r="42" fill="#ffe27a" opacity=".24"/>
+      <ellipse cx="0" cy="4" rx="34" ry="8" fill="#1a1e33" opacity=".46"/>
+      <!-- Stepped 2-tone carved stone plinth & column -->
+      <path fill="#757180" d="M-26 4l4-14h44l4 14Z"/>
+      <path fill="#4f4d5e" d="M4 4v-14h18l4 14Z"/>
+      <path fill="#847f8c" d="M-12-10h24v-36h-24Z"/>
+      <path fill="#5a5869" d="M2-10h10v-36H2Z"/>
+      <!-- Capital ledge catching warm lantern light -->
+      <path fill="#9c8a7a" d="M-24-46h48l-4-9h-40Z"/>
+      <path fill="#ffd97a" opacity=".52" d="M-20-55h40l-2 3h-36Z"/>
+      <!-- Glowing lantern glass chamber -->
+      <path fill="#ffcf4d" d="M-19-55l-3-42h44l-3 42Z"/>
+      <path fill="#fff3b5" d="M-13-58l-2-36h30l-2 36Z"/>
+      <path fill="#fffdf4" d="M0-90q9 13 0 26-9-13 0-26Z"/>
+      <!-- Crisp wrought-iron mullions & top/bottom collar -->
+      <path fill="#1e2438" d="M-23-55h46v4h-46Zm-2-44h50v4h-50Zm4 2h3.5l2.5 42h-3.5Zm36 0h3.5l-2.5 42H15Zm-18.5 0h3v42h-3Z"/>
+      <!-- Curved pagoda wrought-iron cupola roof & finial -->
+      <path fill="#252c42" d="M-32-98q32-28 64 0Z"/>
+      <path fill="#171c2e" d="M0-112q16 0 32 14H0Z"/>
+      <path fill="#1e2438" d="M-2-122h4v12h-4Z"/>
+      <circle cx="0" cy="-123" r="3.4" fill="#ffd25a"/>
+    </g>
+    <!-- Organic sculpted terracotta planter with 2-tone olive foliage -->
+    <g id="planter">
+      <path fill="#a84e32" d="M-26 0l6-38h40l6 38Z"/>
+      <path fill="#7a3320" d="M4 0v-38h16l6 38Z"/>
+      <path fill="#c46240" d="M-30-38h60v9h-60Z"/>
+      <path fill="#8f3f26" d="M4-38h26v9H4Z"/>
+      <!-- Organic olive leaf crown (paths, zero circles!) -->
+      <path fill="#1b4d46" d="M-36-42q-4-26 18-32 18-16 36 0 22 6 18 32-18 8-36 6-18 2-36-6Z"/>
+      <path fill="#2c6e5c" d="M-32-44q-2-22 16-28 14-12 26-2-8 14-12 32-16 2-30-2Z"/>
+      <path fill="#123836" d="M4-74q12-2 18 6 18 6 14 26-14 6-28 6 4-18-4-38Z" opacity=".62"/>
+    </g>
   </defs>
 
-  <!-- Warm twilight sky -->
-  <rect width="740" height="440" fill="url(#duskSky)"/>
-
-  <!-- Evening stars -->
-  <g fill="#fff6d6" opacity="0.8">
-    <circle cx="420" cy="48" r="2"/>
-    <circle cx="484" cy="36" r="1.7"/>
-    <circle cx="556" cy="58" r="2.2"/>
-    <circle cx="642" cy="42" r="1.9"/>
-    <circle cx="696" cy="76" r="1.6"/>
+  <!-- Layer 1: Deep twilight indigo-to-apricot sky, crescent moon, stars & distant Tuscan hills -->
+  <path fill="url(#sky)" d="M0 0h740v280H0Z"/>
+  <circle cx="156" cy="70" r="46" fill="#fff5cc" opacity=".1"/>
+  <circle cx="156" cy="70" r="28" fill="#fff5cc" opacity=".2"/>
+  <path d="M162 48a21 21 0 1 0 16 35 17 17 0 1 1-16-35Z" fill="#fff7d4"/>
+  <use href="#star" transform="translate(76 46) scale(.8)"/>
+  <use href="#star" transform="translate(298 44) scale(.95)"/>
+  <use href="#star" transform="translate(496 38) scale(.85)"/>
+  <use href="#star" transform="translate(674 52) scale(.9)"/>
+  <g fill="#fff7d9" opacity=".82">
+    <circle cx="42" cy="84" r="1.6"/><circle cx="228" cy="54" r="1.8"/>
+    <circle cx="386" cy="64" r="1.7"/><circle cx="442" cy="32" r="1.6"/>
+    <circle cx="568" cy="66" r="2"/><circle cx="624" cy="34" r="1.7"/>
+    <circle cx="712" cy="88" r="1.6"/>
   </g>
 
-  <!-- Distant warm hills & cypress silhouettes behind garden wall -->
-  <path d="M220 245Q360 198 510 228T740 206V310H220Z" fill="#5e687a" opacity="0.65"/>
-  <g fill="#2f4d4b">
-    <path d="M358 242q6-78 14-92 8 14 14 92Z"/>
-    <path d="M394 246q5-58 11-68 6 10 11 68Z"/>
-    <path d="M620 240q7-88 15-104 8 16 15 104Z"/>
-    <path d="M658 244q6-64 12-76 6 12 12 76Z"/>
+  <!-- Distant twilight hills & cypress skyline across the FULL width -->
+  <path fill="#455073" d="M0 194Q148 152 312 184T632 162Q692 154 740 168v116H0Z"/>
+  <use href="#cypress" transform="translate(242 206) scale(.76)"/>
+  <use href="#cypress" transform="translate(274 208) scale(.56)"/>
+  <use href="#cypress" transform="translate(362 202) scale(.88)"/>
+  <use href="#cypress" transform="translate(394 204) scale(.62)"/>
+  <use href="#cypress" transform="translate(578 202) scale(.94)"/>
+  <use href="#cypress" transform="translate(612 206) scale(.68)"/>
+
+  <!-- Layer 2: Full-Width Mediterranean Courtyard Architecture (zero cut-off!) -->
+  <!-- Left Wing Villa with terracotta tile roof & glowing upstairs arched windows -->
+  <g id="leftVilla">
+    <path fill="#52536b" d="M0 144h196v154H0Z"/>
+    <path fill="#3e4057" d="M138 144h58v154h-58Z"/>
+    <!-- Terracotta pitched roof & overhanging eaves -->
+    <path fill="#b8543a" d="M0 120l182 14 26 20H0Z"/>
+    <path fill="#8f3b28" d="M0 146h208v8H0Z"/>
+    <!-- Glowing arched villa windows -->
+    <path fill="#ffd96b" d="M36 210v-26a13 13 0 0 1 26 0v26Zm54 0v-26a13 13 0 0 1 26 0v26Z"/>
+    <path fill="#fff3b5" d="M40 206v-20a9 9 0 0 1 18 0v20Zm54 0v-20a9 9 0 0 1 18 0v20Z"/>
+    <path d="M32 210h34M86 210h34" stroke="#1e2438" stroke-width="3.6" stroke-linecap="round"/>
   </g>
 
-  <!-- Back courtyard wall with garden archway -->
-  <path d="M240 206h500v108H240Z" fill="url(#stoneWall)"/>
-  <!-- Arch opening showing sunset glow -->
-  <path d="M466 314v-66a38 38 0 0 1 76 0v66Z" fill="#e8c39b" opacity="0.85"/>
-  <path d="M474 314v-62a30 30 0 0 1 60 0v62Z" fill="#f7dfb8"/>
-  <!-- Terracotta roof tiles along wall top -->
-  <path d="M236 206h504v14H236Z" fill="#a8553b"/>
-  <path d="M236 206h504v5H236Z" fill="#c96f4d"/>
-
-  <!-- Courtyard stone paving floor -->
-  <polygon points="180,310 740,310 740,440 120,440" fill="url(#courtyardFloor)"/>
-  <!-- Subtle perspective flagstone lines -->
-  <g stroke="#8c7559" stroke-width="1.5" opacity="0.35">
-    <line x1="210" y1="342" x2="740" y2="342"/>
-    <line x1="170" y1="382" x2="740" y2="382"/>
-    <line x1="130" y1="424" x2="740" y2="424"/>
-    <line x1="350" y1="310" x2="275" y2="440"/>
-    <line x1="450" y1="310" x2="420" y2="440"/>
-    <line x1="550" y1="310" x2="575" y2="440"/>
-    <line x1="650" y1="310" x2="715" y2="440"/>
+  <!-- Right Background Villa Tower framing the right skyline -->
+  <g id="rightVilla">
+    <path fill="#4a4d66" d="M626 126h114v172H626Z"/>
+    <path fill="#393c54" d="M694 126h46v172h-46Z"/>
+    <path fill="#b8543a" d="M614 126 688 94l52 20v14H614Z"/>
+    <path fill="#8f3b28" d="M614 124h126v7H614Z"/>
+    <path fill="#ffd96b" d="M654 186v-22a11 11 0 0 1 22 0v22Z"/>
+    <path fill="#fff3b5" d="M658 182v-16a7 7 0 0 1 14 0v16Z"/>
   </g>
 
-  <!-- Golden pools of light on courtyard floor -->
-  <ellipse cx="418" cy="364" rx="110" ry="34" fill="url(#floorPool)"/>
-  <ellipse cx="596" cy="348" rx="95" ry="28" fill="url(#floorPool)"/>
-  <ellipse cx="504" cy="316" rx="70" ry="20" fill="url(#floorPool)"/>
+  <!-- Main Back Courtyard Stone Wall spanning between villas with Grand Illuminated Archway -->
+  <path fill="#4f5268" d="M188 196h454v102H188Z"/>
+  <path fill="#41445a" d="M188 228h454v6H188Zm0 34h454v6H188Z" opacity=".48"/>
+  <!-- Terracotta roof tiles crowning the courtyard wall -->
+  <path fill="#c45f42" d="M184 190h462v12H184Z"/>
+  <path fill="#96422c" d="M184 199h462v5H184Z"/>
+  <!-- Trailing twilight ivy draping organically over the stone wall -->
+  <path fill="#1f5448" d="M204 204q14 20 26 8 12 18 28 4 14 14 26 0v-12h-80Zm348 0q16 22 30 8 14 16 28 2 10 12 22 0v-10h-80Z"/>
 
-  <!-- Low midground stone pillar / garden wall on right -->
-  <g>
-    <rect x="652" y="254" width="88" height="122" rx="4" fill="url(#stoneWallWarm)"/>
-    <rect x="646" y="246" width="96" height="14" rx="3" fill="#9c8a7b"/>
-    <!-- Mossy garden greenery draping over pillar -->
-    <path d="M652 260q16 14 28 4 14 14 30 2 14 12 30 0v-6h-88Z" fill="#467a57"/>
+  <!-- Grand Central Stone Archway opening onto sunset garden -->
+  <path fill="#3a3d52" d="M432 298v-58a48 48 0 0 1 96 0v58Z"/>
+  <path fill="#eab78d" d="M442 298v-54a38 38 0 0 1 76 0v54Z"/>
+  <path fill="#fae0b6" d="M452 298v-48a28 28 0 0 1 56 0v48Z"/>
+  <!-- Delicate hanging archway lantern -->
+  <g transform="translate(480 246)">
+    <circle r="36" fill="#ffda6b" opacity=".28"/>
+    <path d="M0-42v24" stroke="#1e2438" stroke-width="2.4"/>
+    <path fill="#1e2438" d="M-11-18h22l-3 5H-8ZM-8 10h16v4H-8Z"/>
+    <path fill="#ffd866" d="M-11-13h22v23h-22Z"/>
+    <path fill="#fff8d4" d="M-6-10h12v17H-6Z"/>
   </g>
 
-  <!-- Hanging lantern in the archway -->
-  <g>
-    <circle cx="504" cy="252" r="56" fill="url(#lanternAura)"/>
-    <line x1="504" y1="212" x2="504" y2="232" stroke="#3c3330" stroke-width="2.4"/>
-    <path d="M492 232h24l-3 5h-18Z" fill="#4f3b28"/>
-    <rect x="490" y="237" width="28" height="32" rx="7" fill="#ffd96b" stroke="#9e5614" stroke-width="2"/>
-    <path d="M504 244q5 7 0 14q-5-7 0-14Z" fill="#fffdf2"/>
-    <rect x="494" y="269" width="20" height="5" rx="2" fill="#4f3b28"/>
+  <!-- Layer 3: Full-Bleed Perspective Flagstone Courtyard Floor & ORTHOGONAL AKARI LIGHT BEAMS -->
+  <path fill="url(#floor)" d="M0 296h740v144H0Z"/>
+  <!-- Clean perspective flagstone paving lines -->
+  <g stroke="#242940" stroke-width="1.6" opacity=".55">
+    <path d="M0 326h740M0 362h740M0 404h740"/>
+    <path d="M120 296L24 440M236 296L172 440M356 296L334 440M480 296L496 440M600 296L664 440"/>
   </g>
 
-  <!-- Hero stone pedestal lantern (center-left foreground) -->
-  <g>
-    <circle cx="418" cy="288" r="105" fill="url(#lanternAura)"/>
-    <!-- Pedestal shadow -->
-    <ellipse cx="418" cy="378" rx="42" ry="10" fill="#5e4b38" opacity="0.4"/>
-    <!-- Stone base & column -->
-    <rect x="388" y="362" width="60" height="16" rx="4" fill="#6f6664"/>
-    <rect x="404" y="322" width="28" height="42" rx="3" fill="#7c7370"/>
-    <rect x="390" y="314" width="56" height="10" rx="3" fill="#8f857f"/>
-    <!-- Glowing brass-framed lantern body -->
-    <rect x="394" y="262" width="48" height="52" rx="8" fill="#ffd966" stroke="#8f4c12" stroke-width="2.8"/>
-    <rect x="402" y="269" width="32" height="38" rx="4" fill="#fff2b2"/>
-    <!-- Inner flame -->
-    <path d="M418 274q10 13 0 26q-10-13 0-26Z" fill="#fffdf4"/>
-    <!-- Curved lantern roof -->
-    <path d="M380 264q38-28 76 0Z" fill="#52494a" stroke="#3a3334" stroke-width="2"/>
-    <circle cx="418" cy="242" r="5" fill="#52494a"/>
+  <!-- SIGNATURE AKARI MECHANIC: Cross-Shaped Golden Light Beams illuminating the courtyard grid! -->
+  <g id="lightCorridors">
+    <!-- Archway light shaft pouring forward -->
+    <path fill="url(#beamV)" d="M446 296h68l48 144H418Z" opacity=".46"/>
+    <!-- Hero foreground lantern (x=418, y=378) orthogonal cross beams -->
+    <path fill="url(#beamH)" d="M40 356h680v42H40Z"/>
+    <path fill="url(#beamV)" d="M388 296h56l26 144H344Z" opacity=".76"/>
+    <!-- Right midground lantern (x=598, y=344) orthogonal cross beams -->
+    <path fill="url(#beamH)" d="M290 326h450v32H290Z" opacity=".82"/>
+    <path fill="url(#beamV)" d="M578 296h40l44 144H568Z" opacity=".62"/>
+    <!-- Left midground lantern (x=204, y=342) orthogonal cross beams -->
+    <path fill="url(#beamH)" d="M0 324h410v32H0Z" opacity=".76"/>
+    <path fill="url(#beamV)" d="M186 296h38l-40 144H122Z" opacity=".58"/>
   </g>
 
-  <!-- Secondary standing garden lantern (mid-right) -->
-  <g>
-    <circle cx="596" cy="294" r="76" fill="url(#lanternAura)"/>
-    <ellipse cx="596" cy="356" rx="28" ry="7" fill="#5e4b38" opacity="0.35"/>
-    <rect x="576" y="344" width="40" height="12" rx="3" fill="#6e6562"/>
-    <rect x="587" y="316" width="18" height="30" rx="2" fill="#7b726f"/>
-    <rect x="578" y="274" width="36" height="42" rx="6" fill="#ffd866" stroke="#8f4c12" stroke-width="2.4"/>
-    <path d="M596 283q7 10 0 20q-7-10 0-20Z" fill="#fffdf2"/>
-    <path d="M568 276q28-20 56 0Z" fill="#52494a"/>
-    <circle cx="596" cy="260" r="4" fill="#52494a"/>
+  <!-- Cozy carved stone courtyard bench on the left -->
+  <g transform="translate(114 334)">
+    <path fill="#23273d" opacity=".45" d="M-46 10h92l-6 8h-80Z"/>
+    <path fill="#5a586b" d="M-38 10v-18h12v18Zm64 0v-18h12v18Z"/>
+    <path fill="#86818f" d="M-48-8h96l-4-9h-88Z"/>
+    <path fill="#ffd97a" opacity=".36" d="M-44-17h88l-2 3h-84Z"/>
   </g>
 
-  <!-- Foreground potted olive/garden bush framing right corner -->
-  <g>
-    <path d="M674 378h48l-8 44h-32Z" fill="#b55d3d"/>
-    <rect x="668" y="370" width="60" height="10" rx="3" fill="#c96e4b"/>
-    <circle cx="698" cy="350" r="24" fill="#3a6e4c"/>
-    <circle cx="682" cy="356" r="18" fill="#48825b"/>
-    <circle cx="716" cy="356" r="18" fill="#2e5c3e"/>
+  <!-- Layer 4: HERO STONE & WROUGHT-IRON COURTYARD LANTERNS -->
+  <use href="#lantern" transform="translate(204 344) scale(.68)"/>
+  <use href="#lantern" transform="translate(598 346) scale(.76)"/>
+  <use href="#lantern" transform="translate(418 384) scale(1.06)"/>
+
+  <!-- Warm rising light motes -->
+  <g fill="#fff8cc" opacity=".85">
+    <circle cx="192" cy="276" r="2.2"/><circle cx="222" cy="262" r="1.8"/>
+    <circle cx="386" cy="252" r="2.6"/><circle cx="446" cy="240" r="2.4"/>
+    <circle cx="578" cy="258" r="2.2"/><circle cx="624" cy="268" r="2"/>
   </g>
 
-  <!-- Warm glowing light motes -->
-  <g fill="#fff8cc" opacity="0.85">
-    <circle cx="372" cy="242" r="2.6"/>
-    <circle cx="468" cy="236" r="2.2"/>
-    <circle cx="546" cy="264" r="2.5"/>
-    <circle cx="634" cy="268" r="2.1"/>
+  <!-- Layer 5: Dark Foreground Framing Terracotta Olive Planters (left & right corners) -->
+  <g id="foregroundFrame">
+    <use href="#planter" transform="translate(46 436) scale(1.16)"/>
+    <use href="#planter" transform="translate(692 436) scale(1.22) scale(-1 1)"/>
+    <!-- Subtle warm blossoms in the dark olive foliage -->
+    <g fill="#f27a54">
+      <circle cx="34" cy="368" r="3.4"/><circle cx="62" cy="378" r="3"/>
+      <circle cx="678" cy="366" r="3.6"/><circle cx="708" cy="376" r="3"/>
+    </g>
   </g>
-
 </svg>
