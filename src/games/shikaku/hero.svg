@@ -1,181 +1,264 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
   <defs>
-    <linearGradient id="gardenSky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#87d0f2"/>
-      <stop offset="58%" stop-color="#c9edfb"/>
-      <stop offset="100%" stop-color="#f2f9df"/>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#7fd0f2"/>
+      <stop offset=".56" stop-color="#c9edfb"/>
+      <stop offset="1" stop-color="#f3f9df"/>
     </linearGradient>
-    <linearGradient id="farMeadow" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#9ad089"/>
-      <stop offset="100%" stop-color="#6eae62"/>
+    <linearGradient id="lawn" x2="0" y2="1">
+      <stop stop-color="#7bc464"/>
+      <stop offset=".6" stop-color="#4ba150"/>
+      <stop offset="1" stop-color="#227347"/>
     </linearGradient>
-    <linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#85c46c"/>
-      <stop offset="100%" stop-color="#589b4b"/>
+    <linearGradient id="soil" x2="0" y2="1">
+      <stop stop-color="#7c5234"/>
+      <stop offset="1" stop-color="#593821"/>
     </linearGradient>
-    <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#8c6240"/>
-      <stop offset="100%" stop-color="#6b482c"/>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#d49a5e"/>
+      <stop offset="1" stop-color="#9e6734"/>
     </linearGradient>
-    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#c9935b"/>
-      <stop offset="100%" stop-color="#9c6838"/>
-    </linearGradient>
+    <path id="cloud" d="M0 0q4-13 22-12c5-25 42-34 54-4q19-7 26 8Q120-7 124 0Z" fill="#fffef7"/>
+    <g id="cypress">
+      <path d="M-2 0v-14h4V0Z" fill="#4f3320"/>
+      <path d="M0-62C-10-48-13-24-8-10Q0-6 8-10C13-24 10-48 0-62Z" fill="#1c7a58"/>
+      <path d="M0-62C10-48 13-24 8-10Q4-8 0-8Z" fill="#0e4c44" opacity=".46"/>
+    </g>
+    <g id="tree">
+      <path d="M-4.5 0v-28h9V0Z" fill="#6b4225"/>
+      <path d="M0-82c-22 0-34 15-30 32-12 6-13 26 4 33h52c17-7 16-27 4-33 4-17-8-32-30-32Z" fill="#2c9660"/>
+      <path d="M0-82c22 0 34 15 30 32 12 6 13 26-4 33H0Z" fill="#135946" opacity=".42"/>
+    </g>
+    <!-- Authentic <path>-sculpted garden plants (zero circle-stack clipart!) -->
+    <g id="lavender">
+      <path d="M0 0q-2-20-6-36M0 0q1-24 1-42M0 0q4-18 8-34" fill="none" stroke="#3c824e" stroke-width="2.2" stroke-linecap="round"/>
+      <path fill="#8656c4" d="M1-56c-5 4-6 12-3 17-3 4-2 10 3 12 5-2 6-8 3-12 3-5 2-13-3-17Z"/>
+      <path fill="#b286eb" d="M1-56c-5 4-6 12-3 17-3 4-2 10 3 12v-29Z"/>
+      <path fill="#9a6ad9" d="M-6-48c-4 3-5 10-2 14-2 3-1 8 2 9 4-1 5-6 2-9 3-4 2-11-2-14Zm14 2c-4 3-5 9-2 13-2 3-1 7 2 9 4-2 5-6 2-9 3-4 2-10-2-13Z"/>
+    </g>
+    <g id="sunflower">
+      <path d="M0 0q3-22-1-44" fill="none" stroke="#24824f" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M0-14q-15-4-19-14 11-2 19 10Zm1-6q14-4 18-13-10-2-18 9Z" fill="#2ea869"/>
+      <g transform="translate(-1 -48)">
+        <path fill="#f28c1b" d="M0-20l4 9 9-6-2 10 11-1-7 7 10 5-10 3 6 9-10-3 1 11-7-7-5 10-3-10-9 6 3-10-11 1 7-7-10-5 10-3-6-9 10 3-1-11 7 7Z"/>
+        <path fill="#ffd24c" d="M0-17l3.5 8 8-3.5-2 8 9 1-6 5.5 7 6-9 1 3.5 8-8-3.5-2 8-5.5-6-6 7-1-9-8 3.5 3.5-8-8-2 6-5.5-7-6 9-1-3.5-8 8 3.5Z"/>
+        <circle r="8.5" fill="#5c2f15"/>
+        <path fill="#8a4d24" d="M-8.5 0a8.5 8.5 0 0 1 12.5-7.5A8 8 0 0 0-2.5 7.8 8.5 8.5 0 0 1-8.5 0Z"/>
+      </g>
+    </g>
+    <g id="strawberry">
+      <!-- Lush scalloped strawberry leaves -->
+      <path fill="#228c54" d="M-24 0q-6-18 10-20 10-14 24 0 16 2 10 20Z"/>
+      <path fill="#38b06c" d="M-20 0q-4-14 8-16 8-10 18-2-6 8-8 18Z"/>
+      <!-- Plump heart-shaped red strawberries with green calyx -->
+      <path fill="#e63e38" d="M-10-6c-6-6-11 0-9 7 2 5 7 8 9 9 2-1 7-4 9-9 2-7-3-13-9-7Z"/>
+      <path fill="#ff7466" d="M-13-5c-3 1-4 5-2 9 2-3 4-6 2-9Z" opacity=".65"/>
+      <path fill="#298a4a" d="M-15-8l5 3 5-3-2 4h-6Z"/>
+      <path fill="#e63e38" d="M12-10c-5-5-9 0-7 6 1 4 5 7 7 8 2-1 6-4 7-8 2-6-2-11-7-6Z"/>
+      <path fill="#298a4a" d="M8-12l4 2.5 4-2.5-1.5 3.5h-5Z"/>
+    </g>
+    <g id="daisy">
+      <path fill="#248c55" d="M-20 0q-6-16 8-18 10-12 22 0 14 2 8 18Z"/>
+      <path d="M-6-12v-14M8-10v-18" stroke="#2c8f54" stroke-width="2.4" stroke-linecap="round"/>
+      <!-- Sculpted multi-petal daisy blooms -->
+      <g transform="translate(-6 -28)">
+        <path fill="#fffdf4" d="M0-11l2.5 6 6.5-2.5-2.5 6.5 6 2.5-6 2.5 2.5 6.5-6.5-2.5L0 11l-2.5-6-6.5 2.5 2.5-6.5-6-2.5 6-2.5-2.5-6.5 6.5 2.5Z"/>
+        <circle r="3.6" fill="#ffbe33"/>
+      </g>
+      <g transform="translate(8 -30) scale(1.12)">
+        <path fill="#fffdf4" d="M0-11l2.5 6 6.5-2.5-2.5 6.5 6 2.5-6 2.5 2.5 6.5-6.5-2.5L0 11l-2.5-6-6.5 2.5 2.5-6.5-6-2.5 6-2.5-2.5-6.5 6.5 2.5Z"/>
+        <circle r="3.6" fill="#ffbe33"/>
+      </g>
+    </g>
+    <g id="butterfly">
+      <path d="M0 0q-12-14-16-4-4 8 10 8-10 4-6 10 6 4 12-10Z"/>
+      <path d="M0 0q12-14 16-4 4 8-10 8 10 4 6 10-6 4-12-10Z" opacity=".82"/>
+      <path d="M0-5v12" stroke="#1b3447" stroke-width="2" stroke-linecap="round"/>
+    </g>
   </defs>
 
-  <!-- Sunny morning sky -->
-  <rect width="740" height="440" fill="url(#gardenSky)"/>
+  <!-- Layer 1: Fresh sunny morning sky, layered sun, clouds & birds -->
+  <path fill="url(#sky)" d="M0 0h740v230H0Z"/>
+  <circle cx="212" cy="92" r="70" fill="#fffad4" opacity=".4"/>
+  <circle cx="212" cy="92" r="48" fill="#ffe994" opacity=".56"/>
+  <circle cx="212" cy="92" r="32" fill="#ffd85e"/>
+  <use href="#cloud" transform="translate(24 72) scale(.76)" opacity=".88"/>
+  <use href="#cloud" transform="translate(328 76) scale(.78)" opacity=".88"/>
+  <use href="#cloud" transform="translate(604 62) scale(.58)" opacity=".84"/>
+  <path d="M128 54q7-5 13 2 5-6 13-2m314 16q6-4 11 2 4-5 10-2" fill="none" stroke="#2c6075" stroke-width="2.2" stroke-linecap="round" opacity=".58"/>
 
-  <!-- Warm sun & soft clouds -->
-  <circle cx="638" cy="72" r="46" fill="#fff6c2" opacity="0.5"/>
-  <circle cx="638" cy="72" r="28" fill="#ffe175"/>
-  <g fill="#ffffff" opacity="0.78">
-    <path d="M366 86q20-20 48-10 18-16 42 2 18-4 28 12H366Z"/>
-    <path d="M510 112q16-14 36-6 14-12 34 2 14-2 20 8H510Z"/>
-  </g>
-
-  <!-- Rolling sunlit hills -->
-  <path d="M0 218Q155 166 320 202T640 186Q700 176 740 188V440H0Z" fill="url(#farMeadow)"/>
-
-  <!-- Cozy garden shed & tree on back-right -->
+  <!-- Layer 2: Rolling countryside hills, distant orchard trees & charming Glass Greenhouse -->
+  <path fill="#88cca2" d="M0 186Q146 138 308 172T632 154Q692 146 740 160v110H0Z"/>
   <g>
-    <!-- Fluffy orchard tree behind shed -->
-    <rect x="658" y="168" width="14" height="46" rx="4" fill="#7c4e2d"/>
-    <circle cx="665" cy="148" r="34" fill="#4f964e"/>
-    <circle cx="642" cy="158" r="24" fill="#63ab5c"/>
-    <circle cx="688" cy="156" r="25" fill="#418042"/>
-    <!-- Wooden garden shed -->
-    <rect x="546" y="156" width="84" height="62" rx="3" fill="#e6cba3" stroke="#9e7447" stroke-width="2"/>
-    <polygon points="536,160 588,124 640,160" fill="#c95a3c" stroke="#8f3822" stroke-width="2" stroke-linejoin="round"/>
-    <rect x="572" y="178" width="24" height="40" rx="2" fill="#9c6838"/>
-    <rect x="604" y="172" width="16" height="16" rx="2" fill="#d9f2fc" stroke="#8c6239" stroke-width="2"/>
+    <use href="#cypress" transform="translate(48 188) scale(.58)"/>
+    <use href="#cypress" transform="translate(72 192) scale(.46)"/>
+    <use href="#tree" transform="translate(262 186) scale(.58)"/>
+    <use href="#cypress" transform="translate(376 184) scale(.62)"/>
+    <use href="#tree" transform="translate(684 188) scale(.92)"/>
   </g>
+  <path fill="#66ba76" d="M0 210Q178 168 378 198T740 184V440H0Z"/>
 
-  <!-- White picket fence across midground -->
-  <g fill="#f7f5ee" stroke="#d5d1c4" stroke-width="1">
-    <rect x="0" y="218" width="740" height="5"/>
-    <rect x="0" y="232" width="740" height="5"/>
-    <rect x="260" y="206" width="8" height="38" rx="2"/>
-    <rect x="284" y="206" width="8" height="38" rx="2"/>
-    <rect x="308" y="206" width="8" height="38" rx="2"/>
-    <rect x="332" y="206" width="8" height="38" rx="2"/>
-    <rect x="356" y="206" width="8" height="38" rx="2"/>
-    <rect x="380" y="206" width="8" height="38" rx="2"/>
-    <rect x="404" y="206" width="8" height="38" rx="2"/>
-    <rect x="428" y="206" width="8" height="38" rx="2"/>
-    <rect x="452" y="206" width="8" height="38" rx="2"/>
-    <rect x="476" y="206" width="8" height="38" rx="2"/>
-    <rect x="500" y="206" width="8" height="38" rx="2"/>
-    <rect x="524" y="206" width="8" height="38" rx="2"/>
-    <rect x="644" y="206" width="8" height="38" rx="2"/>
-    <rect x="668" y="206" width="8" height="38" rx="2"/>
-    <rect x="692" y="206" width="8" height="38" rx="2"/>
-    <rect x="716" y="206" width="8" height="38" rx="2"/>
-  </g>
-
-  <!-- Foreground garden lawn -->
-  <path d="M0 244Q240 232 480 242T740 236V440H0Z" fill="url(#lawn)"/>
-
-  <!-- Gravel garden paths between rectangular beds -->
-  <polygon points="348,252 720,252 738,432 288,432" fill="#e5d7bd" opacity="0.55"/>
-
-  <!-- Rectangular wooden garden bed 1 (back-left: Lavender) -->
-  <g>
-    <polygon points="366,258 506,258 494,312 346,312" fill="url(#soil)" stroke="#9c6838" stroke-width="5" stroke-linejoin="round"/>
-    <polygon points="346,312 494,312 494,324 346,324" fill="url(#wood)"/>
-    <!-- Lavender sprigs -->
-    <g>
-      <line x1="378" y1="296" x2="378" y2="266" stroke="#478548" stroke-width="2.5"/>
-      <circle cx="378" cy="264" r="5" fill="#9466cc"/>
-      <circle cx="374" cy="272" r="4" fill="#a87ce0"/>
-      <circle cx="382" cy="272" r="4" fill="#8254ba"/>
-      <line x1="414" y1="298" x2="414" y2="264" stroke="#478548" stroke-width="2.5"/>
-      <circle cx="414" cy="262" r="5" fill="#9466cc"/>
-      <circle cx="410" cy="270" r="4" fill="#a87ce0"/>
-      <circle cx="418" cy="270" r="4" fill="#8254ba"/>
-      <line x1="450" y1="296" x2="450" y2="266" stroke="#478548" stroke-width="2.5"/>
-      <circle cx="450" cy="264" r="5" fill="#9466cc"/>
-      <circle cx="446" cy="272" r="4" fill="#a87ce0"/>
-      <circle cx="454" cy="272" r="4" fill="#8254ba"/>
-      <line x1="482" y1="298" x2="482" y2="268" stroke="#478548" stroke-width="2.5"/>
-      <circle cx="482" cy="266" r="4.5" fill="#9466cc"/>
-      <circle cx="478" cy="274" r="3.8" fill="#a87ce0"/>
+  <!-- Charming Glass Greenhouse / Schrebergarten-Gewächshaus (outline-free 2-tone!) -->
+  <g id="greenhouse" transform="translate(556 218)">
+    <path fill="#458f54" opacity=".4" d="M-84 4q84-10 168 0-84 12-168 0Z"/>
+    <!-- Brick foundation wall (2-tone) -->
+    <path fill="#c75e3c" d="M-74 2v-24h148V2Z"/>
+    <path fill="#9c4228" d="M22 2v-24h52V2Z"/>
+    <!-- Gleaming glass walls & pitched glass roof -->
+    <path fill="#b2ebf7" d="M-72-22v-42l48-34h72l24 34v42Z"/>
+    <path fill="#8ad8eb" d="M22-22v-42l-46-34h72l24 34v42Z"/>
+    <!-- Bright diagonal sunlit glass reflections -->
+    <path fill="#ffffff" opacity=".52" d="M-64-24l28-64h14l-28 64Zm32 0l26-60h10l-26 60Zm64 0l22-52h10l-22 52Z"/>
+    <!-- Crisp dark-teal greenhouse muntins & roof frame -->
+    <path fill="none" stroke="#184a5c" stroke-width="2.6" stroke-linejoin="round" d="M-72-22v-42l48-34 46 34v42H-72ZM22-64h50v42H22M-24-98h72l24 34"/>
+    <path stroke="#184a5c" stroke-width="1.8" d="M-48-22v-58M0-22v-58M48-22v-42M-72-44h144"/>
+    <!-- Wooden garden door -->
+    <path fill="#8c562c" d="M-36 2v-44h24V2Z"/>
+    <path fill="#d8f5fc" d="M-31-37h14v18h-14Z"/>
+    <!-- Climbing coral roses along left wall -->
+    <path fill="#248554" d="M-78-2q-8-20 4-36 10-8 12 8-2 18-16 28Z"/>
+    <circle cx="-72" cy="-26" r="4" fill="#eb5446"/>
+    <circle cx="-64" cy="-16" r="3.6" fill="#ff7866"/>
+    <circle cx="-74" cy="-10" r="3.2" fill="#eb5446"/>
+    <!-- Classic teal watering can resting beside the greenhouse -->
+    <g transform="translate(-94 -2)">
+      <path fill="#1b8c8a" d="M-10 2v-16h20V2Z"/>
+      <path fill="#12666b" d="M0 2v-16h10V2Z"/>
+      <path d="M10-8l11-7m-21 1q-8-4-4-10t14 0" fill="none" stroke="#1b8c8a" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="22" cy="-16" r="2.6" fill="#ffd25a"/>
     </g>
   </g>
 
-  <!-- Rectangular wooden garden bed 2 (back-right: Sunflowers) -->
-  <g>
-    <polygon points="532,258 696,258 710,322 522,322" fill="url(#soil)" stroke="#9c6838" stroke-width="5" stroke-linejoin="round"/>
-    <polygon points="522,322 710,322 710,334 522,334" fill="url(#wood)"/>
-    <!-- Tall blooming sunflowers -->
-    <g>
-      <line x1="564" y1="306" x2="564" y2="236" stroke="#3c7d3c" stroke-width="4"/>
-      <circle cx="564" cy="232" r="18" fill="#ffca3a"/>
-      <circle cx="564" cy="232" r="8.5" fill="#7c4a1d"/>
+  <!-- Full-Width Cream Wooden Garden Picket Fence (x=0..740, absolute M posts!) -->
+  <g fill="#f7f4eb">
+    <path d="M0 218h740v5H0Zm0 13h740v5H0Z"/>
+    <path d="M14 206h8v36h-8ZM42 206h8v36h-8ZM70 206h8v36h-8ZM98 206h8v36h-8ZM126 206h8v36h-8ZM154 206h8v36h-8ZM182 206h8v36h-8ZM210 206h8v36h-8ZM238 206h8v36h-8ZM266 206h8v36h-8ZM294 206h8v36h-8ZM322 206h8v36h-8ZM350 206h8v36h-8ZM378 206h8v36h-8ZM406 206h8v36h-8ZM434 206h8v36h-8ZM462 206h8v36h-8ZM638 206h8v36h-8ZM666 206h8v36h-8ZM694 206h8v36h-8ZM722 206h8v36h-8Z"/>
+  </g>
 
-      <line x1="618" y1="308" x2="618" y2="226" stroke="#3c7d3c" stroke-width="4.2"/>
-      <circle cx="618" cy="222" r="20" fill="#ffd24c"/>
-      <circle cx="618" cy="222" r="9.5" fill="#7c4a1d"/>
+  <!-- Layer 3: Sunlit Garden Lawn & Fruit-Laden Orchard Tree on the Left -->
+  <path fill="url(#lawn)" d="M0 242Q228 228 468 240T740 232V440H0Z"/>
+  <!-- Left-side lush apple orchard tree & lavender border (eliminates barren left half!) -->
+  <g transform="translate(118 286)">
+    <ellipse cx="0" cy="4" rx="46" ry="10" fill="#226e42" opacity=".34"/>
+    <use href="#tree" transform="scale(1.38)"/>
+    <g fill="#eb4b3b">
+      <circle cx="-26" cy="-64" r="5"/><circle cx="14" cy="-78" r="4.8"/>
+      <circle cx="28" cy="-48" r="5"/><circle cx="-12" cy="-44" r="4.6"/>
+      <circle cx="2" cy="-58" r="4.4"/>
+    </g>
+  </g>
+  <use href="#lavender" transform="translate(174 294) scale(.86)"/>
+  <use href="#lavender" transform="translate(202 298) scale(.78)"/>
 
-      <line x1="668" y1="308" x2="668" y2="244" stroke="#3c7d3c" stroke-width="3.8"/>
-      <circle cx="668" cy="240" r="16" fill="#ffca3a"/>
-      <circle cx="668" cy="240" r="7.5" fill="#7c4a1d"/>
+  <!-- Layer 4: HERO CENTERPIECE — Perspective Raised Wooden Shikaku Garden Beds in Full Bloom! -->
+  <!-- Sunlit gravel garden paths framing the rectangular beds -->
+  <path fill="#ebdec2" d="M264 254h466l10 186H216Z"/>
+  <path fill="#d9c7a4" opacity=".46" d="M264 254h466l2 14H260Z"/>
+
+  <!-- Bed 1 (Back-Left): Lush, Overflowing Fragrant Lavender Bed -->
+  <g id="bedLavender">
+    <path fill="#966130" d="M284 264h184l-14 58H264Z"/>
+    <path fill="url(#soil)" d="M290 269h172l-12 48H272Z"/>
+    <path fill="url(#wood)" d="M264 322h190v14H264Z"/>
+    <path fill="#7a4c24" d="M454 322l14-58v14l-14 58Z"/>
+    <!-- Dense sage-green lavender foliage carpet filling the bed -->
+    <path fill="#31784e" d="M276 314q10-28 44-24 24-16 54-4 28-14 54-2 24 0 24 30Z"/>
+    <path fill="#459661" d="M282 314q14-20 42-16 26-12 52 0 24-10 48 0 18 2 18 16Z"/>
+    <!-- Back row lavender spikes -->
+    <use href="#lavender" transform="translate(298 296) scale(.76) rotate(-5)"/>
+    <use href="#lavender" transform="translate(328 294) scale(.82) rotate(3)"/>
+    <use href="#lavender" transform="translate(358 295) scale(.84) rotate(-3)"/>
+    <use href="#lavender" transform="translate(388 294) scale(.8) rotate(4)"/>
+    <use href="#lavender" transform="translate(418 295) scale(.82) rotate(-2)"/>
+    <use href="#lavender" transform="translate(444 296) scale(.74) rotate(5)"/>
+    <!-- Front row fuller lavender spikes -->
+    <use href="#lavender" transform="translate(286 316) scale(.88) rotate(-4)"/>
+    <use href="#lavender" transform="translate(316 318) scale(.94) rotate(2)"/>
+    <use href="#lavender" transform="translate(348 317) scale(.92) rotate(-3)"/>
+    <use href="#lavender" transform="translate(380 318) scale(.96) rotate(3)"/>
+    <use href="#lavender" transform="translate(410 317) scale(.9) rotate(-2)"/>
+    <use href="#lavender" transform="translate(438 316) scale(.86) rotate(5)"/>
+  </g>
+
+  <!-- Bed 2 (Back-Right): Lush, Dense Radiant Sunflowers Bed -->
+  <g id="bedSunflowers">
+    <path fill="#966130" d="M494 264h218l8 58H482Z"/>
+    <path fill="url(#soil)" d="M500 269h206l7 48H488Z"/>
+    <path fill="url(#wood)" d="M482 322h238v14H482Z"/>
+    <!-- Lush green sunflower leaf base filling the bed -->
+    <path fill="#207d4b" d="M490 315q16-26 54-20 34-16 74-4 38-14 68 0 24 4 24 24Z"/>
+    <path fill="#319c5e" d="M496 315q18-18 52-14 34-12 68 0 34-10 64 0 20 2 22 14Z"/>
+    <!-- Back row taller sunflowers -->
+    <use href="#sunflower" transform="translate(520 296) scale(.78) rotate(-6)"/>
+    <use href="#sunflower" transform="translate(566 292) scale(.84) rotate(3)"/>
+    <use href="#sunflower" transform="translate(616 294) scale(.86) rotate(-4)"/>
+    <use href="#sunflower" transform="translate(668 292) scale(.82) rotate(5)"/>
+    <!-- Front row bold sunflowers -->
+    <use href="#sunflower" transform="translate(504 316) scale(.86) rotate(-4)"/>
+    <use href="#sunflower" transform="translate(546 318) scale(.96) rotate(4)"/>
+    <use href="#sunflower" transform="translate(594 317) scale(1.0) rotate(-2)"/>
+    <use href="#sunflower" transform="translate(642 318) scale(.94) rotate(3)"/>
+    <use href="#sunflower" transform="translate(690 316) scale(.88) rotate(6)"/>
+  </g>
+
+  <!-- Bed 3 (Front-Left): Overflowing Lush Strawberries Bed -->
+  <g id="bedStrawberries">
+    <path fill="#966130" d="M260 352h200l-14 68H234Z"/>
+    <path fill="url(#soil)" d="M266 358h188l-12 56H242Z"/>
+    <path fill="url(#wood)" d="M234 420h212v16H234Z"/>
+    <path fill="#7a4c24" d="M446 420l14-68v16l-14 68Z"/>
+    <!-- Rich overflowing emerald strawberry leaf mound -->
+    <path fill="#1b7847" d="M244 414q12-38 56-34 36-22 76-4 36-16 62 6 12 14 4 32Z"/>
+    <path fill="#2c995c" d="M250 414q14-28 52-24 34-16 68-2 32-12 56 6 10 10 4 20Z"/>
+    <!-- Back row strawberry clusters -->
+    <use href="#strawberry" transform="translate(292 386) scale(.86)"/>
+    <use href="#strawberry" transform="translate(342 384) scale(.92)"/>
+    <use href="#strawberry" transform="translate(392 386) scale(.88)"/>
+    <use href="#strawberry" transform="translate(432 388) scale(.78)"/>
+    <!-- Front row overflowing strawberry clusters -->
+    <use href="#strawberry" transform="translate(268 412) scale(.98)"/>
+    <use href="#strawberry" transform="translate(318 414) scale(1.08)"/>
+    <use href="#strawberry" transform="translate(370 414) scale(1.06)"/>
+    <use href="#strawberry" transform="translate(418 412) scale(.98)"/>
+    <!-- Tiny white strawberry blossoms -->
+    <g fill="#fffdf4">
+      <circle cx="294" cy="392" r="3.4"/><circle cx="348" cy="390" r="3.6"/>
+      <circle cx="402" cy="394" r="3.4"/><circle cx="318" cy="376" r="3"/>
     </g>
   </g>
 
-  <!-- Rectangular wooden garden bed 3 (front-left: Strawberries & herbs) -->
-  <g>
-    <polygon points="328,342 496,342 486,416 306,416" fill="url(#soil)" stroke="#9c6838" stroke-width="5.5" stroke-linejoin="round"/>
-    <polygon points="306,416 486,416 486,430 306,430" fill="url(#wood)"/>
-    <!-- Leafy strawberry bushes & bright red berries -->
-    <g>
-      <circle cx="356" cy="382" r="18" fill="#4b9445"/>
-      <circle cx="394" cy="384" r="20" fill="#5aa852"/>
-      <circle cx="434" cy="382" r="18" fill="#4b9445"/>
-      <circle cx="464" cy="384" r="16" fill="#5aa852"/>
-      <circle cx="354" cy="388" r="6" fill="#e04f4f"/>
-      <circle cx="386" cy="378" r="6.5" fill="#e04f4f"/>
-      <circle cx="406" cy="392" r="6" fill="#e04f4f"/>
-      <circle cx="438" cy="386" r="6.5" fill="#e04f4f"/>
-      <circle cx="462" cy="376" r="5.5" fill="#e04f4f"/>
-    </g>
+  <!-- Bed 4 (Front-Right): Overflowing Blooming Daisies Bed -->
+  <g id="bedDaisies">
+    <path fill="#966130" d="M488 352h230l12 68H476Z"/>
+    <path fill="url(#soil)" d="M494 358h218l10 56H482Z"/>
+    <path fill="url(#wood)" d="M476 420h254v16H476Z"/>
+    <!-- Rich leafy cushion filling the bed -->
+    <path fill="#1c7a49" d="M484 414q18-36 66-30 42-22 86-4 44-18 76 6 12 12 8 28Z"/>
+    <path fill="#2e9c5e" d="M490 414q20-26 62-22 38-16 80-2 40-14 68 6 10 8 8 18Z"/>
+    <!-- Back row daisy clusters -->
+    <use href="#daisy" transform="translate(514 388) scale(.86)"/>
+    <use href="#daisy" transform="translate(564 386) scale(.92)"/>
+    <use href="#daisy" transform="translate(616 386) scale(.94)"/>
+    <use href="#daisy" transform="translate(668 388) scale(.9)"/>
+    <use href="#daisy" transform="translate(706 390) scale(.8)"/>
+    <!-- Front row lush daisy clusters -->
+    <use href="#daisy" transform="translate(502 414) scale(.98)"/>
+    <use href="#daisy" transform="translate(548 416) scale(1.08)"/>
+    <use href="#daisy" transform="translate(598 416) scale(1.12)"/>
+    <use href="#daisy" transform="translate(650 416) scale(1.06)"/>
+    <use href="#daisy" transform="translate(698 414) scale(.96)"/>
   </g>
 
-  <!-- Rectangular wooden garden bed 4 (front-right: Daisies & marigolds) -->
-  <g>
-    <polygon points="520,348 712,348 726,418 514,418" fill="url(#soil)" stroke="#9c6838" stroke-width="5.5" stroke-linejoin="round"/>
-    <polygon points="514,418 726,418 726,432 514,432" fill="url(#wood)"/>
-    <g>
-      <circle cx="556" cy="386" r="17" fill="#549e4d"/>
-      <circle cx="604" cy="384" r="19" fill="#468c42"/>
-      <circle cx="654" cy="386" r="18" fill="#549e4d"/>
-      <circle cx="694" cy="388" r="16" fill="#468c42"/>
-      <!-- White daisies & golden centers -->
-      <circle cx="554" cy="374" r="8" fill="#ffffff"/>
-      <circle cx="554" cy="374" r="3.5" fill="#f6b93b"/>
-      <circle cx="604" cy="370" r="9" fill="#ffffff"/>
-      <circle cx="604" cy="370" r="4" fill="#f6b93b"/>
-      <circle cx="652" cy="374" r="8.5" fill="#ffae42"/>
-      <circle cx="652" cy="374" r="3.5" fill="#c95a22"/>
-      <circle cx="690" cy="378" r="8" fill="#ffffff"/>
-      <circle cx="690" cy="378" r="3.5" fill="#f6b93b"/>
-    </g>
-  </g>
+  <!-- Fluttering Butterflies hovering over the blooming beds -->
+  <use href="#butterfly" transform="translate(454 252) rotate(-14) scale(.95)" fill="#ffab33"/>
+  <use href="#butterfly" transform="translate(476 322) rotate(12) scale(.78)" fill="#4cb8f5"/>
 
-  <!-- Two cheerful butterflies above the beds -->
-  <g transform="translate(476 212) rotate(-14)">
-    <ellipse cx="-7" cy="-3" rx="8" ry="5.5" fill="#ffae42"/>
-    <ellipse cx="7" cy="-3" rx="8" ry="5.5" fill="#ffae42"/>
-    <ellipse cx="-5" cy="4" rx="5" ry="3.5" fill="#ffd26b"/>
-    <ellipse cx="5" cy="4" rx="5" ry="3.5" fill="#ffd26b"/>
-    <rect x="-1.2" y="-6" width="2.4" height="12" rx="1" fill="#4a3728"/>
+  <!-- Layer 5: Dark Foreground Garden Framing (Bottom-Left Corner) -->
+  <g id="foregroundFrame">
+    <path fill="#186646" d="M0 344q96-12 184 44l36 52H0Z"/>
+    <path fill="#0f4c3a" d="M0 384q78-6 146 56H0Z"/>
+    <use href="#cypress" transform="translate(34 426) scale(1.66)"/>
+    <use href="#daisy" transform="translate(96 424) scale(1.16)"/>
+    <use href="#lavender" transform="translate(148 432) scale(1.12)"/>
   </g>
-  <g transform="translate(524 274) rotate(12) scale(0.8)">
-    <ellipse cx="-7" cy="-3" rx="8" ry="5.5" fill="#7cc6fe"/>
-    <ellipse cx="7" cy="-3" rx="8" ry="5.5" fill="#7cc6fe"/>
-    <ellipse cx="-5" cy="4" rx="5" ry="3.5" fill="#a8dcff"/>
-    <ellipse cx="5" cy="4" rx="5" ry="3.5" fill="#a8dcff"/>
-    <rect x="-1.2" y="-6" width="2.4" height="12" rx="1" fill="#4a3728"/>
-  </g>
-
 </svg>
