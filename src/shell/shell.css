@@ -1570,6 +1570,30 @@ dialog::backdrop { background: #102c49aa; }
   color: #37566a;
   margin-bottom: 14px;
 }
+.sync-local-notice {
+  padding: 13px 15px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: #fff9dd;
+  border: 1.5px solid #f4d786;
+  color: #4a3c1a;
+}
+.sync-local-notice strong {
+  color: var(--ink);
+}
+.sync-local-notice > strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+.sync-local-notice p {
+  font-size: 14px;
+  line-height: 1.48;
+  margin: 0;
+}
+.sync-local-notice p + p {
+  margin-top: 7px;
+}
 .sync-status {
   padding: 10px 14px;
   border-radius: 12px;

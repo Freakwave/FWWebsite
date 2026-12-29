@@ -435,6 +435,13 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       ON CONFLICT(profile_id, state_key)
       DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at
     `),
+    countSyncProfiles: db.prepare('SELECT COUNT(*) AS count FROM sync_profiles'),
+    countSyncProfilesCreatedSince: db.prepare('SELECT COUNT(*) AS count FROM sync_profiles WHERE substr(created_at, 1, 10) >= ?'),
+    countSyncProfilesActiveSince: db.prepare('SELECT COUNT(*) AS count FROM sync_profiles WHERE substr(last_sync_at, 1, 10) >= ?'),
+    countSyncProfilesWithPasskey: db.prepare('SELECT COUNT(DISTINCT profile_id) AS count FROM sync_passkeys'),
+    countSyncPasskeys: db.prepare('SELECT COUNT(*) AS count FROM sync_passkeys'),
+    countSyncStates: db.prepare('SELECT COUNT(*) AS count FROM sync_states'),
+    countActiveSyncSessions: db.prepare('SELECT COUNT(*) AS count FROM sync_sessions WHERE expires_at > ?'),
   };
 
   function getJsonSetting(key, fallback) {
@@ -1273,6 +1280,16 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       chunkRecoveries: totalChunkRecoveries,
     };
 
+    const syncAccounts = {
+      totalProfiles: Number(stmts.countSyncProfiles.get().count) || 0,
+      newInPeriod: Number(stmts.countSyncProfilesCreatedSince.get(startDate).count) || 0,
+      activeInPeriod: Number(stmts.countSyncProfilesActiveSince.get(startDate).count) || 0,
+      withPasskey: Number(stmts.countSyncProfilesWithPasskey.get().count) || 0,
+      totalPasskeys: Number(stmts.countSyncPasskeys.get().count) || 0,
+      totalSavedStates: Number(stmts.countSyncStates.get().count) || 0,
+      activeSessions: Number(stmts.countActiveSyncSessions.get(now().toISOString()).count) || 0,
+    };
+
     return {
       days: clampedDays,
       startDate,
@@ -1280,6 +1297,7 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       today: todaySummary,
       periodTotals,
       visitors,
+      syncAccounts,
       dailySeries: [...dailyMap.values()],
       perGame,
       perLevel,
@@ -1561,6 +1579,9 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       auditEntries: Number(stmts.countAudit.get().count) || 0,
       activeSessions: Number(stmts.countActiveSessions.get(currentIso).count) || 0,
       passkeys: countPasskeys(),
+      syncProfiles: Number(stmts.countSyncProfiles.get().count) || 0,
+      syncPasskeys: Number(stmts.countSyncPasskeys.get().count) || 0,
+      syncStates: Number(stmts.countSyncStates.get().count) || 0,
     };
   }
 

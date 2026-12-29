@@ -41,7 +41,7 @@
       <a id="navArchive" href="/flussschleife/archiv"><svg aria-hidden="true"><use href="#calendar"/></svg>Archiv</a>
     </nav>
     <div class="tools">
-      <button id="syncBtn" type="button" aria-label="Spielstände synchronisieren" title="Spielstände synchronisieren"><svg aria-hidden="true"><use href="#sync"/></svg></button>
+      <button id="syncBtn" type="button" aria-label="Spielstände sichern &amp; synchronisieren" title="Spielstände sichern &amp; synchronisieren"><svg aria-hidden="true"><use href="#sync"/></svg></button>
       <a id="statsBtn" href="/statistik" aria-label="Statistiken" title="Statistiken"><svg aria-hidden="true"><use href="#chart"/></svg></a>
       <button id="rules" aria-label="Spielanleitung"><svg aria-hidden="true"><use href="#help"/></svg></button>
     </div>
@@ -77,10 +77,10 @@
         <div>
           <span class="badge"><svg aria-hidden="true"><use href="#chart"/></svg> Dein Rätsel-Tagebuch</span>
           <h1 tabindex="-1">Statistiken</h1>
-          <p id="statsSyncHint" class="stats-sub">Alle Werte werden ausschließlich lokal in diesem Browser berechnet – ohne Konto und ohne Tracking.</p>
+          <p id="statsSyncHint" class="stats-sub">Deine Spielstände liegen aktuell nur lokal in diesem Browser. Wenn du Browserdaten oder Cookies löschst, gehen sie verloren – sichere sie optional anonym auf dem Server.</p>
         </div>
         <div class="stats-head-actions">
-          <button id="statsSyncBtn" type="button" class="secondary"><svg aria-hidden="true"><use href="#sync"/></svg><span>Geräte synchronisieren</span></button>
+          <button id="statsSyncBtn" type="button" class="secondary"><svg aria-hidden="true"><use href="#sync"/></svg><span>Sichern &amp; synchronisieren</span></button>
           <a href="/" class="secondary stats-back"><svg aria-hidden="true"><use href="#grid"/></svg>Alle Spiele</a>
         </div>
       </div>
@@ -174,7 +174,7 @@
     </div>
     <div class="dialog-body">
       <div id="guideBody"></div>
-      <p>Jeden Tag gibt es drei Stufen. Du kannst oben wechseln, ohne deinen Fortschritt zu verlieren. Für die Flamme reicht eine gelöste Stufe pro Tag. Deine Spielstände bleiben in diesem Browser.</p>
+      <p>Jeden Tag gibt es drei Stufen. Du kannst oben wechseln, ohne deinen Fortschritt zu verlieren. Für die Flamme reicht eine gelöste Stufe pro Tag. Deine Spielstände liegen standardmäßig nur lokal in diesem Browser – über das Sync-Symbol oben kannst du sie optional anonym sichern und synchronisieren.</p>
     </div>
     <form method="dialog" class="dialog-foot"><button class="primary">Alles klar</button></form>
   </dialog>
@@ -191,7 +191,7 @@
   </dialog>
   <dialog id="syncDialog" aria-labelledby="syncTitle">
     <div class="dialog-head">
-      <h2 id="syncTitle">Geräte synchronisieren</h2>
+      <h2 id="syncTitle">Spielstände sichern &amp; synchronisieren</h2>
       <form method="dialog"><button class="dialog-close" aria-label="Schließen">×</button></form>
     </div>
     <div id="syncDialogBody" class="dialog-body"></div>

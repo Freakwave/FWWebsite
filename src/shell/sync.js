@@ -137,23 +137,25 @@ export function createSyncController({
       triggerBtn.classList.toggle('is-synced', state.authenticated);
       triggerBtn.setAttribute(
         'title',
-        state.authenticated ? 'Geräte-Sync aktiv' : 'Spielstände synchronisieren',
+        state.authenticated ? 'Spielstände gesichert & synchronisiert' : 'Spielstände sichern & synchronisieren',
       );
       triggerBtn.setAttribute(
         'aria-label',
-        state.authenticated ? 'Geräte-Sync aktiv – Einstellungen öffnen' : 'Spielstände synchronisieren',
+        state.authenticated
+          ? 'Spielstände gesichert & synchronisiert – Einstellungen öffnen'
+          : 'Spielstände sichern & synchronisieren',
       );
     }
     if (statsHintEl) {
       statsHintEl.textContent = state.authenticated
-        ? 'Deine Spielstände werden anonym mit deinen verbundenen Geräten synchronisiert – ohne E-Mail und ohne Tracking.'
-        : 'Alle Werte werden ausschließlich lokal in diesem Browser berechnet – ohne Konto und ohne Tracking.';
+        ? 'Deine Spielstände sind anonym auf dem Server gesichert und werden mit deinen Geräten synchronisiert – ohne E-Mail und ohne Tracking.'
+        : 'Deine Spielstände liegen aktuell nur lokal in diesem Browser. Wenn du Browserdaten oder Cookies löschst, gehen sie verloren – sichere sie optional anonym auf dem Server.';
     }
     if (statsBtnEl) {
       statsBtnEl.classList.toggle('is-synced', state.authenticated);
       const label = statsBtnEl.querySelector('span');
       if (label) {
-        label.textContent = state.authenticated ? 'Sync aktiv' : 'Geräte synchronisieren';
+        label.textContent = state.authenticated ? 'Sicherung aktiv' : 'Sichern & synchronisieren';
       }
     }
   }
@@ -590,26 +592,30 @@ export function createSyncController({
 
     if (!state.authenticated) {
       body.innerHTML = `
-        <p class="sync-lead">Synchronisiere deine Spielstände anonym zwischen Handy, Tablet und Computer – <strong>ohne E-Mail, ohne Passwort und ohne Tracking</strong>.</p>
+        <div class="sync-local-notice">
+          <strong>Aktuell nur lokal in diesem Browser gespeichert</strong>
+          <p>Standardmäßig bleiben deine Spielstände und Serien nur in diesem Browser. Wenn du <strong>Browserdaten oder Cookies löschst</strong> oder das Gerät wechselst, gehen sie verloren.</p>
+          <p>Mit der anonymen Online-Sicherung speicherst du deinen Fortschritt dauerhaft auf dem Server – geschützt vor Datenverlust und auf Wunsch automatisch auf Handy, Tablet und Computer synchron. <strong>Ohne E-Mail, ohne Passwort und ohne Tracking.</strong></p>
+        </div>
         ${statusHtml}
         <div class="sync-card">
-          <h3>Mit Passkey (empfohlen)</h3>
-          <p class="sync-hint">Ein Tipp mit FaceID, Fingerabdruck oder Geräte-PIN genügt. Dein Passwortmanager nimmt den Passkey automatisch auf andere Geräte mit.</p>
+          <h3>Mit Passkey sichern (empfohlen)</h3>
+          <p class="sync-hint">Ein Tipp mit FaceID, Fingerabdruck oder Geräte-PIN genügt. Dein Passwortmanager hebt den Passkey automatisch auf – selbst nach dem Löschen der Browserdaten oder auf einem neuen Gerät.</p>
           <div class="sync-actions">
-            <button type="button" class="primary sync-btn" data-sync-action="register-passkey" ${state.busy || !passkeyOk ? 'disabled' : ''}>Sync mit Passkey starten</button>
-            <button type="button" class="secondary sync-btn" data-sync-action="login-passkey" ${state.busy || !passkeyOk ? 'disabled' : ''}>Mit Passkey anmelden</button>
+            <button type="button" class="primary sync-btn" data-sync-action="register-passkey" ${state.busy || !passkeyOk ? 'disabled' : ''}>Mit Passkey sichern</button>
+            <button type="button" class="secondary sync-btn" data-sync-action="login-passkey" ${state.busy || !passkeyOk ? 'disabled' : ''}>Bestehende Sicherung laden</button>
           </div>
           ${!passkeyOk ? '<p class="sync-note">Dieser Browser unterstützt keine Passkeys – nutze unten den Sync-Code.</p>' : ''}
         </div>
         <div class="sync-card">
-          <h3>Per Sync-Code verbinden</h3>
-          <p class="sync-hint">Ideal für ein Zweitgerät in einem anderen Ökosystem (z. B. iPhone ↔ Windows/Linux) oder zur Wiederherstellung.</p>
+          <h3>Per Sync-Code wiederherstellen oder verbinden</h3>
+          <p class="sync-hint">Ideal nach dem Löschen der Browserdaten, für ein Zweitgerät in einem anderen Ökosystem (z. B. iPhone ↔ Windows/Linux) oder ohne Passkey.</p>
           <form class="sync-code-form" data-sync-form="connect-code">
             <label class="sr-only" for="syncCodeInput">4-Wort-Sync-Code</label>
             <input id="syncCodeInput" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="z. B. fuchs-fluss-laterne-mond" ${state.busy ? 'disabled' : ''} required>
             <button type="submit" class="secondary sync-btn" ${state.busy ? 'disabled' : ''}>Verbinden</button>
           </form>
-          <button type="button" class="sync-link-btn" data-sync-action="create-code" ${state.busy ? 'disabled' : ''}>Oder ohne Passkey starten (nur Sync-Code erzeugen)</button>
+          <button type="button" class="sync-link-btn" data-sync-action="create-code" ${state.busy ? 'disabled' : ''}>Oder ohne Passkey sichern (nur 4-Wort-Code erzeugen)</button>
         </div>
       `;
       return;
@@ -672,7 +678,7 @@ export function createSyncController({
     body.innerHTML = `
       <div class="sync-active-bar">
         <div>
-          <span class="sync-pill-ok">Synchronisation aktiv</span>
+          <span class="sync-pill-ok">Online-Sicherung &amp; Sync aktiv</span>
           <small>Letzter Abgleich: ${escapeHtml(formatSyncTimestamp(state.lastSyncAt))}</small>
         </div>
         <button type="button" class="secondary sync-btn-sm" data-sync-action="sync-now" ${state.busy ? 'disabled' : ''}>Jetzt abgleichen</button>

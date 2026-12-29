@@ -122,11 +122,12 @@ test.describe('Device sync (Passkey + Sync-Code & QR pairing)', () => {
     await page.locator('#syncBtn').click();
     const dialog = page.locator('#syncDialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('Sync mit Passkey starten');
+    await expect(dialog).toContainText('Aktuell nur lokal in diesem Browser gespeichert');
+    await expect(dialog).toContainText('Mit Passkey sichern');
 
     // Start code-only sync
-    await dialog.getByRole('button', { name: /ohne Passkey starten/i }).click();
-    await expect(dialog).toContainText('Synchronisation aktiv');
+    await dialog.getByRole('button', { name: /ohne Passkey sichern/i }).click();
+    await expect(dialog).toContainText('Online-Sicherung & Sync aktiv');
     await expect(dialog.locator('#syncCodeDisplay')).toHaveText('fuchs-fluss-laterne-mond');
     await expect(dialog.locator('svg.sync-qr')).toBeVisible();
     await expect(page.locator('#syncBtn')).toHaveClass(/is-synced/);

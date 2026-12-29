@@ -279,12 +279,30 @@ describe('Player Sync API (/api/sync — Passkeys + Anonymous Sync-Codes)', () =
       .send({ code: rotateRes.body.syncCode });
     expect(newCodeTry.status).toBe(200);
 
+    // 8b. Admin dashboard metrics accurately report lightweight sync accounts
+    const metricsBeforeDelete = app.locals.adminStore.getDashboardMetrics(14);
+    expect(metricsBeforeDelete.syncAccounts).toMatchObject({
+      totalProfiles: 1,
+      newInPeriod: 1,
+      activeInPeriod: 1,
+      withPasskey: 1,
+      totalPasskeys: 2,
+      totalSavedStates: 2,
+    });
+    const dbStatsBeforeDelete = app.locals.adminStore.getDatabaseStats();
+    expect(dbStatsBeforeDelete.syncProfiles).toBe(1);
+    expect(dbStatsBeforeDelete.syncStates).toBe(2);
+
     // 9. Deleting the profile removes all server data and invalidates all sessions
     const deleteRes = await deviceA
       .delete('/api/sync/profile')
       .set('X-Requested-With', 'fetch');
     expect(deleteRes.status).toBe(200);
     expect(deleteRes.body.deleted).toBe(true);
+
+    const metricsAfterDelete = app.locals.adminStore.getDashboardMetrics(14);
+    expect(metricsAfterDelete.syncAccounts.totalProfiles).toBe(0);
+    expect(metricsAfterDelete.syncAccounts.totalSavedStates).toBe(0);
 
     const deviceCPullAfterDelete = await deviceC.get('/api/sync/pull');
     expect(deviceCPullAfterDelete.status).toBe(401);

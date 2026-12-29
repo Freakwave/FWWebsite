@@ -181,6 +181,7 @@ function renderDashboard(data) {
     today,
     periodTotals,
     visitors,
+    syncAccounts,
     dailySeries,
     perGame,
     lowestSolveRatePuzzles,
@@ -192,6 +193,15 @@ function renderDashboard(data) {
   const vToday = visitors?.today ?? { uniqueVisitors: 0, startedAtLeastOne: 0, activationRate: null };
   const vPeriod = visitors?.period ?? { uniqueVisitors: 0, startedAtLeastOne: 0, activationRate: null };
   const dropoff = dropoffAnalysis ?? { totalAbandoned: 0, totalStartedAttempts: 0, totalResets: 0 };
+  const sync = syncAccounts ?? {
+    totalProfiles: 0,
+    newInPeriod: 0,
+    activeInPeriod: 0,
+    withPasskey: 0,
+    totalPasskeys: 0,
+    totalSavedStates: 0,
+    activeSessions: 0,
+  };
 
   const kpis = [
     {
@@ -203,6 +213,11 @@ function renderDashboard(data) {
       label: 'Mind. 1 Rätsel gestartet',
       value: `${vPeriod.startedAtLeastOne} (${formatPercent(vPeriod.activationRate)})`,
       sub: `Heute: ${vToday.startedAtLeastOne} (${formatPercent(vToday.activationRate)})`,
+    },
+    {
+      label: 'Sync-Profile',
+      value: sync.totalProfiles,
+      sub: `+${sync.newInPeriod} neu (${data.days}T) · ${sync.activeInPeriod} aktiv · ${sync.withPasskey} Passkey · ${sync.totalSavedStates} Stände`,
     },
     { label: 'Starts heute', value: today.starts, sub: `Zeitraum (${data.days}T): ${periodTotals.starts}` },
     { label: 'Gelöst heute', value: today.solves, sub: `Zeitraum (${data.days}T): ${periodTotals.solves}` },
@@ -995,7 +1010,11 @@ async function loadSystem() {
       { label: 'App-Version', value: `v${s.version}`, sub: `${s.nodeVersion} · ${s.environment}` },
       { label: 'Uptime & Last', value: formatUptime(s.uptimeSeconds), sub: `${cpuText} · Loop ${lagText}` },
       { label: 'RAM (Node)', value: `${s.memory.rssMb} MB`, sub: `Heap ${s.memory.heapUsedMb} / ${s.memory.heapTotalMb} MB` },
-      { label: 'Datenbank', value: formatBytes(s.database.fileSizeBytes), sub: `${s.database.telemetryEvents} Events${walNote}` },
+      {
+        label: 'Datenbank',
+        value: formatBytes(s.database.fileSizeBytes),
+        sub: `${s.database.telemetryEvents} Events · ${s.database.syncProfiles ?? 0} Sync-Profile${walNote}`,
+      },
       diskCard,
       { label: 'Rätsel-Abdeckung', value: `${s.puzzles.totalDays} Tage`, sub: s.puzzles.firstDate ? `${s.puzzles.firstDate} bis ${s.puzzles.lastDate}` : 'Keine Daten' },
       { label: 'HTTP 5xx-Quote', value: h?.http ? `${h.http.errorRate5xx} %` : '–', sub: h?.http ? `${h.http.totalRequests} Anfragen (${h.http.total4xx} 4xx / ${h.http.total5xx} 5xx)` : 'Keine Daten' },
