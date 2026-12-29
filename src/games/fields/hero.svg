@@ -113,64 +113,53 @@
     <use href="#cypress" transform="translate(696 216) scale(.92)"/>
   </g>
 
-  <!-- Sparkling Sapphire-Turquoise Water Basin & Canal (Farbfelder blue regions!) -->
+  <!-- Sparkling Sapphire-Turquoise Water Basins (Farbfelder blue regions, cleanly separated!) -->
   <g id="waterRegions">
     <!-- Left-center blue pond -->
-    <path fill="#cbe9c0" d="M32 260Q166 240 310 260Q344 278 304 310Q172 326 36 304Q10 284 32 260Z"/>
-    <path fill="url(#water)" d="M42 266Q168 248 302 266Q332 282 296 306Q172 320 46 300Q24 284 42 266Z"/>
-    <!-- Broad sunlit blue lake/canal sweeping across center-right behind the dense wheat field -->
-    <path fill="#d2efc6" d="M214 288Q452 242 740 256v108Q476 382 206 346Q178 316 214 288Z"/>
-    <path fill="url(#water)" d="M226 296Q454 252 740 264v90Q478 370 218 338Q194 316 226 296Z"/>
-    <path fill="#11628e" opacity=".3" d="M254 322Q486 286 740 296v56Q486 366 242 340Z"/>
+    <path fill="#cbe9c0" d="M22 256Q144 238 266 256Q294 274 260 306Q146 322 28 300Q2 280 22 256Z"/>
+    <path fill="url(#water)" d="M32 262Q146 246 258 262Q282 278 252 302Q146 316 38 296Q16 280 32 262Z"/>
+    <!-- Broad sunlit blue lake sweeping across center-right behind the golden wheat field -->
+    <path fill="#d2efc6" d="M286 284Q492 240 740 254v108Q498 378 278 342Q252 312 286 284Z"/>
+    <path fill="url(#water)" d="M298 292Q494 250 740 262v90Q500 366 290 334Q268 312 298 292Z"/>
+    <path fill="#11628e" opacity=".3" d="M324 318Q520 284 740 294v56Q520 364 312 336Z"/>
     <g fill="none" stroke-linecap="round">
-      <path stroke="#e8fdff" stroke-width="3.6" opacity=".84" d="M96 278q34-5 68 0m42 12q30-4 60 0M286 304q44-6 88 0t88 0m62-8q42-6 84 0"/>
-      <path stroke="#fffbe6" stroke-width="3" opacity=".86" d="M336 322h48m118-16h58m52 14h38m-216 18h46"/>
+      <path stroke="#e8fdff" stroke-width="3.6" opacity=".84" d="M84 274q34-5 68 0m34 12q28-4 54 0M348 300q44-6 88 0t88 0m54-8q42-6 84 0"/>
+      <path stroke="#fffbe6" stroke-width="3" opacity=".86" d="M396 318h48m110-16h58m46 14h38m-204 18h46"/>
     </g>
-    <use href="#reed" transform="translate(242 330) scale(.92)"/>
-    <use href="#reed" transform="translate(364 318) scale(.86)"/>
+    <use href="#reed" transform="translate(308 326) scale(.94)"/>
+    <use href="#reed" transform="translate(422 314) scale(.86)"/>
   </g>
 
-  <!-- Layer 4: HERO CENTERPIECE — Lush, Densely Grown Golden Wheat Field surging across the foreground! -->
+  <!-- Layer 4: HERO CENTERPIECE — Sweeping Golden Wheat Field & Bold Swaying Sheaves! -->
   <g id="heroWheatField">
     <!-- Base undulating golden wheat hillside rising boldly from center to right edge -->
-    <path fill="url(#wheatField)" d="M226 440Q356 328 538 308Q646 296 740 306v134Z"/>
-    <!-- Warm sunlit crest highlight & shaded lower furrow depth inside the dense field -->
-    <path fill="#fae384" opacity=".55" d="M286 394Q418 326 558 312Q654 302 740 310v28Q612 332 482 356Q368 378 286 394Z"/>
-    <path fill="#b8761c" opacity=".48" d="M242 440Q386 368 564 358Q658 352 740 364v76Z"/>
-    <path fill="#945a14" opacity=".42" d="M338 440Q496 398 740 404v36Z"/>
+    <path fill="url(#wheatField)" d="M236 440Q364 326 544 306Q648 294 740 306v134Z"/>
+    <!-- Clean, sweeping sunlit grain waves (editorial flat-vector bands instead of noisy micro-clutter) -->
+    <path fill="#fae384" opacity=".68" d="M286 394Q422 324 562 310Q656 300 740 310v26Q616 330 486 354Q372 376 286 394Z"/>
+    <path fill="#f5c644" opacity=".56" d="M262 422Q408 352 574 342Q664 336 740 348v28Q612 364 472 390Q356 410 262 422Z"/>
+    <path fill="#b8761c" opacity=".46" d="M254 440Q404 378 580 370Q666 366 740 378v62Z"/>
+    <path fill="#945a14" opacity=".38" d="M358 440Q514 404 740 410v30Z"/>
+    <!-- Crisp sunlit wind-ripple highlights across the golden field -->
+    <path d="M392 346q94-22 192-18m-152 38q108-22 224-14m-184 44q112-18 228-10" fill="none" stroke="#fff6cc" stroke-width="3.2" stroke-linecap="round" opacity=".55"/>
 
-    <!-- Back row of tightly packed swaying wheat clusters (creates a continuous golden sea!) -->
-    <g opacity=".94">
-      <use href="#wheatCluster" transform="translate(474 374) scale(.76)"/>
-      <use href="#wheatCluster" transform="translate(546 364) scale(.8)"/>
-      <use href="#wheatCluster" transform="translate(620 360) scale(.82)"/>
-      <use href="#wheatCluster" transform="translate(696 362) scale(.84)"/>
+    <!-- Curated, bold sculptural swaying wheat sheaves (clean silhouette readability!) -->
+    <g opacity=".95">
+      <use href="#wheatCluster" transform="translate(534 374) scale(.92)"/>
+      <use href="#wheatCluster" transform="translate(658 370) scale(.98)"/>
+    </g>
+    <g>
+      <use href="#wheatCluster" transform="translate(420 434) scale(1.18)"/>
+      <use href="#wheatCluster" transform="translate(544 438) scale(1.3)"/>
+      <use href="#wheatCluster" transform="translate(676 434) scale(1.34)"/>
     </g>
 
-    <!-- Mid row of lush, overlapping golden wheat clusters -->
+    <!-- Vibrant poppies & cornflowers tucked cleanly into the golden wheat -->
     <g>
-      <use href="#wheatCluster" transform="translate(362 414) scale(.88)"/>
-      <use href="#wheatCluster" transform="translate(442 404) scale(.94)"/>
-      <use href="#wheatCluster" transform="translate(526 398) scale(.98)"/>
-      <use href="#wheatCluster" transform="translate(612 396) scale(1.0)"/>
-      <use href="#wheatCluster" transform="translate(698 398) scale(1.02)"/>
-    </g>
-
-    <!-- Hero foreground close-up wheat clusters (bold, dense, full-bleed bottom-right!) -->
-    <g>
-      <use href="#wheatCluster" transform="translate(396 456) scale(1.12)"/>
-      <use href="#wheatCluster" transform="translate(494 452) scale(1.18)"/>
-      <use href="#wheatCluster" transform="translate(596 448) scale(1.24)"/>
-      <use href="#wheatCluster" transform="translate(696 446) scale(1.26)"/>
-    </g>
-
-    <!-- Vibrant poppies & cornflowers tucked organically into the dense golden wheat -->
-    <g>
-      <path d="M364 440q-3-22 4-36M452 440q4-20-3-34M562 440q-3-24 4-38M658 440q3-22-3-36" stroke="#2c7a48" stroke-width="2.4" fill="none"/>
-      <circle cx="368" cy="402" r="6" fill="#eb5438"/><circle cx="368" cy="402" r="2.2" fill="#153651"/>
-      <circle cx="449" cy="404" r="5.4" fill="#3da2f0"/><circle cx="449" cy="404" r="2" fill="#fff2a8"/>
-      <circle cx="566" cy="400" r="6.2" fill="#eb5438"/><circle cx="566" cy="400" r="2.3" fill="#153651"/>
-      <circle cx="655" cy="402" r="5.6" fill="#3da2f0"/><circle cx="655" cy="402" r="2" fill="#fff2a8"/>
+      <path d="M372 440q-3-22 4-36M478 440q4-20-3-34M596 440q-3-24 4-38M686 440q3-22-3-36" stroke="#2c7a48" stroke-width="2.6" fill="none"/>
+      <circle cx="376" cy="402" r="6.4" fill="#eb5438"/><circle cx="376" cy="402" r="2.3" fill="#153651"/>
+      <circle cx="475" cy="404" r="5.8" fill="#3da2f0"/><circle cx="475" cy="404" r="2.1" fill="#fff2a8"/>
+      <circle cx="600" cy="400" r="6.4" fill="#eb5438"/><circle cx="600" cy="400" r="2.3" fill="#153651"/>
+      <circle cx="683" cy="402" r="5.8" fill="#3da2f0"/><circle cx="683" cy="402" r="2.1" fill="#fff2a8"/>
     </g>
   </g>
 
@@ -181,7 +170,7 @@
     <use href="#cypress" transform="translate(36 426) scale(1.78)"/>
     <use href="#cypress" transform="translate(88 436) scale(1.34)"/>
     <use href="#tree" transform="translate(148 430) scale(1.28)"/>
-    <!-- Dense wheat edge spilling naturally along the left-center hillside border -->
-    <use href="#wheatCluster" transform="translate(248 452) scale(.96)"/>
+    <!-- Bold wheat sheaf framing the left-center hillside border -->
+    <use href="#wheatCluster" transform="translate(262 450) scale(1.08)"/>
   </g>
 </svg>

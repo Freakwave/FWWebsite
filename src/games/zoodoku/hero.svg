@@ -127,21 +127,25 @@
     <path d="M-4-62q5 4 10 0" fill="none" stroke="#6b391a" stroke-width="2" stroke-linecap="round"/>
   </g>
 
-  <!-- Editorial 2-Tone Elephant splashing by the savanna watering hole (right-midground) -->
+  <!-- Editorial 2-Tone Elephant (Emil) splashing by the savanna watering hole (right-midground) -->
   <g id="elephant" transform="translate(566 286)">
     <!-- Shimmering watering hole -->
     <path fill="#3ec0de" d="M-10 12q46-12 96 0 18 8-8 16-48 8-92-2-16-8 4-14Z"/>
     <path d="M12 16h34M34 22h28" stroke="#e4fbff" stroke-width="2.4" stroke-linecap="round" opacity=".82"/>
+    <!-- Tail with tuft -->
+    <path d="M40-16q12 6 10 18" fill="none" stroke="#4d82b5" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="50" cy="3" r="3" fill="#325d88"/>
     <!-- Legs & solid shadow -->
-    <path fill="#4a7eb0" d="M-28 0h16v22h-16Zm28 0h16v22H0Z"/>
-    <path fill="#689ed0" d="M-36-2h16v24h-16Zm30 0h16v24H-6Z"/>
-    <!-- Sculpted 2-tone body -->
-    <path fill="#689ed0" d="M-46-10c0-26 20-40 46-40s44 16 44 40c0 14-14 20-44 20s-46-6-46-20Z"/>
-    <path fill="#4d82b5" d="M6-48c22 4 38 18 38 38 0 12-10 18-32 20 8-14 10-38-6-58Z"/>
-    <!-- Head & playfully curled trunk -->
-    <path fill="#7fb5e4" d="M-54-26c0-18 14-26 30-22 14 4 20 18 14 32-8 14-24 14-34 8-14 6-26 0-26-10 0-5 5-8 10-5 2 3 6 4 10 1Z"/>
-    <!-- Big sculpted ear set naturally behind the cheek -->
-    <path fill="#588ec2" d="M-26-44c16-6 26 8 20 26-6 14-20 14-24 2Z"/>
+    <path fill="#4a7eb0" d="M-28 0h15v22h-15Zm28 0h15v22H0Z"/>
+    <path fill="#689ed0" d="M-36-2h15v24h-15Zm30 0h15v24H-6Z"/>
+    <!-- Sculpted 2-tone body with natural sloped back -->
+    <path fill="#689ed0" d="M-44-12c0-28 18-42 42-42 26 0 46 14 46 38 0 16-14 22-44 22s-44-4-44-18Z"/>
+    <path fill="#4d82b5" d="M6-52c22 4 38 16 38 36 0 14-10 20-32 22 8-14 10-38-6-58Z"/>
+    <!-- Sculpted head & playfully curled trunk -->
+    <path fill="#7fb5e4" d="M-54-26c0-18 14-27 30-23 14 4 20 18 14 32-8 14-24 14-34 8-14 6-26 1-26-9 0-6 5-9 10-6 2 3 6 4 10 1Z"/>
+    <!-- Big sculpted ear with inner highlight -->
+    <path fill="#588ec2" d="M-25-44c17-6 27 8 21 26-6 14-20 14-24 2Z"/>
+    <path fill="#8dc0eb" opacity=".55" d="M-20-39c11-4 17 6 13 18-4 8-12 8-15 1Z"/>
     <!-- Ivory tusk & expressive eye -->
     <path fill="#fff8e0" d="M-48-11q-10 5-18 1 6 8 18 5Z"/>
     <circle cx="-42" cy="-27" r="3" fill="#153651"/>
@@ -168,16 +172,28 @@
     <path fill="#c98442" d="M24-22h-38l-10 7 10 7h38Z"/>
   </g>
 
-  <!-- Clever Fox peeking playfully out from behind a sculpted midground bush (left-center) -->
+  <!-- Stylized Ida Igel (Hedgehog from Zoodoku) peeking along the sunlit left meadow -->
+  <g id="hedgehog" transform="translate(106 348)">
+    <ellipse cx="0" cy="7" rx="22" ry="5" fill="#186646" opacity=".36"/>
+    <path fill="#6b4b36" d="M-22 6q2-22 22-22 14 0 18 12-4 10-40 10Z"/>
+    <path fill="#8c6449" d="M-18 5q3-16 18-16 9 0 13 8-4 8-31 8Z"/>
+    <path fill="#f2d6b3" d="M6 6q2-12 16-8 6 2 6 6-4 4-22 2Z"/>
+    <circle cx="28" cy="3" r="2.6" fill="#153651"/>
+    <circle cx="17" cy="-1" r="2.1" fill="#153651"/>
+  </g>
+
+  <!-- Clever Fox (Frida Fuchs) seated naturally with neat dark paws on the sunlit walkway -->
   <g id="fox" transform="translate(278 378)">
     <ellipse cx="0" cy="14" rx="34" ry="8" fill="#a88952" opacity=".36"/>
     <!-- Fluffy curled tail with cream tip -->
     <path fill="#e35a2b" d="M-16 8c-28 4-42-16-30-34 8-12 24-4 28 14Z"/>
     <path fill="#fff7e2" d="M-46-26c6-10 18-8 22 4-10 4-18 2-22-4Z"/>
-    <!-- Seated fox body (2-tone) -->
-    <path fill="#e86230" d="M-22 12c0-26 10-42 24-42s24 16 24 42Z"/>
-    <path fill="#c4471e" d="M6-28c12 4 20 18 20 40H8c2-16 2-30-2-40Z"/>
-    <path fill="#fff6df" d="M-10 12c0-16 4-26 12-26s12 10 12 26Z"/>
+    <!-- Seated fox body (2-tone, softly rounded base) -->
+    <path fill="#e86230" d="M-22 10c0-24 10-40 24-40s24 16 24 40q-24 6-48 0Z"/>
+    <path fill="#c4471e" d="M6-28c12 4 20 18 20 38q-9 3-18 3c2-16 2-30-2-41Z"/>
+    <path fill="#fff6df" d="M-10 11c0-15 4-25 12-25s12 10 12 25q-12 3-24 0Z"/>
+    <!-- Neat seated dark fox paws -->
+    <path fill="#153651" d="M-14 9q6-2 10 2v4h-12q-2-4 2-6Zm20 0q6-2 10 2 2 4 0 4H4v-4q2-2 2-2Z"/>
     <!-- Pointed ears & sculpted fox head -->
     <path fill="#e86230" d="M-20-34l-6-26 20 14Zm44 0l6-26-20 14Z"/>
     <path fill="#fff2d4" d="M-17-36l-4-16 12 9Zm38 0l4-16-12 9Z"/>
@@ -191,8 +207,8 @@
   </g>
 
   <!-- HERO CENTERPIECE: Big, Expressive PIPPA THE DETECTIVE PENGUIN + GOLDEN APPLE ON STUMP! -->
-  <!-- Carved wooden stump & gleaming Golden Apple -->
-  <g id="goldenApple" transform="translate(534 388)">
+  <!-- Carved wooden stump & gleaming Golden Apple (cleanly separated from magnifying glass!) -->
+  <g id="goldenApple" transform="translate(558 388)">
     <ellipse cx="0" cy="10" rx="30" ry="8" fill="#9c7e48" opacity=".42"/>
     <path fill="#7a4c28" d="M-22 10l4-36h36l4 36q-22 6-44 0Z"/>
     <path fill="#9c6538" d="M-22 10l4-36h18v40q-12 0-22-4Z"/>
@@ -209,7 +225,7 @@
   </g>
 
   <!-- Large, Charming, Outline-Free PIPPA THE PENGUIN inspecting the Golden Apple! -->
-  <g id="pippaHero" transform="translate(432 378)">
+  <g id="pippaHero" transform="translate(426 378)">
     <ellipse cx="0" cy="24" rx="54" ry="12" fill="#9c7e48" opacity=".42"/>
     <!-- Orange webbed feet -->
     <path fill="#f28c28" d="M-32 18q-14 8-2 12h22q8-4-4-12Zm40 0q-12 8-4 12h22q12-4-2-12Z"/>
@@ -233,12 +249,12 @@
     <circle cx="10" cy="-68" r="2" fill="#ffffff"/>
     <path fill="#ff8f24" d="M-10-56h20l-10 14Z"/>
     <path fill="#ffb74a" d="M-10-56h10v14Z"/>
-    <!-- Golden Detective Magnifying Glass pointing toward the Golden Apple! -->
-    <g transform="translate(76 -48) rotate(18)">
+    <!-- Golden Detective Magnifying Glass cleanly framing the path to the Golden Apple! -->
+    <g transform="translate(72 -50) rotate(16)">
       <path fill="#7a4522" d="M-3 14h6v24h-6Z"/>
-      <circle r="17" fill="#d4f6ff" opacity=".72"/>
-      <path d="M-8-8a11 11 0 0 1 12-3" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-      <circle r="17" fill="none" stroke="#eab234" stroke-width="4.5"/>
+      <circle r="16" fill="#d4f6ff" opacity=".72"/>
+      <path d="M-7-7a10 10 0 0 1 11-3" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+      <circle r="16" fill="none" stroke="#eab234" stroke-width="4.2"/>
     </g>
   </g>
 

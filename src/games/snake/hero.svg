@@ -117,14 +117,14 @@
 
   <!-- Layer 4: MONUMENTAL HERO EMERALD-AND-GOLD SNAKE (Locomotive-scale centerpiece!) -->
   <g id="heroSnake">
-    <!-- 4A: Playful Tapered Golden Tail Tip curling gracefully behind the back arch into open sky! -->
+    <!-- 4A: Playful Tapered Golden Tail Tip curling gracefully behind the back arch! -->
     <g id="snakeTail">
-      <path fill="#106b4c" d="M684 270 C704 234, 706 196, 676 174 C690 198, 682 232, 654 266 Z"/>
-      <path fill="#22b67e" d="M676 268 C696 234, 700 200, 676 176 C688 200, 680 232, 660 266 Z"/>
+      <path fill="#106b4c" d="M684 268 C706 238, 720 208, 704 184 C702 204, 686 232, 656 266 Z"/>
+      <path fill="#22b67e" d="M676 266 C698 238, 714 210, 704 186 C700 206, 684 232, 662 264 Z"/>
       <!-- Glowing tapered golden tail tip -->
-      <path fill="#f8ce50" d="M694 218 C698 198, 690 184, 676 174 C684 188, 686 202, 680 218 Z"/>
-      <path fill="#ffeb96" d="M688 198 C688 188, 684 180, 676 174 C682 184, 683 192, 682 200 Z"/>
-      <circle cx="676" cy="175" r="3.4" fill="#fff2ad"/>
+      <path fill="#f8ce50" d="M708 220 C716 202, 712 190, 704 184 C704 196, 698 208, 692 220 Z"/>
+      <path fill="#ffeb96" d="M708 202 C710 194, 708 188, 704 184 C704 192, 702 198, 699 205 Z"/>
+      <circle cx="704" cy="184" r="3.2" fill="#fff2ad"/>
     </g>
 
     <!-- 4B: Sweeping Back S-Coil rising boldly on the right -->

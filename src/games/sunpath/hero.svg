@@ -110,27 +110,32 @@
   <circle cx="624" cy="78" r="56" fill="#ffe07a" opacity=".52"/>
   <circle cx="624" cy="78" r="36" fill="#ffbe2e"/>
 
-  <!-- Sculpted 2-Tone Raincloud Formation (natural editorial cloud, NOT a diagram tile!) -->
+  <!-- Sculpted 2-Tone Raincloud Formation (natural editorial cloud with stylized prism raindrops!) -->
   <g id="prismCloud" transform="translate(426 160)">
-    <!-- Subtle sunlit silver-blue rain streaks under the cloud -->
-    <g stroke="#7bc8ee" stroke-width="2.4" stroke-linecap="round" opacity=".52">
-      <path d="M-46 28l-10 18M-22 30l-10 20M4 32l-10 18M28 30l-10 18"/>
+    <!-- Soft companion cloud wisp grounding the prism cloud in the sky -->
+    <path fill="#e3f6ff" opacity=".7" d="M-126 18q6-14 24-12 8-18 28-14 14 2 18 14 10 2 10 12Z"/>
+    <!-- Stylized editorial teardrop raindrops catching prism light -->
+    <g fill="#74c8f2" opacity=".74">
+      <path d="M-46 28q-5 10 0 14 5-4 0-14Z"/>
+      <path d="M-20 34q-5 10 0 14 5-4 0-14Z"/>
+      <path d="M24 30q-5 10 0 14 5-4 0-14Z"/>
     </g>
+    <path fill="#b8ecff" opacity=".7" d="M-34 46q-3.5 7 0 10 3.5-3 0-10Zm34-12q-4 8 0 11 4-3 0-11Z"/>
     <!-- Cool shaded rain-belly base -->
-    <path fill="#84bcdb" d="M-84 14c-10 0-18-8-18-18 0-9 7-17 16-18 5-18 22-30 42-30 14 0 26 6 34 15 8-9 20-15 34-15 22 0 40 15 44 35 12 2 20 11 20 22 0 12-10 21-22 21H-74c-6 0-10-4-10-12Z"/>
+    <path fill="#75b3d6" d="M-84 14c-10 0-18-8-18-18 0-9 7-17 16-18 5-18 22-30 42-30 14 0 26 6 34 15 8-9 20-15 34-15 22 0 40 15 44 35 12 2 20 11 20 22 0 12-10 21-22 21H-74c-6 0-10-4-10-12Z"/>
     <!-- Mid-tone fluffy cloud body -->
-    <path fill="#daf2ff" d="M-82 6c-9 0-16-7-16-16 0-8 6-15 14-16 5-17 21-28 40-28 13 0 24 6 32 14 8-8 19-14 32-14 20 0 37 14 41 32 11 2 19 10 19 20 0 10-8 18-19 18H-72c-6 0-10-4-10-10Z"/>
+    <path fill="#d8f2ff" d="M-82 6c-9 0-16-7-16-16 0-8 6-15 14-16 5-17 21-28 40-28 13 0 24 6 32 14 8-8 19-14 32-14 20 0 37 14 41 32 11 2 19 10 19 20 0 10-8 18-19 18H-72c-6 0-10-4-10-10Z"/>
     <!-- Sunlit bright white upper puffs -->
     <path fill="#ffffff" d="M-74-4c0-10 8-18 18-18 4-14 17-24 32-24 11 0 21 5 28 13 7-7 16-12 27-12 17 0 31 12 34 28 9 1 16 8 16 17H-74Z"/>
     <!-- Warm golden sunlit edge where the sunbeam strikes the cloud -->
-    <path fill="#fff4c4" opacity=".76" d="M20-45c17 0 31 12 34 28 9 1 16 8 16 17H38c2-12-4-24-18-45Z"/>
+    <path fill="#fff4c4" opacity=".8" d="M20-45c17 0 31 12 34 28 9 1 16 8 16 17H38c2-12-4-24-18-45Z"/>
     <!-- Crisp prism sparkle at refraction point -->
     <use href="#sparkle" transform="translate(8 14) scale(1.4)"/>
   </g>
 
-  <!-- Layer 4A: Lush Blooming Sunflower Meadow in the golden sunbeam! -->
+  <!-- Layer 4A: Lush Blooming Sunflower Meadow bathed in the golden sunbeam! -->
   <g id="sunflowerMeadow">
-    <ellipse cx="328" cy="392" rx="134" ry="26" fill="#ffe07a" opacity=".2"/>
+    <path fill="#ffe07a" opacity=".16" d="M188 378Q316 348 456 374Q472 406 436 426Q312 436 202 414Z"/>
     <use href="#sunflower" transform="translate(234 374) scale(.76) rotate(-6)"/>
     <use href="#sunflower" transform="translate(274 366) scale(.84) rotate(4)"/>
     <use href="#sunflower" transform="translate(318 362) scale(.88) rotate(-3)"/>

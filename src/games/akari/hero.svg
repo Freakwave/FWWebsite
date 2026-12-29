@@ -178,14 +178,14 @@
     <circle cx="578" cy="258" r="2.2"/><circle cx="624" cy="268" r="2"/>
   </g>
 
-  <!-- Layer 5: Dark Foreground Framing Terracotta Olive Planters (left & right corners) -->
+  <!-- Layer 5: Dark Foreground Framing Terracotta Olive Planters (naturally asymmetric corners) -->
   <g id="foregroundFrame">
-    <use href="#planter" transform="translate(46 436) scale(1.16)"/>
-    <use href="#planter" transform="translate(692 436) scale(1.22) scale(-1 1)"/>
+    <use href="#planter" transform="translate(38 442) scale(1.26)"/>
+    <use href="#planter" transform="translate(702 432) scale(1.02) scale(-1 1)"/>
     <!-- Subtle warm blossoms in the dark olive foliage -->
     <g fill="#f27a54">
-      <circle cx="34" cy="368" r="3.4"/><circle cx="62" cy="378" r="3"/>
-      <circle cx="678" cy="366" r="3.6"/><circle cx="708" cy="376" r="3"/>
+      <circle cx="24" cy="366" r="3.6"/><circle cx="56" cy="378" r="3"/>
+      <circle cx="690" cy="372" r="3.2"/><circle cx="716" cy="382" r="2.8"/>
     </g>
   </g>
 </svg>

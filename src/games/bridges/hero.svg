@@ -137,37 +137,37 @@
     </g>
   </g>
 
-  <!-- Layer 4B: Double Parallel Wooden Bridge (Center Island -> Lighthouse Promontory) -->
+  <!-- Layer 4B: Double Parallel Wooden Bridge (Center Island -> Lighthouse Promontory, outline-free 2-tone) -->
   <g id="doubleBridge">
     <path d="M460 284q54-19 108-15m-104 16q54-19 108-15" fill="none" stroke="#0c3f59" stroke-width="10" stroke-linecap="round" opacity=".32"/>
-    <!-- Back span -->
-    <path d="M458 269q56-24 112-15" fill="none" stroke="#573116" stroke-width="11" stroke-linecap="round"/>
-    <path d="M458 269q56-24 112-15" fill="none" stroke="#d48e48" stroke-width="7.2" stroke-linecap="round"/>
-    <path d="M458 269q56-24 112-15" fill="none" stroke="#8b5020" stroke-width="7" stroke-dasharray="2 5.4"/>
-    <path d="M462 260q52-18 104-12" fill="none" stroke="#6c3e1b" stroke-width="1.6"/>
-    <!-- Front span -->
-    <path d="M462 285q56-24 112-15" fill="none" stroke="#522d14" stroke-width="12" stroke-linecap="round"/>
-    <path d="M462 285q56-24 112-15" fill="none" stroke="#e29f54" stroke-width="8" stroke-linecap="round"/>
-    <path d="M462 285q56-24 112-15" fill="none" stroke="#965722" stroke-width="7.6" stroke-dasharray="2.1 5.6"/>
+    <!-- Back span (2-tone shaded timber deck, zero dark outline!) -->
+    <path d="M458 271.5q56-24 112-15" fill="none" stroke="#8f5324" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="M458 268.5q56-24 112-15" fill="none" stroke="#d8944c" stroke-width="7.4" stroke-linecap="round"/>
+    <path d="M458 268.5q56-24 112-15" fill="none" stroke="#9e5d28" stroke-width="7" stroke-dasharray="2 5.4" opacity=".72"/>
+    <path d="M462 260q52-18 104-12" fill="none" stroke="#8a5226" stroke-width="1.6"/>
+    <!-- Front span (2-tone shaded timber deck) -->
+    <path d="M462 288q56-24 112-15" fill="none" stroke="#854b1f" stroke-width="9.5" stroke-linecap="round"/>
+    <path d="M462 284.5q56-24 112-15" fill="none" stroke="#e6a458" stroke-width="8.2" stroke-linecap="round"/>
+    <path d="M462 284.5q56-24 112-15" fill="none" stroke="#a66229" stroke-width="7.6" stroke-dasharray="2.1 5.6" opacity=".72"/>
     <!-- Properly anchored vertical railing posts -->
-    <path d="M472 281v-13M502 271v-13M534 267v-13M564 269v-13" fill="none" stroke="#5d3518" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M472 270q15 2 30-10q16 2 32-4q15 5 30 2" fill="none" stroke="#7c4a22" stroke-width="1.6"/>
+    <path d="M472 281v-13M502 271v-13M534 267v-13M564 269v-13" fill="none" stroke="#7a451e" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M472 270q15 2 30-10q16 2 32-4q15 5 30 2" fill="none" stroke="#995b2b" stroke-width="1.6"/>
     <use href="#lantern" transform="translate(487 265) scale(.78)"/>
     <use href="#lantern" transform="translate(518 258) scale(.82)"/>
     <use href="#lantern" transform="translate(549 260) scale(.78)"/>
   </g>
 
-  <!-- Layer 4C: Center Village Island (organic rocky hill with sandy cove) -->
+  <!-- Layer 4C: Center Village Island (organic sculpted rocky headland with sandy cove) -->
   <g id="cottageIsland">
-    <path fill="#0b3c55" opacity=".36" d="M312 300q20-26 92-28t90 26q-18 20-90 20t-92-18Z"/>
-    <path fill="#d8f6fb" opacity=".7" d="M316 296q20-25 88-27t86 25q-18 19-86 19t-88-17Z"/>
-    <!-- Rocky 2-tone bluff -->
-    <path fill="#865336" d="M320 290l14-24 44-16 68 2 40 20-6 18q-28 16-78 16-56 0-82-16Z"/>
-    <path fill="#c78e5f" d="M320 290l14-24 44-16 32 1-14 55q-50-2-76-16Z"/>
-    <path fill="#f5d89e" d="M336 294q36 12 72 10 28-1 54-10-22 10-58 11-40 1-68-11Z"/>
+    <path fill="#0b3c55" opacity=".36" d="M308 298q16-24 58-28 24-8 56-4 44-4 72 24 8 10-8 18-32 14-84 12-46 2-82-8-18-6-12-14Z"/>
+    <path fill="#d8f6fb" opacity=".7" d="M312 294q16-22 56-26 24-8 54-4 42-4 68 22 6 9-8 16-30 13-80 11-44 2-78-7-16-5-12-12Z"/>
+    <!-- Rocky 2-tone sculpted bluff -->
+    <path fill="#865336" d="M316 289l16-26 36-15 44-4 42 8 34 20-8 17q-30 15-78 14-48 2-86-14Z"/>
+    <path fill="#c78e5f" d="M316 289l16-26 36-15 44-4-14 57q-48 0-82-12Z"/>
+    <path fill="#f5d89e" d="M334 293q34 12 72 10 28-1 54-10-22 10-58 11-40 1-68-11Z"/>
     <!-- Undulating green knolls -->
-    <path fill="#289466" d="M322 280q18-34 76-38 52-4 86 28v12q-28 14-80 14-56 0-82-16Z"/>
-    <path fill="#66cc82" d="M325 278q18-30 72-35 24-2 46 6-32 22-72 29-28 4-46-1Z"/>
+    <path fill="#289466" d="M320 278q18-34 76-39 52-4 88 29v12q-30 14-82 14-56 0-82-16Z"/>
+    <path fill="#66cc82" d="M323 276q18-30 72-36 24-2 46 6-32 22-72 29-28 4-46 1Z"/>
     <g fill="#16705a">
       <use href="#grove" transform="translate(362 262) scale(.62)"/>
       <use href="#pine" transform="translate(454 264) scale(.56)"/>
@@ -195,27 +195,27 @@
     </g>
   </g>
 
-  <!-- Layer 4D: Single Wooden Bridge (Left Island -> Center Island) -->
+  <!-- Layer 4D: Single Wooden Bridge (Left Island -> Center Island, outline-free 2-tone) -->
   <g id="leftBridge">
     <path d="M264 334q40-24 84-38" fill="none" stroke="#0c3f59" stroke-width="11" stroke-linecap="round" opacity=".32"/>
-    <path d="M262 321q42-27 86-39" fill="none" stroke="#532d14" stroke-width="11" stroke-linecap="round"/>
-    <path d="M262 321q42-27 86-39" fill="none" stroke="#dc9850" stroke-width="7.4" stroke-linecap="round"/>
-    <path d="M262 321q42-27 86-39" fill="none" stroke="#915422" stroke-width="7" stroke-dasharray="2.1 5.4"/>
+    <path d="M262 323.5q42-27 86-39" fill="none" stroke="#854b1f" stroke-width="8.8" stroke-linecap="round"/>
+    <path d="M262 320.5q42-27 86-39" fill="none" stroke="#e09d52" stroke-width="7.6" stroke-linecap="round"/>
+    <path d="M262 320.5q42-27 86-39" fill="none" stroke="#a05e27" stroke-width="7" stroke-dasharray="2.1 5.4" opacity=".72"/>
     <!-- Properly anchored vertical railing posts -->
-    <path d="M278 311v-13M304 298v-13M330 288v-13" fill="none" stroke="#5d3518" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M278 300q13-2 26-13q13-2 26-10" fill="none" stroke="#7c4a22" stroke-width="1.5"/>
+    <path d="M278 311v-13M304 298v-13M330 288v-13" fill="none" stroke="#7a451e" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M278 300q13-2 26-13q13-2 26-10" fill="none" stroke="#995b2b" stroke-width="1.5"/>
     <use href="#lantern" transform="translate(291 294) scale(.76)"/>
     <use href="#lantern" transform="translate(317 282) scale(.76)"/>
   </g>
 
-  <!-- Layer 4E: Mid-Left Rocky Pine Island with Harbor Boathouse -->
+  <!-- Layer 4E: Mid-Left Rocky Pine Island with Harbor Boathouse (organic sculpted shore) -->
   <g id="leftIsland">
-    <path fill="#0b3c55" opacity=".36" d="M124 336q18-24 82-26t78 24q-16 18-78 18t-82-16Z"/>
-    <path fill="#d8f6fb" opacity=".66" d="M128 332q18-22 78-24t74 22q-16 16-74 16t-78-14Z"/>
-    <path fill="#825035" d="M134 326l14-26 46-14 54 6 26 22-4 12q-24 14-66 14-50 0-70-14Z"/>
-    <path fill="#c2895b" d="M134 326l14-26 46-14 22 2-12 52q-46-2-70-14Z"/>
-    <path fill="#248b60" d="M136 315q18-30 68-34 46-4 70 26v8q-22 14-68 14-48 0-70-14Z"/>
-    <path fill="#5bc47c" d="M139 313q16-28 62-31 22-2 38 6-26 20-62 25-24 3-38 0Z"/>
+    <path fill="#0b3c55" opacity=".36" d="M120 335q16-22 54-26 24-8 54-2 36 0 56 22 6 10-8 16-26 12-72 10-42 2-74-8-14-5-10-12Z"/>
+    <path fill="#d8f6fb" opacity=".66" d="M124 331q16-20 52-24 22-7 52-2 34 0 52 20 5 8-8 14-24 11-68 9-40 2-70-7-14-4-10-10Z"/>
+    <path fill="#825035" d="M130 325l16-27 42-15 56 5 30 23-6 14q-26 14-68 13-48 1-70-13Z"/>
+    <path fill="#c2895b" d="M130 325l16-27 42-15 26 2-12 52q-46-1-72-12Z"/>
+    <path fill="#248b60" d="M134 314q18-30 68-35 46-4 72 26v9q-24 14-70 14-48 0-70-14Z"/>
+    <path fill="#5bc47c" d="M137 312q16-28 62-32 22-2 38 6-26 20-62 25-24 3-38 1Z"/>
     <g fill="#156b56">
       <use href="#grove" transform="translate(182 301) scale(.66)"/>
     </g>
@@ -230,15 +230,15 @@
     <use href="#rock" transform="translate(144 324) scale(.56)"/>
   </g>
 
-  <!-- Layer 4F: Foreground Hero Arch Bridge with Red-Capped Lantern-Keeper -->
+  <!-- Layer 4F: Foreground Hero Arch Bridge with Red-Capped Lantern-Keeper (outline-free 2-tone) -->
   <g id="mainHeroBridge">
     <path d="M446 318q48 12 100 50" fill="none" stroke="#093850" stroke-width="15" stroke-linecap="round" opacity=".34"/>
-    <path d="M444 300q52 5 106 52" fill="none" stroke="#502b13" stroke-width="15" stroke-linecap="round"/>
-    <path d="M444 300q52 5 106 52" fill="none" stroke="#e4a358" stroke-width="10.2" stroke-linecap="round"/>
-    <path d="M444 300q52 5 106 52" fill="none" stroke="#965722" stroke-width="9.8" stroke-dasharray="2.4 6.2"/>
+    <path d="M444 303.5q52 5 106 52" fill="none" stroke="#854b1f" stroke-width="12" stroke-linecap="round"/>
+    <path d="M444 299.5q52 5 106 52" fill="none" stroke="#e8a75c" stroke-width="10.4" stroke-linecap="round"/>
+    <path d="M444 299.5q52 5 106 52" fill="none" stroke="#a66229" stroke-width="9.8" stroke-dasharray="2.4 6.2" opacity=".72"/>
     <!-- Properly anchored vertical railing posts -->
-    <path d="M460 303v-15M490 311v-15M520 326v-15M544 344v-15" fill="none" stroke="#5a3216" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M460 290q15 10 30 8q15 14 30 15q12 14 24 18" fill="none" stroke="#7a4821" stroke-width="1.9"/>
+    <path d="M460 303v-15M490 311v-15M520 326v-15M544 344v-15" fill="none" stroke="#78441d" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M460 290q15 10 30 8q15 14 30 15q12 14 24 18" fill="none" stroke="#995b2b" stroke-width="1.9"/>
     <use href="#lantern" transform="translate(475 297) scale(.92)"/>
     <use href="#lantern" transform="translate(533 326) scale(.95)"/>
 
