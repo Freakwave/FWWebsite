@@ -117,9 +117,7 @@ test('plays, hints, solves, and animates Zeltplatz win screen', async ({ page })
   const firefly = overlay.locator('.tents-win-firefly').first();
   await expect(firefly).toBeVisible();
   const t1 = await firefly.getAttribute('transform');
-  await page.waitForTimeout(350);
-  const t2 = await firefly.getAttribute('transform');
-  expect(t2).not.toBe(t1);
+  await expect.poll(() => firefly.getAttribute('transform')).not.toBe(t1);
 });
 
 test('plays, hints, solves, and animates Laternenhof win screen', async ({ page }) => {
@@ -135,9 +133,7 @@ test('plays, hints, solves, and animates Laternenhof win screen', async ({ page 
   const halo = overlay.locator('.akari-win-halo').first();
   await expect(halo).toBeVisible();
   const t1 = await halo.getAttribute('transform');
-  await page.waitForTimeout(350);
-  const t2 = await halo.getAttribute('transform');
-  expect(t2).not.toBe(t1);
+  await expect.poll(() => halo.getAttribute('transform')).not.toBe(t1);
 });
 
 test('plays, hints, solves, and animates Gartenbeete win screen', async ({ page }) => {
@@ -153,9 +149,7 @@ test('plays, hints, solves, and animates Gartenbeete win screen', async ({ page 
   const butterfly = overlay.locator('.shikaku-win-butterfly').first();
   await expect(butterfly).toBeVisible();
   const t1 = await butterfly.getAttribute('transform');
-  await page.waitForTimeout(350);
-  const t2 = await butterfly.getAttribute('transform');
-  expect(t2).not.toBe(t1);
+  await expect.poll(() => butterfly.getAttribute('transform')).not.toBe(t1);
 });
 
 test('plays, hints, solves, and animates Schäfchenblick win screen', async ({ page }) => {
@@ -171,43 +165,5 @@ test('plays, hints, solves, and animates Schäfchenblick win screen', async ({ p
   const sheep = overlay.locator('.kuromasu-win-sheep').first();
   await expect(sheep).toBeVisible();
   const t1 = await sheep.getAttribute('transform');
-  await page.waitForTimeout(350);
-  const t2 = await sheep.getAttribute('transform');
-  expect(t2).not.toBe(t1);
-});
-
-test('keeps calm win animations running under prefers-reduced-motion: reduce for Zeltplatz, Laternenhof, Gartenbeete, and Schäfchenblick', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-
-  await solveTents(page);
-  const firefly = page.locator('#tentsGrid .tents-win-overlay .tents-win-firefly').first();
-  await expect(firefly).toBeVisible();
-  const f1 = await firefly.getAttribute('transform');
-  await page.waitForTimeout(350);
-  const f2 = await firefly.getAttribute('transform');
-  expect(f2).not.toBe(f1);
-
-  await solveAkari(page);
-  const halo = page.locator('#akariGrid .akari-win-overlay .akari-win-halo').first();
-  await expect(halo).toBeVisible();
-  const h1 = await halo.getAttribute('transform');
-  await page.waitForTimeout(350);
-  const h2 = await halo.getAttribute('transform');
-  expect(h2).not.toBe(h1);
-
-  await solveShikaku(page);
-  const butterfly = page.locator('#shikakuGrid .shikaku-win-overlay .shikaku-win-butterfly').first();
-  await expect(butterfly).toBeVisible();
-  const b1 = await butterfly.getAttribute('transform');
-  await page.waitForTimeout(350);
-  const b2 = await butterfly.getAttribute('transform');
-  expect(b2).not.toBe(b1);
-
-  await solveKuromasu(page);
-  const sheep = page.locator('#kuromasuGrid .kuromasu-win-overlay .kuromasu-win-sheep').first();
-  await expect(sheep).toBeVisible();
-  const s1 = await sheep.getAttribute('transform');
-  await page.waitForTimeout(350);
-  const s2 = await sheep.getAttribute('transform');
-  expect(s2).not.toBe(s1);
+  await expect.poll(() => sheep.getAttribute('transform')).not.toBe(t1);
 });

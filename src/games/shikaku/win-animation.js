@@ -432,12 +432,11 @@ export function startShikakuWinAnimation(boardEl, grid) {
 
   boardEl.querySelector('.shikaku-win-overlay')?.remove();
 
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const vbW = grid.w * CELL;
   const vbH = grid.h * CELL;
 
   const overlay = svgEl('svg', {
-    class: `win-overlay shikaku-win-overlay${reduced ? ' reduced-motion' : ''}`,
+    class: 'win-overlay shikaku-win-overlay',
     viewBox: `0 0 ${vbW} ${vbH}`,
     preserveAspectRatio: 'none',
     'aria-hidden': 'true',
@@ -491,7 +490,7 @@ export function startShikakuWinAnimation(boardEl, grid) {
       rx: vbW * 0.22,
       ry: vbH * 0.2,
       phase: i * 2.1,
-      speed: reduced ? 0.22 : 0.65 + i * 0.12,
+      speed: 0.65 + i * 0.12,
     });
   }
   overlay.appendChild(butterflyLayer);
@@ -509,7 +508,7 @@ export function startShikakuWinAnimation(boardEl, grid) {
       const x = Math.max(24, Math.min(vbW - 24, b.cx + Math.sin(t * b.speed + b.phase) * b.rx));
       const y = Math.max(24, Math.min(vbH - 24, b.cy + Math.sin(t * b.speed * 1.4 + b.phase) * b.ry));
       const tilt = Math.cos(t * b.speed + b.phase) * 16;
-      const flap = reduced ? 1 : 0.78 + 0.22 * Math.abs(Math.sin(t * 7 + b.phase));
+      const flap = 0.78 + 0.22 * Math.abs(Math.sin(t * 7 + b.phase));
       b.el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${tilt.toFixed(1)}) scale(${flap.toFixed(2)} 1)`);
     }
     raf = requestAnimationFrame(tick);

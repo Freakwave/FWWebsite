@@ -128,9 +128,4 @@
   0%, 100% { opacity: .75; }
   50% { opacity: 1; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .tents-win-halo,
-  .tents-win-door {
-    animation-duration: 5.5s;
-  }
-}
+

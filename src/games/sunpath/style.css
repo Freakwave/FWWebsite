@@ -351,11 +351,4 @@ button.sp-cell:enabled:hover {
   from { transform: scale(.92); filter: brightness(1.18); }
   to { transform: scale(1); filter: brightness(1); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .sp-beam-sun-core,
-  .sp-beam-rainbow-core,
-  .sp-beam-flash,
-  #sunpathBoard.solved .sp-cell.filled {
-    animation: none;
-  }
-}
+

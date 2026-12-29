@@ -1476,21 +1476,6 @@ dialog::backdrop { background: #102c49aa; }
   #winGameList { grid-template-columns: 1fr; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  #board .river-win-current,
-  .track-win-shimmer,
-  #railway.solved button.route-cell,
-  #game.solved #winBox {
-    animation: none !important;
-  }
-  .game-card,
-  .game-card-art img,
-  .card,
-  .secondary,
-  .win-game-chip {
-    transition: none !important;
-  }
-}
 
 .site-banner {
   margin: 4px 0 18px;

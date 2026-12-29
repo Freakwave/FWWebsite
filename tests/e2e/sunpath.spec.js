@@ -77,8 +77,12 @@ test('renders uniform border clues, rainbow ray overlay, toolbar, help guide, an
   await expect(otherClueBtn).not.toHaveClass(/active/);
   await expect(page.locator('.sp-ray-overlay')).toHaveCount(0);
 
-  // Turn off note mode and fill every empty cell with the solution.
+  // Turn off note mode, verify hint toggle, and fill every empty cell with the solution.
   await page.locator('#sunpathTools .sp-tool[data-tool="note"]').tap();
+  await page.locator('#giveHint').tap();
+  await expect(page.locator('#sunpathBoard .hint-target')).toHaveCount(1);
+  await page.locator('#giveHint').tap();
+  await expect(page.locator('#sunpathBoard .hint-target')).toHaveCount(0);
   for (const obj of ['S', 'K', 'T']) {
     const tool = page.locator(`#sunpathTools .sp-tool[data-tool="${obj}"]`);
     if (await tool.getAttribute('aria-pressed') !== 'true') {

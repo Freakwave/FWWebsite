@@ -119,9 +119,8 @@ export function startSunpathWinAnimation(boardEl, grid) {
     clue.classList.remove('win-lit');
   }
 
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const overlay = svgEl('svg', {
-    class: `win-overlay sunpath-win-overlay${reduced ? ' paused' : ''}`,
+    class: 'win-overlay sunpath-win-overlay',
     viewBox: `0 0 ${data.viewW} ${data.viewH}`,
     'aria-hidden': 'true',
   });
@@ -189,7 +188,7 @@ export function startSunpathWinAnimation(boardEl, grid) {
       });
       flashGroup = svgEl('g', {
         class: 'sp-beam-flash',
-        opacity: reduced ? '1' : '0',
+        opacity: '0',
       });
       flashGroup.innerHTML = `
         <circle r="22" fill="#fff7cc" opacity=".78"/>
@@ -238,7 +237,7 @@ export function startSunpathWinAnimation(boardEl, grid) {
     rainLen: measure(n.rainbowBand),
   }));
 
-  const CYCLE_MS = reduced ? 2600 : 2100; // per beam
+  const CYCLE_MS = 2100; // per beam
   const totalCycle = CYCLE_MS * metrics.length;
   let rafId = 0;
   let stopped = false;
@@ -263,14 +262,6 @@ export function startSunpathWinAnimation(boardEl, grid) {
       const m = metrics[i];
       if (i !== activeIdx) {
         m.group.setAttribute('opacity', '0');
-        continue;
-      }
-
-      if (reduced) {
-        // Calm, accessible sequential cross-fade: one ray at a time, no rapid motion or flashing.
-        const fadeIn = Math.min(1, localT / 0.22);
-        const fadeOut = localT > 0.78 ? Math.max(0, 1 - (localT - 0.78) / 0.22) : 1;
-        m.group.setAttribute('opacity', (fadeIn * fadeOut * 0.92).toFixed(3));
         continue;
       }
 

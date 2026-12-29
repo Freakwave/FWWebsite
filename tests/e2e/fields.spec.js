@@ -43,6 +43,7 @@ test('cycles cell colors, undoes, persists, hints, and solves Farbfelder', async
   await expect(page.getByRole('status')).toContainText('Geschafft');
   await expect(page.locator('#more')).toBeVisible();
   await expect(page.locator('#fieldGrid')).toHaveClass(/solved/);
+  await expect(page.locator('#fieldGrid .fields-win-overlay')).toBeVisible();
   await page.reload();
   await expect(page.locator('#fieldGrid')).toHaveClass(/solved/);
 });

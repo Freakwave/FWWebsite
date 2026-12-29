@@ -147,7 +147,6 @@ export function startBridgesWinAnimation(boardEl, grid) {
   const tour = buildBridgesTour(grid);
   if (!tour) return;
 
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const layer = svgEl('g', { class: 'bridges-win-layer', 'aria-hidden': 'true' });
 
   // Gradients for lighthouse light cone and lantern-keeper glow
@@ -267,8 +266,8 @@ export function startBridgesWinAnimation(boardEl, grid) {
   let rafId = 0;
   let stopped = false;
   const start = performance.now();
-  const speed = reduced ? 44 : 78; // SVG units per second (calmer glide under reduced motion)
-  const beamSpeed = reduced ? 18 : 42; // degrees per second
+  const speed = 78; // SVG units per second
+  const beamSpeed = 42; // degrees per second
   let lastSegIdx = -1;
   let sparkStart = -1;
   let sparkX = lx;
@@ -302,14 +301,14 @@ export function startBridgesWinAnimation(boardEl, grid) {
     const t = seg.len > 0 ? Math.max(0, Math.min(1, (distAlong - seg.startDist) / seg.len)) : 0;
     const kx = seg.x1 + (seg.x2 - seg.x1) * t;
     const ky = seg.y1 + (seg.y2 - seg.y1) * t;
-    const bob = reduced ? 0 : -Math.abs(Math.sin(elapsedSec * 9.5)) * 2.4;
+    const bob = -Math.abs(Math.sin(elapsedSec * 9.5)) * 2.4;
     const facing = seg.x2 < seg.x1 - 1 ? -1 : 1;
 
     keeper.setAttribute('transform', `translate(${kx.toFixed(1)} ${(ky + bob).toFixed(1)})`);
     keeperInner.setAttribute('transform', `scale(${facing} 1)`);
 
-    // Pulse golden arrival ring when entering an island (suppressed under reduced motion)
-    if (!reduced && sparkStart >= 0) {
+    // Pulse golden arrival ring when entering an island
+    if (sparkStart >= 0) {
       const sp = (elapsedSec - sparkStart) / 0.55;
       if (sp >= 0 && sp <= 1) {
         arrivalSpark.setAttribute('cx', sparkX.toFixed(1));

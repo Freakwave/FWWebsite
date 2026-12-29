@@ -207,10 +207,5 @@
   0% { opacity: .28; }
   100% { opacity: .66; }
 }
-@media (prefers-reduced-motion: reduce) {
-  #bridgesBoard .bridges-win-ripple,
-  #bridgesBoard .bridges-win-lantern-halo {
-    animation: none;
-  }
-}
+
 

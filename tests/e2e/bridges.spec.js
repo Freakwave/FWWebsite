@@ -70,6 +70,19 @@ test('plays Inselbrücken via drag, tap, hints, and persists solved state across
   await expect(page.locator('#winBadge')).toContainText('Alle Inseln verbunden!');
   await expect(page.locator('#more')).toBeVisible();
 
+  const layer = page.locator('#bridgesBoard .bridges-win-layer');
+  await expect(layer).toBeVisible();
+  await expect(layer.locator('.bridges-win-lighthouse')).toBeVisible();
+  await expect(layer.locator('.bridges-win-lantern-core').first()).toBeVisible();
+
+  const keeper = layer.locator('.bridges-win-keeper');
+  const beam = layer.locator('.bridges-win-beam-rotator');
+  await expect(keeper).toBeVisible();
+  const k1 = await keeper.getAttribute('transform');
+  const b1 = await beam.getAttribute('transform');
+  await expect.poll(() => keeper.getAttribute('transform')).not.toBe(k1);
+  await expect.poll(() => beam.getAttribute('transform')).not.toBe(b1);
+
   await page.reload();
   await expect(page.getByRole('status')).toContainText('Geschafft');
   await expect(page.locator('#bridgesBoard .bridges-win-layer')).toBeVisible();

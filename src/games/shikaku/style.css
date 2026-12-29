@@ -135,14 +135,4 @@
   0%, 100% { transform: translate(0, 0); }
   50% { transform: translate(2.2px, -0.8px); }
 }
-.shikaku-win-overlay.reduced-motion .shikaku-win-sway {
-  animation-duration: 9s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .shikaku-win-bloom {
-    animation-duration: .8s;
-  }
-  .shikaku-win-sway {
-    animation-duration: 9s;
-  }
-}
+

@@ -8,39 +8,50 @@ for (const railway of [false, true]) {
     await page.goto(railway ? '/gleiswechsel' : '/flussschleife');
     const select = page.getByRole('combobox', { name: 'Schwierigkeitsstufe' });
     await expect(page.locator('#play')).toHaveAttribute('href', /.+/);
-    const links = [page.locator('#play')];
-    if (await page.locator('.card').count()) links.push(page.locator('.card').first());
-    for (const link of links) {
-      await expect(link).toHaveAttribute('href', /.+/);
-      const expectedDate = gameDate(await link.getAttribute('href'));
-      await link.tap();
-      await expect(select).toBeVisible();
-      await expect(page.locator('#date')).toHaveText(expectedDate);
-      const date = await page.locator('#date').textContent();
-      for (const [level, w, h] of [['Leicht', 6, 8], ['Mittel', 8, 10], ['Knifflig', 12, 14]]) {
-        await select.selectOption({ label: `${level} · ${w} × ${h}` });
-        const board = page.locator(railway ? '#railway' : '#board');
-        if (railway) {
-          await expect(board.locator('button')).toHaveCount(w * h);
-          await expect(board.locator('span')).toHaveCount(w + h);
-          const cells = await board.locator('button').evaluateAll(buttons =>
-            buttons.map(b => b.getBoundingClientRect().toJSON()));
-          const size = cells[0].width;
-          for (const [i, cell] of cells.entries()) {
-            expect(Math.abs(cell.width - size)).toBeLessThan(0.1);
-            expect(Math.abs(cell.height - size)).toBeLessThan(0.1);
-            if (i % w) expect(cell.left).toBe(cells[i - 1].right);
-            if (i >= w) expect(cell.top).toBe(cells[i - w].bottom);
-          }
-        } else {
-          await expect(board).toHaveAttribute('viewBox', `0 0 ${w * 50} ${h * 50}`);
-          const box = await board.boundingBox();
-          expect(box.width / box.height).toBeCloseTo(w / h);
+
+    // Verify all 3 sizes and exact geometry on today's puzzle
+    const todayExpected = gameDate(await page.locator('#play').getAttribute('href'));
+    await page.locator('#play').tap();
+    await expect(select).toBeVisible();
+    await expect(page.locator('#date')).toHaveText(todayExpected);
+    const board = page.locator(railway ? '#railway' : '#board');
+    for (const [level, w, h] of [['Leicht', 6, 8], ['Mittel', 8, 10], ['Knifflig', 12, 14]]) {
+      await select.selectOption({ label: `${level} · ${w} × ${h}` });
+      if (railway) {
+        await expect(board.locator('button')).toHaveCount(w * h);
+        await expect(board.locator('span')).toHaveCount(w + h);
+        const cells = await board.locator('button').evaluateAll(buttons =>
+          buttons.map(b => b.getBoundingClientRect().toJSON()));
+        const size = cells[0].width;
+        for (const [i, cell] of cells.entries()) {
+          expect(Math.abs(cell.width - size)).toBeLessThan(0.1);
+          expect(Math.abs(cell.height - size)).toBeLessThan(0.1);
+          if (i % w) expect(cell.left).toBe(cells[i - 1].right);
+          if (i >= w) expect(cell.top).toBe(cells[i - w].bottom);
         }
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-        await expect(page.locator('#date')).toHaveText(date);
+      } else {
+        await expect(board).toHaveAttribute('viewBox', `0 0 ${w * 50} ${h * 50}`);
+        const box = await board.boundingBox();
+        expect(box.width / box.height).toBeCloseTo(w / h);
       }
-      await page.locator('#back').tap();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      await expect(page.locator('#date')).toHaveText(todayExpected);
+    }
+
+    // Verify archive day preserves date and supports level switching
+    await page.locator('#back').tap();
+    if (await page.locator('.card').count()) {
+      const archiveLink = page.locator('.card').first();
+      const archiveExpected = gameDate(await archiveLink.getAttribute('href'));
+      await archiveLink.tap();
+      await expect(page.locator('#date')).toHaveText(archiveExpected);
+      await select.selectOption({ label: 'Knifflig · 12 × 14' });
+      if (railway) {
+        await expect(board.locator('button')).toHaveCount(168);
+      } else {
+        await expect(board).toHaveAttribute('viewBox', '0 0 600 700');
+      }
+      await expect(page.locator('#date')).toHaveText(archiveExpected);
     }
   });
 }

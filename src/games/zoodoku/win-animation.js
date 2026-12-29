@@ -230,9 +230,8 @@ export function startZoodokuWinAnimation(boardEl, grid) {
     }
   }
 
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const overlay = svgEl('svg', {
-    class: `win-overlay zoo-win-overlay${reduced ? ' paused' : ''}`,
+    class: 'win-overlay zoo-win-overlay',
     viewBox: `0 0 ${data.viewW} ${data.viewH}`,
     'aria-hidden': 'true',
   });
@@ -268,8 +267,8 @@ export function startZoodokuWinAnimation(boardEl, grid) {
 
   const perimeter = chaseLoop.perimeter;
   const chaseGap = Math.min(48, Math.max(30, perimeter * 0.25));
-  const speed = reduced ? 78 : 138; // SVG units per second
-  const emergeMs = reduced ? 550 : 420;
+  const speed = 138; // SVG units per second
+  const emergeMs = 420;
   const startTime = performance.now();
 
   let rafId = 0;
@@ -310,7 +309,7 @@ export function startZoodokuWinAnimation(boardEl, grid) {
     } else {
       const runMs = elapsed - emergeMs;
       // Subtle speed oscillation so Pippa surges closer and the thief darts ahead!
-      const surge = reduced ? 0 : Math.sin(runMs * 0.0042) * 5;
+      const surge = Math.sin(runMs * 0.0042) * 5;
       const dist = (runMs / 1000) * speed;
       const cPose = sampleRoundedRectLoop(chaseLoop, chaseGap + dist + surge);
       const pPose = sampleRoundedRectLoop(chaseLoop, dist);
@@ -327,11 +326,11 @@ export function startZoodokuWinAnimation(boardEl, grid) {
     if (ptx > 0.15) pippaFacing = 1;
     else if (ptx < -0.15) pippaFacing = -1;
 
-    // Energetic running bounce & slight lean (calm glide under reduced motion)
-    const cBounce = reduced ? 0 : Math.abs(Math.sin(elapsed * 0.015)) * 5.2;
-    const cLean = reduced ? 0 : Math.sin(elapsed * 0.015) * 7;
-    const pBounce = reduced ? 0 : Math.abs(Math.sin(elapsed * 0.015 + 1.1)) * 4.8;
-    const pLean = reduced ? 0 : Math.sin(elapsed * 0.015 + 1.1) * 7;
+    // Energetic running bounce & slight lean
+    const cBounce = Math.abs(Math.sin(elapsed * 0.015)) * 5.2;
+    const cLean = Math.sin(elapsed * 0.015) * 7;
+    const pBounce = Math.abs(Math.sin(elapsed * 0.015 + 1.1)) * 4.8;
+    const pLean = Math.sin(elapsed * 0.015 + 1.1) * 7;
 
     culpritGroup.setAttribute(
       'transform',
@@ -342,7 +341,7 @@ export function startZoodokuWinAnimation(boardEl, grid) {
       `translate(${px.toFixed(1)} ${(py - pBounce).toFixed(1)}) rotate(${(pLean * pippaFacing).toFixed(1)}) scale(${pippaFacing} 1)`
     );
 
-    if (!reduced && elapsed >= emergeMs && now - lastDustAt > 170) {
+    if (elapsed >= emergeMs && now - lastDustAt > 170) {
       lastDustAt = now;
       spawnDust(cx - culpritFacing * 10, cy);
       spawnDust(px - pippaFacing * 10, py);

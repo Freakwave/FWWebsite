@@ -149,6 +149,51 @@ describe('win-animation route geometry', () => {
       expect(data.beams.some(b => b.sunD && b.rainbowD && b.firstCloudPoint)).toBe(true);
     }
   });
+
+  it('extracts solved Inselbrücken tours, lanterns, and ripples across all levels', () => {
+    for (const level of [0, 1, 2]) {
+      const grid = bridgesPuzzle(sampleDate, level);
+      const tour = buildBridgesTour(grid);
+      expect(tour).toBeTruthy();
+      expect(new Set(tour.tourNodes).size).toBe(grid.islands.length);
+      expect(tour.lanterns.length).toBeGreaterThan(0);
+      expect(tour.ripples).toHaveLength(grid.islands.length);
+    }
+  });
+
+  it('extracts solved Zeltplatz tent glow points across all levels', () => {
+    for (const level of [0, 1, 2]) {
+      const grid = tentsPuzzle(sampleDate, level);
+      const glows = buildTentGlowPoints(grid);
+      expect(glows).toHaveLength(grid.trees.length);
+    }
+  });
+
+  it('extracts solved Laternenhof lantern beams across all levels', () => {
+    for (const level of [0, 1, 2]) {
+      const grid = akariPuzzle(sampleDate, level);
+      const beams = buildAkariLanternBeams(grid);
+      expect(beams.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('extracts solved Gartenbeete bloom centers across all levels', () => {
+    for (const level of [0, 1, 2]) {
+      const grid = shikakuPuzzle(sampleDate, level);
+      const blooms = buildShikakuBloomCenters(grid);
+      expect(blooms).toHaveLength(grid.solution.length);
+      expect(blooms.every(b => b.kind >= 0 && b.kind < 6 && b.clueCell >= 0)).toBe(true);
+    }
+  });
+
+  it('extracts solved Schäfchenblick meadow paths and hay bales across all levels', () => {
+    for (const level of [0, 1, 2]) {
+      const grid = kuromasuPuzzle(sampleDate, level);
+      const meadow = buildKuromasuMeadowPaths(grid);
+      expect(meadow.bales.length).toBeGreaterThan(0);
+      expect(meadow.paths.length).toBeGreaterThanOrEqual(2);
+    }
+  });
 });
 
 describe('win-animation sprite markup', () => {

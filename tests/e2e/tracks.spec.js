@@ -65,6 +65,8 @@ test('explains a move without placing it and accepts the complete track without 
     await page.locator('#railway button').nth(i).tap();
   }
   await expect(page.getByRole('status')).toContainText('Geschafft');
+  await expect(page.locator('#railway .track-win-overlay')).toBeVisible();
+  await expect(page.locator('#railway .track-win-overlay .train-loco')).toBeVisible();
   await page.reload();
   await expect(page.locator('#palette')).toBeHidden();
 });

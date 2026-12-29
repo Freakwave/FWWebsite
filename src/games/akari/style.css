@@ -135,8 +135,4 @@
   0%, 100% { opacity: .24; }
   50% { opacity: .48; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .akari-win-beam {
-    animation-duration: 5.5s;
-  }
-}
+

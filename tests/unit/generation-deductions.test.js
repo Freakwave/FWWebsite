@@ -7,6 +7,11 @@ import { zoodokuCandidate } from '../../src/games/zoodoku/puzzle.js';
 import { aquariumCandidate } from '../../src/games/aquarium/puzzle.js';
 import { sunpathCandidate, sunpathLevels } from '../../src/games/sunpath/puzzle.js';
 import { bridgesCandidate, bridgesLevels } from '../../src/games/bridges/puzzle.js';
+import { tentsCandidate } from '../../src/games/tents/puzzle.js';
+import { akariCandidate } from '../../src/games/akari/puzzle.js';
+import { shikakuCandidate } from '../../src/games/shikaku/puzzle.js';
+import { kuromasuCandidate } from '../../src/games/kuromasu/puzzle.js';
+import { levels } from '../../src/shared/levels.js';
 import { deduce, model, resolved } from '../../src/shared/deductions.js';
 import { deduceFields, fieldsModel } from '../../src/games/fields/deductions.js';
 import { deduceSnake, snakeModel } from '../../src/games/snake/deductions.js';
@@ -14,6 +19,10 @@ import { deduceZoodoku, zoodokuModel } from '../../src/games/zoodoku/deductions.
 import { aquariumModel, deduceAquarium } from '../../src/games/aquarium/deductions.js';
 import { bitToObj, deduceSunpath, sunpathModel } from '../../src/games/sunpath/deductions.js';
 import { bridgesModel, deduceBridges } from '../../src/games/bridges/deductions.js';
+import { deduceTents, tentsModel } from '../../src/games/tents/deductions.js';
+import { akariModel, deduceAkari } from '../../src/games/akari/deductions.js';
+import { deduceShikaku, rectKey, shikakuModel } from '../../src/games/shikaku/deductions.js';
+import { deduceKuromasu, kuromasuModel } from '../../src/games/kuromasu/deductions.js';
 
 it('fully certifies 24 generated puzzles with deterministic varied seeds', () => {
   for (let index = 0; index < 24; index++) {
@@ -180,3 +189,101 @@ it('fully certifies 9 generated Inselbrücken puzzles across all levels', () => 
   }
   expect(certified).toBe(9);
 }, 15000);
+
+it('fully certifies 9 generated Zeltplatz puzzles across all levels', () => {
+  let certified = 0;
+  for (let index = 0; index < 9; index++) {
+    const level = index % 3;
+    let candidate = null;
+    for (let attempt = 0; attempt < 30 && !candidate; attempt++) {
+      const seed = Math.imul(index + attempt * 41 + 601, 2654435761) >>> 0;
+      candidate = tentsCandidate(seed, level);
+    }
+    expect(candidate).toBeTruthy();
+    expect(candidate.w).toBe(levels[level].w);
+    expect(candidate.h).toBe(levels[level].h);
+    const board = tentsModel(candidate);
+    const result = deduceTents(board);
+    expect(result.contradiction).toBe(false);
+    expect(result.stuck).toBe(false);
+    for (let i = 0; i < candidate.n; i++) {
+      if (candidate.treeSet.has(i)) continue;
+      expect(board.cells[i] === 1 ? 1 : 0).toBe(candidate.solution[i]);
+    }
+    certified++;
+  }
+  expect(certified).toBe(9);
+}, 15000);
+
+it('fully certifies 9 generated Laternenhof puzzles across all levels', () => {
+  let certified = 0;
+  for (let index = 0; index < 9; index++) {
+    const level = index % 3;
+    let candidate = null;
+    for (let attempt = 0; attempt < 30 && !candidate; attempt++) {
+      const seed = Math.imul(index + attempt * 43 + 701, 2654435761) >>> 0;
+      candidate = akariCandidate(seed, level);
+    }
+    expect(candidate).toBeTruthy();
+    expect(candidate.w).toBe(levels[level].w);
+    expect(candidate.h).toBe(levels[level].h);
+    const board = akariModel(candidate);
+    const result = deduceAkari(board);
+    expect(result.contradiction).toBe(false);
+    expect(result.stuck).toBe(false);
+    for (let i = 0; i < candidate.n; i++) {
+      if (candidate.walls[i] !== -2) continue;
+      expect(board.cells[i] === 1 ? 1 : 0).toBe(candidate.solution[i]);
+    }
+    certified++;
+  }
+  expect(certified).toBe(9);
+}, 15000);
+
+it('fully certifies 9 generated Gartenbeete puzzles across all levels', () => {
+  let certified = 0;
+  for (let index = 0; index < 9; index++) {
+    const level = index % 3;
+    let candidate = null;
+    for (let attempt = 0; attempt < 30 && !candidate; attempt++) {
+      const seed = Math.imul(index + attempt * 47 + 801, 2654435761) >>> 0;
+      candidate = shikakuCandidate(seed, level);
+    }
+    expect(candidate).toBeTruthy();
+    expect(candidate.w).toBe(levels[level].w);
+    expect(candidate.h).toBe(levels[level].h);
+    const board = shikakuModel(candidate);
+    const result = deduceShikaku(board);
+    expect(result.contradiction).toBe(false);
+    expect(result.stuck).toBe(false);
+    for (let k = 0; k < candidate.clues.length; k++) {
+      expect(rectKey(board.placed[k])).toBe(rectKey(candidate.solution[k]));
+    }
+    certified++;
+  }
+  expect(certified).toBe(9);
+}, 15000);
+
+it('fully certifies 9 generated Schäfchenblick puzzles across all levels', () => {
+  let certified = 0;
+  for (let index = 0; index < 9; index++) {
+    const level = index % 3;
+    let candidate = null;
+    for (let attempt = 0; attempt < 40 && !candidate; attempt++) {
+      const seed = Math.imul(index + attempt * 53 + 901, 2654435761) >>> 0;
+      candidate = kuromasuCandidate(seed, level);
+    }
+    expect(candidate).toBeTruthy();
+    expect(candidate.w).toBe(levels[level].w);
+    expect(candidate.h).toBe(levels[level].h);
+    const board = kuromasuModel(candidate);
+    const result = deduceKuromasu(board);
+    expect(result.contradiction).toBe(false);
+    expect(result.stuck).toBe(false);
+    for (let i = 0; i < candidate.n; i++) {
+      expect(board.cells[i] === 1 ? 1 : 0).toBe(candidate.solution[i]);
+    }
+    certified++;
+  }
+  expect(certified).toBe(9);
+}, 20000);

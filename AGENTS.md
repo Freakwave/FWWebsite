@@ -42,12 +42,12 @@
   - Zeltplatz (`src/games/tents/hero.svg`): warm twilight glow flickering inside every solved tent with drifting golden fireflies across the pine clearing.
   - Laternenhof (`src/games/akari/hero.svg`): golden light beams sweeping along illuminated rows/columns with flickering lantern halos and rising light motes.
   - Gartenbeete (`src/games/shikaku/hero.svg`): each solved rectangular garden bed blooming sequentially with sunflowers, lavender, strawberries, and daisies while butterflies flutter overhead.
-- **Calm motion under `prefers-reduced-motion: reduce` (never freeze completely):** Do not bail out of a win animation with an early `if (reduced) return;` that leaves a completely static board. Instead, keep the core win animation visibly running at a calmer, slower pace without rapid bouncing, flashing, or particle bursts (as in Sonnenpfad, Aquarium, Zoodoku, and Inselbrücken), and cover `reducedMotion: 'reduce'` in Playwright E2E tests (`tests/e2e/win-animations.spec.js`).
+- **Always full animations (no reduced-motion mode):** Always run the full win animations regardless of browser motion preferences; do not add `prefers-reduced-motion` branches or reduced-motion tests.
 - **SVG overlay alignment in CSS Grid boards:** When appending an SVG `.win-overlay` inside a CSS Grid board (e.g., `#aquariumGrid`), exclude `.win-overlay` from generic cell rules like `#grid > * { aspect-ratio: 1; display: grid; }` and explicitly set `display: block; aspect-ratio: auto;` so non-square boards (such as 6×8, 8×10, or 12×14) do not squash or misalign the overlay.
 - Follow the pattern in `src/games/<game>/win-animation.js` for any new game:
   1. Highlight the completed solution on the board with a smooth animated reveal while softly receding unused cells or exclusion marks.
   2. Play a game-themed animation over the solved board that directly echoes the motif and palette of the game's start screen illustration.
-  3. Reuse the shared celebratory win card (`#winBox`, `#winBadge` with a game-specific icon and label matching the start screen motif, `#feedback`, `#winMeta`, `#nextLevel`, `#more`, and `#replayWin`) in `src/shell/app.js`, cancel active loops via `stopWinAnimation()` on route/level changes, and provide a calm reduced-motion mode for `prefers-reduced-motion: reduce`.
+  3. Reuse the shared celebratory win card (`#winBox`, `#winBadge` with a game-specific icon and label matching the start screen motif, `#feedback`, `#winMeta`, `#nextLevel`, `#more`, and `#replayWin`) in `src/shell/app.js` and cancel active loops via `stopWinAnimation()` on route/level changes.
   4. Keep existing accessibility and E2E selectors intact (e.g. `#feedback[role="status"]` containing `Geschafft`, `#more` visible when solved, and unchanged board cell/edge counts) and cover any new path/geometry helpers in `tests/unit/win-animation.test.js`.
 
 ## Game help dialogs & deduction school

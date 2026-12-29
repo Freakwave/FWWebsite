@@ -241,9 +241,8 @@ export function startAquariumWinAnimation(boardEl, grid) {
 
   boardEl.querySelector('.win-overlay')?.remove();
 
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const overlay = svgEl('svg', {
-    class: `win-overlay aquarium-win-overlay${reduced ? ' paused' : ''}`,
+    class: 'win-overlay aquarium-win-overlay',
     viewBox: `0 0 ${data.viewW} ${data.viewH}`,
     'aria-hidden': 'true',
   });
@@ -292,7 +291,6 @@ export function startAquariumWinAnimation(boardEl, grid) {
   }
 
   const spawnSplash = (x, y) => {
-    if (reduced) return;
     const ring = svgEl('ellipse', {
       class: 'aq-splash-ring',
       cx: x.toFixed(1),
@@ -324,13 +322,12 @@ export function startAquariumWinAnimation(boardEl, grid) {
     while (splashLayer.childElementCount > 32) splashLayer.firstChild?.remove();
   };
 
-  // Precompute cumulative timeline across all basin legs (calmer pacing under reduced motion).
-  const pace = reduced ? 1.55 : 1;
+  // Precompute cumulative timeline across all basin legs.
   let totalCycle = 0;
   const timeline = data.jumps.map(leg => {
     const start = totalCycle;
-    const swimDur = leg.swimMs * pace;
-    const jumpDur = leg.jumpMs * pace;
+    const swimDur = leg.swimMs;
+    const jumpDur = leg.jumpMs;
     const jumpStart = start + swimDur;
     const end = jumpStart + jumpDur;
     totalCycle = end;
@@ -371,7 +368,7 @@ export function startAquariumWinAnimation(boardEl, grid) {
       const u = (cycleT - start) / swimDur;
       const eased = 0.5 - 0.5 * Math.cos(u * Math.PI);
       const fx = leg.entryX + (leg.launchX - leg.entryX) * eased;
-      const fy = leg.fromY + (reduced ? 0 : Math.sin(elapsed / 145) * 2.8);
+      const fy = leg.fromY + Math.sin(elapsed / 145) * 2.8;
       const swimDir = leg.launchX !== leg.entryX
         ? Math.sign(leg.launchX - leg.entryX)
         : (leg.landX >= leg.launchX ? 1 : -1);
@@ -393,7 +390,7 @@ export function startAquariumWinAnimation(boardEl, grid) {
       const dx = 2 * inv * (leg.ctrlX - leg.launchX) + 2 * u * (leg.landX - leg.ctrlX);
       const dy = 2 * inv * (leg.ctrlY - leg.fromY) + 2 * u * (leg.toY - leg.ctrlY);
       const deg = Math.atan2(dy, dx) * (180 / Math.PI);
-      const pop = reduced ? 1 : 1 + 0.16 * Math.sin(u * Math.PI);
+      const pop = 1 + 0.16 * Math.sin(u * Math.PI);
       const flipY = dx < 0 ? -pop : pop;
       fish.setAttribute(
         'transform',

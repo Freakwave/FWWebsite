@@ -21,7 +21,6 @@ export function startAkariWinAnimation(boardEl, grid) {
   stopWinAnimation();
   if (!boardEl || !grid) return;
 
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const CELL = 100;
   const vbW = grid.w * CELL;
   const vbH = grid.h * CELL;
@@ -102,7 +101,7 @@ export function startAkariWinAnimation(boardEl, grid) {
       bx: (l.x + 0.5) * CELL,
       by: (l.y + 0.5) * CELL,
       phase: i * 1.3,
-      speed: reduced ? 0.25 : 0.75 + (i % 3) * 0.15,
+      speed: 0.75 + (i % 3) * 0.15,
     });
   }
   overlay.appendChild(moteLayer);
@@ -117,15 +116,13 @@ export function startAkariWinAnimation(boardEl, grid) {
     if (stopped) return;
     const t = (now - start) / 1000;
     for (const hItem of halos) {
-      const s = reduced
-        ? 0.97 + 0.04 * Math.sin(t * 0.9 + hItem.phase)
-        : 0.92 + 0.12 * Math.sin(t * 2.4 + hItem.phase);
+      const s = 0.92 + 0.12 * Math.sin(t * 2.4 + hItem.phase);
       hItem.el.setAttribute('transform', `translate(${hItem.cx} ${hItem.cy}) scale(${s.toFixed(3)})`);
     }
     for (const m of motes) {
       const x = m.bx + Math.sin(t * m.speed + m.phase) * 20;
-      const y = m.by - ((t * (reduced ? 10 : 28) + m.phase * 15) % 68) + 22;
-      const op = reduced ? 0.72 : (0.35 + 0.65 * Math.abs(Math.sin(t * 1.8 + m.phase)));
+      const y = m.by - ((t * 28 + m.phase * 15) % 68) + 22;
+      const op = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.8 + m.phase));
       m.el.setAttribute('cx', x.toFixed(1));
       m.el.setAttribute('cy', y.toFixed(1));
       m.el.setAttribute('opacity', op.toFixed(2));

@@ -73,7 +73,6 @@ export function startKuromasuWinAnimation(boardEl, grid) {
   stopWinAnimation();
   if (!boardEl || !grid) return;
 
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const CELL = 100;
   const vbW = grid.w * CELL;
   const vbH = grid.h * CELL;
@@ -109,7 +108,7 @@ export function startKuromasuWinAnimation(boardEl, grid) {
       bx: (b.x + 0.5) * CELL,
       by: (b.y + 0.5) * CELL,
       phase: i * 1.15,
-      speed: reduced ? 0.28 : 0.85 + (i % 3) * 0.18,
+      speed: 0.85 + (i % 3) * 0.18,
     });
   }
   overlay.appendChild(wispLayer);
@@ -123,7 +122,7 @@ export function startKuromasuWinAnimation(boardEl, grid) {
       el,
       pts,
       phase: idx * 0.7,
-      speed: reduced ? 0.55 : 1.55 + (idx % 2) * 0.25,
+      speed: 1.55 + (idx % 2) * 0.25,
     };
   });
   overlay.appendChild(sheepLayer);
@@ -140,9 +139,9 @@ export function startKuromasuWinAnimation(boardEl, grid) {
 
     for (const wItem of wisps) {
       const x = wItem.bx + Math.sin(t * wItem.speed + wItem.phase) * 26;
-      const y = wItem.by - ((t * (reduced ? 10 : 28) + wItem.phase * 14) % 62) + 18;
-      const rot = Math.sin(t * (reduced ? 0.9 : 2.6) + wItem.phase) * 28;
-      const op = reduced ? 0.7 : 0.4 + 0.55 * Math.abs(Math.sin(t * 1.7 + wItem.phase));
+      const y = wItem.by - ((t * 28 + wItem.phase * 14) % 62) + 18;
+      const rot = Math.sin(t * 2.6 + wItem.phase) * 28;
+      const op = 0.4 + 0.55 * Math.abs(Math.sin(t * 1.7 + wItem.phase));
       wItem.el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})`);
       wItem.el.setAttribute('opacity', op.toFixed(2));
     }
@@ -159,7 +158,7 @@ export function startKuromasuWinAnimation(boardEl, grid) {
       const p0 = walker.pts[segIdx];
       const p1 = walker.pts[segIdx + 1];
       const x = (p0.x + (p1.x - p0.x) * frac + 0.5) * CELL;
-      const hop = reduced ? Math.sin(frac * Math.PI) * 5 : Math.sin(frac * Math.PI) * 16;
+      const hop = Math.sin(frac * Math.PI) * 16;
       const y = (p0.y + (p1.y - p0.y) * frac + 0.5) * CELL - hop;
       const dir = p1.x < p0.x ? -1 : 1;
       walker.el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${dir} 1)`);

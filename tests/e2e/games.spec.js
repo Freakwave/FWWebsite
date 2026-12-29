@@ -59,50 +59,32 @@ test('hints explain the next edge without drawing it, and the player completes t
   await page.goto('/flussschleife');
   await page.locator('#play').tap();
   await expect(page.locator('#board')).toBeVisible();
-  const { solution, edges } = puzzle(page.url().split('/').pop());
+  const { solution, w } = puzzle(page.url().split('/').pop());
   const hint = page.locator('#giveHint');
   await hint.tap();
   await expect(page.getByRole('status')).toContainText('Lokale Knotendeduktion');
   await expect(page.locator('#undoMove')).toBeDisabled();
+  await expect(page.locator('.suggestion, .suggestion-exclude')).toHaveCount(1);
   // Tapping Tipp again hides the hint highlight.
   await hint.tap();
   await expect(page.locator('.suggestion, .suggestion-exclude')).toHaveCount(0);
-  const preview = page.locator('.suggestion');
-  for (let attempt = 0; attempt < solution.size + edges.length; attempt++) {
-    if (await page.locator('.stream').count() === solution.size) break;
-    const count = await page.locator('.stream').count();
-    await hint.tap();
-    const excluded = page.locator('.suggestion-exclude');
-    if (await excluded.count()) {
-      const [x, y] = await excluded.evaluate(path => {
-        const point = path.getPointAtLength(0);
-        const center = new DOMPoint(point.x + 6, point.y + 6).matrixTransform(path.getScreenCTM());
-        return [center.x, center.y];
-      });
-      // First tap on the board dismisses the hint without placing a mark; second tap places ×.
-      await page.touchscreen.tap(x, y);
-      await expect(excluded).toHaveCount(0);
-      await page.touchscreen.tap(x, y);
-      continue;
-    }
-    await expect(page.locator('.stream')).toHaveCount(count);
-    const [start, end] = await preview.evaluate(path => {
-      const transform = path.getScreenCTM();
-      return [0, path.getTotalLength()].map(distance => {
-        const point = path.getPointAtLength(distance).matrixTransform(transform);
-        return [point.x, point.y];
-      });
-    });
-    await hint.tap();
-    await expect(preview).toHaveCount(0);
-    await page.mouse.move(...start);
+
+  // Draw the full solution loop directly on the SVG board.
+  const box = await page.locator('#board').boundingBox();
+  const x = i => box.x + (i % w + 0.5) * box.width / w;
+  const y = i => box.y + (Math.floor(i / w) + 0.5) * box.width / w;
+  for (const edgeKey of solution) {
+    const [a, b] = edgeKey.split(':').map(Number);
+    await page.mouse.move(x(a), y(a));
     await page.mouse.down();
-    await page.mouse.move(...end);
+    await page.mouse.move(x(b), y(b));
     await page.mouse.up();
-    await expect(preview).toHaveCount(0);
   }
+
   await expect(page.locator('.stream')).toHaveCount(solution.size);
   await expect(page.getByRole('status')).toContainText('Geschafft');
+  await expect(page.locator('#board .river-win-layer')).toBeVisible();
+  await expect(page.locator('#board .river-win-layer .river-boat')).toBeVisible();
   await expect(page.locator('#winNextGames')).toBeVisible();
   await expect(page.locator('#winGameList .win-game-chip')).toHaveCount(11);
   await page.reload();

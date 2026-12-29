@@ -1,11 +1,23 @@
 import { expect, test } from '@playwright/test';
+import { dayKey } from '../../src/games/river/puzzle.js';
 import { tentsPuzzle } from '../../src/games/tents/puzzle.js';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
 test('shares spoiler-free results, tracks local statistics, and supports archive calendar & filters', async ({ page }) => {
-  // Stub clipboard.writeText to capture copied share card deterministically
-  await page.addInitScript(() => {
+  const today = dayKey();
+  const grid = tentsPuzzle(today, 0);
+  expect(grid).toBeTruthy();
+
+  // Pre-seed all tents except the last one so we trigger the real win flow in 1 tap
+  const tentCells = [];
+  for (let i = 0; i < grid.n; i++) {
+    if (grid.solution[i] === 1) tentCells.push(i);
+  }
+  const lastTent = tentCells.pop();
+  const seededCells = Object.fromEntries(tentCells.map(i => [i, 'T']));
+
+  await page.addInitScript(({ date, cells }) => {
     window.__copiedShare = '';
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -13,22 +25,22 @@ test('shares spoiler-free results, tracks local statistics, and supports archive
         writeText: async text => { window.__copiedShare = text; },
       },
     });
-  });
-
-  // 1. Solve today's Zeltplatz Leicht without hints
-  await page.goto('/zeltplatz');
-  await page.locator('#play').tap();
-  await expect(page.locator('#tentsGrid')).toBeVisible();
-
-  const day = page.url().split('/').pop();
-  const grid = tentsPuzzle(day, 0);
-  expect(grid).toBeTruthy();
-
-  for (let i = 0; i < grid.n; i++) {
-    if (grid.solution[i] === 1) {
-      await page.locator(`#tentsGrid button.tents-cell[data-cell="${i}"]`).tap();
+    const key = `zeltplatz:5:${date}:0`;
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, JSON.stringify({
+        cells,
+        seconds: 42,
+        hintsUsed: 0,
+        solved: false,
+        updated: Date.now(),
+      }));
     }
-  }
+  }, { date: today, cells: seededCells });
+
+  // 1. Open today's Zeltplatz Leicht and place the final tent to solve
+  await page.goto(`/zeltplatz/${today}`);
+  await expect(page.locator('#tentsGrid')).toBeVisible();
+  await page.locator(`#tentsGrid button.tents-cell[data-cell="${lastTent}"]`).tap();
   await expect(page.getByRole('status')).toContainText('Geschafft');
 
   // 2. Test spoiler-free share button
@@ -92,4 +104,36 @@ test('opens game help dialogs with illustrated deduction techniques from start-p
   await expect(page.locator('#guideTitle')).toHaveText('So geht Gartenbeete');
   await expect(dialog.locator('.guide-techniques .lex-card')).toHaveCount(4);
   await expect(dialog.locator('.guide-techniques .lex-diagram svg.lex-svg').first()).toBeVisible();
+});
+
+test('confirms puzzle restart dialog and validates privacy contact page', async ({ page }) => {
+  await page.goto('/farbfelder');
+  await page.locator('#play').tap();
+  await expect(page.locator('#fieldGrid')).toBeVisible();
+
+  const cell = page.locator('#fieldGrid button:enabled').first();
+  await cell.tap();
+  await expect(cell).toHaveClass(/color-g/);
+
+  // Cancel restart keeps board state
+  await page.locator('#restart').tap();
+  const confirmDialog = page.locator('#confirmDialog');
+  await expect(confirmDialog).toBeVisible();
+  await confirmDialog.locator('button.secondary').tap();
+  await expect(confirmDialog).toBeHidden();
+  await expect(cell).toHaveClass(/color-g/);
+
+  // Confirm restart clears board state
+  await page.locator('#restart').tap();
+  await expect(confirmDialog).toBeVisible();
+  await confirmDialog.getByRole('button', { name: 'Neu starten' }).tap();
+  await expect(cell).not.toHaveClass(/color-g|color-b/);
+
+  // Privacy & contact page renders form cleanly
+  await page.route('**/api/altcha/challenge', route =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ algorithm: 'SHA-256', challenge: 'abc', salt: 'def', signature: 'ghi' }) }),
+  );
+  await page.goto('/datenschutz.html');
+  await expect(page.locator('#contact-form')).toBeVisible();
+  await expect(page.locator('#contact-submit')).toBeVisible();
 });

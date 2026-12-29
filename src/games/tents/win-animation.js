@@ -18,7 +18,6 @@ export function startTentsWinAnimation(boardEl, grid) {
   stopWinAnimation();
   if (!boardEl || !grid) return;
 
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const CELL = 100;
   const vbW = grid.w * CELL;
   const vbH = grid.h * CELL;
@@ -81,7 +80,7 @@ export function startTentsWinAnimation(boardEl, grid) {
       rx: 28 + ((i * 19) % 42),
       ry: 24 + ((i * 13) % 34),
       phase: i * 1.15,
-      speed: (reduced ? 0.25 : 0.75) + (i % 4) * (reduced ? 0.04 : 0.14),
+      speed: 0.75 + (i % 4) * 0.14,
     });
   }
   overlay.appendChild(flyLayer);
@@ -98,7 +97,7 @@ export function startTentsWinAnimation(boardEl, grid) {
     for (const f of fireflies) {
       const x = Math.max(12, Math.min(vbW - 12, f.bx + Math.sin(t * f.speed + f.phase) * f.rx));
       const y = Math.max(12, Math.min(vbH - 12, f.by + Math.cos(t * f.speed * 0.8 + f.phase) * f.ry));
-      const op = reduced ? 0.78 : (0.45 + 0.55 * Math.sin(t * 2.4 + f.phase));
+      const op = 0.45 + 0.55 * Math.sin(t * 2.4 + f.phase);
       f.el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
       f.el.setAttribute('opacity', op.toFixed(2));
     }
