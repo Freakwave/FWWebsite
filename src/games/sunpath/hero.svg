@@ -1,171 +1,182 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
   <defs>
-    <linearGradient id="spSky" x2="0" y2="1">
-      <stop stop-color="#7fd4f7"/>
-      <stop offset=".48" stop-color="#c9effc"/>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#7ad0f5"/>
+      <stop offset=".48" stop-color="#c8effc"/>
       <stop offset="1" stop-color="#fff4cf"/>
     </linearGradient>
-    <linearGradient id="spMountain" x2="0" y2="1">
-      <stop stop-color="#8ccfe0"/>
-      <stop offset="1" stop-color="#5ca9be"/>
+    <linearGradient id="sunBeam" x1="1" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff5b8" stop-opacity=".62"/>
+      <stop offset=".6" stop-color="#ffd966" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#ffe999" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="spHillFar" x2="0" y2="1">
-      <stop stop-color="#69ca9e"/>
-      <stop offset="1" stop-color="#359c78"/>
+    <linearGradient id="rainbowBeam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff7a98" stop-opacity=".55"/>
+      <stop offset="25%" stop-color="#ffd166" stop-opacity=".56"/>
+      <stop offset="50%" stop-color="#6ae3b2" stop-opacity=".54"/>
+      <stop offset="75%" stop-color="#66c2ff" stop-opacity=".56"/>
+      <stop offset="100%" stop-color="#b480ff" stop-opacity=".58"/>
     </linearGradient>
-    <linearGradient id="spHillMid" x2="0" y2="1">
-      <stop stop-color="#48b887"/>
-      <stop offset="1" stop-color="#218663"/>
+    <linearGradient id="hillNear" x2="0" y2="1">
+      <stop stop-color="#38a675"/>
+      <stop offset=".58" stop-color="#197858"/>
+      <stop offset="1" stop-color="#0f4e40"/>
     </linearGradient>
-    <linearGradient id="spHillNear" x2="0" y2="1">
-      <stop stop-color="#38a677"/>
-      <stop offset=".65" stop-color="#1d7d5b"/>
-      <stop offset="1" stop-color="#135e45"/>
-    </linearGradient>
-    <linearGradient id="spSunBeam" x1="1" y1="0" x2="0" y2="1">
-      <stop stop-color="#ffe07a" stop-opacity=".72"/>
-      <stop offset=".65" stop-color="#ffd166" stop-opacity=".42"/>
-      <stop offset="1" stop-color="#ffe9a3" stop-opacity=".18"/>
-    </linearGradient>
-    <linearGradient id="spRainbow" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ff8fa3"/>
-      <stop offset="25%" stop-color="#ffd166"/>
-      <stop offset="50%" stop-color="#7ae5b8"/>
-      <stop offset="75%" stop-color="#7cc6fe"/>
-      <stop offset="100%" stop-color="#c39bff"/>
-    </linearGradient>
-    <radialGradient id="spRainbowGlow" cx="50%" cy="50%" r="50%">
-      <stop stop-color="#c39bff" stop-opacity=".46"/>
-      <stop offset=".55" stop-color="#7cc6fe" stop-opacity=".22"/>
-      <stop offset="1" stop-color="#7cc6fe" stop-opacity="0"/>
-    </radialGradient>
-    <g id="spPine">
-      <ellipse cx="0" cy="43" rx="22" ry="5.5" fill="#0d4a36" opacity=".36"/>
-      <rect x="-4.8" y="26" width="9.6" height="17" rx="2" fill="#7a4a24"/>
-      <polygon points="0,-32 21,-5 -21,-5" fill="#239e6d"/>
-      <polygon points="0,-16 26,13 -26,13" fill="#1b865c"/>
-      <polygon points="0,1 31,30 -31,30" fill="#146e4b"/>
-      <polygon points="0,-32 10,-5 0,-5" fill="#46c28e" opacity=".35"/>
+    <g id="pine">
+      <path d="M-2.2 0v-18h4.4V0Z" fill="#52321e"/>
+      <path d="M0-88-14-54h6.5L-19-29h9L-24-7Q0 0 24-7L10-29h9L7.5-54H14Z"/>
+      <path d="M0-88 14-54H7.5L19-29h-9L24-7Q12-3 0-3Z" fill="#0d3544" opacity=".24"/>
     </g>
-    <g id="spSunflower">
-      <ellipse cx="0" cy="54" rx="14" ry="4" fill="#0e523c" opacity=".34"/>
-      <path d="M0 10v44" stroke="#1f8056" stroke-width="5" stroke-linecap="round"/>
-      <ellipse cx="-10" cy="34" rx="10" ry="4.8" transform="rotate(-24 -10 34)" fill="#2ca872"/>
-      <ellipse cx="10" cy="40" rx="10" ry="4.8" transform="rotate(24 10 40)" fill="#239464"/>
-      <g fill="#ff9f1c">
-        <ellipse cx="0" cy="-16" rx="4.6" ry="8.5"/>
-        <ellipse cx="0" cy="16" rx="4.6" ry="8.5"/>
-        <ellipse cx="-16" cy="0" rx="8.5" ry="4.6"/>
-        <ellipse cx="16" cy="0" rx="8.5" ry="4.6"/>
-        <ellipse cx="-11.3" cy="-11.3" rx="4.6" ry="8.5" transform="rotate(-45 -11.3 -11.3)"/>
-        <ellipse cx="11.3" cy="11.3" rx="4.6" ry="8.5" transform="rotate(-45 11.3 11.3)"/>
-        <ellipse cx="11.3" cy="-11.3" rx="4.6" ry="8.5" transform="rotate(45 11.3 -11.3)"/>
-        <ellipse cx="-11.3" cy="11.3" rx="4.6" ry="8.5" transform="rotate(45 -11.3 11.3)"/>
+    <g id="grove">
+      <use href="#pine" transform="translate(-23 3) scale(.64)"/>
+      <use href="#pine"/>
+      <use href="#pine" transform="translate(22 4) scale(.52)"/>
+    </g>
+    <path id="cloud" d="M0 0q4-13 22-12c5-25 42-34 54-4q19-7 26 8Q120-7 124 0Z" fill="#fffef7"/>
+    <g id="rock">
+      <path fill="#375f6e" d="M0 0l11-24 22-10 21 14 10 20Z"/>
+      <path fill="#6b98a8" d="M0 0l11-24 22-10-4 20-16 14Z"/>
+    </g>
+    <!-- Organic outline-free 2-tone editorial sunflower -->
+    <g id="sunflower">
+      <path d="M0 0q3-22-1-44" fill="none" stroke="#1d7d54" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M0-16q-16-4-20-16 12-2 20 12Z" fill="#2da870"/>
+      <path d="M1-22q15-4 19-15-11-2-19 11Z" fill="#1d855a"/>
+      <g transform="translate(-1 -48)">
+        <!-- Back petal ring (warm amber-orange) -->
+        <path fill="#f58f1c" d="M0-22l4 10 10-7-2 11 12-1-8 8 11 5-11 3 7 10-11-3 1 12-8-8-5 11-3-11-10 7 3-11-12 1 8-8-11-5 11-3-7-10 11 3-1-12 8 8Z"/>
+        <!-- Front sunlit golden petal ring -->
+        <path fill="#ffd24c" d="M0-19l4 9 9-4-2 9 10 1-7 6 8 7-10 1 4 9-9-4-2 9-6-7-7 8-1-10-9 4 4-9-9-2 7-6-8-7 10-1-4-9 9 4Z"/>
+        <!-- 2-tone chocolate seed center -->
+        <circle r="9.5" fill="#5c2f15"/>
+        <path fill="#8a4d24" d="M-9.5 0a9.5 9.5 0 0 1 14-8.4A9 9 0 0 0-3 8.8 9.5 9.5 0 0 1-9.5 0Z"/>
       </g>
-      <g fill="#ffd166">
-        <ellipse cx="0" cy="-14.5" rx="2.6" ry="6"/>
-        <ellipse cx="0" cy="14.5" rx="2.6" ry="6"/>
-        <ellipse cx="-14.5" cy="0" rx="6" ry="2.6"/>
-        <ellipse cx="14.5" cy="0" rx="6" ry="2.6"/>
-      </g>
-      <circle cx="0" cy="0" r="10.2" fill="#5e3116" stroke="#3f1f0c" stroke-width="1.4"/>
-      <circle cx="-3" cy="-2.5" r="1.5" fill="#9a5c30"/>
-      <circle cx="3" cy="-1.5" r="1.3" fill="#9a5c30"/>
-      <circle cx="0" cy="3.2" r="1.4" fill="#9a5c30"/>
     </g>
-    <g id="spCrystal">
-      <polygon points="0,-32 19,-9 12,24 -12,24 -19,-9" fill="#7c4dff" stroke="#45249e" stroke-width="2" stroke-linejoin="round"/>
-      <polygon points="0,-32 19,-9 0,-3" fill="#3cd3c4"/>
-      <polygon points="0,-32 -19,-9 0,-3" fill="#b388ff"/>
-      <polygon points="0,-3 19,-9 12,24" fill="#5b34c7"/>
-      <polygon points="0,-3 -19,-9 -12,24" fill="#9568ff"/>
-      <polygon points="0,-3 12,24 -12,24" fill="#2cb9b0" opacity=".88"/>
-      <path d="M-4 -19l2-5 2 5 5 2-5 2-2 5-2-5-5-2z" fill="#ffffff"/>
+    <!-- Monumental outline-free faceted prism crystal -->
+    <g id="crystal">
+      <path fill="#6d3ef2" d="M0-68L26-26 18 32H-18L-26-26Z"/>
+      <path fill="#38d8c8" d="M0-68L26-26 0-12Z"/>
+      <path fill="#b78cff" d="M0-68L-26-26 0-12Z"/>
+      <path fill="#4b26b8" d="M0-12L26-26 18 32H0Z"/>
+      <path fill="#8e60ff" d="M0-12L-26-26-18 32H0Z"/>
+      <path fill="#29b8b0" opacity=".82" d="M0-12L18 32H-18Z"/>
+      <!-- Crisp white specular glint -->
+      <path fill="#ffffff" d="M-4-42l3-9 3 9 9 3-9 3-3 9-3-9-9-3Z"/>
     </g>
+    <path id="sparkle" d="M0-10L2.2-2.2 10 0 2.2 2.2 0 10-2.2 2.2-10 0-2.2-2.2Z" fill="#ffffff"/>
   </defs>
 
-  <!-- Full-bleed sky -->
-  <path fill="url(#spSky)" d="M0 0h740v440H0z"/>
+  <!-- Layer 1: Luminous sunlit sky, soft distant rainbow arc & distant clouds -->
+  <path fill="url(#sky)" d="M0 0h740v280H0Z"/>
+  <path d="M110 286Q372 54 676 264" fill="none" stroke="url(#rainbowBeam)" stroke-width="26" stroke-linecap="round" opacity=".32"/>
+  <use href="#cloud" transform="translate(26 84) scale(.78)" opacity=".76"/>
+  <use href="#cloud" transform="translate(196 62) scale(.56)" opacity=".7"/>
+  <use href="#cloud" transform="translate(658 148) scale(.54)" opacity=".62"/>
 
-  <!-- Soft distant cumulus clouds -->
-  <g fill="#ffffff" opacity=".55">
-    <path d="M168 112c0-10 8-18 18-18 4 0 8 1 11 4 4-8 12-14 22-14 12 0 22 8 24 19 8 1 14 7 14 15 0 9-7 16-16 16h-57c-9 0-16-7-16-16z"/>
-    <path d="M292 78c0-7 6-13 13-13 3 0 6 1 8 3 3-6 9-10 16-10 9 0 16 6 18 14 6 1 10 5 10 11 0 6-5 11-11 11h-43c-6 0-11-5-11-11z"/>
+  <!-- Layer 2: Sculpted faceted alpine mountain ranges (full width) -->
+  <path fill="#82c6d9" d="M0 222 86 146l84 52 106-66 96 58 112-64 94 56 96-54 66 42v124H0Z"/>
+  <path fill="#fff9e6" opacity=".54" d="M86 146l36 22-20-3-10 10-14-7Zm190-14 44 26-22-4-12 10-16-8Zm208-6 42 25-22-4-12 10-16-8Z"/>
+  <path fill="#5aa2b8" d="M0 248 124 182l108 56 126-66 116 62 114-56 152 64v110H0Z"/>
+  <path fill="#3d7f96" opacity=".36" d="M124 182 0 248h88Zm234-10-126 66h86Zm230 6-114 56h82Z"/>
+
+  <!-- Layer 3: Layered emerald hills & 3-plane pine forests -->
+  <path fill="#62c494" d="M0 264Q168 214 364 258T740 238V440H0Z"/>
+  <g fill="#2b8b72">
+    <use href="#grove" transform="translate(56 266) scale(.54)"/>
+    <use href="#grove" transform="translate(166 258) scale(.46)"/>
+    <use href="#grove" transform="translate(274 266) scale(.48)"/>
+    <use href="#grove" transform="translate(526 264) scale(.46)"/>
+    <use href="#grove" transform="translate(656 254) scale(.54)"/>
+  </g>
+  <path fill="#3ea878" d="M0 308Q208 264 436 306T740 288V440H0Z"/>
+  <g fill="#1c785f">
+    <use href="#grove" transform="translate(116 318) scale(.86)"/>
+    <use href="#pine" transform="translate(226 322) scale(.82)"/>
+    <use href="#pine" transform="translate(476 316) scale(.76)"/>
+    <use href="#grove" transform="translate(708 312) scale(.92)"/>
+  </g>
+  <path fill="url(#hillNear)" d="M0 356Q220 318 468 352T740 336V440H0Z"/>
+
+  <!-- Luminous Golden Sunbeams streaming from the sun into the cloud & onto the sunflower meadow! -->
+  <path fill="url(#sunBeam)" d="M582 44 654 114 432 238 358 176Z"/>
+  <path fill="url(#sunBeam)" d="M598 72 648 110 388 394 218 378Z" opacity=".48"/>
+
+  <!-- Vibrant, Radiant Rainbow Light Shafts refracting from the raincloud onto the Crystal Grotto! -->
+  <path fill="url(#rainbowBeam)" d="M402 174 476 146 696 376 522 414Z" opacity=".72"/>
+  <path fill="#ffffff" opacity=".22" d="M426 168 456 156 638 386 584 398Z"/>
+
+  <!-- Warm Radiant Sun in upper right -->
+  <circle cx="624" cy="78" r="84" fill="#fff5bf" opacity=".32"/>
+  <circle cx="624" cy="78" r="56" fill="#ffe07a" opacity=".52"/>
+  <circle cx="624" cy="78" r="36" fill="#ffbe2e"/>
+
+  <!-- Sculpted 2-Tone Raincloud Formation (natural editorial cloud, NOT a diagram tile!) -->
+  <g id="prismCloud" transform="translate(426 160)">
+    <!-- Subtle sunlit silver-blue rain streaks under the cloud -->
+    <g stroke="#7bc8ee" stroke-width="2.4" stroke-linecap="round" opacity=".52">
+      <path d="M-46 28l-10 18M-22 30l-10 20M4 32l-10 18M28 30l-10 18"/>
+    </g>
+    <!-- Cool shaded rain-belly base -->
+    <path fill="#84bcdb" d="M-84 14c-10 0-18-8-18-18 0-9 7-17 16-18 5-18 22-30 42-30 14 0 26 6 34 15 8-9 20-15 34-15 22 0 40 15 44 35 12 2 20 11 20 22 0 12-10 21-22 21H-74c-6 0-10-4-10-12Z"/>
+    <!-- Mid-tone fluffy cloud body -->
+    <path fill="#daf2ff" d="M-82 6c-9 0-16-7-16-16 0-8 6-15 14-16 5-17 21-28 40-28 13 0 24 6 32 14 8-8 19-14 32-14 20 0 37 14 41 32 11 2 19 10 19 20 0 10-8 18-19 18H-72c-6 0-10-4-10-10Z"/>
+    <!-- Sunlit bright white upper puffs -->
+    <path fill="#ffffff" d="M-74-4c0-10 8-18 18-18 4-14 17-24 32-24 11 0 21 5 28 13 7-7 16-12 27-12 17 0 31 12 34 28 9 1 16 8 16 17H-74Z"/>
+    <!-- Warm golden sunlit edge where the sunbeam strikes the cloud -->
+    <path fill="#fff4c4" opacity=".76" d="M20-45c17 0 31 12 34 28 9 1 16 8 16 17H38c2-12-4-24-18-45Z"/>
+    <!-- Crisp prism sparkle at refraction point -->
+    <use href="#sparkle" transform="translate(8 14) scale(1.4)"/>
   </g>
 
-  <!-- Soft distant rainbow arc in the sky -->
-  <path d="M210 300 Q430 105 680 285" fill="none" stroke="url(#spRainbow)" stroke-width="18" stroke-linecap="round" opacity=".28"/>
-
-  <!-- Distant mountain ridges for panoramic depth -->
-  <path fill="url(#spMountain)" opacity=".5" d="M0 262 L115 190 L225 252 L345 178 L470 250 L595 174 L740 242 V440 H0 Z"/>
-  <path fill="url(#spMountain)" opacity=".72" d="M0 282 L155 218 L285 270 L425 206 L565 268 L675 216 L740 256 V440 H0 Z"/>
-
-  <!-- Direct golden sunbeam from sun onto the angled raincloud -->
-  <line x1="622" y1="76" x2="438" y2="210" stroke="url(#spSunBeam)" stroke-width="46" stroke-linecap="round"/>
-  <line x1="622" y1="76" x2="438" y2="210" stroke="#fff8d1" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="14 12" opacity=".9"/>
-
-  <!-- Warm glowing sun in upper right -->
-  <circle cx="622" cy="76" r="82" fill="#ffe999" opacity=".32"/>
-  <circle cx="622" cy="76" r="50" fill="#ffd166" opacity=".68"/>
-  <circle cx="622" cy="76" r="31" fill="#ffb703"/>
-
-  <!-- Layered rolling hills -->
-  <path fill="url(#spHillFar)" d="M0 296 Q175 244 370 288 T740 272 V440 H0 Z"/>
-  <path fill="url(#spHillMid)" d="M0 338 Q220 290 450 334 T740 318 V440 H0 Z"/>
-  <path fill="url(#spHillNear)" d="M0 378 Q240 344 485 372 T740 358 V440 H0 Z"/>
-
-  <!-- Distant treeline silhouette on far hill -->
-  <use href="#spPine" transform="translate(268 258) scale(.56)"/>
-  <use href="#spPine" transform="translate(304 268) scale(.48)"/>
-  <use href="#spPine" transform="translate(352 292) scale(.86)"/>
-  <use href="#spPine" transform="translate(402 310) scale(.68)"/>
-  <use href="#spPine" transform="translate(706 306) scale(1.06)"/>
-
-  <!-- Sunlit golden glade & sunflowers on midground meadow -->
-  <ellipse cx="478" cy="378" rx="74" ry="18" fill="#ffd166" opacity=".22"/>
-  <use href="#spSunflower" transform="translate(454 334) scale(.88)"/>
-  <use href="#spSunflower" transform="translate(496 350) scale(.72)"/>
-  <use href="#spSunflower" transform="translate(418 358) scale(.64)"/>
-
-  <!-- Refracted rainbow beam bouncing 90° down-right directly onto the crystal cluster -->
-  <line x1="438" y1="210" x2="604" y2="366" stroke="url(#spRainbow)" stroke-width="52" stroke-linecap="round" opacity=".52"/>
-  <line x1="438" y1="210" x2="604" y2="366" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="12 12" opacity=".82"/>
-
-  <!-- Angled 45-degree raincloud prism -->
-  <g transform="translate(438 210) rotate(-42)">
-    <path d="M-66 0c0-16 12-28 28-28 5 0 9 1 13 3 6-10 17-17 30-17 14 0 26 8 31 19 3-1 7-2 10-2 14 0 25 11 25 25s-11 25-25 25h-84c-16 0-28-11-28-25z" fill="#eaf6ff" stroke="#5ca4d6" stroke-width="3"/>
-    <path d="M-52 8c-7 0-12-5-12-11 0-6 5-11 11-12 3-9 11-15 21-15 6 0 10 2 14 5 5-7 12-11 21-11 11 0 20 7 23 16h15c8 0 15 6 15 14s-7 14-15 14z" fill="#ffffff" opacity=".92"/>
-    <line x1="-60" y1="0" x2="64" y2="0" stroke="#1888b8" stroke-width="8" stroke-linecap="round" opacity=".22"/>
-    <line x1="-56" y1="0" x2="60" y2="0" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-    <circle cx="-26" cy="14" r="3.4" fill="#52b3e8"/>
-    <circle cx="2" cy="16" r="3.8" fill="#52b3e8"/>
-    <circle cx="30" cy="14" r="3.4" fill="#52b3e8"/>
+  <!-- Layer 4A: Lush Blooming Sunflower Meadow in the golden sunbeam! -->
+  <g id="sunflowerMeadow">
+    <ellipse cx="328" cy="392" rx="134" ry="26" fill="#ffe07a" opacity=".2"/>
+    <use href="#sunflower" transform="translate(234 374) scale(.76) rotate(-6)"/>
+    <use href="#sunflower" transform="translate(274 366) scale(.84) rotate(4)"/>
+    <use href="#sunflower" transform="translate(318 362) scale(.88) rotate(-3)"/>
+    <use href="#sunflower" transform="translate(366 368) scale(.82) rotate(6)"/>
+    <use href="#sunflower" transform="translate(412 378) scale(.78) rotate(-5)"/>
+    <use href="#sunflower" transform="translate(254 406) scale(.98) rotate(5)"/>
+    <use href="#sunflower" transform="translate(302 414) scale(1.06) rotate(-4)"/>
+    <use href="#sunflower" transform="translate(356 410) scale(1.02) rotate(3)"/>
+    <use href="#sunflower" transform="translate(402 418) scale(.94) rotate(8)"/>
   </g>
 
-  <!-- Prism starburst glint on the cloud reflection point -->
-  <g transform="translate(438 210)">
-    <circle r="22" fill="#ffffff" opacity=".68"/>
-    <path d="M0-28 L5.5-5.5 L28 0 L5.5 5.5 L0 28 L-5.5 5.5 L-28 0 L-5.5-5.5 Z" fill="#ffffff"/>
-    <circle r="7.5" fill="#fff7cc"/>
+  <!-- Layer 4B: MONUMENTAL HERO CRYSTAL GROTTO (Right Foreground Centerpiece!) -->
+  <g id="crystalGrotto">
+    <!-- Radiant rainbow-violet light pool on the meadow -->
+    <ellipse cx="604" cy="406" rx="126" ry="34" fill="#b480ff" opacity=".24"/>
+    <ellipse cx="608" cy="408" rx="84" ry="22" fill="#66e0d8" opacity=".26"/>
+    <!-- Towering faceted prism crystals emerging boldly from the grotto -->
+    <use href="#crystal" transform="translate(534 374) rotate(-22) scale(.96)"/>
+    <use href="#crystal" transform="translate(682 362) rotate(18) scale(1.08)"/>
+    <use href="#crystal" transform="translate(608 342) rotate(-3) scale(1.62)"/>
+    <use href="#crystal" transform="translate(566 388) rotate(-12) scale(.76)"/>
+    <use href="#crystal" transform="translate(652 384) rotate(12) scale(.88)"/>
+    <!-- Sculpted 2-tone rocky grotto base anchoring the crystals solidly into the bottom-right -->
+    <path fill="#2d4f60" d="M482 440l26-44 48-18 68-6 72 12 44 18v38Z"/>
+    <path fill="#5a8699" d="M482 440l26-44 48-18 52-5-26 67Z"/>
+    <path fill="#84b2c2" opacity=".7" d="M508 396l48-18 52-5-22 14-56 14Z"/>
+    <!-- Smaller foreground crystal shard & prism sparkles -->
+    <use href="#crystal" transform="translate(514 416) rotate(-18) scale(.56)"/>
+    <use href="#sparkle" transform="translate(574 282) scale(1.1)"/>
+    <use href="#sparkle" transform="translate(654 274) scale(.95)"/>
+    <use href="#sparkle" transform="translate(626 322) scale(.8)"/>
   </g>
 
-  <!-- Rainbow-lit crystal rock outcrop in foreground right -->
-  <ellipse cx="604" cy="396" rx="76" ry="22" fill="url(#spRainbowGlow)"/>
-  <ellipse cx="604" cy="402" rx="58" ry="12" fill="#0d4935" opacity=".42"/>
-  <path d="M554 402 Q572 372 606 374 Q640 374 658 402 Z" fill="#4f7484"/>
-  <path d="M562 400 Q578 378 606 378 Q624 378 632 392 L588 398 Z" fill="#779dad"/>
-  <use href="#spCrystal" transform="translate(596 364) scale(1.06)"/>
-  <use href="#spCrystal" transform="translate(636 378) scale(.72) rotate(12)"/>
-  <use href="#spCrystal" transform="translate(566 382) scale(.56) rotate(-14)"/>
-
-  <!-- Foreground framing rocks & grass tufts -->
-  <path d="M312 426 Q326 402 356 410 L368 426 Z" fill="#4f7484" opacity=".82"/>
-  <path d="M318 426 Q330 408 348 412 L340 426 Z" fill="#78a0b0" opacity=".7"/>
-  <g fill="#12684b" opacity=".85">
-    <path d="M372 440 q-4-22 6-38 q6 18 2 38z"/>
-    <path d="M382 440 q6-26 16-36 q-2 20-6 36z"/>
-    <path d="M674 440 q-6-26 6-46 q8 22 2 46z"/>
-    <path d="M688 440 q8-30 18-42 q-2 22-6 42z"/>
+  <!-- Layer 5: Dark Foreground Forest Framing (Bottom-Left Corner) -->
+  <g id="foregroundFrame">
+    <path fill="#0f4e42" d="M0 364q104-12 194 38l30 38H0Z"/>
+    <path fill="#0a3934" d="M0 396q82-6 148 44H0Z"/>
+    <g fill="#0c3d3c">
+      <use href="#pine" transform="translate(36 426) scale(1.88)"/>
+      <use href="#pine" transform="translate(108 436) scale(1.32)"/>
+    </g>
+    <use href="#rock" transform="translate(10 432) scale(1.12)"/>
+    <use href="#rock" transform="translate(140 436) scale(.84)"/>
+    <g fill="#0f5645">
+      <path d="M188 440q-4-20 5-34 5 16 2 34Zm12 0q6-24 14-32-2 18-6 32Z"/>
+      <path d="M708 440q-6-26 6-46 8 22 2 46Zm14 0q6-28 16-40-2 20-6 40Z"/>
+    </g>
   </g>
-
 </svg>
