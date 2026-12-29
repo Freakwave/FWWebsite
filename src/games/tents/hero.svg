@@ -1,164 +1,227 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#386487"/>
-      <stop offset="52%" stop-color="#6fa4b8"/>
-      <stop offset="100%" stop-color="#c6e5dd"/>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#204260"/>
+      <stop offset=".48" stop-color="#4e819a"/>
+      <stop offset="1" stop-color="#a8d4ce"/>
     </linearGradient>
-    <linearGradient id="farHill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#588e8d"/>
-      <stop offset="100%" stop-color="#3b6e6d"/>
+    <linearGradient id="farHill" x2="0" y2="1">
+      <stop stop-color="#487884"/>
+      <stop offset="1" stop-color="#2c5762"/>
     </linearGradient>
-    <linearGradient id="midHill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#48876d"/>
-      <stop offset="100%" stop-color="#2c634f"/>
+    <linearGradient id="meadow" x2="0" y2="1">
+      <stop stop-color="#3f8763"/>
+      <stop offset=".58" stop-color="#26644a"/>
+      <stop offset="1" stop-color="#164538"/>
     </linearGradient>
-    <linearGradient id="meadow" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#569e6d"/>
-      <stop offset="100%" stop-color="#2c6a4a"/>
+    <linearGradient id="tentWarm" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffb554"/>
+      <stop offset="1" stop-color="#e56a1e"/>
     </linearGradient>
-    <radialGradient id="tentGlow" cx="50%" cy="55%" r="50%">
-      <stop offset="0%" stop-color="#fff4b8" stop-opacity="0.95"/>
-      <stop offset="45%" stop-color="#ffbe55" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#ff8c2e" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.9"/>
-      <stop offset="55%" stop-color="#ffe9a6" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#ffe9a6" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="tentOrange" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffaa4c"/>
-      <stop offset="100%" stop-color="#e36d1f"/>
-    </linearGradient>
-    <linearGradient id="tentSide" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#d45d18"/>
-      <stop offset="100%" stop-color="#9e3d11"/>
-    </linearGradient>
+    <g id="pine">
+      <path d="M-2.5 0v-20h5V0Z" fill="#4f2f1c"/>
+      <path d="M0-92-14-57h6.5L-20-31h9.5L-25-8Q0 0 25-8L10.5-31H20L7.5-57H14Z"/>
+      <path d="M0-92 14-57H7.5L20-31h-9.5L25-8Q12-4 0-4Z" fill="#0b2836" opacity=".24"/>
+    </g>
+    <g id="grove">
+      <use href="#pine" transform="translate(-24 3) scale(.64)"/>
+      <use href="#pine"/>
+      <use href="#pine" transform="translate(23 4) scale(.52)"/>
+    </g>
+    <path id="cloud" d="M0 0q4-13 22-12c5-24 40-32 52-4q18-7 25 8Q116-7 120 0Z" fill="#c2e2e8"/>
+    <g id="rock">
+      <path fill="#315762" d="M0 0l10-22 20-9 20 13 9 18Z"/>
+      <path fill="#5d8c96" d="M0 0l10-22 20-9-4 18-15 13Z"/>
+    </g>
+    <g id="fern">
+      <path d="M0 0q-16-16-28-20 10 12 24 22Z"/>
+      <path d="M0 0q-8-24-12-33 3 17 10 33Z"/>
+      <path d="M0 0q4-27 2-37-6 17-4 37Z"/>
+      <path d="M0 0q14-22 22-28-7 15-18 28Z"/>
+      <path d="M0 0q20-13 30-14-10 9-26 16Z"/>
+    </g>
+    <g id="firefly">
+      <circle r="13" fill="#ffd25a" opacity=".18"/>
+      <circle r="7" fill="#ffe78c" opacity=".44"/>
+      <circle r="2.6" fill="#fffbe0"/>
+    </g>
+    <path id="star" d="M0-6L1.5-1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z" fill="#fff7d1"/>
   </defs>
 
-  <!-- Twilight sky -->
-  <rect width="740" height="440" fill="url(#sky)"/>
+  <!-- Layer 1: Twilight sky, milky-way mist, crescent moon, stars & evening clouds -->
+  <path fill="url(#sky)" d="M0 0h740v280H0Z"/>
+  <!-- Soft diagonal evening mist ribbon -->
+  <path fill="#88bac8" opacity=".16" d="M0 112Q200 62 410 96T740 42v42Q540 124 340 108T0 156Z"/>
+  <!-- Crescent moon with crisp flat halo rings -->
+  <circle cx="614" cy="74" r="56" fill="#fff6cc" opacity=".12"/>
+  <circle cx="614" cy="74" r="36" fill="#fff6cc" opacity=".24"/>
+  <path d="M622 48a25 25 0 1 0 19 42 20 20 0 1 1-19-42Z" fill="#fff8d6"/>
+  <!-- Twinkling stars across the full sky -->
+  <use href="#star" transform="translate(88 46) scale(.85)" opacity=".88"/>
+  <use href="#star" transform="translate(274 52) scale(.7)" opacity=".8"/>
+  <use href="#star" transform="translate(462 44) scale(.95)" opacity=".92"/>
+  <use href="#star" transform="translate(686 54) scale(.8)" opacity=".85"/>
+  <g fill="#fff8db" opacity=".82">
+    <circle cx="44" cy="84" r="1.7"/><circle cx="148" cy="36" r="2"/>
+    <circle cx="196" cy="72" r="1.6"/><circle cx="338" cy="34" r="1.8"/>
+    <circle cx="394" cy="78" r="2.1"/><circle cx="526" cy="68" r="1.9"/>
+    <circle cx="562" cy="38" r="1.6"/><circle cx="708" cy="106" r="1.8"/>
+  </g>
+  <use href="#cloud" transform="translate(68 122) scale(.78)" opacity=".28"/>
+  <use href="#cloud" transform="translate(318 112) scale(.84)" opacity=".26"/>
+  <use href="#cloud" transform="translate(524 134) scale(.64)" opacity=".24"/>
 
-  <!-- Stars & crescent moon -->
-  <circle cx="628" cy="76" r="54" fill="url(#moonGlow)"/>
-  <path d="M636 52a24 24 0 1 0 18 40 20 20 0 1 1-18-40Z" fill="#fff7d1"/>
-  <g fill="#fff8d9" opacity="0.85">
-    <circle cx="430" cy="54" r="2.2"/>
-    <circle cx="486" cy="40" r="1.8"/>
-    <circle cx="534" cy="72" r="2.4"/>
-    <circle cx="578" cy="46" r="1.7"/>
-    <circle cx="688" cy="58" r="2.1"/>
-    <circle cx="708" cy="112" r="1.6"/>
-    <circle cx="382" cy="88" r="1.7"/>
+  <!-- Layer 2: Two-plane faceted alpine mountain ranges & distant forested ridge -->
+  <path fill="url(#farHill)" d="M0 226 84 156l78 44 102-66 94 56 108-64 88 52 98-58 88 44v136H0Z"/>
+  <!-- Moonlit right-facing snow/ridge facets -->
+  <path fill="#95c2c8" opacity=".38" d="M84 156l78 44-34 8-44-52Zm180-22 94 56-42 6-52-62Zm202-8 88 52-40 6-48-58Zm186-6 88 44v16l-88-60Z"/>
+  <!-- Shaded left mountain faces -->
+  <path fill="#234857" opacity=".3" d="M84 156 0 226h58Zm180-22-102 66h68Zm202-8-108 64h72Zm186-6-98 58h68Z"/>
+  <!-- Mid-distant rolling forested hills -->
+  <path fill="#2f665f" d="M0 264Q138 214 286 254T592 238Q676 222 740 242V440H0Z"/>
+  <g fill="#21524d">
+    <use href="#grove" transform="translate(42 262) scale(.54)"/>
+    <use href="#grove" transform="translate(148 254) scale(.46)"/>
+    <use href="#grove" transform="translate(246 264) scale(.42)"/>
+    <use href="#grove" transform="translate(466 258) scale(.44)"/>
+    <use href="#grove" transform="translate(566 254) scale(.52)"/>
+    <use href="#grove" transform="translate(672 252) scale(.56)"/>
   </g>
 
-  <!-- Soft evening clouds -->
-  <g fill="#d8edf0" opacity="0.32">
-    <path d="M360 118q24-22 54-12 22-16 48 2 22-4 34 12H360Z"/>
-    <path d="M540 138q18-16 42-8 16-12 38 4 16-2 24 8H540Z"/>
+  <!-- Layer 3: Sheltered forest clearing meadow, dense midground pines & winding path -->
+  <path fill="url(#meadow)" d="M0 296Q188 264 388 286T740 274V440H0Z"/>
+  <!-- Soft rolling midground hill contour (smooth, no sharp polygon!) -->
+  <path fill="#1f5844" opacity=".48" d="M0 342Q196 308 418 342T740 330V440H0Z"/>
+  <!-- Winding woodland footpath into the campsite -->
+  <path fill="#c7b284" opacity=".44" d="M276 440Q352 390 448 372T608 338Q548 372 486 394T368 440Z"/>
+  <path fill="#e3d2a6" opacity=".26" d="M308 440Q374 396 456 378T588 346Q538 374 480 392T352 440Z"/>
+
+  <!-- Dense midground pine wall sheltering the clearing on left & back-right -->
+  <g fill="#1c5d49">
+    <use href="#grove" transform="translate(96 318) scale(.96)"/>
+    <use href="#grove" transform="translate(216 322) scale(.84)"/>
+    <use href="#pine" transform="translate(316 326) scale(1.06)"/>
+    <use href="#grove" transform="translate(588 318) scale(.88)"/>
+    <use href="#pine" transform="translate(662 324) scale(.96)"/>
   </g>
 
-  <!-- Distant mountain ridges -->
-  <path d="M0 248L98 182L192 226L305 162L420 218L540 156L645 204L740 168V440H0Z" fill="url(#farHill)"/>
-
-  <!-- Midground forested hills -->
-  <path d="M0 278Q145 224 295 262T605 248Q685 232 740 250V440H0Z" fill="url(#midHill)"/>
-
-  <!-- Distant pine silhouettes along ridge -->
-  <g fill="#265947">
-    <path d="M335 260l14-42 14 42Z"/>
-    <path d="M362 262l12-34 12 34Z"/>
-    <path d="M462 256l16-46 16 46Z"/>
-    <path d="M488 258l13-36 13 36Z"/>
-    <path d="M510 256l15-42 15 42Z"/>
-    <path d="M640 250l16-48 16 48Z"/>
-    <path d="M668 252l14-40 14 40Z"/>
+  <!-- Secondary cozy glowing tent (back-right) -->
+  <g id="smallTent" transform="translate(622 336)">
+    <ellipse cx="0" cy="-14" rx="58" ry="34" fill="#ffd15c" opacity=".16"/>
+    <ellipse cx="0" cy="4" rx="46" ry="10" fill="#10352a" opacity=".42"/>
+    <!-- Crossed wooden ridge poles -->
+    <path d="M-2-58l-5-10M2-58l5-10" stroke="#753d1c" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- Side shaded wall -->
+    <path fill="#b84414" d="M0-58 34 0h22L22-50Z"/>
+    <path fill="#8c300d" d="M18-28 34 0h22L40-26Z" opacity=".55"/>
+    <!-- Front warm glowing wall -->
+    <path fill="url(#tentWarm)" d="M0-58-38 0h72Z"/>
+    <!-- Illuminated doorway -->
+    <path fill="#ffec9e" d="M0-30-16 0h30Z"/>
+    <path fill="#fff9d6" d="M0-30-8 0h15Z"/>
   </g>
 
-  <!-- Foreground forest clearing meadow -->
-  <path d="M0 302Q190 274 395 292T740 282V440H0Z" fill="url(#meadow)"/>
-  <path d="M235 344Q420 318 615 344Q700 356 740 348V440H195Z" fill="#3a8059" opacity="0.55"/>
+  <!-- Layer 4: BOLD HERO FOCAL ENSEMBLE — Monumental Glowing Main Tent & Crackling Campfire -->
+  <!-- 4A: Cozy sitting log & warm crackling campfire (second light center on left-center!) -->
+  <g id="campfireArea">
+    <!-- Sitting log next to campfire -->
+    <g transform="translate(216 376) rotate(-8)">
+      <ellipse cx="0" cy="9" rx="34" ry="7" fill="#0d3126" opacity=".45"/>
+      <path fill="#6b3c1f" d="M-30-5h56a7 9 0 0 1 0 18h-56Z"/>
+      <path fill="#965c34" d="M-30-5h56a7 5 0 0 1 0 8h-56Z"/>
+      <ellipse cx="-30" cy="4" rx="6" ry="9" fill="#cfa06b"/>
+      <ellipse cx="-30" cy="4" rx="3" ry="4.5" fill="#9c6a3c"/>
+    </g>
 
-  <!-- Winding footpath into clearing -->
-  <path d="M372 440Q428 394 494 374T612 344Q558 372 514 392T432 440Z" fill="#c7b287" opacity="0.45"/>
-
-  <!-- Back-right pine trees behind tents -->
-  <g>
-    <!-- Pine 1 (mid-left of focal area) -->
-    <ellipse cx="360" cy="340" rx="34" ry="9" fill="#1b4634" opacity="0.35"/>
-    <rect x="353" y="305" width="14" height="34" rx="4" fill="#6b4226"/>
-    <path d="M360 176 312 246h18L304 312h112l-26-66h18Z" fill="#215e43"/>
-    <path d="M360 176 322 242h15L314 306h46Z" fill="#2d7a56" opacity="0.72"/>
-
-    <!-- Pine 2 (center-back) -->
-    <ellipse cx="556" cy="316" rx="28" ry="8" fill="#1b4634" opacity="0.32"/>
-    <rect x="550" y="286" width="12" height="30" rx="3" fill="#6b4226"/>
-    <path d="M556 184 516 244h16L508 294h96l-24-50h16Z" fill="#236447"/>
-    <path d="M556 184 525 240h13L518 290h38Z" fill="#31825d" opacity="0.7"/>
+    <!-- Crackling Campfire with hearth stones, crossed logs & layered editorial flames -->
+    <g transform="translate(302 368)">
+      <!-- Warm firelight bounce pool on the meadow -->
+      <ellipse cx="0" cy="4" rx="66" ry="26" fill="#ffbe4a" opacity=".2"/>
+      <ellipse cx="0" cy="2" rx="38" ry="14" fill="#ffe17a" opacity=".32"/>
+      <!-- Crossed firewood logs -->
+      <path fill="#5c3016" d="M-24 6l46-12 3 7-46 12Z"/>
+      <path fill="#7a4422" d="M-20-6l44 14-3 7-44-14Z"/>
+      <ellipse cx="0" cy="2" rx="14" ry="5" fill="#f05a22"/>
+      <!-- Layered outline-free flames -->
+      <path fill="#f26122" d="M0-42q18 16 16 32-4 12-16 12t-16-12q-2-16 16-32Z"/>
+      <path fill="#ffa929" d="M-1-32q12 13 11 24-3 9-10 9t-10-9q-1-11 9-24Z"/>
+      <path fill="#fff4b5" d="M0-20q7 8 6 16-2 5-6 5t-6-5q-1-8 6-16Z"/>
+      <!-- Hearth stone ring (2-tone, warm firelit inner rim) -->
+      <path fill="#385b64" d="M-26 6q6-8 14 0l2 6h-16Zm14 4q8-7 16 0l1 6h-17Zm16-2q8-7 15 0l2 6h-17Zm14-6q7-7 14 0l1 6h-15Z"/>
+      <path fill="#cf8a52" d="M-22 6q5-5 10 0h-10Zm14 4q6-4 12 0h-12Zm16-2q5-4 10 0h-10Z" opacity=".75"/>
+      <!-- Rising golden embers/sparks -->
+      <g fill="#ffe680">
+        <circle cx="-8" cy="-48" r="2.2"/><circle cx="7" cy="-56" r="1.8"/>
+        <circle cx="-2" cy="-68" r="1.6"/><circle cx="13" cy="-40" r="2"/>
+      </g>
+    </g>
   </g>
 
-  <!-- Secondary smaller tent (back-right) -->
-  <g>
-    <ellipse cx="624" cy="330" rx="64" ry="44" fill="url(#tentGlow)"/>
-    <ellipse cx="624" cy="340" rx="48" ry="10" fill="#1a4332" opacity="0.38"/>
-    <path d="M624 274 584 338h80Z" fill="url(#tentOrange)" stroke="#9e3d11" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M624 274 664 338h22l-34-54Z" fill="url(#tentSide)" stroke="#8b340e" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M624 302 608 338h32Z" fill="#ffe799"/>
-    <path d="M624 274 619 266M624 274l5-8" stroke="#9e3d11" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- 4B: Monumental Outline-Free Hero Tent (center-right foreground) -->
+  <g id="heroTent" transform="translate(474 374)">
+    <!-- Directed warm golden light spilling from the open tent doorway onto the clearing -->
+    <path fill="#ffd666" opacity=".16" d="M-42 0h72l42 40h-156Z"/>
+    <path fill="#ffe894" opacity=".24" d="M-28 0h44l24 26h-92Z"/>
+    <ellipse cx="4" cy="4" rx="108" ry="18" fill="#0d3025" opacity=".46"/>
+    <!-- Guy ropes cleanly anchored to tent edges & wooden pegs -->
+    <path d="M-56-54-106 2M92-54 128-2" stroke="#d8cbb0" stroke-width="1.8" stroke-linecap="round" opacity=".72"/>
+    <path d="M-108 4l3-7M130 0l-3-7" stroke="#7d4a26" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- Crossed wooden ridge poles -->
+    <path d="M-2-146l-9-16M2-146l9-16" stroke="#6e3a1a" stroke-width="3.8" stroke-linecap="round"/>
+    <!-- Shaded right side wall (2-tone depth, zero outline) -->
+    <path fill="#c44b17" d="M0-148 76 0h56L62-128Z"/>
+    <path fill="#8f310d" d="M36-78 76 0h56L92-72Z" opacity=".46"/>
+    <!-- Warm glowing front A-frame canvas -->
+    <path fill="url(#tentWarm)" d="M0-148-88 0H76Z"/>
+    <!-- Subtle sunlit canvas ridge highlight -->
+    <path fill="#ffd07a" opacity=".32" d="M0-148-88 0h22L0-124Z"/>
+    <!-- Wide glowing golden doorway -->
+    <path fill="#ffef9e" d="M-6-92-42 0h72Z"/>
+    <path fill="#fffbe0" d="M-6-92-24 0h36Z"/>
+    <!-- Rolled-back darker orange tent flaps -->
+    <path fill="#c94a12" d="M-6-92q-22 40-42 92h14q15-42 28-92Z"/>
+    <path fill="#b84110" d="M-6-92q22 40 42 92H22Q8-50-6-92Z"/>
+    <!-- Cozy hanging brass lantern inside the tent peak -->
+    <path d="M-6-92v22" stroke="#6e3a1a" stroke-width="2.2"/>
+    <circle cx="-6" cy="-64" r="14" fill="#ffe47a" opacity=".45"/>
+    <circle cx="-6" cy="-64" r="6.5" fill="#fffdf2"/>
+    <path fill="#6e3a1a" d="M-10.5-70.5q4.5-3.2 9 0Z"/>
   </g>
 
-  <!-- Main hero tent (center-right foreground) -->
-  <g>
-    <ellipse cx="472" cy="340" rx="115" ry="76" fill="url(#tentGlow)"/>
-    <ellipse cx="472" cy="368" rx="86" ry="16" fill="#194231" opacity="0.42"/>
-    <!-- Guy ropes -->
-    <path d="M412 318 378 366M544 316 574 362" stroke="#d8cdb0" stroke-width="1.8" stroke-dasharray="3 3" opacity="0.75"/>
-    <!-- Tent side wall -->
-    <path d="M472 246 534 366h46l-54-106Z" fill="url(#tentSide)" stroke="#8b340e" stroke-width="2.6" stroke-linejoin="round"/>
-    <!-- Tent front face -->
-    <path d="M472 246 400 366h134Z" fill="url(#tentOrange)" stroke="#9e3d11" stroke-width="2.8" stroke-linejoin="round"/>
-    <!-- Warm illuminated tent doorway -->
-    <path d="M472 292 444 366h56Z" fill="#fff0a6"/>
-    <path d="M472 292 456 366h32Z" fill="#fff9d2"/>
-    <!-- Rolled-back tent flaps -->
-    <path d="M472 292q-18 32-34 74h10q12-34 24-74Z" fill="#c95114"/>
-    <path d="M472 292q16 32 34 74h-10q-12-34-24-74Z" fill="#c95114"/>
-    <!-- Hanging mini lantern inside tent peak -->
-    <line x1="472" y1="292" x2="472" y2="312" stroke="#7d3b14" stroke-width="2"/>
-    <circle cx="472" cy="316" r="6.5" fill="#fffdf0" stroke="#e39224" stroke-width="1.8"/>
-    <!-- Tent ridge poles -->
-    <path d="M472 246 465 234M472 246l7-12" stroke="#8b340e" stroke-width="2.8" stroke-linecap="round"/>
-  </g>
+  <!-- Drifting golden fireflies across the clearing -->
+  <use href="#firefly" transform="translate(184 306) scale(.86)"/>
+  <use href="#firefly" transform="translate(346 272) scale(.96)"/>
+  <use href="#firefly" transform="translate(412 224) scale(.82)"/>
+  <use href="#firefly" transform="translate(534 242) scale(1.04)"/>
+  <use href="#firefly" transform="translate(598 268) scale(.86)"/>
+  <use href="#firefly" transform="translate(262 320) scale(.78)"/>
+  <use href="#firefly" transform="translate(658 294) scale(.84)"/>
 
-  <!-- Foreground framing pine on right edge -->
-  <g>
-    <rect x="692" y="346" width="16" height="44" rx="4" fill="#5c361e"/>
-    <path d="M700 186 648 272h20L636 356h128l-32-84h20Z" fill="#1a4e39"/>
-    <path d="M700 186 658 268h18L648 350h52Z" fill="#266d4e" opacity="0.65"/>
-  </g>
+  <!-- Layer 5: Dark Foreground Forest Framing Silhouettes (left & right lower edges) -->
+  <g id="foregroundFrame">
+    <!-- Bottom-left dark forest bank, towering pines, mossy boulders & ferns -->
+    <path fill="#113d39" d="M0 364q108-14 202 38l30 38H0Z"/>
+    <path fill="#0b2b2c" d="M0 394q84-6 156 46H0Z"/>
+    <g fill="#0e373a">
+      <use href="#pine" transform="translate(36 426) scale(1.92)"/>
+      <use href="#pine" transform="translate(116 436) scale(1.36)"/>
+    </g>
+    <use href="#rock" transform="translate(14 432) scale(1.1)"/>
+    <use href="#rock" transform="translate(148 436) scale(.86)"/>
+    <g fill="#124c44">
+      <use href="#fern" transform="translate(86 432) scale(1.35)"/>
+      <use href="#fern" transform="translate(198 438) scale(1.1)"/>
+    </g>
 
-  <!-- Foreground meadow tufts & wildflowers -->
-  <g fill="#22573e" opacity="0.65">
-    <path d="M312 396q6-16 14 0q6-12 12 0Z"/>
-    <path d="M558 408q8-18 16 0q6-14 14 0Z"/>
-    <path d="M642 392q6-14 12 0q6-10 12 0Z"/>
+    <!-- Bottom-right dark foreground framing pine, boulder & woodland ferns -->
+    <path fill="#0b2b2c" d="M740 380q-72-4-132 60h132Z"/>
+    <g fill="#0e373a">
+      <use href="#pine" transform="translate(712 430) scale(2.05)"/>
+    </g>
+    <use href="#rock" transform="translate(618 438) scale(1.06)"/>
+    <g fill="#124c44">
+      <use href="#fern" transform="translate(662 436) scale(1.32)"/>
+      <use href="#fern" transform="translate(728 438) scale(1.05)"/>
+    </g>
   </g>
-
-  <!-- Drifting golden fireflies -->
-  <g>
-    <circle cx="394" cy="274" r="10" fill="url(#tentGlow)"/>
-    <circle cx="394" cy="274" r="3" fill="#fff8c9"/>
-    <circle cx="526" cy="238" r="11" fill="url(#tentGlow)"/>
-    <circle cx="526" cy="238" r="3.2" fill="#fff8c9"/>
-    <circle cx="592" cy="256" r="9" fill="url(#tentGlow)"/>
-    <circle cx="592" cy="256" r="2.6" fill="#fff8c9"/>
-    <circle cx="436" cy="224" r="8" fill="url(#tentGlow)"/>
-    <circle cx="436" cy="224" r="2.4" fill="#fff8c9"/>
-    <circle cx="654" cy="288" r="9" fill="url(#tentGlow)"/>
-    <circle cx="654" cy="288" r="2.5" fill="#fff8c9"/>
-    <circle cx="348" cy="316" r="8" fill="url(#tentGlow)"/>
-    <circle cx="348" cy="316" r="2.2" fill="#fff8c9"/>
-  </g>
-
 </svg>
