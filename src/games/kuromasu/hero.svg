@@ -1,196 +1,185 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 440">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#87cef5"/>
-      <stop offset="56%" stop-color="#cfeefd"/>
-      <stop offset="100%" stop-color="#f4f8e4"/>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#80cef4"/>
+      <stop offset=".54" stop-color="#cdeefd"/>
+      <stop offset="1" stop-color="#f5f8e2"/>
     </linearGradient>
-    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff9cf" stop-opacity="0.95"/>
-      <stop offset="50%" stop-color="#ffe78a" stop-opacity="0.38"/>
-      <stop offset="100%" stop-color="#ffe78a" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="farHill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#9ad086"/>
-      <stop offset="100%" stop-color="#6fa863"/>
+    <linearGradient id="midHill" x2="0" y2="1">
+      <stop stop-color="#76c462"/>
+      <stop offset="1" stop-color="#3f964e"/>
     </linearGradient>
-    <linearGradient id="midHill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#84c960"/>
-      <stop offset="100%" stop-color="#569e43"/>
+    <linearGradient id="foreHill" x2="0" y2="1">
+      <stop stop-color="#8fd964"/>
+      <stop offset=".58" stop-color="#4ba64c"/>
+      <stop offset="1" stop-color="#227546"/>
     </linearGradient>
-    <linearGradient id="foreHill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#9be06b"/>
-      <stop offset="100%" stop-color="#5da844"/>
+    <linearGradient id="haySide" x2="0" y2="1">
+      <stop stop-color="#ebaf34"/>
+      <stop offset=".6" stop-color="#cf8b1d"/>
+      <stop offset="1" stop-color="#a86812"/>
     </linearGradient>
-    <linearGradient id="hayFront" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#fce079"/>
-      <stop offset="100%" stop-color="#df9e27"/>
-    </linearGradient>
-    <linearGradient id="haySide" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#e9ae35"/>
-      <stop offset="100%" stop-color="#ba7c18"/>
-    </linearGradient>
+    <path id="cloud" d="M0 0q4-13 22-12c5-25 42-34 54-4q19-7 26 8Q120-7 124 0Z" fill="#fffef7"/>
+    <g id="pine">
+      <path d="M-2.2 0v-18h4.4V0Z" fill="#52321e"/>
+      <path d="M0-84-13-52h6L-18-28h8.5L-23-7Q0 0 23-7L9.5-28H18L7-52h6Z"/>
+      <path d="M0-84 13-52H7l11 24H9.5L23-7Q11-3 0-3Z" fill="#0d3544" opacity=".24"/>
+    </g>
+    <g id="grove">
+      <use href="#pine" transform="translate(-22 3) scale(.64)"/>
+      <use href="#pine"/>
+      <use href="#pine" transform="translate(21 4) scale(.52)"/>
+    </g>
+    <g id="tree">
+      <path d="M-3.5 0v-22h7V0Z" fill="#633e24"/>
+      <path d="M0-64c-16 0-25 11-22 25-9 4-10 19 2 25h40c12-6 11-21 2-25 3-14-6-25-22-25Z" fill="#289460"/>
+      <path d="M0-64c16 0 25 11 22 25 9 4 10 19-2 25H0Z" fill="#105444" opacity=".42"/>
+    </g>
+    <g id="grass" fill="#186b44">
+      <path d="M0 0q-4-15-15-22Q-3-18 1-9q1-20 6-21L6-9q8-13 17-12Q11-12 9 0Z"/>
+    </g>
+    <g id="flower">
+      <path d="M0 0v-14" stroke="#28824c" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cy="-15" r="5.2" fill="#fffdf2"/>
+      <circle cy="-15" r="2.2" fill="#ffbe33"/>
+    </g>
+    <!-- Sculpted outline-free 2-tone golden rolled hay bale -->
+    <g id="hayBale">
+      <ellipse cx="14" cy="30" rx="50" ry="12" fill="#1d5c32" opacity=".36"/>
+      <path fill="url(#haySide)" d="M-12-26h54a28 28 0 0 1 0 56h-54Z"/>
+      <!-- Warm sunlit straw bands on barrel -->
+      <path d="M8-24q12 26 0 52M26-24q12 26 0 52" fill="none" stroke="#a66712" stroke-width="2" opacity=".52"/>
+      <path fill="#f8d864" d="M-12-26h54c6 0 12 4 16 10H-12Z" opacity=".48"/>
+      <!-- Sunlit front spiral face -->
+      <ellipse cx="-12" cy="2" rx="22" ry="28" fill="#fce176"/>
+      <path fill="#e3a62c" d="M-12-26a22 28 0 0 1 0 56c10-6 14-16 14-28s-4-22-14-28Z" opacity=".32"/>
+      <path d="M-12 2m-14 0a14 18 0 1 1 28 0a9.5 12 0 1 1-19 0a4.6 6 0 1 1 9.2 0" fill="none" stroke="#b87616" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <!-- Outline-free 2-tone editorial fluffy sheep -->
+    <g id="sheep">
+      <ellipse cx="2" cy="34" rx="40" ry="9" fill="#1f6134" opacity=".36"/>
+      <!-- Tapered dark hooves -->
+      <path fill="#26323f" d="M-24 14h8l-1 20h-6Zm14 1h8l-1 19h-6Zm22 0h8l-1 19h-6Zm13-1h8l-1 20h-6Z"/>
+      <!-- Plush 2-tone wool cloud body (zero gray strokes!) -->
+      <path fill="#fffdf7" d="M-32 4c-10-4-12-18-2-24-2-12 10-20 22-16 8-10 24-10 32 0 12-4 24 4 22 16 10 6 8 20-2 24 4 10-6 18-18 16-8 6-22 6-30 0-12 2-22-6-18-16Z"/>
+      <!-- Soft cool underside wool shading for 3D volume -->
+      <path fill="#d4e0e6" d="M-32 4c2 6 10 10 18 10 8 5 22 5 30 0 12 2 22-6 18-16 6-2 10-8 10-14 6 6 4 18-4 22 4 10-6 18-18 16-8 6-22 6-30 0-12 2-22-6-18-16Z"/>
+      <!-- Gentle storybook sheep head with high-set floppy ears & natural warm expression -->
+      <g transform="translate(-38 -6)">
+        <!-- High-set floppy sheep ears tucked right beneath the wool crown -->
+        <path fill="#4a3a33" d="M-12-16q-13-1-17 9 7 6 16-1Zm24 0q13-1 17 9-7 6-16-1Z"/>
+        <path fill="#7a6258" d="M-13-13q-8 0-11 6 5 3 10-1Zm26 0q8 0 11 6-5 3-10-1Z" opacity=".65"/>
+        <!-- Soft 2-tone warm cocoa-taupe face -->
+        <path fill="#5a473f" d="M-14-12c0-10 6-15 14-15s14 5 14 15c0 12-6 21-14 21s-14-9-14-21Z"/>
+        <path fill="#44352e" d="M2-27c7 1 12 6 12 15 0 12-6 21-14 21 5-6 6-18 2-36Z" opacity=".6"/>
+        <!-- Soft lighter muzzle -->
+        <path fill="#786258" d="M-8-1q8-4 16 0 2 8-8 10-10-2-8-10Z" opacity=".55"/>
+        <!-- Plush cream wool crown sitting snugly above the ears -->
+        <path fill="#fffdf7" d="M-13-17q3-11 13-8 10-3 13 8-6 4-13 3-7 1-13-3Z"/>
+        <!-- Gentle dark glossy eyes (no mask-like white rings!) -->
+        <circle cx="-6" cy="-7" r="2.5" fill="#1b1817"/>
+        <circle cx="6" cy="-7" r="2.5" fill="#1b1817"/>
+        <circle cx="-6.8" cy="-7.8" r=".9" fill="#ffffff"/>
+        <circle cx="5.2" cy="-7.8" r=".9" fill="#ffffff"/>
+        <!-- Cute tiny sheep nose & gentle smile -->
+        <path d="M-3 1l3 2.5L3 1M0 3.5V6" fill="none" stroke="#2c211c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
   </defs>
 
-  <!-- Sunny alpine sky -->
-  <rect width="740" height="440" fill="url(#sky)"/>
+  <!-- Layer 1: Fresh alpine morning sky, layered sun, fluffy clouds & birds -->
+  <path fill="url(#sky)" d="M0 0h740v230H0Z"/>
+  <circle cx="218" cy="94" r="72" fill="#fffad4" opacity=".38"/>
+  <circle cx="218" cy="94" r="50" fill="#ffea94" opacity=".56"/>
+  <circle cx="218" cy="94" r="34" fill="#ffd85e"/>
+  <use href="#cloud" transform="translate(24 72) scale(.76)" opacity=".9"/>
+  <use href="#cloud" transform="translate(334 78) scale(.86)" opacity=".92"/>
+  <use href="#cloud" transform="translate(596 66) scale(.64)" opacity=".88"/>
+  <path d="M132 54q7-5 13 2 5-6 13-2m332 16q6-4 11 2 4-5 10-2" fill="none" stroke="#2c6075" stroke-width="2.2" stroke-linecap="round" opacity=".58"/>
 
-  <!-- Warm sun -->
-  <circle cx="638" cy="72" r="76" fill="url(#sunGlow)"/>
-  <circle cx="638" cy="72" r="30" fill="#fff3a8"/>
-
-  <!-- Fluffy sheep-like clouds -->
-  <g fill="#ffffff" opacity="0.9">
-    <path d="M362 94c0-14 13-24 27-22 6-14 26-20 40-10 12-9 32-3 36 12 12 1 20 11 19 22H362Z"/>
-    <path d="M518 122c0-11 10-19 22-17 5-11 21-15 32-7 10-7 25-2 28 10 9 1 15 8 14 14H518Z" opacity="0.82"/>
-    <path d="M250 128c0-10 9-17 20-15 5-9 18-12 27-6 9-6 21-1 24 8 8 1 13 7 12 13H250Z" opacity="0.7"/>
+  <!-- Layer 2: Faceted alpine mountains & forested pasture ridges (full width!) -->
+  <path fill="#84c4cf" d="M0 176 92 110l88 50 110-64 98 56 114-58 96 52 86-46 56 36v110H0Z"/>
+  <path fill="#fffbe8" opacity=".62" d="M290 96l44 25-22-4-12 10-16-8-14 10Zm212-2 42 23-22-4-12 9-14-7-12 8Z"/>
+  <path fill="#5aa89a" opacity=".55" d="M92 110 0 176h64Zm198-14-110 64h74Zm212-2-114 58h78Z"/>
+  <path fill="#5cb87c" d="M0 198Q148 152 312 188T632 170Q692 162 740 176v120H0Z"/>
+  <g fill="#267d5e">
+    <use href="#grove" transform="translate(56 204) scale(.56)"/>
+    <use href="#grove" transform="translate(164 196) scale(.46)"/>
+    <use href="#grove" transform="translate(362 198) scale(.52)"/>
+    <use href="#grove" transform="translate(462 194) scale(.48)"/>
+    <use href="#grove" transform="translate(702 194) scale(.66)"/>
   </g>
 
-  <!-- Distant rolling green hills -->
-  <path d="M0 242Q145 190 310 226T625 204Q692 194 740 208V440H0Z" fill="url(#farHill)"/>
-
-  <!-- Cozy red storybook barn on the far right hill -->
-  <g transform="translate(566 154)">
-    <!-- Silo -->
-    <rect x="64" y="14" width="22" height="54" rx="2" fill="#ece5d3" stroke="#9b8d72" stroke-width="1.6"/>
-    <path d="M64 16a11 11 0 0 1 22 0Z" fill="#c94a38" stroke="#852b1e" stroke-width="1.6"/>
-    <!-- Barn body -->
-    <path d="M8 32L40 8L72 32V68H8Z" fill="#d94d3a" stroke="#852b1e" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M2 34L40 4L78 34" fill="none" stroke="#fff6e6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Barn door & cross -->
-    <rect x="27" y="42" width="26" height="26" rx="1.5" fill="#a83425" stroke="#fff6e6" stroke-width="1.8"/>
-    <path d="M27 42l26 26M53 42L27 68" stroke="#fff6e6" stroke-width="1.6"/>
+  <!-- Layer 3: Characterful Red Wooden Barn, Silo & Continuous Perspective Pasture Fence -->
+  <!-- Cozy Red Wooden Barn & Grain Silo crowning the sunlit farm ridge -->
+  <g id="redBarn" transform="translate(526 172)">
+    <path fill="#3b854d" opacity=".4" d="M-12 66q68-10 136 0-68 12-136 0Z"/>
+    <!-- Tall cylindrical grain silo (2-tone, outline-free) -->
+    <path fill="#f0e8d4" d="M84 66V10h30v56Z"/>
+    <path fill="#cfc2aa" d="M100 66V10h14v56Z"/>
+    <path fill="#cc422d" d="M82 12a17 16 0 0 1 34 0Z"/>
+    <path fill="#e35a42" d="M82 12a17 16 0 0 1 17-16v16Z"/>
+    <path d="M84 26h30M84 42h30M84 56h30" stroke="#b8a990" stroke-width="1.6"/>
+    <!-- Main red gambrel barn body (2-tone) -->
+    <path fill="#df4d36" d="M4 26 44-4 84 26v40H4Z"/>
+    <path fill="#b33422" d="M62 26 44-4 84 26v40H62Z"/>
+    <!-- Crisp cream roof eaves & cupola -->
+    <path d="M-2 29 44-7 90 29" fill="none" stroke="#fff7e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Barn double door with crisp white X-bracing -->
+    <path fill="#962a1b" d="M26 66V38h36v28Z"/>
+    <path d="M26 38h36v28H26ZM26 38l36 28m0-28L26 66" fill="none" stroke="#fff7e6" stroke-width="2.4"/>
     <!-- Hayloft window -->
-    <rect x="33" y="21" width="14" height="12" rx="1.5" fill="#5e2a1e" stroke="#fff6e6" stroke-width="1.6"/>
+    <path fill="#153651" d="M35 12h18v15H35Z"/>
+    <path d="M35 12h18v15H35Z" fill="none" stroke="#fff7e6" stroke-width="2.2"/>
   </g>
+  <use href="#tree" transform="translate(508 238) scale(.86)"/>
+  <use href="#tree" transform="translate(668 236) scale(.92)"/>
 
   <!-- Midground sunny meadow ridge -->
-  <path d="M0 278Q185 224 388 258T740 242V440H0Z" fill="url(#midHill)"/>
+  <path fill="url(#midHill)" d="M0 246Q188 204 392 238T740 222V440H0Z"/>
 
-  <!-- Wooden pasture fence along the midground ridge -->
-  <g stroke="#8a5d34" stroke-linecap="round">
-    <path d="M292 252Q430 264 568 248" fill="none" stroke-width="3.2"/>
-    <path d="M292 263Q430 275 568 259" fill="none" stroke-width="3.2"/>
-    <line x1="304" y1="244" x2="304" y2="275" stroke-width="4.4"/>
-    <line x1="356" y1="249" x2="356" y2="280" stroke-width="4.4"/>
-    <line x1="410" y1="252" x2="410" y2="283" stroke-width="4.4"/>
-    <line x1="464" y1="250" x2="464" y2="281" stroke-width="4.4"/>
-    <line x1="516" y1="246" x2="516" y2="277" stroke-width="4.4"/>
-    <line x1="564" y1="240" x2="564" y2="271" stroke-width="4.4"/>
+  <!-- Continuous Perspective Wooden Pasture Fence across the ENTIRE width (absolute M posts!) -->
+  <g stroke="#7d4f28" stroke-linecap="round" fill="none">
+    <path d="M0 246Q192 222 396 244T740 232" stroke-width="3.6"/>
+    <path d="M0 258Q192 234 396 256T740 244" stroke-width="3.6"/>
+    <path d="M36 236v32M114 228v32M192 225v32M272 228v32M352 234v32M432 238v32M512 238v32M592 235v32M672 228v32" stroke-width="5"/>
   </g>
+  <!-- Trees along left-midground fence -->
+  <use href="#tree" transform="translate(132 252) scale(.82)"/>
+  <use href="#tree" transform="translate(184 260) scale(.64)"/>
 
-  <!-- Foreground lush meadow -->
-  <path d="M0 322Q210 278 445 304T740 294V440H0Z" fill="url(#foreHill)"/>
-  <path d="M260 368Q465 338 665 362Q710 368 740 362V440H210Z" fill="#77bf54" opacity="0.5"/>
+  <!-- Layer 4: Lush Foreground Pasture, Sculpted Sheep Flock & 2-Tone Golden Hay Bales -->
+  <path fill="url(#foreHill)" d="M0 296Q208 256 442 288T740 274V440H0Z"/>
+  <path fill="#66be52" opacity=".42" d="M180 344Q432 308 740 332v108H140Z"/>
 
-  <!-- Back-right rolled hay bale (separated from foreground bale) -->
-  <g transform="translate(612 292)">
-    <ellipse cx="18" cy="40" rx="44" ry="11" fill="#3b732b" opacity="0.34"/>
-    <!-- Cylinder body -->
-    <path d="M-2 -18h46a28 28 0 0 1 0 56h-46Z" fill="url(#haySide)" stroke="#8c5810" stroke-width="2"/>
-    <path d="M12 -16q12 26 0 52M28 -15q12 25 0 50" fill="none" stroke="#9e6416" stroke-width="1.6" opacity="0.72"/>
-    <!-- Front spiral face -->
-    <ellipse cx="-2" cy="10" rx="22" ry="28" fill="url(#hayFront)" stroke="#8c5810" stroke-width="2"/>
-    <path d="M-2 10m-14 0a14 18 0 1 1 28 0a9.5 12 0 1 1-19 0a4.8 6 0 1 1 9.6 0" fill="none" stroke="#b07216" stroke-width="1.9" stroke-linecap="round"/>
+  <!-- Midground grazing sheep & back-right hay bale -->
+  <use href="#sheep" transform="translate(264 316) scale(.62)"/>
+  <use href="#sheep" transform="translate(388 308) scale(.68) scale(-1 1)"/>
+  <use href="#hayBale" transform="translate(626 322) scale(.92)"/>
+
+  <!-- HERO FOREGROUND ENSEMBLE: Large Golden Hay Bale + Bold Hero Fluffy Sheep! -->
+  <use href="#hayBale" transform="translate(332 378) scale(1.14)"/>
+  <use href="#sheep" transform="translate(514 366) scale(1.26)"/>
+
+  <!-- Layer 5: Dark Foreground Meadow Framing Slope, Pine Silhouettes, Grass & Daisies -->
+  <g id="foregroundFrame">
+    <path fill="#1b6e49" d="M0 356q108-12 204 42l34 42H0Z"/>
+    <path fill="#11523c" d="M0 392q86-6 158 48H0Z"/>
+    <g fill="#124f40">
+      <use href="#pine" transform="translate(34 426) scale(1.78)"/>
+      <use href="#pine" transform="translate(102 436) scale(1.24)"/>
+    </g>
+    <use href="#grass" transform="translate(148 432) scale(1.3)"/>
+    <use href="#grass" transform="translate(212 438) scale(1.05)"/>
+    <use href="#flower" transform="translate(168 424)"/>
+    <use href="#flower" transform="translate(192 432) scale(.86)"/>
+
+    <!-- Right foreground dark slope & daisies -->
+    <path fill="#11523c" d="M740 382q-74-6-138 58h138Z"/>
+    <use href="#grass" transform="translate(658 436) scale(1.25)"/>
+    <use href="#grass" transform="translate(714 434) scale(1.4)"/>
+    <use href="#flower" transform="translate(636 426)"/>
+    <use href="#flower" transform="translate(688 422) scale(.92)"/>
+    <use href="#flower" transform="translate(432 420) scale(.86)"/>
   </g>
-
-  <!-- Smaller grazing sheep in midground -->
-  <g transform="translate(394 294) scale(0.76)">
-    <ellipse cx="0" cy="36" rx="34" ry="8" fill="#3a732a" opacity="0.32"/>
-    <rect x="-22" y="14" width="7" height="22" rx="3" fill="#3a332d"/>
-    <rect x="-8" y="16" width="7" height="20" rx="3" fill="#3a332d"/>
-    <rect x="8" y="16" width="7" height="20" rx="3" fill="#3a332d"/>
-    <rect x="20" y="14" width="7" height="22" rx="3" fill="#3a332d"/>
-    <g fill="#ffffff" stroke="#6c7d64" stroke-width="2">
-      <circle cx="-18" cy="-4" r="16"/>
-      <circle cx="0" cy="-12" r="18"/>
-      <circle cx="18" cy="-4" r="16"/>
-      <circle cx="-12" cy="8" r="15"/>
-      <circle cx="12" cy="8" r="15"/>
-    </g>
-    <ellipse cx="0" cy="0" rx="26" ry="18" fill="#ffffff"/>
-    <!-- Grazing head tilted down-right -->
-    <g transform="translate(32 8) rotate(22)">
-      <ellipse cx="0" cy="0" rx="13" ry="10.5" fill="#3a332d"/>
-      <ellipse cx="-8" cy="-8" rx="7" ry="3.8" transform="rotate(-24 -8 -8)" fill="#3a332d"/>
-      <circle cx="4" cy="-2" r="2.5" fill="#ffffff"/>
-      <circle cx="4.8" cy="-2" r="1.2" fill="#1a1714"/>
-      <ellipse cx="3" cy="3.5" rx="2.6" ry="1.6" fill="#f09aa3" opacity="0.72"/>
-    </g>
-  </g>
-
-  <!-- Foreground rolled hay bale (lower-left of focal area) -->
-  <g transform="translate(334 362)">
-    <ellipse cx="14" cy="44" rx="54" ry="13" fill="#376b27" opacity="0.36"/>
-    <!-- Cylinder body -->
-    <path d="M-4 -24h56a34 34 0 0 1 0 68h-56Z" fill="url(#haySide)" stroke="#8c5810" stroke-width="2.2"/>
-    <path d="M12 -22q14 32 0 64M32 -21q14 31 0 62" fill="none" stroke="#9e6416" stroke-width="1.8" opacity="0.72"/>
-    <!-- Front spiral face -->
-    <ellipse cx="-4" cy="10" rx="26" ry="34" fill="url(#hayFront)" stroke="#8c5810" stroke-width="2.2"/>
-    <path d="M-4 10m-17 0a17 22 0 1 1 34 0a11.5 15 0 1 1-23 0a5.8 7.5 0 1 1 11.6 0" fill="none" stroke="#b07216" stroke-width="2.2" stroke-linecap="round"/>
-    <!-- Stray golden straw wisps -->
-    <path d="M-28 -10l-9-5M-28 24l-10 4M48 -14l10-6M54 32l9 5" stroke="#f0be43" stroke-width="2.2" stroke-linecap="round"/>
-  </g>
-
-  <!-- Main hero sheep (center-right foreground, cheerful lookout) -->
-  <g transform="translate(524 344)">
-    <ellipse cx="0" cy="48" rx="48" ry="11" fill="#356926" opacity="0.36"/>
-    <!-- Legs -->
-    <rect x="-28" y="18" width="9" height="30" rx="4" fill="#3a332d"/>
-    <rect x="-11" y="20" width="9" height="28" rx="4" fill="#3a332d"/>
-    <rect x="9" y="20" width="9" height="28" rx="4" fill="#3a332d"/>
-    <rect x="25" y="18" width="9" height="30" rx="4" fill="#3a332d"/>
-    <!-- Fluffy wool cloud body -->
-    <g fill="#ffffff" stroke="#66785e" stroke-width="2.2">
-      <circle cx="-26" cy="-4" r="21"/>
-      <circle cx="-6" cy="-18" r="23"/>
-      <circle cx="18" cy="-14" r="22"/>
-      <circle cx="30" cy="2" r="19"/>
-      <circle cx="-18" cy="14" r="19"/>
-      <circle cx="6" cy="16" r="20"/>
-      <circle cx="24" cy="14" r="17"/>
-    </g>
-    <ellipse cx="2" cy="0" rx="36" ry="24" fill="#ffffff"/>
-    <!-- Cute face & ears -->
-    <g transform="translate(-34 -10)">
-      <ellipse cx="-12" cy="-10" rx="11" ry="5.6" transform="rotate(-24 -12 -10)" fill="#3a332d"/>
-      <ellipse cx="14" cy="-10" rx="11" ry="5.6" transform="rotate(24 14 -10)" fill="#3a332d"/>
-      <ellipse cx="0" cy="2" rx="17" ry="15.5" fill="#3a332d"/>
-      <!-- Fluffy wool tuft on top of head -->
-      <circle cx="-6" cy="-13" r="7.5" fill="#ffffff" stroke="#66785e" stroke-width="1.8"/>
-      <circle cx="2" cy="-15" r="8.2" fill="#ffffff" stroke="#66785e" stroke-width="1.8"/>
-      <circle cx="9" cy="-12" r="6.8" fill="#ffffff" stroke="#66785e" stroke-width="1.8"/>
-      <ellipse cx="1" cy="-11" rx="10" ry="6" fill="#ffffff"/>
-      <!-- Expressive eyes & smile -->
-      <circle cx="-6" cy="0" r="3.4" fill="#ffffff"/>
-      <circle cx="-5.2" cy="0" r="1.7" fill="#1a1714"/>
-      <circle cx="6" cy="0" r="3.4" fill="#ffffff"/>
-      <circle cx="6.8" cy="0" r="1.7" fill="#1a1714"/>
-      <ellipse cx="-10" cy="6" rx="3.4" ry="2" fill="#f09aa3" opacity="0.72"/>
-      <ellipse cx="10" cy="6" rx="3.4" ry="2" fill="#f09aa3" opacity="0.72"/>
-      <path d="M-3.5 7.5q3.5 3.4 7 0" fill="none" stroke="#e9ded2" stroke-width="1.8" stroke-linecap="round"/>
-    </g>
-  </g>
-
-  <!-- Foreground wild daisies & grass tufts -->
-  <g>
-    <path d="M430 418l-5-13M430 418l1-15M430 418l7-11" stroke="#458a35" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M640 412l-5-14M640 412l1-16M640 412l7-12" stroke="#458a35" stroke-width="2.4" stroke-linecap="round"/>
-    <g transform="translate(460 404)">
-      <circle cx="-4" cy="0" r="3" fill="#ffffff"/><circle cx="4" cy="0" r="3" fill="#ffffff"/>
-      <circle cx="0" cy="-4" r="3" fill="#ffffff"/><circle cx="0" cy="4" r="3" fill="#ffffff"/>
-      <circle cx="0" cy="0" r="2.6" fill="#f6c436"/>
-    </g>
-    <g transform="translate(604 396)">
-      <circle cx="-3.6" cy="0" r="2.7" fill="#ffffff"/><circle cx="3.6" cy="0" r="2.7" fill="#ffffff"/>
-      <circle cx="0" cy="-3.6" r="2.7" fill="#ffffff"/><circle cx="0" cy="3.6" r="2.7" fill="#ffffff"/>
-      <circle cx="0" cy="0" r="2.3" fill="#f6c436"/>
-    </g>
-    <g transform="translate(686 382)">
-      <circle cx="-3.5" cy="0" r="2.6" fill="#ffffff"/><circle cx="3.5" cy="0" r="2.6" fill="#ffffff"/>
-      <circle cx="0" cy="-3.5" r="2.6" fill="#ffffff"/><circle cx="0" cy="3.5" r="2.6" fill="#ffffff"/>
-      <circle cx="0" cy="0" r="2.2" fill="#f6c436"/>
-    </g>
-  </g>
-
 </svg>
