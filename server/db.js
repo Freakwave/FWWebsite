@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { isValidSyncStateKey, mergePuzzleState } from '../src/shared/sync-merge.js';
 
 const require = createRequire(import.meta.url);
 const { DatabaseSync } = require('node:sqlite');
@@ -144,6 +145,54 @@ const MIGRATIONS = [
       );
     `,
   },
+  {
+    version: 5,
+    name: 'player_sync',
+    sql: `
+      CREATE TABLE IF NOT EXISTS sync_profiles (
+        id TEXT PRIMARY KEY,
+        code_hash TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        last_sync_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS sync_passkeys (
+        credential_id TEXT PRIMARY KEY,
+        profile_id TEXT NOT NULL REFERENCES sync_profiles(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        public_key_pem TEXT NOT NULL,
+        algorithm INTEGER NOT NULL,
+        sign_count INTEGER NOT NULL DEFAULT 0,
+        transports TEXT NOT NULL DEFAULT '[]',
+        backed_up INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        last_used_at TEXT
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_sync_passkeys_profile
+        ON sync_passkeys(profile_id);
+
+      CREATE TABLE IF NOT EXISTS sync_sessions (
+        token_hash TEXT PRIMARY KEY,
+        profile_id TEXT NOT NULL REFERENCES sync_profiles(id) ON DELETE CASCADE,
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        last_seen_at TEXT NOT NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_sync_sessions_profile
+        ON sync_sessions(profile_id);
+
+      CREATE TABLE IF NOT EXISTS sync_states (
+        profile_id TEXT NOT NULL REFERENCES sync_profiles(id) ON DELETE CASCADE,
+        state_key TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (profile_id, state_key)
+      );
+    `,
+  },
 ];
 
 export function computeMedian(values) {
@@ -196,6 +245,7 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
   }
 
   const db = new DatabaseSync(dbPath);
+  db.exec('PRAGMA foreign_keys = ON;');
   if (dbPath !== ':memory:') {
     db.exec('PRAGMA journal_mode = WAL;');
     db.exec('PRAGMA busy_timeout = 5000;');
@@ -310,6 +360,81 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       WHERE credential_id = ?
     `),
     deletePasskey: db.prepare('DELETE FROM admin_passkeys WHERE credential_id = ?'),
+    insertSyncProfile: db.prepare(`
+      INSERT INTO sync_profiles (id, code_hash, created_at, updated_at, last_sync_at)
+      VALUES (?, ?, ?, ?, ?)
+    `),
+    getSyncProfileById: db.prepare(`
+      SELECT id, code_hash, created_at, updated_at, last_sync_at
+      FROM sync_profiles
+      WHERE id = ?
+    `),
+    getSyncProfileByCodeHash: db.prepare(`
+      SELECT id, code_hash, created_at, updated_at, last_sync_at
+      FROM sync_profiles
+      WHERE code_hash = ?
+    `),
+    updateSyncProfileCode: db.prepare(`
+      UPDATE sync_profiles SET code_hash = ?, updated_at = ? WHERE id = ?
+    `),
+    touchSyncProfile: db.prepare(`
+      UPDATE sync_profiles SET updated_at = ?, last_sync_at = ? WHERE id = ?
+    `),
+    deleteSyncProfile: db.prepare('DELETE FROM sync_profiles WHERE id = ?'),
+    listSyncPasskeys: db.prepare(`
+      SELECT credential_id, profile_id, name, public_key_pem, algorithm, sign_count, transports, backed_up, created_at, last_used_at
+      FROM sync_passkeys
+      WHERE profile_id = ?
+      ORDER BY created_at DESC
+    `),
+    getSyncPasskey: db.prepare(`
+      SELECT credential_id, profile_id, name, public_key_pem, algorithm, sign_count, transports, backed_up, created_at, last_used_at
+      FROM sync_passkeys
+      WHERE credential_id = ?
+    `),
+    insertSyncPasskey: db.prepare(`
+      INSERT INTO sync_passkeys (
+        credential_id, profile_id, name, public_key_pem, algorithm, sign_count, transports, backed_up, created_at, last_used_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+    `),
+    updateSyncPasskeyUsage: db.prepare(`
+      UPDATE sync_passkeys
+      SET sign_count = ?, backed_up = ?, last_used_at = ?
+      WHERE credential_id = ?
+    `),
+    deleteSyncPasskey: db.prepare(`
+      DELETE FROM sync_passkeys WHERE profile_id = ? AND credential_id = ?
+    `),
+    insertSyncSession: db.prepare(`
+      INSERT INTO sync_sessions (token_hash, profile_id, created_at, expires_at, last_seen_at)
+      VALUES (?, ?, ?, ?, ?)
+    `),
+    getSyncSession: db.prepare(`
+      SELECT token_hash, profile_id, created_at, expires_at, last_seen_at
+      FROM sync_sessions
+      WHERE token_hash = ?
+    `),
+    touchSyncSession: db.prepare(`
+      UPDATE sync_sessions SET last_seen_at = ?, expires_at = ? WHERE token_hash = ?
+    `),
+    deleteSyncSession: db.prepare('DELETE FROM sync_sessions WHERE token_hash = ?'),
+    pruneSyncSessions: db.prepare('DELETE FROM sync_sessions WHERE expires_at <= ?'),
+    getSyncStates: db.prepare(`
+      SELECT state_key, payload, updated_at
+      FROM sync_states
+      WHERE profile_id = ?
+    `),
+    getSyncStateByKey: db.prepare(`
+      SELECT payload, updated_at
+      FROM sync_states
+      WHERE profile_id = ? AND state_key = ?
+    `),
+    upsertSyncState: db.prepare(`
+      INSERT INTO sync_states (profile_id, state_key, payload, updated_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(profile_id, state_key)
+      DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at
+    `),
   };
 
   function getJsonSetting(key, fallback) {
@@ -1439,6 +1564,204 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
     };
   }
 
+  function mapSyncPasskeyRow(row) {
+    if (!row) return null;
+    let transports = [];
+    try {
+      const parsed = JSON.parse(row.transports);
+      if (Array.isArray(parsed)) transports = parsed;
+    } catch {
+      transports = [];
+    }
+    return {
+      credentialId: row.credential_id,
+      profileId: row.profile_id,
+      name: row.name,
+      publicKeyPem: row.public_key_pem,
+      algorithm: row.algorithm,
+      signCount: row.sign_count,
+      transports,
+      backedUp: Boolean(row.backed_up),
+      createdAt: row.created_at,
+      lastUsedAt: row.last_used_at,
+    };
+  }
+
+  function createSyncProfile({ id, codeHash }) {
+    const ts = now().toISOString();
+    stmts.insertSyncProfile.run(id, codeHash, ts, ts, ts);
+    return { id, codeHash, createdAt: ts, updatedAt: ts, lastSyncAt: ts };
+  }
+
+  function getSyncProfileById(id) {
+    const row = stmts.getSyncProfileById.get(id);
+    if (!row) return null;
+    return {
+      id: row.id,
+      codeHash: row.code_hash,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      lastSyncAt: row.last_sync_at,
+    };
+  }
+
+  function getSyncProfileByCodeHash(codeHash) {
+    const row = stmts.getSyncProfileByCodeHash.get(codeHash);
+    if (!row) return null;
+    return {
+      id: row.id,
+      codeHash: row.code_hash,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      lastSyncAt: row.last_sync_at,
+    };
+  }
+
+  function rotateSyncProfileCode(profileId, newCodeHash) {
+    const ts = now().toISOString();
+    const info = stmts.updateSyncProfileCode.run(newCodeHash, ts, profileId);
+    return info.changes > 0;
+  }
+
+  function deleteSyncProfile(profileId) {
+    const info = stmts.deleteSyncProfile.run(profileId);
+    return info.changes > 0;
+  }
+
+  function listSyncPasskeys(profileId) {
+    return stmts.listSyncPasskeys.all(profileId).map(mapSyncPasskeyRow);
+  }
+
+  function getSyncPasskey(credentialId) {
+    return mapSyncPasskeyRow(stmts.getSyncPasskey.get(credentialId));
+  }
+
+  function createSyncPasskey({
+    credentialId,
+    profileId,
+    name,
+    publicKeyPem,
+    algorithm,
+    signCount = 0,
+    transports = [],
+    backedUp = false,
+  }) {
+    const createdAt = now().toISOString();
+    const cleanName = String(name ?? '').trim().slice(0, 80) || 'Passkey';
+    stmts.insertSyncPasskey.run(
+      credentialId,
+      profileId,
+      cleanName,
+      publicKeyPem,
+      algorithm,
+      signCount,
+      JSON.stringify(Array.isArray(transports) ? transports : []),
+      backedUp ? 1 : 0,
+      createdAt,
+    );
+    return getSyncPasskey(credentialId);
+  }
+
+  function updateSyncPasskeyUsage(credentialId, signCount, backedUp = false) {
+    stmts.updateSyncPasskeyUsage.run(signCount, backedUp ? 1 : 0, now().toISOString(), credentialId);
+  }
+
+  function deleteSyncPasskey(profileId, credentialId) {
+    const info = stmts.deleteSyncPasskey.run(profileId, credentialId);
+    return info.changes > 0;
+  }
+
+  function createSyncSession({ tokenHash, profileId, expiresAt }) {
+    const createdAt = now().toISOString();
+    stmts.pruneSyncSessions.run(createdAt);
+    stmts.insertSyncSession.run(tokenHash, profileId, createdAt, expiresAt, createdAt);
+    return { tokenHash, profileId, createdAt, expiresAt, lastSeenAt: createdAt };
+  }
+
+  function validateSyncSession(tokenHash, rollingExpiresAt = null) {
+    if (!tokenHash) return null;
+    const row = stmts.getSyncSession.get(tokenHash);
+    if (!row) return null;
+    const currentIso = now().toISOString();
+    if (row.expires_at <= currentIso) {
+      stmts.deleteSyncSession.run(tokenHash);
+      return null;
+    }
+    const nextExpires = rollingExpiresAt || row.expires_at;
+    stmts.touchSyncSession.run(currentIso, nextExpires, tokenHash);
+    return {
+      tokenHash: row.token_hash,
+      profileId: row.profile_id,
+      createdAt: row.created_at,
+      expiresAt: nextExpires,
+      lastSeenAt: currentIso,
+    };
+  }
+
+  function deleteSyncSession(tokenHash) {
+    if (!tokenHash) return;
+    stmts.deleteSyncSession.run(tokenHash);
+  }
+
+  function getSyncStates(profileId) {
+    const rows = stmts.getSyncStates.all(profileId);
+    const states = {};
+    for (const row of rows) {
+      try {
+        states[row.state_key] = JSON.parse(row.payload);
+      } catch {
+        // Ignore corrupted entries
+      }
+    }
+    return states;
+  }
+
+  function mergeAndUpsertSyncStates(profileId, incomingStates) {
+    const tsIso = now().toISOString();
+    let changedCount = 0;
+
+    db.exec('BEGIN');
+    try {
+      for (const [stateKey, incoming] of Object.entries(incomingStates ?? {})) {
+        if (!isValidSyncStateKey(stateKey)) continue;
+        if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) continue;
+
+        const existingRow = stmts.getSyncStateByKey.get(profileId, stateKey);
+        let existing = null;
+        if (existingRow) {
+          try {
+            existing = JSON.parse(existingRow.payload);
+          } catch {
+            existing = null;
+          }
+        }
+
+        const merged = existing ? mergePuzzleState(existing, incoming) : incoming;
+        const serialized = JSON.stringify(merged);
+        if (serialized.length > 32_768) continue;
+
+        if (!existingRow || existingRow.payload !== serialized) {
+          const updatedAt = typeof merged.updated === 'number' && Number.isFinite(merged.updated)
+            ? Math.floor(merged.updated)
+            : Date.now();
+          stmts.upsertSyncState.run(profileId, stateKey, serialized, updatedAt);
+          changedCount += 1;
+        }
+      }
+      stmts.touchSyncProfile.run(tsIso, tsIso, profileId);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+
+    return {
+      states: getSyncStates(profileId),
+      lastSyncAt: tsIso,
+      changedCount,
+    };
+  }
+
   function close() {
     db.close();
   }
@@ -1464,6 +1787,21 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
     createPasskey,
     updatePasskeyUsage,
     deletePasskey,
+    createSyncProfile,
+    getSyncProfileById,
+    getSyncProfileByCodeHash,
+    rotateSyncProfileCode,
+    deleteSyncProfile,
+    listSyncPasskeys,
+    getSyncPasskey,
+    createSyncPasskey,
+    updateSyncPasskeyUsage,
+    deleteSyncPasskey,
+    createSyncSession,
+    validateSyncSession,
+    deleteSyncSession,
+    getSyncStates,
+    mergeAndUpsertSyncStates,
     getDatabaseStats,
     pruneOldTelemetry,
     close,

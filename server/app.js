@@ -8,6 +8,7 @@ import { createAdminAuth } from './admin-auth.js';
 import { createContactRouter } from './contact.js';
 import { createAdminStore } from './db.js';
 import { createServerMetrics } from './metrics.js';
+import { createSyncRouter } from './sync.js';
 import { createTelemetryRouter } from './telemetry.js';
 import { parseAppRoute } from '../src/shared/routes.js';
 
@@ -56,6 +57,7 @@ export function createApp({ staticDirectory = distDirectory, contact, admin = {}
   app.use(metrics.middleware);
   app.get('/healthz', (_request, response) => response.status(200).json({ status: 'ok' }));
   app.use('/api/admin', createAdminRouter({ store, auth, metrics, puzzlesPath: admin.puzzlesPath }));
+  app.use('/api/sync', createSyncRouter({ store, now: admin.nowMs }));
   app.use('/api', createTelemetryRouter({ store, metrics, now: admin.nowMs }));
   app.use('/api', createContactRouter(contact));
   app.use(express.static(staticDirectory, {

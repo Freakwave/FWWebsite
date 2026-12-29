@@ -28,6 +28,7 @@
     <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5m5 5V6m5 10v-8"/></symbol>
     <symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.8 15.7 6.2M8.3 13.2l7.4 4.6"/></symbol>
     <symbol id="shuffle" viewBox="0 0 24 24"><path d="M16 4h4v4M4 18l5-5m11-9-9 9m5 7h4v-4M4 6l5 5m6 4 5 5"/></symbol>
+    <symbol id="sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.6L4 8m0-4v4h4M4 13a8 8 0 0 0 14.5 4.6L20 16m0 4v-4h-4"/></symbol>
   </svg>
   <header>
     <a class="brand" href="/">
@@ -40,6 +41,7 @@
       <a id="navArchive" href="/flussschleife/archiv"><svg aria-hidden="true"><use href="#calendar"/></svg>Archiv</a>
     </nav>
     <div class="tools">
+      <button id="syncBtn" type="button" aria-label="Spielstände synchronisieren" title="Spielstände synchronisieren"><svg aria-hidden="true"><use href="#sync"/></svg></button>
       <a id="statsBtn" href="/statistik" aria-label="Statistiken" title="Statistiken"><svg aria-hidden="true"><use href="#chart"/></svg></a>
       <button id="rules" aria-label="Spielanleitung"><svg aria-hidden="true"><use href="#help"/></svg></button>
     </div>
@@ -75,9 +77,12 @@
         <div>
           <span class="badge"><svg aria-hidden="true"><use href="#chart"/></svg> Dein Rätsel-Tagebuch</span>
           <h1 tabindex="-1">Statistiken</h1>
-          <p class="stats-sub">Alle Werte werden ausschließlich lokal in diesem Browser berechnet – ohne Konto und ohne Tracking.</p>
+          <p id="statsSyncHint" class="stats-sub">Alle Werte werden ausschließlich lokal in diesem Browser berechnet – ohne Konto und ohne Tracking.</p>
         </div>
-        <a href="/" class="secondary stats-back"><svg aria-hidden="true"><use href="#grid"/></svg>Alle Spiele</a>
+        <div class="stats-head-actions">
+          <button id="statsSyncBtn" type="button" class="secondary"><svg aria-hidden="true"><use href="#sync"/></svg><span>Geräte synchronisieren</span></button>
+          <a href="/" class="secondary stats-back"><svg aria-hidden="true"><use href="#grid"/></svg>Alle Spiele</a>
+        </div>
       </div>
       <div id="statsKpis" class="stats-kpis"></div>
       <div class="stats-panel">
@@ -183,6 +188,13 @@
       <button class="secondary" value="cancel">Abbrechen</button>
       <button class="confirm-danger" value="confirm">Neu starten</button>
     </form>
+  </dialog>
+  <dialog id="syncDialog" aria-labelledby="syncTitle">
+    <div class="dialog-head">
+      <h2 id="syncTitle">Geräte synchronisieren</h2>
+      <form method="dialog"><button class="dialog-close" aria-label="Schließen">×</button></form>
+    </div>
+    <div id="syncDialogBody" class="dialog-body"></div>
   </dialog>
   <script type="module" src="/src/shell/app.js"></script>
 </body>

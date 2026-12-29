@@ -15,6 +15,7 @@ import { buildShareText, copyShareText } from './share.js';
 import { monthKey, renderArchiveCalendarHtml, shiftMonth } from './archive-calendar.js';
 import { renderGuideTechniquesHtml } from './lexicon.js';
 import { isChunkLoadError, shouldAttemptChunkReload } from './chunk-recovery.js';
+import { createSyncController } from './sync.js';
 import {
   getAnnouncement,
   getPuzzleOverride,
@@ -204,6 +205,7 @@ function save() {
     console.error(error);
     $('#warning').textContent = 'Speichern nicht möglich. Dein Fortschritt bleibt nur bis zum Neuladen erhalten.';
   }
+  syncController?.schedulePush(Boolean(state.solved));
 }
 
 function streakDays(overview = false) {
@@ -687,7 +689,7 @@ function pause() {
 }
 
 function anyDialogOpen() {
-  return Boolean($('#guideDialog')?.open || $('#confirmDialog')?.open);
+  return Boolean($('#guideDialog')?.open || $('#confirmDialog')?.open || $('#syncDialog')?.open);
 }
 
 function resume() {
@@ -1019,7 +1021,21 @@ function renderSiteBanner() {
   banner.hidden = false;
 }
 
+const syncController = createSyncController({
+  dialog: $('#syncDialog'),
+  triggerBtn: $('#syncBtn'),
+  statsHintEl: $('#statsSyncHint'),
+  statsBtnEl: $('#statsSyncBtn'),
+  onStatesMerged: () => {
+    memory.clear();
+    route();
+  },
+  onPauseGame: () => pause(),
+  onResumeGame: () => resume(),
+});
+
 route();
+syncController.init();
 loadSiteConfig().then((cfg) => {
   if (!cfg) return;
   renderSiteBanner();
