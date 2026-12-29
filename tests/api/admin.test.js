@@ -232,6 +232,32 @@ describe('Admin & anonymous telemetry API', () => {
       });
     }
 
+    // Add a second game solve on level 0 & level 1 to verify cross-game perLevel aggregation
+    await send({ type: 'start', visitorId: 'visitor_two_002', gameId: 'tracks', puzzleDate: '2026-12-27', level: 0 });
+    await send({
+      type: 'solve',
+      visitorId: 'visitor_two_002',
+      gameId: 'tracks',
+      puzzleDate: '2026-12-27',
+      level: 0,
+      durationSec: 300,
+      hintsUsed: 0,
+      movesCount: 10,
+      filledCount: 10,
+    });
+    await send({ type: 'start', visitorId: 'visitor_two_002', gameId: 'tracks', puzzleDate: '2026-12-27', level: 1 });
+    await send({
+      type: 'solve',
+      visitorId: 'visitor_two_002',
+      gameId: 'tracks',
+      puzzleDate: '2026-12-27',
+      level: 1,
+      durationSec: 400,
+      hintsUsed: 0,
+      movesCount: 12,
+      filledCount: 12,
+    });
+
     // 14 distinct hint rules on v2's solved river puzzle to verify allHintRules does NOT truncate at 12
     for (let i = 1; i <= 14; i += 1) {
       await send({
@@ -303,9 +329,36 @@ describe('Admin & anonymous telemetry API', () => {
       max: 600,
     });
 
+    // perLevel aggregates across all games by difficulty level
+    expect(dash.body.perLevel).toHaveLength(3);
+    expect(dash.body.perLevel[0]).toMatchObject({
+      level: 0,
+      name: 'Leicht',
+      solves: 6,
+      medianSeconds: 210,
+      durationStats: {
+        count: 6,
+        min: 60,
+        q1: 135,
+        median: 210,
+        mean: 250,
+        q3: 285,
+        p95: 525,
+        max: 600,
+      },
+    });
+    expect(dash.body.perLevel[1]).toMatchObject({
+      level: 1,
+      name: 'Mittel',
+      solves: 1,
+      medianSeconds: 400,
+      durationStats: { count: 1, min: 400, q1: 400, median: 400, mean: 400, q3: 400, p95: 400, max: 400 },
+    });
+    expect(dash.body.perLevel[2]).toMatchObject({ level: 2, name: 'Knifflig', solves: 0, durationStats: null });
+
     expect(dash.body.allHintRules).toHaveLength(15); // 14 river + 1 bridges rule
     expect(dash.body.topHintRules).toHaveLength(12);
-    expect(dash.body.puzzleDurations.length).toBe(5);
+    expect(dash.body.puzzleDurations.length).toBe(7);
 
     const dropoff = dash.body.dropoffAnalysis;
     expect(dropoff.totalAbandoned).toBe(2);

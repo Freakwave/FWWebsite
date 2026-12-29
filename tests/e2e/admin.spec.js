@@ -116,6 +116,38 @@ test.describe('Admin dashboard & runtime site config', () => {
                 ],
               },
             ],
+            perLevel: [
+              {
+                level: 0,
+                name: 'Leicht',
+                starts: 30,
+                solves: 25,
+                hints: 2,
+                solveRate: 83,
+                medianSeconds: 115,
+                durationStats: { count: 25, min: 70, q1: 95, median: 115, mean: 125, q3: 150, p95: 195, max: 220 },
+              },
+              {
+                level: 1,
+                name: 'Mittel',
+                starts: 18,
+                solves: 14,
+                hints: 3,
+                solveRate: 78,
+                medianSeconds: 200,
+                durationStats: { count: 14, min: 145, q1: 170, median: 200, mean: 210, q3: 240, p95: 300, max: 330 },
+              },
+              {
+                level: 2,
+                name: 'Knifflig',
+                starts: 12,
+                solves: 8,
+                hints: 5,
+                solveRate: 67,
+                medianSeconds: 335,
+                durationStats: { count: 8, min: 240, q1: 280, median: 335, mean: 355, q3: 420, p95: 500, max: 540 },
+              },
+            ],
             puzzleDurations: [
               {
                 puzzleDate: '2026-12-27',
@@ -329,7 +361,15 @@ test.describe('Admin dashboard & runtime site config', () => {
     await firstBoxToggle.click();
     await expect(firstBoxToggle).toHaveAttribute('aria-expanded', 'false');
     await expect(firstBoxStats).toBeHidden();
+    await page.selectOption('#boxModeSelect', 'difficulty');
+    await expect(page.locator('#boxGameFilter')).toBeHidden();
+    await expect(page.locator('#durationBoxplot .boxplot-svg')).toHaveCount(3);
+    await expect(page.locator('#durationBoxplot')).toContainText('Leicht');
+    await expect(page.locator('#durationBoxplot')).toContainText('Mittel');
+    await expect(page.locator('#durationBoxplot')).toContainText('Knifflig');
+    await expect(page.locator('#durationBoxplot')).toContainText('n = 25 · alle Spiele');
     await page.selectOption('#boxModeSelect', 'levels');
+    await expect(page.locator('#boxGameFilter')).toBeVisible();
     await expect(page.locator('#durationBoxplot .boxplot-svg')).toHaveCount(3);
     await page.selectOption('#boxModeSelect', 'puzzles');
     await expect(page.locator('#durationBoxplot .boxplot-row')).toContainText('2026-12-27');

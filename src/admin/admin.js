@@ -487,9 +487,14 @@ function renderBoxPlots() {
   const host = $('#durationBoxplot');
   if (!host || !state.dashboard) return;
 
-  const { perGame = [], puzzleDurations = [] } = state.dashboard;
+  const { perGame = [], perLevel = [], puzzleDurations = [] } = state.dashboard;
   const gameFilter = state.boxGameFilter;
   const mode = state.boxMode;
+
+  const gameFilterEl = $('#boxGameFilter');
+  if (gameFilterEl) {
+    gameFilterEl.hidden = mode === 'difficulty';
+  }
 
   let items = [];
   if (mode === 'games') {
@@ -499,6 +504,14 @@ function renderBoxPlots() {
         title: g.title,
         subtitle: `n = ${g.durationStats.count}`,
         stats: g.durationStats,
+      }));
+  } else if (mode === 'difficulty') {
+    items = perLevel
+      .filter((lvl) => lvl.durationStats)
+      .map((lvl) => ({
+        title: lvl.name,
+        subtitle: `n = ${lvl.durationStats.count} · alle Spiele`,
+        stats: lvl.durationStats,
       }));
   } else if (mode === 'levels') {
     for (const g of perGame) {

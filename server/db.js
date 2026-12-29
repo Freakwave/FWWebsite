@@ -796,6 +796,31 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       })),
     }));
 
+    const perLevel = LEVEL_NAMES.map((name, level) => {
+      let starts = 0;
+      let solves = 0;
+      let hints = 0;
+      const durations = [];
+      for (const entry of perGameMap.values()) {
+        const lvl = entry.levels[level];
+        if (!lvl) continue;
+        starts += lvl.starts;
+        solves += lvl.solves;
+        hints += lvl.hints;
+        durations.push(...lvl.durations);
+      }
+      return {
+        level,
+        name,
+        starts,
+        solves,
+        hints,
+        solveRate: starts > 0 ? Math.min(100, Math.round((solves / starts) * 100)) : null,
+        medianSeconds: computeMedian(durations),
+        durationStats: computeDurationStats(durations),
+      };
+    });
+
     const totalHintsCount = totalHintsWithRule + totalHintsWithoutRule;
     const allHintRules = [...hintRuleCounts.values()]
       .map((item) => ({
@@ -1132,6 +1157,7 @@ export function createAdminStore({ dbPath = ':memory:', now = () => new Date() }
       visitors,
       dailySeries: [...dailyMap.values()],
       perGame,
+      perLevel,
       puzzleDurations,
       topHintRules,
       allHintRules,
