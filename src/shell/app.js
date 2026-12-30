@@ -474,7 +474,8 @@ function handleBoardAction(...args) {
   return outcome.result ?? null;
 }
 
-async function route() {
+async function route(options) {
+  const preserveScroll = options?.preserveScroll === true;
   const token = ++routeToken;
   pause();
   stopWinAnimation();
@@ -501,8 +502,10 @@ async function route() {
     $('#statsBtn')?.removeAttribute('aria-current');
     setOverviewGuide();
     renderOverview(today);
-    window.scrollTo(0, 0);
-    focusHeading('#overview h1');
+    if (!preserveScroll) {
+      window.scrollTo(0, 0);
+      focusHeading('#overview h1');
+    }
     hasRoutedOnce = true;
     return;
   }
@@ -520,8 +523,10 @@ async function route() {
     $('#statsBtn')?.setAttribute('aria-current', 'page');
     setOverviewGuide();
     renderStats(today);
-    window.scrollTo(0, 0);
-    focusHeading('#stats h1');
+    if (!preserveScroll) {
+      window.scrollTo(0, 0);
+      focusHeading('#stats h1');
+    }
     hasRoutedOnce = true;
     return;
   }
@@ -622,8 +627,10 @@ async function route() {
         : 'Für diesen Tag wurde noch kein Spiel generiert.';
       $('#more').className = 'primary';
       $('#more').hidden = false;
-      window.scrollTo(0, 0);
-      focusHeading('#game h1');
+      if (!preserveScroll) {
+        window.scrollTo(0, 0);
+        focusHeading('#game h1');
+      }
       hasRoutedOnce = true;
       return;
     }
@@ -638,8 +645,10 @@ async function route() {
     game.setup(grid, handleBoardAction, boardOptions);
     draw();
     resume();
-    window.scrollTo(0, 0);
-    focusHeading('#game h1');
+    if (!preserveScroll) {
+      window.scrollTo(0, 0);
+      focusHeading('#game h1');
+    }
   } else {
     document.title = archive ? `Archiv · ${game.title} – Giemsa` : `${game.title} – Giemsa`;
     archiveVisibleCount = ARCHIVE_PAGE_SIZE;
@@ -663,8 +672,10 @@ async function route() {
     $('#archive h2').textContent = archive ? 'Archiv · Alle Rätsel' : 'Die letzten Tage';
     $('#archive .row a').hidden = archive;
     renderArchivePage(dates, archive);
-    window.scrollTo(0, 0);
-    if (!archive) focusHeading('#home h1');
+    if (!preserveScroll) {
+      window.scrollTo(0, 0);
+      if (!archive) focusHeading('#home h1');
+    }
   }
   hasRoutedOnce = true;
 }
@@ -1021,15 +1032,40 @@ function renderSiteBanner() {
   banner.hidden = false;
 }
 
+function applySyncedStates(changedKeys = []) {
+  if (Array.isArray(changedKeys) && changedKeys.length) {
+    for (const changedKey of changedKeys) memory.delete(changedKey);
+  } else {
+    memory.clear();
+  }
+
+  if (day && grid) {
+    const currentKey = key(day, level);
+    if (!changedKeys.includes(currentKey)) {
+      if (state?.solved) renderWinNextGames(day);
+      return;
+    }
+    const merged = load(currentKey);
+    // Keep an actively played local attempt intact instead of jumping back to an older remote solve.
+    if (!state.solved && merged.solved && played(state)) {
+      memory.set(currentKey, state);
+      return;
+    }
+    state = merged;
+    draw();
+    if (!state.solved) resume();
+    return;
+  }
+
+  route({ preserveScroll: true });
+}
+
 const syncController = createSyncController({
   dialog: $('#syncDialog'),
   triggerBtn: $('#syncBtn'),
   statsHintEl: $('#statsSyncHint'),
   statsBtnEl: $('#statsSyncBtn'),
-  onStatesMerged: () => {
-    memory.clear();
-    route();
-  },
+  onStatesMerged: applySyncedStates,
   onPauseGame: () => pause(),
   onResumeGame: () => resume(),
 });

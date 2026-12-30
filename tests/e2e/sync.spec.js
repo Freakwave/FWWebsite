@@ -202,4 +202,80 @@ test.describe('Device sync (Passkey + Sync-Code & QR pairing)', () => {
     expect(stored?.seconds).toBe(73);
     await expect(page.locator('#dailySummary')).toContainText('1');
   });
+
+  test('does not reset Gleiswechsel tool, scroll position, or active board when background sync returns an older solved state', async ({ page }) => {
+    const today = dayKey();
+    const stateKey = `gleiswechsel:5:${today}:0`;
+    let pushCount = 0;
+
+    await page.route('**/api/sync/**', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === '/api/sync/session') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            authenticated: true,
+            profileId: 'prof-active',
+            lastSyncAt: new Date().toISOString(),
+            passkeys: [],
+          }),
+        });
+      }
+      if (url.pathname === '/api/sync/push') {
+        pushCount += 1;
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            states: pushCount >= 2 ? {
+              [stateKey]: {
+                tiles: {},
+                seconds: 42,
+                hintsUsed: 0,
+                solved: true,
+                updated: Date.now() - 60_000,
+              },
+            } : {},
+            lastSyncAt: new Date().toISOString(),
+            changedCount: 0,
+          }),
+        });
+      }
+      return route.fallback();
+    });
+
+    await page.setViewportSize({ width: 1280, height: 520 });
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Gleiswechsel' }).click();
+    await page.locator('#play').click();
+    await expect(page.locator('#railway')).toBeVisible();
+    // Wait for initial session sync to finish
+    await expect.poll(() => pushCount).toBeGreaterThanOrEqual(1);
+
+    // Select a non-'?' tool (× mark) and place it on an editable cell
+    const markTool = page.locator('#palette button[data-tool="mark"]');
+    await markTool.click();
+    await expect(markTool).toHaveAttribute('aria-pressed', 'true');
+
+    const editableCell = page.locator('#railway button[data-cell]:not(:disabled)').first();
+    await editableCell.click();
+
+    // Scroll down after placing the mark
+    const scrollBefore = await page.evaluate(() => {
+      window.scrollTo(0, 140);
+      return window.scrollY;
+    });
+
+    // Wait for the debounced push (2.5s) triggered by the move
+    const countBeforeWait = pushCount;
+    await expect.poll(() => pushCount, { timeout: 6000 }).toBeGreaterThan(countBeforeWait);
+
+    // Tool selection, scroll position, and active unsolved board must all remain intact
+    await expect(markTool).toHaveAttribute('aria-pressed', 'true');
+    const scrollAfter = await page.evaluate(() => window.scrollY);
+    expect(scrollAfter).toBe(scrollBefore);
+    await expect(page.locator('#game')).not.toHaveClass(/solved/);
+    await expect(page.locator('#palette')).toBeVisible();
+  });
 });
