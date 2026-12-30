@@ -38,6 +38,7 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const memory = new Map();
+const restartedKeys = new Set();
 
 const MAX_HISTORY = 200;
 const ARCHIVE_PAGE_SIZE = 18;
@@ -734,6 +735,7 @@ function draw(message = '', hint = null, { isHint = false } = {}) {
   state.solved = game.draw(grid, state, hint);
   if (state.solved) activeHint = null;
   if (!wasSolved && state.solved && day) {
+    restartedKeys.delete(key(day, level));
     const snap = progressSnapshot();
     trackSolve(mode, day, level, snap.durationSec, snap.hintsUsed, snap);
   }
@@ -870,7 +872,10 @@ $('#restart').onclick = () => {
 };
 confirmDialog.onclose = () => {
   if (confirmDialog.returnValue === 'confirm') {
-    if (day) trackReset(mode, day, level, progressSnapshot());
+    if (day) {
+      restartedKeys.add(key(day, level));
+      trackReset(mode, day, level, progressSnapshot());
+    }
     history.length = 0;
     redoHistory.length = 0;
     state = freshState();
@@ -1046,8 +1051,8 @@ function applySyncedStates(changedKeys = []) {
       return;
     }
     const merged = load(currentKey);
-    // Keep an actively played local attempt intact instead of jumping back to an older remote solve.
-    if (!state.solved && merged.solved && played(state)) {
+    // Keep an actively played or freshly restarted local attempt intact instead of jumping back to an older remote solve.
+    if (!state.solved && merged.solved && (played(state) || restartedKeys.has(currentKey))) {
       memory.set(currentKey, state);
       return;
     }

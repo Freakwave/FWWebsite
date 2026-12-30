@@ -277,5 +277,13 @@ test.describe('Device sync (Passkey + Sync-Code & QR pairing)', () => {
     expect(scrollAfter).toBe(scrollBefore);
     await expect(page.locator('#game')).not.toHaveClass(/solved/);
     await expect(page.locator('#palette')).toBeVisible();
+
+    // Restarting the puzzle must also stay unsolved when sync returns the older solved state
+    const countBeforeRestart = pushCount;
+    await page.locator('#restart').click();
+    await page.locator('#confirmDialog button[value="confirm"]').click();
+    await expect.poll(() => pushCount, { timeout: 6000 }).toBeGreaterThan(countBeforeRestart);
+    await expect(page.locator('#game')).not.toHaveClass(/solved/);
+    await expect(page.locator('#palette')).toBeVisible();
   });
 });
