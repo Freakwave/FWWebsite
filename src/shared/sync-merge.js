@@ -57,16 +57,24 @@ function stateMoves(state) {
     : 0;
 }
 
+function stateResetAt(state) {
+  return typeof state?.resetAt === 'number' && Number.isFinite(state.resetAt) && state.resetAt > 0
+    ? Math.floor(state.resetAt)
+    : 0;
+}
+
 /**
  * Deterministically merges two saved states for the same (game, date, level).
  *
  * Rules:
- * 1. A solved state always beats an unsolved state.
- * 2. Between two solved states:
+ * 1. An explicit restart (`resetAt`) supersedes states from before that restart,
+ *    including older solved states (unless a solve happened after `resetAt`).
+ * 2. A solved state always beats an unsolved state within the same attempt.
+ * 3. Between two solved states:
  *    - Prefer solved without hints (`hintsUsed === 0`) over solved with hints.
  *    - Prefer shorter `seconds` (when both are finite and > 0).
  *    - Tie-break by newer `updated` timestamp.
- * 3. Between two unsolved states:
+ * 4. Between two unsolved states:
  *    - Prefer newer `updated` timestamp.
  *    - Tie-break by higher `movesCount`.
  */
@@ -76,6 +84,17 @@ export function mergePuzzleState(localState, remoteState) {
 
   const localSolved = Boolean(localState.solved);
   const remoteSolved = Boolean(remoteState.solved);
+  const localReset = stateResetAt(localState);
+  const remoteReset = stateResetAt(remoteState);
+
+  if (localReset !== remoteReset) {
+    if (localReset > remoteReset) {
+      if (remoteSolved && stateUpdated(remoteState) > localReset) return remoteState;
+      return localState;
+    }
+    if (localSolved && stateUpdated(localState) > remoteReset) return localState;
+    return remoteState;
+  }
 
   if (localSolved && !remoteSolved) return localState;
   if (remoteSolved && !localSolved) return remoteState;

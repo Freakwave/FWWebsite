@@ -170,6 +170,11 @@ function sanitizeState(gameMode, saved) {
   merged.lastHintRule = typeof merged.lastHintRule === 'string' && merged.lastHintRule.trim()
     ? merged.lastHintRule.trim().slice(0, 80)
     : null;
+  if (typeof merged.resetAt === 'number' && Number.isFinite(merged.resetAt) && merged.resetAt > 0) {
+    merged.resetAt = Math.floor(merged.resetAt);
+  } else {
+    delete merged.resetAt;
+  }
   merged.solved = Boolean(merged.solved);
   return merged;
 }
@@ -879,10 +884,12 @@ confirmDialog.onclose = () => {
     history.length = 0;
     redoHistory.length = 0;
     state = freshState();
+    state.resetAt = Date.now();
     started = null;
     resume();
     draw();
     save();
+    syncController?.schedulePush(true);
   } else {
     resume();
   }

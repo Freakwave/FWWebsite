@@ -36,6 +36,27 @@ describe('sync-merge helpers', () => {
     expect(mergePuzzleState(inProgressOlder, inProgressNewer)).toBe(inProgressNewer);
   });
 
+  it('lets an explicit restart (resetAt) supersede older solved states symmetrically', () => {
+    const oldSolved = { tiles: { 0: 'EW' }, seconds: 60, hintsUsed: 0, solved: true, updated: 1000 };
+    const restarted = { tiles: {}, seconds: 0, solved: false, updated: 5000, resetAt: 5000 };
+    expect(mergePuzzleState(oldSolved, restarted)).toBe(restarted);
+    expect(mergePuzzleState(restarted, oldSolved)).toBe(restarted);
+
+    // Moves made after the restart stay ahead of the old solved state
+    const restartedWithMove = { tiles: { 1: 'NS' }, seconds: 12, solved: false, updated: 6000, resetAt: 5000 };
+    expect(mergePuzzleState(oldSolved, restartedWithMove)).toBe(restartedWithMove);
+    expect(mergePuzzleState(restarted, restartedWithMove)).toBe(restartedWithMove);
+
+    // A solve completed after the restart wins over the restarted state
+    const newSolve = { tiles: { 1: 'NS' }, seconds: 45, hintsUsed: 0, solved: true, updated: 7000 };
+    expect(mergePuzzleState(restarted, newSolve)).toBe(newSolve);
+    expect(mergePuzzleState(newSolve, restarted)).toBe(newSolve);
+
+    // Solving again within the same restarted attempt beats unsolved
+    const newSolveSameAttempt = { tiles: { 1: 'NS' }, seconds: 45, hintsUsed: 0, solved: true, updated: 7000, resetAt: 5000 };
+    expect(mergePuzzleState(restartedWithMove, newSolveSameAttempt)).toBe(newSolveSameAttempt);
+  });
+
   it('merges state maps and reports changed keys on both sides', () => {
     const localMap = {
       'flussschleife:5:2026-12-29:0': { solved: false, seconds: 15, updated: 1000 },
