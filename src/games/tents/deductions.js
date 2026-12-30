@@ -561,6 +561,94 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
       continue;
     }
 
+    // 8. double_line_packing: two adjacent rows (or columns) cannot place tents in the same or
+    //    adjacent columns (or rows) due to 8-neighbor non-touching. When the combined remaining
+    //    need of the 2-line band equals the band's max non-adjacent capacity, even-offset positions
+    //    in odd runs must be grass and single-cell odd-offset positions must be tents.
+    const checkDoubleBand = (isRows, idx0, need0, need1) => {
+      const totalNeed = need0 + need1;
+      if (totalNeed <= 0 || need0 < 0 || need1 < 0) return false;
+      const len = isRows ? w : h;
+      const activeCoords = [];
+      const cellsAt = new Map();
+      for (let k = 0; k < len; k++) {
+        const c0 = isRows ? idx0 * w + k : k * w + idx0;
+        const c1 = isRows ? (idx0 + 1) * w + k : k * w + (idx0 + 1);
+        const open = [];
+        if (cells[c0] === 0) open.push(c0);
+        if (cells[c1] === 0) open.push(c1);
+        if (open.length > 0) {
+          activeCoords.push(k);
+          cellsAt.set(k, open);
+        }
+      }
+      if (activeCoords.length === 0) return false;
+      const runs = lineRuns(activeCoords, 1);
+      const cap = maxCapacity(runs);
+      if (cap < totalNeed) return 'contradiction';
+      if (cap === totalNeed) {
+        const bandName = isRows
+          ? `Zeilen ${idx0 + 1} und ${idx0 + 2}`
+          : `Spalten ${idx0 + 1} und ${idx0 + 2}`;
+        for (const run of runs) {
+          if (run.length % 2 !== 1) continue;
+          // Odd-length run: even indices (0, 2, ...) must each hold a tent; odd indices (1, 3, ...) must be grass
+          for (let j = 1; j < run.length; j += 2) {
+            const open = cellsAt.get(run[j]);
+            if (open.length > 0) {
+              setCell(
+                open[0], -1, 'double_line_packing',
+                `In den benachbarten ${bandName} passen zusammen maximal ${totalNeed} Zelte – dazwischen bleibt ${coordLabel(w, open[0])} zwingend frei.`,
+                run.flatMap(k => cellsAt.get(k)),
+              );
+              return true;
+            }
+          }
+          for (let j = 0; j < run.length; j += 2) {
+            const open = cellsAt.get(run[j]);
+            if (open.length === 1) {
+              setCell(
+                open[0], 1, 'double_line_packing',
+                `In den benachbarten ${bandName} passen zusammen maximal ${totalNeed} Zelte – auf ${coordLabel(w, open[0])} muss zwingend ein Zelt stehen.`,
+                run.flatMap(k => cellsAt.get(k)),
+              );
+              return true;
+            }
+          }
+        }
+      }
+      return false;
+    };
+
+    for (let y = 0; y < h - 1; y++) {
+      let t0 = 0, t1 = 0;
+      for (let x = 0; x < w; x++) {
+        if (cells[y * w + x] === 1) t0++;
+        if (cells[(y + 1) * w + x] === 1) t1++;
+      }
+      const res = checkDoubleBand(true, y, rowClues[y] - t0, rowClues[y + 1] - t1);
+      if (res === 'contradiction') return { contradiction: true, stuck: false, rules, moves };
+      if (res) { progressed = true; break; }
+    }
+    if (progressed) {
+      if (singleStep) return { contradiction: false, stuck: false, rules, moves };
+      continue;
+    }
+    for (let x = 0; x < w - 1; x++) {
+      let t0 = 0, t1 = 0;
+      for (let y = 0; y < h; y++) {
+        if (cells[y * w + x] === 1) t0++;
+        if (cells[y * w + x + 1] === 1) t1++;
+      }
+      const res = checkDoubleBand(false, x, colClues[x] - t0, colClues[x + 1] - t1);
+      if (res === 'contradiction') return { contradiction: true, stuck: false, rules, moves };
+      if (res) { progressed = true; break; }
+    }
+    if (progressed) {
+      if (singleStep) return { contradiction: false, stuck: false, rules, moves };
+      continue;
+    }
+
     return { contradiction: false, stuck: true, rules, moves };
   }
 }

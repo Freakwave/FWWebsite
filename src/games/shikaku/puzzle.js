@@ -124,13 +124,11 @@ export function shikakuCandidate(seed, level = 0) {
     }
   }
 
-  // On Mittel/Knifflig require at least some non-trivial cell_single_clue or clue_forced_cells deductions
-  if (level >= 1) {
-    const nonTrivial = (res.rules.cell_single_clue ?? 0)
-      + (res.rules.cell_single_clue_narrow ?? 0)
-      + (res.rules.clue_forced_cells ?? 0);
-    if (nonTrivial < (level === 2 ? 3 : 1)) return null;
-  }
+  const deep = (res.rules.clue_forced_cells ?? 0) + (res.rules.candidate_orphan_prune ?? 0);
+  const advanced = (res.rules.cell_single_clue_narrow ?? 0) + deep;
+  if (level === 0 && deep > 0) return null;
+  if (level === 1 && ((res.rules.cell_single_clue ?? 0) < 2 || advanced < 1)) return null;
+  if (level === 2 && (advanced < 3 || deep < 1)) return null;
 
   return grid;
 }

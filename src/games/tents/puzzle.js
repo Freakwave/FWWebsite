@@ -114,9 +114,12 @@ export function tentsCandidate(seed, level = 0) {
     if ((board.cells[i] === 1 ? 1 : 0) !== solution[i]) return null;
   }
 
-  // Require at least one non-trivial deduction on Mittel/Knifflig
-  const advanced = (result.rules.tree_common_block ?? 0) + (result.rules.line_packing ?? 0) + (result.rules.tree_line_budget ?? 0);
-  if (level >= 1 && advanced === 0) return null;
+  // Separate difficulty tiers: Leicht purely local, Mittel with packing/common-block, Knifflig deeper
+  const expert = (result.rules.tree_line_budget ?? 0) + (result.rules.double_line_packing ?? 0);
+  const advanced = (result.rules.tree_common_block ?? 0) + (result.rules.line_packing ?? 0) + expert;
+  if (level === 0 && advanced > 0) return null;
+  if (level === 1 && advanced < 2) return null;
+  if (level === 2 && (advanced < 5 || ((result.rules.tree_common_block ?? 0) < 1 && expert < 1))) return null;
 
   return grid;
 }

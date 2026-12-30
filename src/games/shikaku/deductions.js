@@ -242,6 +242,42 @@ export function deduceShikaku(board, { singleStep = false } = {}) {
     }
     if (progressed) continue;
 
+    // 4. candidate_orphan_prune: eliminate any candidate rectangle `r` of clue `k` that would
+    //    leave some uncovered cell `u` outside `r` with zero valid covering rectangles from any other clue.
+    for (let k = 0; k < clues.length && !progressed; k++) {
+      if (placed[k] || cands[k].length < 2) continue;
+      for (let ci = 0; ci < cands[k].length; ci++) {
+        const r = cands[k][ci];
+        let orphans = false;
+        for (let u = 0; u < n; u++) {
+          if (covered[u] !== -1) continue;
+          const ux = u % w;
+          const uy = Math.floor(u / w);
+          if (rectContains(r, ux, uy)) continue;
+          let canCover = false;
+          for (let j = 0; j < clues.length; j++) {
+            if (j === k || placed[j]) continue;
+            if (cands[j].some(rj => rectContains(rj, ux, uy) && !rectsOverlap(rj, r))) {
+              canCover = true;
+              break;
+            }
+          }
+          if (!canCover) {
+            orphans = true;
+            break;
+          }
+        }
+        if (orphans) {
+          cands[k] = cands[k].filter((_, idx) => idx !== ci);
+          rules.candidate_orphan_prune = (rules.candidate_orphan_prune ?? 0) + 1;
+          progressed = true;
+          if (cands[k].length === 0) return { contradiction: true, stuck: false, rules, moves };
+          break;
+        }
+      }
+    }
+    if (progressed) continue;
+
     return { contradiction: false, stuck: true, rules, moves };
   }
 }

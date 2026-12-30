@@ -118,14 +118,12 @@ export function akariCandidate(seed, level = 0) {
     }
   }
 
-  // On Mittel/Knifflig require at least one diagonal/blocker/subset or unique_light_source deduction
-  if (level >= 1) {
-    const nonTrivial = (lastRes.rules.wall_diagonal_block ?? 0)
-      + (lastRes.rules.unlit_common_blocker ?? 0)
-      + (lastRes.rules.wall_subset_diff ?? 0)
-      + (lastRes.rules.unique_light_source ?? 0);
-    if (nonTrivial < (level === 2 ? 3 : 1)) return null;
-  }
+  // Separate difficulty tiers: Leicht purely local, Mittel with diagonal blocks, Knifflig with blockers/subsets
+  const expert = (lastRes.rules.unlit_common_blocker ?? 0) + (lastRes.rules.wall_subset_diff ?? 0);
+  const advanced = (lastRes.rules.wall_diagonal_block ?? 0) + expert;
+  if (level === 0 && advanced > 0) return null;
+  if (level === 1 && advanced < 1) return null;
+  if (level === 2 && (advanced < 3 || expert < 1)) return null;
 
   return { w, h, n, walls, solution };
 }

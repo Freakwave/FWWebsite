@@ -79,4 +79,23 @@ describe('Zeltplatz pure deterministic deductions', () => {
     const res = deduceTents(board);
     expect(res.contradiction).toBe(true);
   });
+
+  it('applies double_line_packing across two adjacent rows when combined need equals band capacity', () => {
+    // 5x6 board: trees on rows 1 and 4 (each has 2 open neighbors above & below, so no tree_single_spot).
+    // Rows 2 & 3 have rowClues 2 and 1 (neither triggers single-line packing on 5 cells),
+    // but the 2-row band {row 2, row 3} has combined need 3 === ceil(5/2), forcing cols 1 & 3 to grass.
+    const grid = {
+      w: 5,
+      h: 6,
+      trees: [5, 6, 7, 8, 9, 20, 21, 22, 23, 24],
+      rowClues: [2, 0, 2, 1, 0, 2],
+      colClues: [2, 2, 2, 2, 2],
+    };
+    const board = tentsModel(grid);
+    const res = deduceTents(board, { singleStep: true });
+    expect(res.contradiction).toBe(false);
+    expect(res.rules.double_line_packing).toBeGreaterThan(0);
+    expect(res.moves[0].value).toBe(-1);
+    expect([11, 16]).toContain(res.moves[0].cell);
+  });
 });

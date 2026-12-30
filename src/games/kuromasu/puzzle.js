@@ -199,16 +199,15 @@ export function kuromasuCandidate(seed, level = 0) {
   const maxClues = Math.ceil(n * (level === 0 ? 0.38 : level === 1 ? 0.34 : 0.32));
   if (clueCount > maxClues) return null;
 
-  // On Mittel/Knifflig require non-trivial deductions
+  // On Mittel/Knifflig require non-trivial deductions (strict daily tier filters live in build/generate-puzzles.js)
   if (level >= 1) {
     const nonTrivial = (lastRes.rules.clue_overflow_block ?? 0)
       + (lastRes.rules.connectivity_articulation ?? 0)
-      + (lastRes.rules.clue_corner_diagonal ?? 0)
-      + (lastRes.rules.clue_forced_extension ?? 0);
-    if (nonTrivial < (level === 2 ? 4 : 2)) return null;
+      + (lastRes.rules.clue_corner_diagonal ?? 0);
+    if (nonTrivial < (level === 2 ? 4 : 1)) return null;
   }
 
-  return { w, h, n, clues, solution };
+  return { w, h, n, clues, solution, rating: { rules: lastRes.rules } };
 }
 
 export function kuromasuFromRecipe(layout, level = 0, cycle = 0) {

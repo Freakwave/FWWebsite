@@ -126,6 +126,13 @@ const GENERATORS = {
     toRecipe(grid, seed, level) {
       if (!inRatioRange(grid, this.limits, level)) return null;
       if (grid.rating.greenRatio < 0.38 || grid.rating.greenRatio > 0.62) return null;
+      const r = grid.rating.rules ?? {};
+      const engpass = r['Engpass-Analyse'] ?? 0;
+      const rest = r['Restgröße'] ?? 0;
+      const unreach = r['Unerreichbare Farbe'] ?? 0;
+      if (level === 0 && (engpass > 0 || rest > 0)) return null;
+      if (level === 1 && engpass < 1) return null;
+      if (level === 2 && (engpass < 4 || unreach + rest < 2)) return null;
       return [seed, ...grid.clueCodes];
     },
     verify(recipe, level) {
@@ -147,6 +154,13 @@ const GENERATORS = {
     toRecipe(grid, seed, level) {
       if (!inRatioRange(grid, this.limits, level)) return null;
       if (grid.rating.horizontal < 0.35 || grid.rating.horizontal > 0.65) return null;
+      const r = grid.rating.rules ?? {};
+      const parity = r.inside_outside_parity ?? 0;
+      const loops = r.no_premature_loop ?? 0;
+      const threes = (r.adjacent_threes ?? 0) + (r.diagonal_threes ?? 0);
+      if (level === 0 && parity > 0) return null;
+      if (level === 1 && (parity < 1 || loops < 2)) return null;
+      if (level === 2 && (parity < 2 || loops < 6 || threes < 4)) return null;
       return [seed, ...grid.keptCells];
     },
     verify(recipe, level) {
@@ -164,7 +178,15 @@ const GENERATORS = {
   },
   zoodoku: {
     candidate: zoodokuCandidate,
-    toRecipe: (_grid, seed) => [seed],
+    toRecipe(grid, seed, level) {
+      const r = grid.rating?.rules ?? {};
+      const advanced = (r.lineIsolation ?? 0) + (r.intersectingCells ?? 0) +
+        (r.lineClaim ?? 0) + (r.overloadedLines ?? 0);
+      if (level === 0 && ((r.intersectingCells ?? 0) + (r.overloadedLines ?? 0)) > 0) return null;
+      if (level === 1 && advanced < 1) return null;
+      if (level === 2 && advanced < 2) return null;
+      return [seed];
+    },
     verify(recipe, level) {
       return verifyCycles(1, () => {
         const grid = zoodokuFromRecipe(orient(recipe, level, 0), level);
@@ -199,7 +221,15 @@ const GENERATORS = {
   },
   sunpath: {
     candidate: sunpathCandidate,
-    toRecipe: (_grid, seed) => [seed],
+    toRecipe(grid, seed, level) {
+      const r = grid.rating?.rules ?? {};
+      const pairRules = (r.reverseRayPair ?? 0) + (r.rayPairDifference ?? 0);
+      const coupling = r.rayInventoryCoupling ?? 0;
+      if (level === 0 && (coupling > 0 || pairRules > 1)) return null;
+      if (level === 1 && pairRules < 1) return null;
+      if (level === 2 && (coupling < 1 || pairRules < 1)) return null;
+      return [seed];
+    },
     verify(recipe, level) {
       const layout = orient(recipe, level, 0);
       return verifyCycles(4, cycle => {
@@ -292,7 +322,17 @@ const GENERATORS = {
   },
   kuromasu: {
     candidate: kuromasuCandidate,
-    toRecipe: (_grid, seed) => [seed],
+    toRecipe(grid, seed, level) {
+      const r = grid.rating?.rules ?? {};
+      const articulation = r.connectivity_articulation ?? 0;
+      const cornerDiag = r.clue_corner_diagonal ?? 0;
+      const expert = articulation + cornerDiag;
+      const advanced = (r.clue_overflow_block ?? 0) + expert;
+      if (level === 0 && expert > 0) return null;
+      if (level === 1 && (advanced < 3 || expert < 1)) return null;
+      if (level === 2 && (advanced < 8 || articulation < 2 || cornerDiag < 1)) return null;
+      return [seed];
+    },
     verify(recipe, level) {
       const layout = orient(recipe, level, 0);
       return verifyCycles(4, cycle => {

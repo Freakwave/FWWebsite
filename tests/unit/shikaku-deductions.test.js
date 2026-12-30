@@ -81,4 +81,26 @@ describe('Gartenbeete (Shikaku) pure deterministic deductions', () => {
     const res = deduceShikaku(board);
     expect(res.contradiction).toBe(true);
   });
+
+  it('prunes candidate rectangles that would leave an uncovered cell orphaned (candidate_orphan_prune)', () => {
+    // 2x2 board where every cell is covered by both clues and forced intersections are empty,
+    // yet candidate (0,0)-(1,0) of clue 0 overlaps both candidates of clue 1, orphaning (0,1) and (1,1).
+    const board = {
+      w: 2,
+      h: 2,
+      n: 4,
+      clues: [
+        { id: 0, cell: 1, x: 1, y: 0, area: 2 },
+        { id: 1, cell: 3, x: 1, y: 1, area: 2 },
+      ],
+      covered: new Int16Array(4).fill(-1),
+      placed: [null, null],
+      cands: [
+        [{ x1: 0, y1: 0, x2: 1, y2: 0 }, { x1: 0, y1: 1, x2: 1, y2: 1 }],
+        [{ x1: 0, y1: 0, x2: 0, y2: 1 }, { x1: 1, y1: 0, x2: 1, y2: 1 }],
+      ],
+    };
+    const res = deduceShikaku(board);
+    expect(res.rules.candidate_orphan_prune).toBeGreaterThan(0);
+  });
 });

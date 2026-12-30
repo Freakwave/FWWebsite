@@ -171,15 +171,16 @@ function buildPuzzleData(seed, level) {
     }
     if (!matches) continue;
 
-    const advancedRules =
-      (result.rules.rowTankSlice ?? 0) +
-      (result.rules.columnTankGravity ?? 0) +
+    const deepRules =
       (result.rules.rowSubsetSum ?? 0) +
       (result.rules.columnTankCombination ?? 0) +
       (result.rules.tankLevelBounds ?? 0);
+    const structuralRules = (result.rules.columnTankGravity ?? 0) + deepRules;
+    const advancedRules = (result.rules.rowTankSlice ?? 0) + structuralRules;
 
-    // Ensure Mittel and Knifflig require at least some structural tank reasoning.
-    if (level >= 1 && advancedRules === 0) continue;
+    if (level === 0 && deepRules > 0) continue;
+    if (level === 1 && structuralRules < 1) continue;
+    if (level === 2 && (deepRules < 1 || structuralRules < 3)) continue;
 
     return {
       ...grid,
