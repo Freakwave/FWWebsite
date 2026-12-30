@@ -1,6 +1,6 @@
 import { levels } from '../../shared/levels.js';
 import { dailyRecipe } from '../../shared/calendar.js';
-import { block, deduce, forcedPort, model, possible, resolved } from '../../shared/deductions.js';
+import { block, deduceRiver as deduce, forcedPort, possible, resolved, riverModel as model } from './deductions.js';
 
 export const edge = (a, b) => a < b ? `${a}:${b}` : `${b}:${a}`;
 
@@ -297,7 +297,7 @@ function riverLayout(seed, level) {
 
   const { w, h } = levels[level];
   const cells = Array.from({ length: w * h }, (_, i) => i);
-  const maxRun = Math.ceil(Math.max(w, h) * .65);
+  const maxRun = [5, 6, 7][level];
   const minTurns = Math.ceil((w * h - 2) / 2) + 2;
   const solution = new Set();
   const joins = [];
@@ -312,7 +312,7 @@ function riverLayout(seed, level) {
     }
   }
   const loops = new Set(solution);
-  const shapeScore = s => s.meander * 2 + s.turns - s.twoRuns * 1.5 - s.longRuns * 3;
+  const shapeScore = s => s.meander * 2 + s.turns - s.twoRuns * 1.5 - s.longRuns * 3 - s.longest * 2;
   const isValidShape = s => s.balance <= .15 && s.longest <= maxRun && s.turns >= minTurns;
   let bestShape, bestSolution;
   for (let attempt = 0; attempt < 8; attempt++) {
@@ -362,15 +362,32 @@ function riverLayout(seed, level) {
   solution.clear();
   bestSolution.forEach(id => solution.add(id));
 
-  // Shortcut U-turns to leave pairs of islands outside the route.
+  // Shortcut a U-turn to leave a pair of islands outside the route without creating a long straight run.
   const islands = new Set();
+  const continuesStraight = (u, v) => {
+    const dx = (v % w) - (u % w);
+    const dy = Math.floor(v / w) - Math.floor(u / w);
+    const ux = (u % w) - dx;
+    const uy = Math.floor(u / w) - dy;
+    if (ux < 0 || ux >= w || uy < 0 || uy >= h) return false;
+    return solution.has(edge(u, uy * w + ux));
+  };
+  let bestShortcut;
   for (const a of shuffle(cells.slice())) {
-    if (islands.size >= 2) break;
     if (a % w === w - 1 || a >= w * (h - 1)) continue;
     const square = [a, a + 1, a + w + 1, a + w];
     const sides = square.map((cell, i) => edge(cell, square[(i + 1) % 4]));
     if (sides.filter(id => solution.has(id)).length !== 3) continue;
     const gap = sides.findIndex(id => !solution.has(id));
+    const u = square[gap], v = square[(gap + 1) % 4];
+    const penalty = (continuesStraight(u, v) ? 1 : 0) + (continuesStraight(v, u) ? 1 : 0);
+    if (!bestShortcut || penalty < bestShortcut.penalty) {
+      bestShortcut = { square, sides, gap, penalty };
+      if (penalty === 0) break;
+    }
+  }
+  if (bestShortcut) {
+    const { square, sides, gap } = bestShortcut;
     sides.forEach(id => solution.delete(id));
     solution.add(sides[gap]);
     islands.add(square[(gap + 2) % 4]);
@@ -451,6 +468,7 @@ export function riverCandidate(seed, level) {
   const shape = cycleShape(solution, grid.cells.filter(cell => !grid.islands.has(cell)), grid.w);
   grid.rating = {
     rules: result.rules, direct: direct.size / solution.size, horizontal: shape.horizontal,
+    longest: shape.longest,
   };
   return grid;
 }

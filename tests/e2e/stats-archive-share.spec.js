@@ -90,7 +90,7 @@ test('opens game help dialogs with illustrated deduction techniques from start-p
   const dialog = page.locator('#guideDialog');
   await expect(dialog).toBeVisible();
   await expect(page.locator('#guideTitle')).toHaveText('So geht Gleiswechsel');
-  await expect(dialog.locator('.guide-techniques .lex-card')).toHaveCount(4);
+  await expect(dialog.locator('.guide-techniques .lex-card')).toHaveCount(5);
   await expect(dialog.locator('.guide-techniques .lex-diagram svg.lex-svg').first()).toBeVisible();
   await expect(page.locator('#overview')).toBeVisible();
 

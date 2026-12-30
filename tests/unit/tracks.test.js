@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import dailyPuzzles from '../../src/shared/daily-puzzles.json' with { type: 'json' };
 import { trackCandidate, trackPuzzle, trackHint } from '../../src/games/tracks/puzzle.js';
-import { deduce, model, resolved } from '../../src/shared/deductions.js';
+import { deduceTracks as deduce, resolved, trackModel as model } from '../../src/games/tracks/deductions.js';
 
 const archiveDates = Object.keys(dailyPuzzles).sort();
 
@@ -68,13 +68,15 @@ it('solves each size using only non-mutating deductions from visible tiles and n
   }
 });
 
-it('meets the deductive clue budgets and solves without the answer', () => {
-  for (const [level, min, max] of [[0, .2, .26], [1, .1, .34], [2, .05, .46]]) {
+it('meets the deductive clue budgets, meandering bounds, and solves without the answer', () => {
+  for (const [level, min, max, maxRun] of [[0, .18, .26, 4], [1, .08, .22, 5], [2, .04, .25, 6]]) {
     for (const date of archiveDates.slice(0, 3)) {
       const { solution, ...grid } = trackPuzzle(date, level);
       const ratio = grid.given.filter(Boolean).length / solution.filter(Boolean).length;
       expect(ratio).toBeGreaterThanOrEqual(min);
       expect(ratio).toBeLessThanOrEqual(max);
+      expect(grid.rating.shape.longest).toBeLessThanOrEqual(maxRun);
+      expect(grid.rating.shape.turnRatio).toBeGreaterThanOrEqual(.45);
       const board = model(grid, grid.given);
       const { contradiction, rules } = deduce(board);
       expect(contradiction).toBeUndefined();

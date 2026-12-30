@@ -12,7 +12,8 @@ import { akariCandidate } from '../../src/games/akari/puzzle.js';
 import { shikakuCandidate } from '../../src/games/shikaku/puzzle.js';
 import { kuromasuCandidate } from '../../src/games/kuromasu/puzzle.js';
 import { levels } from '../../src/shared/levels.js';
-import { deduce, model, resolved } from '../../src/shared/deductions.js';
+import { deduceRiver, resolved as riverResolved, riverModel } from '../../src/games/river/deductions.js';
+import { deduceTracks, resolved as trackResolved, trackModel } from '../../src/games/tracks/deductions.js';
 import { deduceFields, fieldsModel } from '../../src/games/fields/deductions.js';
 import { deduceSnake, snakeModel } from '../../src/games/snake/deductions.js';
 import { deduceZoodoku, zoodokuModel } from '../../src/games/zoodoku/deductions.js';
@@ -28,21 +29,24 @@ it('fully certifies 24 generated puzzles with deterministic varied seeds', () =>
   for (let index = 0; index < 24; index++) {
     const level = index % 3;
     const seed = Math.imul(index + 1, 2654435761) >>> 0;
-    const candidate = index % 2 ? trackCandidate(seed, level) : riverCandidate(seed, level);
+    const isTracks = index % 2 === 1;
+    const candidate = isTracks ? trackCandidate(seed, level) : riverCandidate(seed, level);
     expect(candidate.rating.horizontal).toBeGreaterThanOrEqual(.35);
     expect(candidate.rating.horizontal).toBeLessThanOrEqual(.65);
-    if (index % 2) {
+    if (isTracks) {
       expect(candidate.solution.filter(Boolean).length / (candidate.w * candidate.h))
         .toBeGreaterThanOrEqual(.45);
       expect(candidate.lines.every(line => line.target > 0 && line.target < line.cells.length))
         .toBe(true);
     }
-    const values = candidate.given ?? { paths: [], marks: [] };
-    const board = model(candidate, values);
-    const result = deduce(board);
+    const board = isTracks
+      ? trackModel(candidate, candidate.given)
+      : riverModel(candidate, { paths: [], marks: [] });
+    const result = isTracks ? deduceTracks(board) : deduceRiver(board);
+    const resolve = isTracks ? trackResolved : riverResolved;
     expect(result.contradiction).toBeUndefined();
     expect(result.stuck).toBe(false);
-    expect(board.masks.every(mask => resolved(mask) !== undefined)).toBe(true);
+    expect(board.masks.every(mask => resolve(mask) !== undefined)).toBe(true);
     expect(Object.values(candidate.rating.rules).reduce((sum, count) => sum + count, 0))
       .toBeGreaterThan(0);
   }

@@ -1,6 +1,6 @@
 import { levels } from '../../shared/levels.js';
 import { dailyRecipe } from '../../shared/calendar.js';
-import { deduce, model, resolved, trackMove } from '../../shared/deductions.js';
+import { deduceTracks as deduce, resolved, trackModel as model, trackMove } from './deductions.js';
 import { edge, riverCycle } from '../river/puzzle.js';
 
 export const pieces = {
@@ -34,7 +34,7 @@ export function trackHint(grid, tiles) {
     return {
       cell, cells: step.cells, edge: step.edge, piece, rule,
       steps: [`${rule}: ${positionText(cell, grid.w)} wird weiter eingeschränkt.`],
-      reason: `${rule}: Hier ist ${piece === '×' ? 'kein Gleis' : 'die markierte Gleisform'} erzwungen.${explain ? ` ${explain}` : ''}`,
+      reason: `${rule}: Hier ist ${piece === '×' ? 'kein Gleis' : piece === '?' ? 'ein Gleisfeld' : 'die markierte Gleisform'} erzwungen.${explain ? ` ${explain}` : ''}`,
     };
   }
   for (let cell = 0; cell < tiles.length; cell++) {
@@ -53,16 +53,59 @@ export function trackHint(grid, tiles) {
 
 const ruleExplanation = {
   'Lokale Knotendeduktion': 'Die Nachbarfelder bzw. Randzahlen lassen nur noch diese Möglichkeit zu.',
-  'Zyklusvermeidung': 'Andernfalls entstünde zu früh ein geschlossener Kreis.',
-  'Engpassregel': 'Sonst würde die Strecke in zwei getrennte Teile zerfallen.',
-  'Grenzkreuzungs- und Paritätsregel': 'Eine geschlossene Strecke muss eine abgeschlossene Region gleich oft betreten und wieder verlassen.',
-  'Schachbrett-Parität': 'Bei jedem Schritt wechselt die Schachbrettfarbe – sonst schließt sich die Strecke nicht.',
+  'Linien-Kapazität': 'Die verbleibende Restzahl in dieser Zeile oder Spalte reicht für diese Verbindung bzw. diesen Abschnitt nicht aus.',
+  'Zyklusvermeidung': 'Andernfalls entstünde ein geschlossener Kreis oder Start und Ziel würden zu früh verbunden.',
+  'Engpassregel': 'Sonst würde die Strecke in zwei getrennte Teile zerfallen oder abgeschnitten werden.',
+  'Grenzkreuzungs- und Paritätsregel': 'Die Strecke muss jede abgeschlossene Region (inkl. Teilbretter) mit passender Parität betreten und verlassen.',
+  'Schachbrett-Parität': 'Bei jedem Schritt wechselt die Schachbrettfarbe – sonst passen Start, Ziel und Streckenlänge nicht zusammen.',
 };
 
 const positionText = (cell, w) => `Zeile ${Math.floor(cell / w) + 1}, Spalte ${cell % w + 1}`;
 
+function routeShape(route) {
+  const runs = [];
+  let prevDir = null;
+  let runLen = 0;
+  let horizontal = 0;
+  for (let i = 1; i < route.length; i++) {
+    const dir = route[i] - route[i - 1];
+    if (Math.abs(dir) === 1) horizontal++;
+    if (dir === prevDir) runLen++;
+    else {
+      if (prevDir !== null) runs.push(runLen);
+      prevDir = dir;
+      runLen = 1;
+    }
+  }
+  if (runLen > 0) runs.push(runLen);
+  const turns = Math.max(0, runs.length - 1);
+  const longest = runs.length ? Math.max(...runs) : 0;
+  let meander = 0;
+  let longRuns = 0;
+  for (let i = 0; i < runs.length; i++) {
+    if (runs[i] >= 4) longRuns++;
+    if (i + 1 < runs.length && runs[i] === 1 && runs[i + 1] === 1) meander++;
+  }
+  const turnRatio = turns / Math.max(1, route.length - 2);
+  const hFrac = horizontal / Math.max(1, route.length - 1);
+  return {
+    turns,
+    turnRatio,
+    longest,
+    meander,
+    longRuns,
+    horizontal: hFrac,
+    balance: Math.abs(hFrac - .5),
+    // Reward organic meandering around ~58% turns; penalize both long highways and cramped sawtooths.
+    score: -Math.abs(turnRatio - .58) * 40 - longRuns * 4 - longest * 1.5 + Math.min(meander, Math.floor(turns * .4)),
+  };
+}
+
 function trackLayout(seed, level) {
   const { w, h } = levels[level];
+  const maxRun = [4, 5, 6][level];
+  const minTurnRatio = [.45, .47, .48][level];
+  let fallback;
   for (let attempt = 0; attempt < 100; attempt++) {
     const cycleSeed = (seed ^ Math.imul(attempt + 1, 2654435761)) >>> 0;
     let state = cycleSeed;
@@ -90,11 +133,20 @@ function trackLayout(seed, level) {
       const target = counts.length / 5;
       return buckets.reduce((sum, count) => sum + (count - target) ** 2, 0);
     };
+    const continuesStraight = (u, v) => {
+      const dx = (v % w) - (u % w);
+      const dy = Math.floor(v / w) - Math.floor(u / w);
+      const ux = (u % w) - dx;
+      const uy = Math.floor(u / w) - dy;
+      if (ux < 0 || ux >= w || uy < 0 || uy >= h) return false;
+      return edges.has(edge(u, uy * w + ux));
+    };
+
     for (let trim = 0; trim < w * h / 2; trim++) {
       const { rows, columns } = lineCounts();
       const full = rows.filter(count => count === w).length +
         columns.filter(count => count === h).length;
-      if (w * h - removed.size <= w * h * .55 && full === 0) break;
+      if (w * h - removed.size <= w * h * .56 && full === 0) break;
       const beforeSpread = lineSpread(rows, w) + lineSpread(columns, h);
       const options = [];
       for (let y = 0; y < h - 1; y++) {
@@ -115,17 +167,63 @@ function trackLayout(seed, level) {
           const nextFull = nextRows.filter(count => count === w).length +
             nextColumns.filter(count => count === h).length;
           const afterSpread = lineSpread(nextRows, w) + lineSpread(nextColumns, h);
-          options.push({ sides, gap, cells, gain: full - nextFull, spread: beforeSpread - afterSpread });
+          const u = square[gap], v = square[(gap + 1) % 4];
+          const straightPenalty = (continuesStraight(u, v) ? 1 : 0) + (continuesStraight(v, u) ? 1 : 0);
+          options.push({
+            sides, gap, cells,
+            gain: full - nextFull,
+            straightPenalty,
+            spread: beforeSpread - afterSpread,
+          });
         }
       }
       if (!options.length) break;
       const bestGain = Math.max(...options.map(option => option.gain));
-      const top = options.filter(option => option.gain === bestGain);
+      let top = options.filter(option => option.gain === bestGain);
+      const minPenalty = Math.min(...top.map(option => option.straightPenalty));
+      top = top.filter(option => option.straightPenalty === minPenalty);
       const bestSpread = Math.max(...top.map(option => option.spread));
       const { sides, gap, cells } = pick(top.filter(option => option.spread === bestSpread));
       sides.forEach(id => edges.delete(id));
       edges.add(sides[gap]);
       cells.forEach(cell => removed.add(cell));
+    }
+
+    // Break only genuinely long straight runs (interior edges of 3+ edge straights) into empty pockets.
+    const maxDetours = Math.max(1, Math.floor(w * h * .04));
+    for (let d = 0; d < maxDetours; d++) {
+      if (w * h - removed.size + 2 > w * h * .62) break;
+      const { rows, columns } = lineCounts();
+      const detours = [];
+      for (const id of edges) {
+        const [u, v] = id.split(':').map(Number);
+        if (!continuesStraight(u, v) || !continuesStraight(v, u)) continue;
+        const ux = u % w, uy = Math.floor(u / w);
+        const vx = v % w, vy = Math.floor(v / w);
+        const horiz = uy === vy;
+        const shifts = horiz ? [[0, -1], [0, 1]] : [[-1, 0], [1, 0]];
+        for (const [sx, sy] of shifts) {
+          const cx = ux + sx, cy = uy + sy;
+          const dx = vx + sx, dy = vy + sy;
+          if (cx < 0 || cx >= w || cy < 0 || cy >= h || dx < 0 || dx >= w || dy < 0 || dy >= h) continue;
+          const c = cy * w + cx, dc = dy * w + dx;
+          if (!removed.has(c) || !removed.has(dc)) continue;
+          const rC = rows[cy] + (cy === dy ? 2 : 1);
+          const rD = rows[dy] + (cy === dy ? 2 : 1);
+          const cC = columns[cx] + (cx === dx ? 2 : 1);
+          const cD = columns[dx] + (cx === dx ? 2 : 1);
+          if (rC >= w || rD >= w || cC >= h || cD >= h) continue;
+          detours.push({ id, u, v, c, dc });
+        }
+      }
+      if (!detours.length) break;
+      const { id, u, v, c, dc } = pick(detours);
+      edges.delete(id);
+      edges.add(edge(u, c));
+      edges.add(edge(c, dc));
+      edges.add(edge(dc, v));
+      removed.delete(c);
+      removed.delete(dc);
     }
 
     const { rows, columns } = lineCounts();
@@ -164,15 +262,19 @@ function trackLayout(seed, level) {
       const entrance = outside(start, route[1]);
       const exit = outside(end, route.at(-2));
       if (entrance === undefined || exit === undefined) continue;
-      let horizontal = 0;
-      for (let i = 1; i < route.length; i++) {
-        if (Math.abs(route[i] - route[i - 1]) === 1) horizontal++;
-      }
-      const balance = Math.abs(horizontal / (route.length - 1) - .5);
-      if (!best || balance < best.balance) best = { route, entrance, exit, balance, pick };
+      const shape = routeShape(route);
+      if (shape.balance > .15) continue;
+      const meetsShape = shape.longest <= maxRun && shape.turnRatio >= minTurnRatio;
+      const better = !best ||
+        (meetsShape && !best.meetsShape) ||
+        (meetsShape === best.meetsShape && shape.score > best.shape.score) ||
+        (meetsShape === best.meetsShape && shape.score === best.shape.score && shape.balance < best.shape.balance);
+      if (better) best = { route, entrance, exit, shape, meetsShape, pick };
     }
-    if (best && best.balance <= .15) return best;
+    if (best?.meetsShape) return best;
+    if (best && (!fallback || best.shape.score > fallback.shape.score)) fallback = best;
   }
+  if (fallback) return fallback;
   throw new Error(`Could not generate a balanced track layout for seed ${seed}`);
 }
 
@@ -196,7 +298,7 @@ function trackGrid(level, route, entrance, exit) {
 }
 
 export function trackCandidate(seed, level) {
-  const { route, entrance, exit, pick } = trackLayout(seed, level);
+  const { route, entrance, exit, shape, pick } = trackLayout(seed, level);
   const grid = trackGrid(level, route, entrance, exit);
   const { given, solution } = grid;
   for (const i of [route[0], route.at(-1), pick(route.slice(2, -2))]) given[i] = solution[i];
@@ -214,7 +316,7 @@ export function trackCandidate(seed, level) {
     const i = pick(unresolved);
     given[i] = tiles[i] = solution[i];
   }
-  const min = Math.ceil(route.length * [.2, .1, .05][level]);
+  const min = Math.ceil(route.length * [.18, .08, .04][level]);
   while (given.filter(Boolean).length < min) {
     const available = route.slice(1, -1).filter(i => !given[i]);
     const i = pick(available);
@@ -236,10 +338,16 @@ export function trackCandidate(seed, level) {
       (resolved(mask) || '') === solution[cell])) {
     throw new Error(`Track candidate did not solve deductively at seed ${seed}`);
   }
-  const horizontal = route.slice(1).filter((cell, i) =>
-    Math.abs(cell - route[i]) === 1).length / (route.length - 1);
   grid.rating = {
-    rules: finalResult.rules, fraction: given.filter(Boolean).length / route.length, horizontal,
+    rules: finalResult.rules,
+    fraction: given.filter(Boolean).length / route.length,
+    horizontal: shape.horizontal,
+    shape: {
+      longest: shape.longest,
+      turnRatio: shape.turnRatio,
+      meander: shape.meander,
+      turns: shape.turns,
+    },
   };
   return grid;
 }

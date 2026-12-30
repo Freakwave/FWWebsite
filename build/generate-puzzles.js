@@ -14,7 +14,8 @@ import { akariCandidate, akariFromRecipe } from '../src/games/akari/puzzle.js';
 import { shikakuCandidate, shikakuFromRecipe } from '../src/games/shikaku/puzzle.js';
 import { kuromasuCandidate, kuromasuFromRecipe } from '../src/games/kuromasu/puzzle.js';
 import { orient } from '../src/shared/calendar.js';
-import { deduce, model, resolved } from '../src/shared/deductions.js';
+import { deduceRiver, resolved as riverResolved, riverModel } from '../src/games/river/deductions.js';
+import { deduceTracks, resolved as trackResolved, trackModel } from '../src/games/tracks/deductions.js';
 import { deduceFields, fieldsModel } from '../src/games/fields/deductions.js';
 import { deduceSnake, snakeModel } from '../src/games/snake/deductions.js';
 import { deduceZoodoku, zoodokuModel } from '../src/games/zoodoku/deductions.js';
@@ -64,38 +65,57 @@ const GENERATORS = {
     toRecipe(grid, seed, level) {
       if (!inRatioRange(grid, this.limits, level)) return null;
       if (grid.rating.horizontal < 0.35 || grid.rating.horizontal > 0.65) return null;
+      const maxRun = [5, 6, 7][level];
+      if (grid.rating.longest > maxRun) return null;
+      const r = grid.rating.rules ?? {};
+      const cycles = r['Zyklusvermeidung'] ?? 0;
+      const advanced = (r['Engpassregel'] ?? 0) + (r['Grenzkreuzungs- und Paritätsregel'] ?? 0);
+      if (level === 0 && advanced > 0) return null;
+      if (level === 1 && cycles < 3) return null;
+      if (level === 2 && (cycles < 10 || advanced < 1)) return null;
       const clues = grid.edges.map(e => grid.walls.has(e.id));
       return [seed, ...clues.flatMap((clue, i) => (clue ? [i] : []))];
     },
     verify(recipe, level) {
       return verifyCycles(4, cycle => {
         const grid = riverFromRecipe(orient(recipe, level, cycle), level);
-        const board = model(grid, { paths: [], marks: [] });
-        const result = deduce(board);
-        if (result.contradiction || board.masks.some(mask => resolved(mask) === undefined)) return null;
+        const board = riverModel(grid, { paths: [], marks: [] });
+        const result = deduceRiver(board);
+        if (result.contradiction || board.masks.some(mask => riverResolved(mask) === undefined)) return null;
         if (grid.edges.some(({ a, b, id }) => {
           const direction = b === a + 1 ? 1 : 2;
-          return grid.solution.has(id) !== (resolved(board.masks[a])?.includes('NESW'[direction]) ?? false);
+          return grid.solution.has(id) !== (riverResolved(board.masks[a])?.includes('NESW'[direction]) ?? false);
         })) return null;
         return result.rules;
       });
     },
   },
   tracks: {
-    limits: [[0.20, 0.26], [0.10, 0.20], [0.05, 0.24]],
+    limits: [[0.18, 0.26], [0.08, 0.19], [0.04, 0.22]],
     candidate: trackCandidate,
     toRecipe(grid, seed, level) {
       if (!inRatioRange(grid, this.limits, level)) return null;
       if (grid.rating.horizontal < 0.35 || grid.rating.horizontal > 0.65) return null;
+      const shape = grid.rating.shape;
+      const maxRun = [4, 5, 6][level];
+      const minTurnRatio = [0.45, 0.47, 0.48][level];
+      if (!shape || shape.longest > maxRun || shape.turnRatio < minTurnRatio) return null;
+      const r = grid.rating.rules ?? {};
+      const globalRules = (r['Zyklusvermeidung'] ?? 0) + (r['Engpassregel'] ?? 0) +
+        (r['Grenzkreuzungs- und Paritätsregel'] ?? 0) + (r['Schachbrett-Parität'] ?? 0);
+      const nonLocal = (r['Linien-Kapazität'] ?? 0) + globalRules;
+      if (level === 0 && globalRules > 1) return null;
+      if (level === 1 && (nonLocal < 4 || globalRules < 1)) return null;
+      if (level === 2 && (nonLocal < 15 || globalRules < 3)) return null;
       return [seed, ...grid.given.flatMap((clue, i) => (clue ? [i] : []))];
     },
     verify(recipe, level) {
       return verifyCycles(4, cycle => {
         const grid = trackFromRecipe(orient(recipe, level, cycle), level);
-        const board = model(grid, grid.given);
-        const result = deduce(board);
-        if (result.contradiction || board.masks.some(mask => resolved(mask) === undefined)) return null;
-        if (board.masks.some((mask, cell) => (resolved(mask) || '') !== grid.solution[cell])) return null;
+        const board = trackModel(grid, grid.given);
+        const result = deduceTracks(board);
+        if (result.contradiction || board.masks.some(mask => trackResolved(mask) === undefined)) return null;
+        if (board.masks.some((mask, cell) => (trackResolved(mask) || '') !== grid.solution[cell])) return null;
         return result.rules;
       });
     },

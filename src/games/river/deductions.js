@@ -1,3 +1,4 @@
+// Deterministic Flussschleife (river loop) board model and pure deduction solver.
 // Each bit represents one possible tile. Opposite ends of a link must agree.
 export const tiles = ['', 'NS', 'EW', 'NE', 'ES', 'SW', 'NW'];
 const empty = 1;
@@ -9,79 +10,30 @@ const single = mask => mask !== 0 && (mask & (mask - 1)) === 0;
 const required = (mask, port) => !(mask & ~port);
 const position = (i, w) => `Z${Math.floor(i / w) + 1}/S${i % w + 1}`;
 
-export function model({ w, h, lines = [], islands, edges, walls }, values) {
+export function riverModel({ w, h, islands, edges, walls }, values = { paths: [], marks: [] }) {
   const size = w * h;
   const adj = new Int16Array(size * 4);
   const masks = new Uint8Array(size);
-  const railway = lines.length > 0;
-  let target = railway ? 0 : size - islands.size;
+  const target = size - islands.size;
   for (let i = 0; i < size; i++) {
     const x = i % w;
     adj.set([i >= w ? i - w : -1, x < w - 1 ? i + 1 : -1,
       i + w < size ? i + w : -1, x ? i - 1 : -1], i * 4);
-    if (railway) {
-      const value = values[i];
-      masks[i] = !value ? filled | empty : value === '?' ? filled :
-        value === '×' ? empty : 1 << tiles.indexOf(value);
-    } else masks[i] = islands.has(i) ? empty : filled;
+    masks[i] = islands.has(i) ? empty : filled;
     if (!single(masks[i])) {
       for (let d = 0; d < 4; d++) if (adj[4 * i + d] < 0) masks[i] &= ~ports[d];
     }
   }
-  if (railway) {
-    for (let x = 0; x < w; x++) target += lines[x].target;
-  } else {
-    for (const { id, a, b } of edges) {
-      const port = ports[b === a + 1 ? 1 : 2];
-      if (walls.has(id) || values.marks.includes(id)) masks[a] &= ~port;
-      else if (values.paths.includes(id)) masks[a] &= port;
-    }
+  for (const { id, a, b } of edges) {
+    const port = ports[b === a + 1 ? 1 : 2];
+    if (walls.has(id) || values.marks.includes(id)) masks[a] &= ~port;
+    else if (values.paths.includes(id)) masks[a] &= port;
   }
-  return { w, h, lines, adj, target, masks, railway };
+  return { w, h, adj, target, masks };
 }
 
-// A closed component cannot be extended. Even the graph of *possible*
-// links must still connect every mandatory cell to the same route.
-function checkRoute({ adj, target, railway, w }, masks) {
-  const seen = new Uint8Array(masks.length);
-  const queue = new Int16Array(masks.length);
-  for (const fixed of [true, false]) {
-    seen.fill(0);
-    for (let i = 0; i < masks.length; i++) {
-      if (seen[i] || (masks[i] & empty)) continue;
-      let count = 1, ends = 0, open = false;
-      seen[i] = 1;
-      queue[0] = i;
-      for (let k = 0; k < count; k++) {
-        const cell = queue[k];
-        let degree = 0;
-        for (let d = 0; d < 4; d++) {
-          if (fixed ? !required(masks[cell], ports[d]) : !(masks[cell] & ports[d])) continue;
-          degree++;
-          const j = adj[4 * cell + d];
-          if (j < 0) ends++;
-          else if (!seen[j]) {
-            seen[j] = 1;
-            queue[count++] = j;
-          }
-        }
-        if (degree < 2) open = true;
-      }
-      if (fixed && !open && (count !== target || (railway && ends !== 2))) {
-        return `${position(i, w)}: ${ends ? 'Die Strecke endet zu früh' : 'Es entsteht eine geschlossene Teilschleife'}.`;
-      }
-      if (!fixed) {
-        if (count < target || masks.some((mask, j) => !(mask & empty) && !seen[j])) {
-          return `${position(i, w)}: Ein Teil der Strecke wäre abgeschnitten.`;
-        }
-        break;
-      }
-    }
-  }
-}
-
-function propagate(board, masks, check, first = false) {
-  const { adj, lines, w } = board;
+function propagate(board, masks, first = false) {
+  const { adj, w } = board;
   let changed;
   do {
     changed = false;
@@ -101,87 +53,32 @@ function propagate(board, masks, check, first = false) {
         if (first) return;
       }
     }
-    for (const { cells, label, target } of lines) {
-      let min = 0, max = 0;
-      for (const i of cells) {
-        if (!(masks[i] & empty)) min++;
-        if (masks[i] !== empty) max++;
-      }
-      if (min > target || max < target) {
-        return `${label} braucht ${target} Gleisfelder, hätte aber ${min > target ? `mindestens ${min}` : `höchstens ${max}`}.`;
-      }
-      if (min !== target && max !== target) continue;
-      for (const i of cells) {
-        if (masks[i] === empty || !(masks[i] & empty)) continue;
-        masks[i] &= min === target ? empty : filled;
-        changed = true;
-        if (first) return;
-      }
-    }
   } while (changed);
-  if (check) return checkRoute(board, masks);
 }
 
 export function resolved(mask) {
   return single(mask) ? tiles[Math.log2(mask)] : undefined;
 }
 
-export function trackMove(mask, current) {
-  if (current && current !== '?') return;
-  if (single(mask)) return resolved(mask) || '×';
-  if (!current && !(mask & empty)) return '?';
-}
-
 export function possible(mask, direction) {
   return !!(mask & ports[direction]);
 }
 
-// Try both sides of a single decision. Keep only eliminations with a proof
-// of contradiction; never accept a successful trial as a solution.
-// Kept separate for callers that explicitly need contradiction-based checks.
-export function deduceExact(board, { solution, stop } = {}) {
-  const { masks, w } = board;
-  const reasons = [];
-  let proofs = 0;
-  const conflict = propagate(board, masks, true);
-  if (conflict) throw new Error(conflict);
-  if (!advanced || stop?.(masks)) return { proofs, reasons };
-  const trial = masks.slice();
-  let changed;
-  do {
-    changed = false;
-    for (let i = 0; i < masks.length; i++) {
-      if (single(masks[i])) continue;
-      for (const d of [0, 1, 2]) {
-        const port = d ? ports[d] : filled;
-        if (!(masks[i] & port) || required(masks[i], port)) continue;
-        for (const use of [true, false]) {
-          // In the generator the known valid side cannot contradict anything.
-          if (solution && Boolean(solution[i] & port) === use) continue;
-          trial.set(masks);
-          trial[i] &= use ? port : ~port;
-          const why = propagate(board, trial, true);
-          if (!why) continue;
-          if (stop) {
-            const what = d ? `Anschluss nach ${d === 1 ? 'rechts' : 'unten'}` : 'Gleis';
-            reasons.push(`${position(i, w)} ${use ? 'mit' : 'ohne'} ${what} scheidet aus: ${why}`);
-          }
-          proofs++;
-          masks[i] &= use ? ~port : port;
-          const error = propagate(board, masks, true);
-          if (error) throw new Error(error);
-          if (stop?.(masks)) return { proofs, reasons };
-          changed = true;
-          break;
-        }
-      }
-    }
-  } while (changed);
-  return { proofs, reasons };
+export function forcedPort(mask, d) {
+  return required(mask, ports[d]);
 }
 
-const ruleNames = ['Lokale Knotendeduktion', 'Zyklusvermeidung', 'Engpassregel',
-  'Grenzkreuzungs- und Paritätsregel', 'Schachbrett-Parität'];
+export function block(board, cell, direction) {
+  board.masks[cell] &= ~ports[direction];
+}
+
+const ruleNames = [
+  'Lokale Knotendeduktion',
+  'Zyklusvermeidung',
+  'Engpassregel',
+  'Grenzkreuzungs- und Paritätsregel',
+  'Schachbrett-Parität',
+];
 
 function graphEdges({ adj }, masks) {
   const edges = [];
@@ -224,9 +121,31 @@ function regions({ w, h }) {
     if (x + 1 < w && y + 1 < h) {
       raw.push([y * w + x, y * w + x + 1, (y + 1) * w + x, (y + 1) * w + x + 1]);
     }
+    if (x + 2 < w && y + 1 < h) {
+      raw.push([
+        y * w + x, y * w + x + 1, y * w + x + 2,
+        (y + 1) * w + x, (y + 1) * w + x + 1, (y + 1) * w + x + 2,
+      ]);
+    }
+    if (x + 1 < w && y + 2 < h) {
+      raw.push([
+        y * w + x, y * w + x + 1,
+        (y + 1) * w + x, (y + 1) * w + x + 1,
+        (y + 2) * w + x, (y + 2) * w + x + 1,
+      ]);
+    }
   }
   for (let y = 0; y < h; y++) raw.push(Array.from({ length: w }, (_, x) => y * w + x));
   for (let x = 0; x < w; x++) raw.push(Array.from({ length: h }, (_, y) => y * w + x));
+  // Half-board prefix rows (0..y) and prefix columns (0..x) for global bottleneck & parity cuts.
+  for (let y = 1; y < h - 1; y++) {
+    raw.push(Array.from({ length: (y + 1) * w }, (_, idx) => idx));
+  }
+  for (let x = 1; x < w - 1; x++) {
+    const colPrefix = [];
+    for (let y = 0; y < h; y++) for (let cx = 0; cx <= x; cx++) colPrefix.push(y * w + cx);
+    raw.push(colPrefix);
+  }
   const mark = new Int32Array(w * h);
   let stamp = 0;
   result = raw.map(cells => {
@@ -241,24 +160,14 @@ function regions({ w, h }) {
       if (x + 1 < w && mark[cell + 1] !== stamp) border.push({ a: cell, b: cell + 1, d: 1 });
       if (y + 1 < h && mark[cell + w] !== stamp) border.push({ a: cell, b: cell + w, d: 2 });
     }
-    // Sort in the exact order graphEdges() emits edges: ascending (a, d).
     border.sort((u, v) => u.a - v.a || u.d - v.d);
-    const outsidePorts = [];
-    for (let i = 0; i < cells.length; i++) {
-      const cell = cells[i];
-      const x = cell % w, y = Math.floor(cell / w);
-      if (y === 0) outsidePorts.push(cell * 4);
-      if (x === w - 1) outsidePorts.push(cell * 4 + 1);
-      if (y === h - 1) outsidePorts.push(cell * 4 + 2);
-      if (x === 0) outsidePorts.push(cell * 4 + 3);
-    }
-    return { cells, border, outsidePorts };
+    return { cells, border };
   });
   regionCache.set(key, result);
   return result;
 }
 
-function countRegionCrossings(board, border, outsidePorts) {
+function countRegionCrossings(board, border) {
   const { adj, masks } = board;
   let fixed = 0, openCount = 0, firstOpen;
   for (let i = 0; i < border.length; i++) {
@@ -272,14 +181,7 @@ function countRegionCrossings(board, border, outsidePorts) {
       openCount++;
     }
   }
-  let endpoints = 0;
-  if (board.railway) {
-    for (let i = 0; i < outsidePorts.length; i++) {
-      const idx = outsidePorts[i];
-      if (adj[idx] < 0 && forcedPort(masks[idx >> 2], idx & 3)) endpoints++;
-    }
-  }
-  return { fixed, openCount, firstOpen, endpoints };
+  return { fixed, openCount, firstOpen };
 }
 
 function cycleMove(board, edges) {
@@ -310,8 +212,7 @@ function cycleMove(board, edges) {
     const e = edges[i];
     if (e.required) continue;
     const ra = find(e.a);
-    if (ra === find(e.b) && (board.railway || size[ra] < board.target) &&
-        setEdge(board, e.a, e.d, false)) {
+    if (ra === find(e.b) && size[ra] < board.target && setEdge(board, e.a, e.d, false)) {
       const cells = [];
       for (let c = 0; c < n; c++) if (find(c) === ra) cells.push(c);
       return { rule: 1, edge: { a: e.a, b: e.b, include: false }, cells };
@@ -331,7 +232,6 @@ function bridgeMove(board, edges) {
   const seen = new Int32Array(n).fill(-1);
   const low = new Int32Array(n);
   const parentEdge = new Int32Array(n).fill(-1);
-  const subtree = new Int32Array(n);
   const mandatory = new Uint8Array(n);
   let totalMandatory = 0;
   for (let i = 0; i < n; i++) {
@@ -340,46 +240,18 @@ function bridgeMove(board, edges) {
       totalMandatory++;
     }
   }
-  const component = new Int32Array(n).fill(-1);
-  const componentTotals = [];
-  for (let start = 0; start < n; start++) {
-    if (component[start] >= 0) continue;
-    const id = componentTotals.length;
-    let total = 0;
-    const queue = [start];
-    component[start] = id;
-    for (let i = 0; i < queue.length; i++) {
-      const cell = queue[i];
-      if (mandatory[cell]) total++;
-      for (const [next] of adjacent[cell]) {
-        if (component[next] >= 0) continue;
-        component[next] = id;
-        queue.push(next);
-      }
-    }
-    componentTotals.push(total);
-  }
   let found;
   function visit(cell) {
     seen[cell] = low[cell] = time++;
-    subtree[cell] = mandatory[cell];
     for (const [next, id] of adjacent[cell]) {
       if (id === parentEdge[cell]) continue;
       if (seen[next] < 0) {
         parentEdge[next] = id;
         visit(next);
         if (found) return;
-        subtree[cell] += subtree[next];
         low[cell] = Math.min(low[cell], low[next]);
-        const total = componentTotals[component[cell]];
-        if (low[next] > seen[cell]) {
-          const separatesRequired = subtree[next] > 0 && subtree[next] < total;
-          if (board.railway && separatesRequired) {
-            found = edges[id];
-          }
-          if (!board.railway && setEdge(board, edges[id].a, edges[id].d, false)) {
-            found = { ...edges[id], required: false };
-          }
+        if (low[next] > seen[cell] && setEdge(board, edges[id].a, edges[id].d, false)) {
+          found = { ...edges[id], required: false };
         }
       } else low[cell] = Math.min(low[cell], seen[next]);
       if (found) return;
@@ -389,35 +261,27 @@ function bridgeMove(board, edges) {
     if (seen[cell] < 0) visit(cell);
   }
   if (!found && totalMandatory > 0) {
-    for (const { cells, border, outsidePorts } of regions(board)) {
+    for (const { cells, border } of regions(board)) {
       let insideMandatory = 0;
       for (let i = 0; i < cells.length; i++) insideMandatory += mandatory[cells[i]];
       if (insideMandatory === 0 || insideMandatory === totalMandatory) continue;
-      const { fixed, openCount, firstOpen, endpoints } = countRegionCrossings(
-        board, border, outsidePorts,
-      );
-      const edge = openCount === 1 && (fixed + endpoints) % 2 === 1
+      const { fixed, openCount, firstOpen } = countRegionCrossings(board, border);
+      const edge = openCount === 1 && fixed % 2 === 1
         ? firstOpen
-        : openCount === 2 && fixed === 0 && endpoints % 2 === 0 ? firstOpen : undefined;
+        : openCount === 2 && fixed === 0 ? firstOpen : undefined;
       if (edge && setEdge(board, edge.a, edge.d, true)) {
         return { rule: 2, edge: { a: edge.a, b: edge.b, include: true }, cells };
       }
     }
   }
   if (!found) return;
-  if (board.railway) {
-    if (setEdge(board, found.a, found.d, true)) {
-      return { rule: 2, edge: { a: found.a, b: found.b, include: true }, cells: [found.a, found.b] };
-    }
-  } else return { rule: 2, edge: { a: found.a, b: found.b, include: false }, cells: [found.a, found.b] };
+  return { rule: 2, edge: { a: found.a, b: found.b, include: false }, cells: [found.a, found.b] };
 }
 
 function boundaryMove(board) {
-  for (const { cells, border, outsidePorts } of regions(board)) {
-    const { fixed, openCount, firstOpen, endpoints } = countRegionCrossings(
-      board, border, outsidePorts,
-    );
-    const mismatch = (fixed + endpoints) % 2 === 1;
+  for (const { cells, border } of regions(board)) {
+    const { fixed, openCount, firstOpen } = countRegionCrossings(board, border);
+    const mismatch = fixed % 2 === 1;
     if (openCount === 1 && setEdge(board, firstOpen.a, firstOpen.d, mismatch)) {
       return { rule: 3, edge: { a: firstOpen.a, b: firstOpen.b, include: mismatch }, cells };
     }
@@ -425,28 +289,13 @@ function boundaryMove(board) {
 }
 
 function checkerboardMove(board) {
-  const counts = [0, 0], optional = [[], []];
+  const counts = [0, 0];
   for (let i = 0; i < board.masks.length; i++) {
-    if (board.masks[i] & empty) {
-      if (board.masks[i] !== empty) optional[(Math.floor(i / board.w) + i % board.w) % 2].push(i);
-    } else counts[(Math.floor(i / board.w) + i % board.w) % 2]++;
+    if (!(board.masks[i] & empty)) counts[(Math.floor(i / board.w) + i % board.w) % 2]++;
   }
-  if (!board.railway) {
-    if (counts[0] !== counts[1]) return { contradiction: 'Die Schachbrett-Parität der geschlossenen Strecke ist verletzt.' };
-    return;
+  if (counts[0] !== counts[1]) {
+    return { contradiction: 'Die Schachbrett-Parität der geschlossenen Strecke ist verletzt.' };
   }
-  const difference = counts[0] - counts[1];
-  const minority = difference > 1 ? 1 : difference < -1 ? 0 : -1;
-  if (minority < 0) return;
-  const needed = Math.abs(difference) - 1;
-  if (optional[minority].length < needed) {
-    return { contradiction: 'Für die Schachbrett-Parität fehlen mögliche Felder der Gegenfarbe.' };
-  }
-  if (optional[minority].length !== needed || !needed) return;
-  const cell = optional[minority][0];
-  const before = board.masks[cell];
-  board.masks[cell] &= filled;
-  if (board.masks[cell] !== before) return { rule: 4, cell, cells: [cell] };
 }
 
 function moveFromChange(board, before, rule = 0) {
@@ -475,7 +324,7 @@ function moveFromChange(board, before, rule = 0) {
 }
 
 // Purely deductive: no trials, branching, answer key, or contradiction fallback.
-export function deduce(board, { stop } = {}) {
+export function deduceRiver(board, { stop } = {}) {
   const { masks } = board;
   const n = masks.length;
   const before = new Uint8Array(n);
@@ -485,7 +334,7 @@ export function deduce(board, { stop } = {}) {
   for (;;) {
     let move;
     before.set(masks);
-    contradiction = propagate(board, masks, false, true);
+    contradiction = propagate(board, masks, true);
     if (contradiction) break;
     let emptyCell = -1;
     let changed = false;
@@ -522,12 +371,4 @@ export function deduce(board, { stop } = {}) {
     stuck: masks.some(mask => !single(mask)),
     contradiction,
   };
-}
-
-export function forcedPort(mask, d) {
-  return required(mask, ports[d]);
-}
-
-export function block(board, cell, direction) {
-  board.masks[cell] &= ~ports[direction];
 }
