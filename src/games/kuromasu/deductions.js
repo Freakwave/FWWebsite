@@ -402,7 +402,16 @@ export function deduceKuromasu(board) {
  */
 export function kuromasuHint(grid, playerCells) {
   const board = kuromasuModel(grid, playerCells, { safeSolution: grid.solution });
-  const step = stepKuromasu(board);
-  if (!step || step.contradiction) return null;
-  return step.move;
+  const maxIters = board.n * 2 + 10;
+  let fallback = null;
+  for (let i = 0; i < maxIters; i++) {
+    const step = stepKuromasu(board);
+    if (!step || step.contradiction) return fallback;
+    if (step.move.rule === 'bale_no_adjacent' && step.move.value === 'X') {
+      if (!fallback) fallback = step.move;
+      continue;
+    }
+    return step.move;
+  }
+  return fallback;
 }

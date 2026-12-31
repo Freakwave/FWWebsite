@@ -304,16 +304,35 @@ export function aquariumError(grid, entries = {}) {
  * Computes the next purely deductive hint from the player's visible board state
  * without consulting grid.solution.
  */
+const TRIVIAL_AQUARIUM_EMPTY_RULES = new Set(['gravity', 'lineComplete']);
+
 export function aquariumHint(grid, entries = {}) {
   const board = aquariumModel(grid, entries);
-  const result = deduceAquarium(board, { stopAfterFirst: true });
-  if (result.contradiction || !result.moves.length) return null;
-  const move = result.moves[0];
-  return {
-    cell: move.cell,
-    cells: move.cells,
-    value: move.value === 1 ? 'W' : 'X',
-    rule: move.rule,
-    reason: move.reason,
-  };
+  const maxIters = board.n * 2 + 10;
+  let fallback = null;
+  for (let i = 0; i < maxIters; i++) {
+    const result = deduceAquarium(board, { stopAfterFirst: true });
+    if (result.contradiction || !result.moves.length) break;
+    const move = result.moves[0];
+    if (move.value === -1 && TRIVIAL_AQUARIUM_EMPTY_RULES.has(move.rule)) {
+      if (!fallback) fallback = move;
+      continue;
+    }
+    return {
+      cell: move.cell,
+      cells: move.cells,
+      value: move.value === 1 ? 'W' : 'X',
+      rule: move.rule,
+      reason: move.reason,
+    };
+  }
+  return fallback
+    ? {
+        cell: fallback.cell,
+        cells: fallback.cells,
+        value: fallback.value === 1 ? 'W' : 'X',
+        rule: fallback.rule,
+        reason: fallback.reason,
+      }
+    : null;
 }

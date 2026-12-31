@@ -79,6 +79,11 @@ describe('Zeltplatz (Tents & Trees)', () => {
     const safeHint = tentsHint(grid, { [firstTent]: 'X' });
     expect(safeHint).toBeTruthy();
     expect(safeHint.value === 'T' ? 1 : 0).toBe(grid.solution[safeHint.cell]);
+
+    // Placing a real tent without marking surrounding grass must never trigger a trivial × hint
+    const nextHint = tentsHint(grid, { [firstTent]: 'T' });
+    expect(nextHint).toBeTruthy();
+    expect(['tent_separation', 'no_adjacent_tree', 'line_complete']).not.toContain(nextHint.rule);
   });
 
   it('detects touching tents as an error', () => {

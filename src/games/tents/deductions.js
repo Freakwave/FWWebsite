@@ -653,16 +653,39 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
   }
 }
 
+const TRIVIAL_TENTS_MARK_RULES = new Set([
+  'tent_separation',
+  'no_adjacent_tree',
+  'line_complete',
+]);
+
 export function tentsHint(grid, playerCells) {
   const board = tentsModel(grid, playerCells, { safeSolution: grid.solution });
-  const res = deduceTents(board, { singleStep: true, preferPlacement: true });
-  if (res.contradiction || res.moves.length === 0) return null;
-  const move = res.moves[0];
-  return {
-    cell: move.cell,
-    value: move.value === 1 ? 'T' : 'X',
-    rule: move.rule,
-    reason: move.reason,
-    related: move.related,
-  };
+  const maxIters = board.n * 2 + 10;
+  let fallback = null;
+  for (let i = 0; i < maxIters; i++) {
+    const res = deduceTents(board, { singleStep: true, preferPlacement: true });
+    if (res.contradiction || res.moves.length === 0) break;
+    const move = res.moves[0];
+    if (move.value === -1 && TRIVIAL_TENTS_MARK_RULES.has(move.rule)) {
+      if (!fallback) fallback = move;
+      continue;
+    }
+    return {
+      cell: move.cell,
+      value: move.value === 1 ? 'T' : 'X',
+      rule: move.rule,
+      reason: move.reason,
+      related: move.related,
+    };
+  }
+  return fallback
+    ? {
+        cell: fallback.cell,
+        value: fallback.value === 1 ? 'T' : 'X',
+        rule: fallback.rule,
+        reason: fallback.reason,
+        related: fallback.related,
+      }
+    : null;
 }

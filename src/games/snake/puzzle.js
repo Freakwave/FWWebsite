@@ -354,18 +354,39 @@ export function nextSnakeEdgeState(grid, state, edgeIndex, { rightClick = false,
   return 'empty';
 }
 
+const TRIVIAL_SNAKE_MARK_RULES = new Set(['zero_cell', 'cell_complete', 'vertex_degree']);
+
 export function snakeHint(grid, state = { paths: [], marks: [] }) {
   const board = snakeModel(grid, state);
-  const { moves, contradiction } = deduceSnake(board, { maxSteps: 1 });
-  if (contradiction || !moves.length) return null;
-  const step = moves[0];
-  return {
-    edge: step.edge,
-    value: step.value,
-    include: step.value === 1,
-    cells: step.cells,
-    rule: step.rule,
-    reason: step.reason,
-    steps: [step.reason],
-  };
+  const maxIters = board.edges.length * 2 + 10;
+  let fallback = null;
+  for (let i = 0; i < maxIters; i++) {
+    const { moves, contradiction } = deduceSnake(board, { maxSteps: 1 });
+    if (contradiction || !moves.length) break;
+    const step = moves[0];
+    if (step.value === -1 && TRIVIAL_SNAKE_MARK_RULES.has(step.rule)) {
+      if (!fallback) fallback = step;
+      continue;
+    }
+    return {
+      edge: step.edge,
+      value: step.value,
+      include: step.value === 1,
+      cells: step.cells,
+      rule: step.rule,
+      reason: step.reason,
+      steps: [step.reason],
+    };
+  }
+  return fallback
+    ? {
+        edge: fallback.edge,
+        value: fallback.value,
+        include: fallback.value === 1,
+        cells: fallback.cells,
+        rule: fallback.rule,
+        reason: fallback.reason,
+        steps: [fallback.reason],
+      }
+    : null;
 }

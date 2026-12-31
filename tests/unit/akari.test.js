@@ -95,6 +95,12 @@ describe('Laternenhof (Akari)', () => {
     const safeHint = akariHint(grid, { [firstLantern]: 'X' });
     expect(safeHint).toBeTruthy();
     expect(safeHint.value === 'L' ? 1 : 0).toBe(grid.solution[safeHint.cell]);
+
+    // Placing a real lantern without marking yellow lit cells must never trigger a trivial × hint
+    const placed = { [firstLantern]: 'L' };
+    const nextHint = akariHint(grid, placed);
+    expect(nextHint).toBeTruthy();
+    expect(['lantern_ray_block', 'wall_full']).not.toContain(nextHint.rule);
   });
 
   it('detects two mutually illuminating lanterns as an error', () => {

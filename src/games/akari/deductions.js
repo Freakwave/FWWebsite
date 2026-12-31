@@ -368,16 +368,35 @@ export function deduceAkari(board, { singleStep = false, preferPlacement = false
   }
 }
 
+const TRIVIAL_AKARI_MARK_RULES = new Set(['lantern_ray_block', 'wall_full']);
+
 export function akariHint(grid, playerCells) {
   const board = akariModel(grid, playerCells, { safeSolution: grid.solution });
-  const res = deduceAkari(board, { singleStep: true, preferPlacement: true });
-  if (res.contradiction || res.moves.length === 0) return null;
-  const move = res.moves[0];
-  return {
-    cell: move.cell,
-    value: move.value === 1 ? 'L' : 'X',
-    rule: move.rule,
-    reason: move.reason,
-    related: move.related,
-  };
+  const maxIters = board.n * 2 + 10;
+  let fallback = null;
+  for (let i = 0; i < maxIters; i++) {
+    const res = deduceAkari(board, { singleStep: true, preferPlacement: true });
+    if (res.contradiction || res.moves.length === 0) break;
+    const move = res.moves[0];
+    if (move.value === -1 && TRIVIAL_AKARI_MARK_RULES.has(move.rule)) {
+      if (!fallback) fallback = move;
+      continue;
+    }
+    return {
+      cell: move.cell,
+      value: move.value === 1 ? 'L' : 'X',
+      rule: move.rule,
+      reason: move.reason,
+      related: move.related,
+    };
+  }
+  return fallback
+    ? {
+        cell: fallback.cell,
+        value: fallback.value === 1 ? 'L' : 'X',
+        rule: fallback.rule,
+        reason: fallback.reason,
+        related: fallback.related,
+      }
+    : null;
 }
