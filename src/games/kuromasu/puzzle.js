@@ -304,7 +304,7 @@ export function kuromasuError(grid, playerCells) {
       return {
         cell: ci,
         related: [ci],
-        message: `Dieses Schäfchen (${st.target}) sieht nur noch ${st.seen} Wiesenfelder – zu viele Heuballen blockieren die Sicht.`,
+        message: `Dieses Schäfchen (${st.target}) sieht nur noch ${st.seen} Wiesenfelder. Zu viele Heuballen blockieren die Sicht.`,
       };
     }
   }
@@ -315,7 +315,7 @@ export function kuromasuError(grid, playerCells) {
       return {
         cell: idx,
         related: [idx],
-        message: 'Dieser Heuballen führt zu einem Widerspruch – prüfe deine Eingabe.',
+        message: 'Dieser Heuballen führt zu einem Widerspruch. Prüfe deine Eingabe.',
       };
     }
   }
@@ -325,7 +325,7 @@ export function kuromasuError(grid, playerCells) {
       return {
         cell: idx,
         related: [idx],
-        message: 'Prüfe das markierte × – auf dieses Feld gehört noch ein Heuballen.',
+        message: 'Prüfe das markierte ×. Auf dieses Feld gehört noch ein Heuballen.',
       };
     }
   }

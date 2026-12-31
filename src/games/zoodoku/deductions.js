@@ -516,7 +516,7 @@ function applyPlacementSingles(board, recordMove) {
           animal: a,
           cell,
           placement: true,
-          reason: `In Zeile ${r + 1} kann nur ${animalName(board, a)} stehen – damit ist ${formatCell(cell, size)} eindeutig.`,
+          reason: `In Zeile ${r + 1} kann nur ${animalName(board, a)} stehen, damit ist ${formatCell(cell, size)} eindeutig.`,
         });
         return true;
       }
@@ -524,7 +524,7 @@ function applyPlacementSingles(board, recordMove) {
         recordMove('rowHiddenSingle', {
           animal: a,
           cells,
-          reason: `In Zeile ${r + 1} kann nur ${animalName(board, a)} stehen – alle anderen Zeilen sind für ${animalName(board, a)} ausgeschlossen. Markiert sind die noch möglichen Felder.`,
+          reason: `In Zeile ${r + 1} kann nur ${animalName(board, a)} stehen. Alle anderen Zeilen sind für ${animalName(board, a)} ausgeschlossen. Markiert sind die noch möglichen Felder.`,
         });
         return true;
       }
@@ -563,7 +563,7 @@ function applyPlacementSingles(board, recordMove) {
           animal: a,
           cell,
           placement: true,
-          reason: `In Spalte ${c + 1} kann nur ${animalName(board, a)} stehen – damit ist ${formatCell(cell, size)} eindeutig.`,
+          reason: `In Spalte ${c + 1} kann nur ${animalName(board, a)} stehen, damit ist ${formatCell(cell, size)} eindeutig.`,
         });
         return true;
       }
@@ -571,7 +571,7 @@ function applyPlacementSingles(board, recordMove) {
         recordMove('colHiddenSingle', {
           animal: a,
           cells,
-          reason: `In Spalte ${c + 1} kann nur ${animalName(board, a)} stehen – alle anderen Spalten sind für ${animalName(board, a)} ausgeschlossen. Markiert sind die noch möglichen Felder.`,
+          reason: `In Spalte ${c + 1} kann nur ${animalName(board, a)} stehen. Alle anderen Spalten sind für ${animalName(board, a)} ausgeschlossen. Markiert sind die noch möglichen Felder.`,
         });
         return true;
       }
@@ -611,7 +611,7 @@ function applyLineIsolation(board, recordMove) {
     if (changed) {
       recordMove('lineIsolation', {
         cell: pivot,
-        reason: `In Zeile ${r + 1} ist nur noch ${formatCell(pivot, size)} frei – dort muss ein Tier stehen, also ist der Rest von Spalte ${col + 1} blockiert.`,
+        reason: `In Zeile ${r + 1} ist nur noch ${formatCell(pivot, size)} frei, dort muss ein Tier stehen, also ist der Rest von Spalte ${col + 1} blockiert.`,
       });
       return true;
     }
@@ -638,7 +638,7 @@ function applyLineIsolation(board, recordMove) {
     if (changed) {
       recordMove('lineIsolation', {
         cell: pivot,
-        reason: `In Spalte ${c + 1} ist nur noch ${formatCell(pivot, size)} frei – dort muss ein Tier stehen, also ist der Rest von Zeile ${row + 1} blockiert.`,
+        reason: `In Spalte ${c + 1} ist nur noch ${formatCell(pivot, size)} frei, dort muss ein Tier stehen, also ist der Rest von Zeile ${row + 1} blockiert.`,
       });
       return true;
     }
@@ -815,7 +815,7 @@ function applyRelationalClues(board, recordMove) {
         const roomLabel = roomsAfter.size === 1 ? ` ${roomName(board, [...roomsAfter][0])}` : '';
         recordMove('aloneClue', {
           animal: a,
-          reason: `${animalName(board, a)} war allein im Gehege${roomLabel} – dort können keine anderen Tiere stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
+          reason: `${animalName(board, a)} war allein im Gehege${roomLabel}, dort können keine anderen Tiere stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
         });
         return true;
       }
@@ -871,7 +871,7 @@ function applyRelationalClues(board, recordMove) {
         changed = true;
         recordMove('notAloneClue', {
           animal: a,
-          reason: `${animalName(board, a)} war nicht allein im Gehege – es muss mindestens ein weiteres Tier dort stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
+          reason: `${animalName(board, a)} war nicht allein im Gehege. Es muss mindestens ein weiteres Tier dort stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
         });
         return true;
       }
@@ -941,7 +941,7 @@ function applyRelationalClues(board, recordMove) {
         changed = true;
         recordMove('culpritClue', {
           animal: victim,
-          reason: `${animalName(board, victim)} war genau mit dem Nasch-Dieb allein im Gehege (${roomName(board, [...candidateRooms(board, victim)][0] ?? 0)}) – weitere Tiere sind dort ausgeschlossen. Markiert sind die noch möglichen Felder.`,
+          reason: `${animalName(board, victim)} war genau mit dem Nasch-Dieb allein im Gehege (${roomName(board, [...candidateRooms(board, victim)][0] ?? 0)}). Weitere Tiere sind dort ausgeschlossen. Markiert sind die noch möglichen Felder.`,
         });
         return true;
       }
@@ -982,7 +982,7 @@ function applyIntersectingCells(board, recordMove) {
       if (narrowed) {
         recordMove('lineClaim', {
           animal: a,
-          reason: `${animalName(board, a)} kann nur in Zeile ${r + 1} stehen – andere Tiere sind dort ausgeschlossen. Markiert sind die möglichen Felder für ${animalName(board, a)}.`,
+          reason: `${animalName(board, a)} kann nur in Zeile ${r + 1} stehen. Andere Tiere sind dort ausgeschlossen. Markiert sind die möglichen Felder für ${animalName(board, a)}.`,
         });
         return true;
       }
@@ -1000,7 +1000,7 @@ function applyIntersectingCells(board, recordMove) {
       if (narrowed) {
         recordMove('lineClaim', {
           animal: a,
-          reason: `${animalName(board, a)} kann nur in Spalte ${c + 1} stehen – andere Tiere sind dort ausgeschlossen. Markiert sind die möglichen Felder für ${animalName(board, a)}.`,
+          reason: `${animalName(board, a)} kann nur in Spalte ${c + 1} stehen. Andere Tiere sind dort ausgeschlossen. Markiert sind die möglichen Felder für ${animalName(board, a)}.`,
         });
         return true;
       }
@@ -1027,7 +1027,7 @@ function applyIntersectingCells(board, recordMove) {
         recordMove('intersectingCells', {
           animal: a,
           cell: sampleCell,
-          reason: `Alle möglichen Felder von ${animalName(board, a)} liegen in derselben Zeile oder Spalte wie ${formatCell(sampleCell, size)} – egal wo ${animalName(board, a)} steht, ist dieses Feld blockiert.`,
+          reason: `Alle möglichen Felder von ${animalName(board, a)} liegen in derselben Zeile oder Spalte wie ${formatCell(sampleCell, size)}. Egal wo ${animalName(board, a)} steht, ist dieses Feld blockiert.`,
         });
         return true;
       }
@@ -1091,7 +1091,7 @@ function applyOverloadedLines(board, recordMove) {
         if (changed) {
           recordMove('overloadedLines', {
             animal: a,
-            reason: `${animalName(board, a)} und ${animalName(board, b)} belegen zusammen genau zwei Spalten – dort kann kein anderes Tier stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
+            reason: `${animalName(board, a)} und ${animalName(board, b)} belegen zusammen genau zwei Spalten, dort kann kein anderes Tier stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
           });
           return true;
         }
@@ -1111,7 +1111,7 @@ function applyOverloadedLines(board, recordMove) {
         if (changed) {
           recordMove('overloadedLines', {
             animal: a,
-            reason: `${animalName(board, a)} und ${animalName(board, b)} belegen zusammen genau zwei Zeilen – dort kann kein anderes Tier stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
+            reason: `${animalName(board, a)} und ${animalName(board, b)} belegen zusammen genau zwei Zeilen, dort kann kein anderes Tier stehen. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
           });
           return true;
         }
@@ -1139,7 +1139,7 @@ function applyOverloadedLines(board, recordMove) {
             if (changed) {
               recordMove('overloadedLines', {
                 animal: a,
-                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} können zusammen nur in drei Spalten stehen – dort ist kein Platz mehr für andere Tiere. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
+                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} können zusammen nur in drei Spalten stehen, dort ist kein Platz mehr für andere Tiere. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
               });
               return true;
             }
@@ -1158,7 +1158,7 @@ function applyOverloadedLines(board, recordMove) {
             if (changed) {
               recordMove('overloadedLines', {
                 animal: a,
-                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} können zusammen nur in drei Zeilen stehen – dort ist kein Platz mehr für andere Tiere. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
+                reason: `${animalName(board, a)}, ${animalName(board, b)} und ${animalName(board, d)} können zusammen nur in drei Zeilen stehen, dort ist kein Platz mehr für andere Tiere. Markiert sind die noch möglichen Felder für ${animalName(board, a)}.`,
               });
               return true;
             }

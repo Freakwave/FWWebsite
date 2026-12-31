@@ -142,14 +142,14 @@ export function createSyncController({
       triggerBtn.setAttribute(
         'aria-label',
         state.authenticated
-          ? 'Spielstände gesichert & synchronisiert – Einstellungen öffnen'
+          ? 'Spielstände gesichert & synchronisiert: Einstellungen öffnen'
           : 'Spielstände sichern & synchronisieren',
       );
     }
     if (statsHintEl) {
       statsHintEl.textContent = state.authenticated
-        ? 'Deine Spielstände sind anonym auf dem Server gesichert und werden mit deinen Geräten synchronisiert – ohne E-Mail und ohne Tracking.'
-        : 'Deine Spielstände liegen aktuell nur lokal in diesem Browser. Wenn du Browserdaten oder Cookies löschst, gehen sie verloren – sichere sie optional anonym auf dem Server.';
+        ? 'Deine Spielstände sind anonym auf dem Server gesichert und werden mit deinen Geräten synchronisiert, ohne E-Mail und ohne Tracking.'
+        : 'Deine Spielstände liegen aktuell nur lokal in diesem Browser. Wenn du Browserdaten oder Cookies löschst, gehen sie verloren. Du kannst sie optional anonym auf dem Server sichern.';
     }
     if (statsBtnEl) {
       statsBtnEl.classList.toggle('is-synced', state.authenticated);
@@ -575,7 +575,7 @@ export function createSyncController({
       await navigator.clipboard.writeText(text);
       setStatus(successMsg, 'ok');
     } catch {
-      setStatus('Kopieren nicht möglich – bitte markiere den Code manuell.', 'error');
+      setStatus('Kopieren nicht möglich. Bitte markiere den Code manuell.', 'error');
     }
     renderDialog();
   }
@@ -595,17 +595,17 @@ export function createSyncController({
         <div class="sync-local-notice">
           <strong>Aktuell nur lokal in diesem Browser gespeichert</strong>
           <p>Standardmäßig bleiben deine Spielstände und Serien nur in diesem Browser. Wenn du <strong>Browserdaten oder Cookies löschst</strong> oder das Gerät wechselst, gehen sie verloren.</p>
-          <p>Mit der anonymen Online-Sicherung speicherst du deinen Fortschritt dauerhaft auf dem Server – geschützt vor Datenverlust und auf Wunsch automatisch auf Handy, Tablet und Computer synchron. <strong>Ohne E-Mail, ohne Passwort und ohne Tracking.</strong></p>
+          <p>Mit der anonymen Online-Sicherung speicherst du deinen Fortschritt dauerhaft auf dem Server, geschützt vor Datenverlust und auf Wunsch automatisch auf Handy, Tablet und Computer synchron. <strong>Ohne E-Mail, ohne Passwort und ohne Tracking.</strong></p>
         </div>
         ${statusHtml}
         <div class="sync-card">
           <h3>Mit Passkey sichern (empfohlen)</h3>
-          <p class="sync-hint">Ein Tipp mit FaceID, Fingerabdruck oder Geräte-PIN genügt. Dein Passwortmanager hebt den Passkey automatisch auf – selbst nach dem Löschen der Browserdaten oder auf einem neuen Gerät.</p>
+          <p class="sync-hint">Ein Tipp mit FaceID, Fingerabdruck oder Geräte-PIN genügt. Dein Passwortmanager hebt den Passkey automatisch auf, selbst nach dem Löschen der Browserdaten oder auf einem neuen Gerät.</p>
           <div class="sync-actions">
             <button type="button" class="primary sync-btn" data-sync-action="register-passkey" ${state.busy || !passkeyOk ? 'disabled' : ''}>Mit Passkey sichern</button>
             <button type="button" class="secondary sync-btn" data-sync-action="login-passkey" ${state.busy || !passkeyOk ? 'disabled' : ''}>Bestehende Sicherung laden</button>
           </div>
-          ${!passkeyOk ? '<p class="sync-note">Dieser Browser unterstützt keine Passkeys – nutze unten den Sync-Code.</p>' : ''}
+          ${!passkeyOk ? '<p class="sync-note">Dieser Browser unterstützt keine Passkeys. Nutze unten den Sync-Code.</p>' : ''}
         </div>
         <div class="sync-card">
           <h3>Per Sync-Code wiederherstellen oder verbinden</h3>
@@ -657,7 +657,7 @@ export function createSyncController({
               <button type="button" class="secondary sync-btn-sm" data-sync-action="copy-code">Code kopieren</button>
               <button type="button" class="secondary sync-btn-sm" data-sync-action="copy-link">Link kopieren</button>
             </div>
-            <p class="sync-note">Bewahre diesen Code sicher auf – er dient als Schlüssel für Zweitgeräte und zur Wiederherstellung.</p>
+            <p class="sync-note">Bewahre diesen Code sicher auf. Er dient als Schlüssel für Zweitgeräte und zur Wiederherstellung.</p>
           </div>
         </div>`
       : `<p class="sync-hint">Aus Sicherheitsgründen wird der Sync-Code auf dem Server nur verschlüsselt (gehasht) gespeichert. Erzeuge jederzeit einen neuen QR- &amp; 4-Wort-Code, um ein weiteres Gerät zu koppeln.</p>`;

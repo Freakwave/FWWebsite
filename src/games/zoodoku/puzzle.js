@@ -279,7 +279,7 @@ export function formatClueText(clue, grid) {
 
   switch (clue.type) {
     case 'emptyRoom':
-      return `Im Bereich **${roomInfo[clue.room].name}** war niemand – er war ein **leerer Bereich**.`;
+      return `Im Bereich **${roomInfo[clue.room].name}** war niemand. Er war ein **leerer Bereich**.`;
     case 'culprit':
       return `Der goldene Apfel ist weg! ${subj.name} war **allein mit** dem Nasch-Dieb im selben Gehege.`;
     case 'inRoom':
@@ -977,7 +977,7 @@ export function zoodokuError(grid, state) {
       const c = (cell % size) + 1;
       return {
         cell,
-        message: `Prüfe das × in Zeile ${r}, Spalte ${c} – dort muss ein Tier stehen.`,
+        message: `Prüfe das × in Zeile ${r}, Spalte ${c}, dort muss ein Tier stehen.`,
       };
     }
   }

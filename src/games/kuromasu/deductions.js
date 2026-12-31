@@ -196,7 +196,7 @@ export function stepKuromasu(board) {
             cell: nb,
             value: 'X',
             related: [i, nb],
-            reason: 'Zwei Heuballen dürfen nicht direkt nebeneinander liegen – dieses Feld bleibt freie Wiese.',
+            reason: 'Zwei Heuballen dürfen nicht direkt nebeneinander liegen. Dieses Feld bleibt freie Wiese.',
           },
         };
       }
@@ -247,7 +247,7 @@ export function stepKuromasu(board) {
               cell: u,
               value: 'H',
               related: [ci, u],
-              reason: `Das Schäfchen (${k}) sieht bereits genau ${k} Wiesenfelder – direkt dahinter muss ein Heuballen die Sicht begrenzen.`,
+              reason: `Das Schäfchen (${k}) sieht bereits genau ${k} Wiesenfelder. Direkt dahinter muss ein Heuballen die Sicht begrenzen.`,
             },
           };
         }
@@ -301,7 +301,7 @@ export function stepKuromasu(board) {
             cell: u,
             value: 'H',
             related: [ci, u],
-            reason: `Bliebe dieses Feld Wiese, sähe das Schäfchen (${k}) sofort ${joined} Wiesenfelder – hier muss ein Heuballen liegen.`,
+            reason: `Bliebe dieses Feld Wiese, sähe das Schäfchen (${k}) sofort ${joined} Wiesenfelder. Hier muss ein Heuballen liegen.`,
           },
         };
       }
@@ -328,7 +328,7 @@ export function stepKuromasu(board) {
           cell: i,
           value: 'X',
           related: [i],
-          reason: 'Ein Heuballen auf diesem Feld würde die Wiese in zwei getrennte Teile schneiden – es muss freie Wiese bleiben.',
+          reason: 'Ein Heuballen auf diesem Feld würde die Wiese in zwei getrennte Teile schneiden. Es muss freie Wiese bleiben.',
         },
       };
     }
@@ -361,7 +361,7 @@ export function stepKuromasu(board) {
             cell: corner,
             value: 'X',
             related: [ci, u1, u2, corner],
-            reason: `Das Schäfchen (${k}) kann nicht beide Nachbarfelder als Wiese nehmen – mindestens eines wird ein Heuballen, daher bleibt das Eckfeld dazwischen freie Wiese.`,
+            reason: `Das Schäfchen (${k}) kann nicht beide Nachbarfelder als Wiese nehmen. Mindestens eines wird ein Heuballen, daher bleibt das Eckfeld dazwischen freie Wiese.`,
           },
         };
       }

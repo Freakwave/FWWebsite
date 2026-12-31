@@ -222,7 +222,7 @@ function ruleLineComplete(board) {
         cells: unknown,
         value: -1,
         rule: 'lineComplete',
-        reason: `Zeile ${y + 1} hat bereits alle ${target} Wasserfelder – ${positionText(unknown[0], w)} muss leer bleiben.`,
+        reason: `Zeile ${y + 1} hat bereits alle ${target} Wasserfelder: ${positionText(unknown[0], w)} muss leer bleiben.`,
       };
     }
     if (filled + unknown.length === target) {
@@ -231,7 +231,7 @@ function ruleLineComplete(board) {
         cells: unknown,
         value: 1,
         rule: 'lineComplete',
-        reason: `Zeile ${y + 1} braucht noch ${target - filled} Wasserfeld${target - filled === 1 ? '' : 'er'} bei genau ${unknown.length} freien – ${positionText(unknown[0], w)} muss gefüllt sein.`,
+        reason: `Zeile ${y + 1} braucht noch ${target - filled} Wasserfeld${target - filled === 1 ? '' : 'er'} bei genau ${unknown.length} freien: ${positionText(unknown[0], w)} muss gefüllt sein.`,
       };
     }
   }
@@ -246,7 +246,7 @@ function ruleLineComplete(board) {
         cells: unknown,
         value: -1,
         rule: 'lineComplete',
-        reason: `Spalte ${x + 1} hat bereits alle ${target} Wasserfelder – ${positionText(unknown[0], w)} muss leer bleiben.`,
+        reason: `Spalte ${x + 1} hat bereits alle ${target} Wasserfelder: ${positionText(unknown[0], w)} muss leer bleiben.`,
       };
     }
     if (filled + unknown.length === target) {
@@ -255,7 +255,7 @@ function ruleLineComplete(board) {
         cells: unknown,
         value: 1,
         rule: 'lineComplete',
-        reason: `Spalte ${x + 1} braucht noch ${target - filled} Wasserfeld${target - filled === 1 ? '' : 'er'} bei genau ${unknown.length} freien – ${positionText(unknown[0], w)} muss gefüllt sein.`,
+        reason: `Spalte ${x + 1} braucht noch ${target - filled} Wasserfeld${target - filled === 1 ? '' : 'er'} bei genau ${unknown.length} freien: ${positionText(unknown[0], w)} muss gefüllt sein.`,
       };
     }
   }
@@ -287,7 +287,7 @@ function ruleRowTankSlice(board) {
           cells: slice,
           value: -1,
           rule: 'rowTankSlice',
-          reason: `In Zeile ${y + 1} gehören ${slice.length} offene Felder zum selben Becken, aber die Zeile braucht nur noch ${remWater} Wasserfeld${remWater === 1 ? '' : 'er'} – diese Schicht muss leer bleiben.`,
+          reason: `In Zeile ${y + 1} gehören ${slice.length} offene Felder zum selben Becken, aber die Zeile braucht nur noch ${remWater} Wasserfeld${remWater === 1 ? '' : 'er'}. Diese Schicht muss leer bleiben.`,
         };
       }
       if (slice.length > remEmpty) {
@@ -296,7 +296,7 @@ function ruleRowTankSlice(board) {
           cells: slice,
           value: 1,
           rule: 'rowTankSlice',
-          reason: `In Zeile ${y + 1} gehören ${slice.length} offene Felder zum selben Becken. Blieben sie leer, könnten die fehlenden ${remWater} Wasserfelder nicht mehr erreicht werden – diese Schicht muss gefüllt sein.`,
+          reason: `In Zeile ${y + 1} gehören ${slice.length} offene Felder zum selben Becken. Blieben sie leer, könnten die fehlenden ${remWater} Wasserfelder nicht mehr erreicht werden. Diese Schicht muss gefüllt sein.`,
         };
       }
     }
@@ -334,7 +334,7 @@ function ruleColumnTankGravity(board) {
             cells: unkInTankCol.slice(i),
             value: -1,
             rule: 'columnTankGravity',
-            reason: `Spalte ${x + 1} braucht nur noch ${remWater} Wasserfeld${remWater === 1 ? '' : 'er'}. Wäre ${positionText(c, w)} gefüllt, müssten per Schwerkraft ${downCount} Felder dieses Beckens in Spalte ${x + 1} gefüllt sein – daher bleibt ${positionText(c, w)} leer.`,
+            reason: `Spalte ${x + 1} braucht nur noch ${remWater} Wasserfeld${remWater === 1 ? '' : 'er'}. Wäre ${positionText(c, w)} gefüllt, müssten per Schwerkraft ${downCount} Felder dieses Beckens in Spalte ${x + 1} gefüllt sein, daher bleibt ${positionText(c, w)} leer.`,
           };
         }
         const upCount = i + 1;
@@ -344,7 +344,7 @@ function ruleColumnTankGravity(board) {
             cells: unkInTankCol.slice(0, i + 1),
             value: 1,
             rule: 'columnTankGravity',
-            reason: `Spalte ${x + 1} darf nur noch ${remEmpty} leere${remEmpty === 1 ? 's Feld' : ' Felder'} haben. Bliebe ${positionText(c, w)} leer, müssten per Schwerkraft ${upCount} Felder dieses Beckens in Spalte ${x + 1} leer bleiben – daher ist ${positionText(c, w)} gefüllt.`,
+            reason: `Spalte ${x + 1} darf nur noch ${remEmpty} leere${remEmpty === 1 ? 's Feld' : ' Felder'} haben. Bliebe ${positionText(c, w)} leer, müssten per Schwerkraft ${upCount} Felder dieses Beckens in Spalte ${x + 1} leer bleiben, daher ist ${positionText(c, w)} gefüllt.`,
           };
         }
       }
@@ -418,7 +418,7 @@ function ruleRowSubsetSum(board) {
           cells: slice,
           value: -1,
           rule: 'rowSubsetSum',
-          reason: `In Zeile ${y + 1} fehlen noch ${rem} Wasserfeld${rem === 1 ? '' : 'er'}. Mit dem Abschnitt bei ${positionText(slice[0], w)} lässt sich diese Zahl nicht genau erreichen – er bleibt leer.`,
+          reason: `In Zeile ${y + 1} fehlen noch ${rem} Wasserfeld${rem === 1 ? '' : 'er'}. Mit dem Abschnitt bei ${positionText(slice[0], w)} lässt sich diese Zahl nicht genau erreichen. Er bleibt leer.`,
         };
       }
     }
@@ -538,7 +538,7 @@ function ruleColumnTankCombination(board) {
           cells: unkCells.slice(unkCells.length - minValid),
           value: 1,
           rule: 'columnTankCombination',
-          reason: `In Spalte ${x + 1} fehlen noch ${rem} Wasserfeld${rem === 1 ? '' : 'er'}. Damit die Zahl mit allen Becken aufgeht, muss dieses Becken in Spalte ${x + 1} mindestens ${minValid} Feld${minValid === 1 ? '' : 'er'} füllen – daher ist ${positionText(c, w)} gefüllt.`,
+          reason: `In Spalte ${x + 1} fehlen noch ${rem} Wasserfeld${rem === 1 ? '' : 'er'}. Damit die Zahl mit allen Becken aufgeht, muss dieses Becken in Spalte ${x + 1} mindestens ${minValid} Feld${minValid === 1 ? '' : 'er'} füllen, daher ist ${positionText(c, w)} gefüllt.`,
         };
       }
       // If maxValid < unkCells.length, the top `unkCells.length - maxValid` unknown cells MUST be empty.
@@ -549,7 +549,7 @@ function ruleColumnTankCombination(board) {
           cells: unkCells.slice(0, unkCells.length - maxValid),
           value: -1,
           rule: 'columnTankCombination',
-          reason: `In Spalte ${x + 1} fehlen noch ${rem} Wasserfeld${rem === 1 ? '' : 'er'}. Damit die Zahl mit allen Becken aufgeht, darf dieses Becken hier höchstens ${maxValid} weitere${maxValid === 1 ? 's Feld' : ' Felder'} füllen – daher bleibt ${positionText(c, w)} leer.`,
+          reason: `In Spalte ${x + 1} fehlen noch ${rem} Wasserfeld${rem === 1 ? '' : 'er'}. Damit die Zahl mit allen Becken aufgeht, darf dieses Becken hier höchstens ${maxValid} weitere${maxValid === 1 ? 's Feld' : ' Felder'} füllen, daher bleibt ${positionText(c, w)} leer.`,
         };
       }
     }
@@ -640,7 +640,7 @@ function ruleTankLevelBounds(board) {
           cells: unk,
           value: -1,
           rule: 'tankLevelBounds',
-          reason: `Kein zu den Zeilen- und Spaltenzahlen passender Wasserstand in diesem Becken erreicht ${positionText(c, w)} – das Feld bleibt leer.`,
+          reason: `Kein zu den Zeilen- und Spaltenzahlen passender Wasserstand in diesem Becken erreicht ${positionText(c, w)}. Das Feld bleibt leer.`,
         };
       }
     }

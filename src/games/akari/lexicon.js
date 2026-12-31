@@ -25,7 +25,7 @@ export const akariLexicon = {
       title: 'Mauerzahlen voll & Nuller-Mauern',
       level: 'Grundregel',
       summary: 'An einer 0-Mauer darf keine einzige Laterne stehen (alle Nachbarn ×). Hat eine Mauer genau so viele freie Nachbarfelder wie sie noch Laternen braucht (z. B. eine 4 mitten im Hof), stehen dort überall Laternen.',
-      tip: 'Beginne immer mit 4ern, 3ern am Rand, 2ern in Ecken und 0-Mauern – ihre Lichtstrahlen räumen sofort ganze Gänge frei.',
+      tip: 'Beginne immer mit 4ern, 3ern am Rand, 2ern in Ecken und 0-Mauern. Ihre Lichtstrahlen räumen sofort ganze Gänge frei.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#f5f3ec', stroke: '#dad4c5' }),
         wallCell(14, 17, 26, 1, 1, '4'),
@@ -51,7 +51,7 @@ export const akariLexicon = {
       title: 'Einzige Lichtquelle für dunkle Felder',
       level: 'Grundregel',
       summary: 'Jedes helle Feld muss beleuchtet werden. Kann ein noch dunkles Feld nur von einem einzigen freien Feld (oder nur von sich selbst) angestrahlt werden, muss genau dort eine Laterne stehen.',
-      tip: 'Achte auf Felder, die durch Mauern und ×-Markierungen isoliert wurden – dort muss oft eine Laterne hinein!',
+      tip: 'Achte auf Felder, die durch Mauern und ×-Markierungen isoliert wurden, dort muss oft eine Laterne hinein!',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#f5f3ec', stroke: '#dad4c5' }),
         wallCell(14, 17, 26, 1, 0),
@@ -73,7 +73,7 @@ export const akariLexicon = {
       id: 'wall-diagonal-block',
       title: 'Diagonale Mauerecke ausschließen',
       level: 'Fortgeschritten',
-      summary: 'Braucht eine Mauer genau 1 Laterne weniger als sie freie Nachbarn hat (z. B. eine 1 mit 2 Nachbarn über Eck), dann enthält das Paar mindestens 1 Laterne – das gemeinsame diagonale Eckfeld wird also sicher beleuchtet und darf keine Laterne tragen (×)!',
+      summary: 'Braucht eine Mauer genau 1 Laterne weniger als sie freie Nachbarn hat (z. B. eine 1 mit 2 Nachbarn über Eck), dann enthält das Paar mindestens 1 Laterne. Das gemeinsame diagonale Eckfeld wird also sicher beleuchtet und darf keine Laterne tragen (×)!',
       tip: 'Die wichtigste Akari-Technik: Bei einer 3 neben vier freien Feldern sind alle vier diagonalen Eckfelder sofort ×!',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#f5f3ec', stroke: '#dad4c5' }),
@@ -93,7 +93,7 @@ export const akariLexicon = {
       id: 'common-blocker',
       title: 'Gemeinsamer Licht-Blocker',
       level: 'Profi',
-      summary: 'Kann ein dunkles Feld nur von zwei Feldern A und B (in Zeile und Spalte) beleuchtet werden, dann darf an ihrem Schnittpunkt keine Laterne stehen (×) – sie würde sonst beide Lichtquellen gleichzeitig blockieren.',
+      summary: 'Kann ein dunkles Feld nur von zwei Feldern A und B (in Zeile und Spalte) beleuchtet werden, dann darf an ihrem Schnittpunkt keine Laterne stehen (×). Sie würde sonst beide Lichtquellen gleichzeitig blockieren.',
       tip: 'Schau bei dunklen Feldern mit nur zwei Lichtkandidaten auf deren gemeinsamen Kreuzungspunkt.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#f5f3ec', stroke: '#dad4c5' }),

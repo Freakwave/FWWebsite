@@ -454,7 +454,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
             action: 'bridge',
             setMin: nextVal,
             islands: [i, other],
-            reason: `Insel ${islandLabel(islands[i])} (${islands[i].target}) braucht noch ${st.remaining} ${st.remaining === 1 ? 'Brücke' : 'Brücken'} und hat genau so viel Platz frei – zu Insel ${islandLabel(islands[other])} ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss eine Brücke'}.`,
+            reason: `Insel ${islandLabel(islands[i])} (${islands[i].target}) braucht noch ${st.remaining} ${st.remaining === 1 ? 'Brücke' : 'Brücken'} und hat genau so viel Platz frei. Zu Insel ${islandLabel(islands[other])} ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss eine Brücke'}.`,
           };
         }
       }
@@ -481,7 +481,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
           action: 'bridge',
           setMin: nextVal,
           islands: [i, other],
-          reason: `Insel ${islandLabel(islands[i])} (${islands[i].target}) braucht noch ${st.remaining} ${st.remaining === 1 ? 'Brücke' : 'Brücken'}. Alle anderen Richtungen fassen zusammen höchstens ${otherCap} – daher ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss mindestens 1 Brücke'} zu Insel ${islandLabel(islands[other])}.`,
+          reason: `Insel ${islandLabel(islands[i])} (${islands[i].target}) braucht noch ${st.remaining} ${st.remaining === 1 ? 'Brücke' : 'Brücken'}. Alle anderen Richtungen fassen zusammen höchstens ${otherCap}, daher ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss mindestens 1 Brücke'} zu Insel ${islandLabel(islands[other])}.`,
         };
       }
     }
@@ -524,8 +524,8 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
           setMax: cap,
           islands: [i, other],
           reason: cap === 0
-            ? `Insel ${islandLabel(islands[i])} (${islands[i].target}) hat schon alle Brücken – zur Insel ${islandLabel(islands[other])} kann keine weitere Brücke führen.`
-            : `Insel ${islandLabel(islands[i])} (${islands[i].target}) hat schon alle Brücken – die Verbindung zu Insel ${islandLabel(islands[other])} bleibt bei 1 Brücke.`,
+            ? `Insel ${islandLabel(islands[i])} (${islands[i].target}) hat schon alle Brücken. Zur Insel ${islandLabel(islands[other])} kann keine weitere Brücke führen.`
+            : `Insel ${islandLabel(islands[i])} (${islands[i].target}) hat schon alle Brücken. Die Verbindung zu Insel ${islandLabel(islands[other])} bleibt bei 1 Brücke.`,
         };
       }
     }
@@ -550,7 +550,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
           action: 'cap',
           setMax: cap,
           islands: [i, other],
-          reason: `Insel ${islandLabel(islands[i])} (${islands[i].target}) braucht nur noch 1 Brücke – zu Insel ${islandLabel(islands[other])} passt höchstens 1 Brücke.`,
+          reason: `Insel ${islandLabel(islands[i])} (${islands[i].target}) braucht nur noch 1 Brücke. Zu Insel ${islandLabel(islands[other])} passt höchstens 1 Brücke.`,
         };
       }
     }
@@ -647,7 +647,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
             action: 'bridge',
             setMin: 1,
             islands: [edge.a, edge.b],
-            reason: `Ohne eine Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} wäre das Inselnetz getrennt – hier muss mindestens 1 Brücke hin.`,
+            reason: `Ohne eine Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} wäre das Inselnetz getrennt. Hier muss mindestens 1 Brücke hin.`,
           };
         }
         if (!isEven && min[e] === 1 && max[e] === 2) {
@@ -683,7 +683,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
           islands: [edge.a, edge.b],
           reason: cap === 0
             ? `Eine Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde eine abgeschlossene Inselgruppe vom Rest abschneiden.`
-            : `Eine zweite Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde diese Inselgruppe vom Rest abschneiden – hier passt höchstens 1 Brücke.`,
+            : `Eine zweite Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde diese Inselgruppe vom Rest abschneiden. Hier passt höchstens 1 Brücke.`,
         };
       }
       if (max[e] === 2 && min[e] === 0 && wouldIsolateComponent(board, e, 2, compId, compMembers)) {
@@ -694,7 +694,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
           action: 'cap',
           setMax: 1,
           islands: [edge.a, edge.b],
-          reason: `Eine Doppelbrücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde eine abgeschlossene Inselgruppe vom Rest abschneiden – höchstens 1 Brücke möglich.`,
+          reason: `Eine Doppelbrücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde eine abgeschlossene Inselgruppe vom Rest abschneiden. Höchstens 1 Brücke möglich.`,
         };
       }
     }
@@ -758,8 +758,8 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
             setMin: nextVal,
             islands: [edge.a, edge.b],
             reason: isParity
-              ? `Diese ${members.length}-Insel-Gruppe hat eine ${remSum % 2 === 0 ? 'gerade' : 'ungerade'} Restsumme (${remSum}) und braucht nach außen mindestens ${minExt} Brücken – zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss mindestens 1 Brücke'} hin.`
-              : `Diese Inselgruppe braucht mindestens ${minExt} ${minExt === 1 ? 'Ausgangsbrücke' : 'Ausgangsbrücken'} zum Rest des Netzes – zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss mindestens 1 Brücke'} hin.`,
+              ? `Diese ${members.length}-Insel-Gruppe hat eine ${remSum % 2 === 0 ? 'gerade' : 'ungerade'} Restsumme (${remSum}) und braucht nach außen mindestens ${minExt} Brücken. Zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss mindestens 1 Brücke'} hin.`
+              : `Diese Inselgruppe braucht mindestens ${minExt} ${minExt === 1 ? 'Ausgangsbrücke' : 'Ausgangsbrücken'} zum Rest des Netzes. Zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss mindestens 1 Brücke'} hin.`,
           };
         }
       }
@@ -781,7 +781,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
               action: 'bridge',
               setMin: nextVal,
               islands: [edge.a, edge.b],
-              reason: `Die offenen Ausgänge dieser ${members.length}-Insel-Gruppe fassen zusammen höchstens ${extCap} Brücken bei Restbedarf ${remSum} – intern zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss mindestens 1 Brücke'} hin.`,
+              reason: `Die offenen Ausgänge dieser ${members.length}-Insel-Gruppe fassen zusammen höchstens ${extCap} Brücken bei Restbedarf ${remSum}. Intern zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss mindestens 1 Brücke'} hin.`,
             };
           }
         }
@@ -975,7 +975,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
             action: cap === 0 ? 'mark' : 'cap',
             setMax: cap,
             islands: [u, v],
-            reason: `Insel ${islandLabel(islands[u])} (${islands[u].target}) ist ein Engpass zwischen getrennten Netzteilen und muss mindestens ${otherUnattached} ${otherUnattached === 1 ? 'Brücke' : 'Brücken'} für andere Richtungen freihalten – zu Insel ${islandLabel(islands[v])} ${cap === 0 ? 'passt keine Brücke' : 'passt höchstens 1 Brücke'}.`,
+            reason: `Insel ${islandLabel(islands[u])} (${islands[u].target}) ist ein Engpass zwischen getrennten Netzteilen und muss mindestens ${otherUnattached} ${otherUnattached === 1 ? 'Brücke' : 'Brücken'} für andere Richtungen freihalten. Zu Insel ${islandLabel(islands[v])} ${cap === 0 ? 'passt keine Brücke' : 'passt höchstens 1 Brücke'}.`,
           };
         }
       }
@@ -1000,7 +1000,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
           islands: [edge.a, edge.b],
           reason: cap === 0
             ? `Eine Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde über erzwungene Folgebrücken eine Inselgruppe vom Rest abschneiden.`
-            : `Eine zweite Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde über erzwungene Folgebrücken eine Inselgruppe vom Rest abschneiden – höchstens 1 Brücke möglich.`,
+            : `Eine zweite Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde über erzwungene Folgebrücken eine Inselgruppe vom Rest abschneiden. Höchstens 1 Brücke möglich.`,
         };
       }
       if (max[e] === 2 && min[e] === 0 && wouldForceIsolation(board, e, 2, compId, compMembers)) {
@@ -1011,7 +1011,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = 
           action: 'cap',
           setMax: 1,
           islands: [edge.a, edge.b],
-          reason: `Eine Doppelbrücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde über erzwungene Folgebrücken eine Inselgruppe vom Rest abschneiden – höchstens 1 Brücke möglich.`,
+          reason: `Eine Doppelbrücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde über erzwungene Folgebrücken eine Inselgruppe vom Rest abschneiden. Höchstens 1 Brücke möglich.`,
         };
       }
     }

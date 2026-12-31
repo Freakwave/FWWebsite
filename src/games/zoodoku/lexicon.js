@@ -18,14 +18,14 @@ function animalCell(ox, oy, cell, c, r, avatarSvg, pad = 1.5) {
 }
 
 export const zoodokuLexicon = {
-  intro: 'In Zoodoku steht in jeder Zeile und jeder Spalte genau ein Tier. Die Hinweiskarten schließen Felder aus, bis jedes Tier – und der Apfeldieb mit Pippa – eindeutig feststeht.',
+  intro: 'In Zoodoku steht in jeder Zeile und jeder Spalte genau ein Tier. Die Hinweiskarten schließen Felder aus, bis jedes Tier (und der Apfeldieb mit Pippa) eindeutig feststeht.',
   techniques: [
     {
       id: 'row-col-exclusion',
       title: 'Zeilen- & Spalten-Ausschluss',
       level: 'Grundregel',
       summary: 'Sobald ein Tier sicher platziert ist, darf in seiner gesamten Zeile und Spalte kein weiteres Tier stehen. Markiere diese Felder direkt oder streiche sie gedanklich.',
-      tip: 'Nutze das Notiz-Werkzeug, um für jedes Tier die möglichen Felder festzuhalten – gesetzte Tiere räumen sofort ganze Linien auf.',
+      tip: 'Nutze das Notiz-Werkzeug, um für jedes Tier die möglichen Felder festzuhalten. Gesetzte Tiere räumen sofort ganze Linien auf.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#fdf7eb', stroke: '#dfd0b3' }),
         animalCell(14, 17, 26, 0, 0, MONKEY),
@@ -42,7 +42,7 @@ export const zoodokuLexicon = {
       id: 'hidden-single',
       title: 'Versteckter Einzelkandidat',
       level: 'Grundregel',
-      summary: 'Hat ein Tier nur noch ein einziges gültiges Feld – oder passt in eine Zeile bzw. Spalte nur noch ein einziges Tier –, ist dieser Platz sofort sicher.',
+      summary: 'Hat ein Tier nur noch ein einziges gültiges Feld, oder passt in eine Zeile bzw. Spalte nur noch ein einziges Tier –, ist dieser Platz sofort sicher.',
       tip: 'Prüfe nicht nur Tier für Tier, sondern auch Zeile für Zeile: Oft passt genau ein Tier in eine bestimmte Reihe.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#fdf7eb', stroke: '#dfd0b3' }),
@@ -61,7 +61,7 @@ export const zoodokuLexicon = {
       id: 'line-claim',
       title: 'Linien-Beanspruchung & Paare',
       level: 'Fortgeschritten',
-      summary: 'Liegen alle möglichen Felder eines Tieres in derselben Zeile (oder Spalte), beansprucht dieses Tier die gesamte Linie – kein anderes Tier darf dort stehen.',
+      summary: 'Liegen alle möglichen Felder eines Tieres in derselben Zeile (oder Spalte), beansprucht dieses Tier die gesamte Linie, kein anderes Tier darf dort stehen.',
       tip: 'Auch ohne genaue Spalte sperrt ein auf eine Zeile beschränktes Tier diese Zeile für alle anderen Tiere!',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#fdf7eb', stroke: '#dfd0b3' }),

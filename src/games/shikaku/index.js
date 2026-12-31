@@ -23,7 +23,7 @@ export default {
   art: heroArt,
   tint: '#eef6e4',
   topTint: '#d9effa',
-  summary: 'Teile den ganzen Garten in rechteckige Beete auf – jedes Beet enthält genau eine Zahl passend zu seiner Fläche.',
+  summary: 'Teile den ganzen Garten in rechteckige Beete auf. Jedes Beet enthält genau eine Zahl passend zu seiner Fläche.',
   heroText: 'Zerlege den gesamten Garten in rechteckige Beete. Jedes Beet enthält genau eine Zahl, die seiner Fläche aus Breite mal Höhe entspricht.',
   icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="11" height="8" rx="2"/><rect x="16" y="3" width="5" height="18" rx="2"/><rect x="3" y="13" width="11" height="8" rx="2"/></svg>',
   winText: () => 'Geschafft! Alle Gartenbeete stehen in voller Blüte.',
@@ -31,7 +31,7 @@ export default {
   prompt: 'Ziehe ein Rechteck über die Felder, um ein Beet anzulegen. Tippe auf ein Beet, um es zu entfernen.',
   guideHtml: `
     <p>Teile das gesamte Spielfeld lückenlos in rechteckige <strong>Gartenbeete</strong> auf.</p>
-    <p><strong>Fläche &amp; Zahl:</strong> Jedes Beet enthält genau eine Zahl. Diese Zahl gibt an, aus wie vielen Feldern (Breite × Höhe) das Beet besteht – zum Beispiel 2 × 3 oder 1 × 6 für eine 6.</p>
+    <p><strong>Fläche &amp; Zahl:</strong> Jedes Beet enthält genau eine Zahl. Diese Zahl gibt an, aus wie vielen Feldern (Breite × Höhe) das Beet besteht. Zum Beispiel 2 × 3 oder 1 × 6 für eine 6.</p>
     <p><strong>Kein Überlappen:</strong> Beete dürfen sich nicht überschneiden und kein Feld darf am Ende frei bleiben.</p>
     <p><strong>Steuerung:</strong> Ziehe mit Maus oder Finger ein Rechteck auf. Wenn du über ein bestehendes Beet ziehst, wird es ersetzt. Tippe kurz auf ein Beet, um es wieder zu entfernen.</p>
   `,

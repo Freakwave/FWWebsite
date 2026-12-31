@@ -537,8 +537,8 @@ export function bridgesError(grid, state) {
       const edge = grid.edgeById.get(id);
       return {
         message: expected === 0
-          ? `Prüfe die Brücke zwischen Insel ${islandLabel(grid.islands[edge.a])} und Insel ${islandLabel(grid.islands[edge.b])} – hier gehört keine Brücke hin.`
-          : `Prüfe die Doppelbrücke zwischen Insel ${islandLabel(grid.islands[edge.a])} und Insel ${islandLabel(grid.islands[edge.b])} – hier gehört nur eine einfache Brücke hin.`,
+          ? `Prüfe die Brücke zwischen Insel ${islandLabel(grid.islands[edge.a])} und Insel ${islandLabel(grid.islands[edge.b])}. Hier gehört keine Brücke hin.`
+          : `Prüfe die Doppelbrücke zwischen Insel ${islandLabel(grid.islands[edge.a])} und Insel ${islandLabel(grid.islands[edge.b])}. Hier gehört nur eine einfache Brücke hin.`,
         islands: [edge.a, edge.b],
         edgeId: id,
       };
@@ -551,7 +551,7 @@ export function bridgesError(grid, state) {
       const edge = grid.edgeById.get(id);
       if (edge) {
         return {
-          message: `Prüfe das × zwischen Insel ${islandLabel(grid.islands[edge.a])} und Insel ${islandLabel(grid.islands[edge.b])} – hier wird mindestens eine Brücke gebraucht.`,
+          message: `Prüfe das × zwischen Insel ${islandLabel(grid.islands[edge.a])} und Insel ${islandLabel(grid.islands[edge.b])}. Hier wird mindestens eine Brücke gebraucht.`,
           islands: [edge.a, edge.b],
           edgeId: id,
         };
@@ -587,7 +587,7 @@ export function bridgesError(grid, state) {
       });
       if (allSatisfied) {
         return {
-          message: 'Eine abgeschlossene Inselgruppe ist vom Rest des Inselnetzes getrennt – alle Inseln müssen verbunden sein.',
+          message: 'Eine abgeschlossene Inselgruppe ist vom Rest des Inselnetzes getrennt. Alle Inseln müssen verbunden sein.',
           islands: members,
         };
       }

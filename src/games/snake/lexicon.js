@@ -63,7 +63,7 @@ export const snakeLexicon = {
       id: 'vertex-degree',
       title: 'Knoten-Regel (0 oder 2 Kanten)',
       level: 'Grundregel',
-      summary: 'An jedem Gitterpunkt treffen sich entweder 0 oder genau 2 Schlangenkanten – niemals 1 (Sackgasse) und niemals 3 (Verzweigung).',
+      summary: 'An jedem Gitterpunkt treffen sich entweder 0 oder genau 2 Schlangenkanten, niemals 1 (Sackgasse) und niemals 3 (Verzweigung).',
       tip: 'Hat ein Punkt bereits 2 Kanten, markiere die anderen mit ×. Hat ein Punkt 1 Kante und nur noch 1 freien Ausgang, verlängere sie!',
       diagram: lexSvg([
         miniGrid({ cols: 2, rows: 2, cell: 32, ox: 22, oy: 24, fill: '#fbf5e6', stroke: '#dfd1b1', border: '#dfd1b1', borderWidth: 1 }),
@@ -84,7 +84,7 @@ export const snakeLexicon = {
       title: 'Innen-/Außen-Parität',
       level: 'Profi',
       summary: 'Die fertige Schlange teilt das Brett in ein klares Innen und Außen. Liegt ein Feld sicher innen (grün) und sein Nachbarfeld über eine 0 sicher außen, muss zwischen beiden Feldern eine Schlangenkante verlaufen.',
-      tip: 'Stell dir vor, Felder außerhalb der Schleife wären „Wüste“ und innerhalb „Oase“ – an jeder Grenze zwischen Oase und Wüste liegt eine Kante.',
+      tip: 'Stell dir vor, Felder außerhalb der Schleife wären „Wüste“ und innerhalb „Oase“. An jeder Grenze zwischen Oase und Wüste liegt eine Kante.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#fbf5e6', stroke: '#dfd1b1', border: '#dfd1b1', borderWidth: 1 }),
         cellRect(14, 17, 26, 1, 0, '#d3f2e3'),

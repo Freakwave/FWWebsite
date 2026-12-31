@@ -181,7 +181,7 @@ export function deduceAkari(board, { singleStep = false, preferPlacement = false
         if (cands.length === 1) {
           const target = cands[0];
           const reason = target === i
-            ? `Das unbeleuchtete Feld in ${coordLabel(w, i)} kann von keinem anderen Feld erreicht werden – hier muss selbst eine Laterne stehen.`
+            ? `Das unbeleuchtete Feld in ${coordLabel(w, i)} kann von keinem anderen Feld erreicht werden. Hier muss selbst eine Laterne stehen.`
             : `Das unbeleuchtete Feld in ${coordLabel(w, i)} kann nur noch von ${coordLabel(w, target)} beleuchtet werden.`;
           setCell(target, 1, 'unique_light_source', reason, [i, target]);
           return true;
@@ -201,7 +201,7 @@ export function deduceAkari(board, { singleStep = false, preferPlacement = false
         const source = vis[i].find(v => cells[v] === 1);
         setCell(
           i, -1, 'lantern_ray_block',
-          `Das Feld in ${coordLabel(w, i)} wird bereits von der Laterne in ${coordLabel(w, source)} beleuchtet – hier darf keine zweite Laterne stehen.`,
+          `Das Feld in ${coordLabel(w, i)} wird bereits von der Laterne in ${coordLabel(w, source)} beleuchtet. Hier darf keine zweite Laterne stehen.`,
           [source, i],
         );
         progressed = true;
@@ -224,7 +224,7 @@ export function deduceAkari(board, { singleStep = false, preferPlacement = false
       if (unk.length > 0 && lanterns === walls[wallIdx]) {
         setCell(
           unk[0], -1, 'wall_full',
-          `Die Wand mit der Zahl ${walls[wallIdx]} in ${coordLabel(w, wallIdx)} hat bereits alle Laternen – die übrigen Nachbarfelder bleiben ohne Laterne.`,
+          `Die Wand mit der Zahl ${walls[wallIdx]} in ${coordLabel(w, wallIdx)} hat bereits alle Laternen. Die übrigen Nachbarfelder bleiben ohne Laterne.`,
           [wallIdx, ...unk],
         );
         progressed = true;
@@ -268,7 +268,7 @@ export function deduceAkari(board, { singleStep = false, preferPlacement = false
             if (walls[diag] === -2 && cells[diag] === 0) {
               setCell(
                 diag, -1, 'wall_diagonal_block',
-                `Mindestens eines der beiden angrenzenden Felder der Wand ${walls[wallIdx]} in ${coordLabel(w, wallIdx)} bekommt eine Laterne – das diagonal liegende Feld ${coordLabel(w, diag)} wird also sicher beleuchtet und bleibt frei.`,
+                `Mindestens eines der beiden angrenzenden Felder der Wand ${walls[wallIdx]} in ${coordLabel(w, wallIdx)} bekommt eine Laterne. Das diagonal liegende Feld ${coordLabel(w, diag)} wird also sicher beleuchtet und bleibt frei.`,
                 [wallIdx, unk[a], unk[b], diag],
               );
               progressed = true;
@@ -345,7 +345,7 @@ export function deduceAkari(board, { singleStep = false, preferPlacement = false
         if (needDiff === 0) {
           setCell(
             diff[0], -1, 'wall_subset_diff',
-            `Die Wand in ${coordLabel(w, wA)} beansprucht bereits alle offenen Laternen der Wand in ${coordLabel(w, wB)} – ${coordLabel(w, diff[0])} bleibt frei.`,
+            `Die Wand in ${coordLabel(w, wA)} beansprucht bereits alle offenen Laternen der Wand in ${coordLabel(w, wB)}: ${coordLabel(w, diff[0])} bleibt frei.`,
             [wA, wB, diff[0]],
           );
           progressed = true;

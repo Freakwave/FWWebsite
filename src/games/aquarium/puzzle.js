@@ -287,13 +287,13 @@ export function aquariumError(grid, entries = {}) {
     if (val === 'W' && !shouldBeWater) {
       return {
         cell,
-        message: `Prüfe das Wasser in ${positionText(cell, w)} – dieses Feld bleibt leer.`,
+        message: `Prüfe das Wasser in ${positionText(cell, w)}. Dieses Feld bleibt leer.`,
       };
     }
     if (val === 'X' && shouldBeWater) {
       return {
         cell,
-        message: `Prüfe das × in ${positionText(cell, w)} – hier muss Wasser stehen.`,
+        message: `Prüfe das × in ${positionText(cell, w)}. Hier muss Wasser stehen.`,
       };
     }
   }

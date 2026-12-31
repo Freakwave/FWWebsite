@@ -176,7 +176,7 @@ export function tentsError(grid, playerCells) {
         return {
           cell: idx,
           related: [idx, nb],
-          message: 'Zwei Zelte dürfen sich nicht berühren – auch nicht diagonal.',
+          message: 'Zwei Zelte dürfen sich nicht berühren, auch nicht diagonal.',
         };
       }
     }
@@ -231,7 +231,7 @@ export function tentsError(grid, playerCells) {
       return {
         cell: idx,
         related: [idx],
-        message: 'Dieses Zelt führt zu einem Widerspruch – prüfe deine Eingabe.',
+        message: 'Dieses Zelt führt zu einem Widerspruch. Prüfe deine Eingabe.',
       };
     }
   }
@@ -241,7 +241,7 @@ export function tentsError(grid, playerCells) {
       return {
         cell: idx,
         related: [idx],
-        message: 'Prüfe das markierte × – hier wird noch ein Zelt gebraucht.',
+        message: 'Prüfe das markierte ×. Hier wird noch ein Zelt gebraucht.',
       };
     }
   }

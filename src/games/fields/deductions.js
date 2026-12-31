@@ -269,7 +269,7 @@ function stepRule(board, info, effectiveSizes, remainderClueId) {
             cell,
             color: opp,
             cells: [clues[cid].cell, cell],
-            reason: `${name}: Als ${COLOR_NAME[col]} würde das ${size}er-Feld zu groß werden – ${positionText(cell, w)} muss ${COLOR_NAME[opp]} sein.`,
+            reason: `${name}: Als ${COLOR_NAME[col]} würde das ${size}er-Feld zu groß werden: ${positionText(cell, w)} muss ${COLOR_NAME[opp]} sein.`,
           };
         }
       }
@@ -357,7 +357,7 @@ function stepRule(board, info, effectiveSizes, remainderClueId) {
         cell,
         color: col,
         cells: [cell],
-        reason: `${name}: Kein ${COLOR_ADJ[missing]}s Feld kann ${positionText(cell, w)} erreichen – das Feld muss ${COLOR_NAME[col]} sein.`,
+        reason: `${name}: Kein ${COLOR_ADJ[missing]}s Feld kann ${positionText(cell, w)} erreichen. Das Feld muss ${COLOR_NAME[col]} sein.`,
       };
     }
   }
@@ -380,7 +380,7 @@ function stepRule(board, info, effectiveSizes, remainderClueId) {
           cell: target,
           color: clue.color,
           cells: [clue.cell, target],
-          reason: `${name}: Das ${COLOR_ADJ[clue.color]} ${size}er-Feld hat genau ${rem} erreichbare Felder – ${positionText(target, w)} muss ${COLOR_NAME[clue.color]} sein.`,
+          reason: `${name}: Das ${COLOR_ADJ[clue.color]} ${size}er-Feld hat genau ${rem} erreichbare Felder: ${positionText(target, w)} muss ${COLOR_NAME[clue.color]} sein.`,
         };
       }
     }

@@ -20,7 +20,7 @@ const spTree = (ox, oy, cell, c, r) => embedSvgInCell(ox, oy, cell, c, r, TREE, 
 const spCloud = (ox, oy, cell, c, r) => embedSvgInCell(ox, oy, cell, c, r, CLOUD, 1);
 
 export const sunpathLexicon = {
-  intro: 'In Sonnenpfad füllst du alle freien Felder mit Sonnenblumen, Kristallen und Bäumen. Randzahlen geben an, wie viele Objekte ein Lichtstrahl auf seinem Weg zählt – Regenwolken lenken Sonnenlicht um 90° ab und verwandeln es in Regenbogenlicht.',
+  intro: 'In Sonnenpfad füllst du alle freien Felder mit Sonnenblumen, Kristallen und Bäumen. Randzahlen geben an, wie viele Objekte ein Lichtstrahl auf seinem Weg zählt. Regenwolken lenken Sonnenlicht um 90° ab und verwandeln es in Regenbogenlicht.',
   techniques: [
     {
       id: 'ray-bounds',
@@ -45,7 +45,7 @@ export const sunpathLexicon = {
       title: 'Wolken-Ablenkung & Regenbogenlicht',
       level: 'Grundregel',
       summary: 'Vor der ersten Regenwolke zählt der Strahl nur Sonnenblumen. Nach einer Regenwolke wird er zum Regenbogenstrahl und zählt nur noch Kristalle. Bei Zahl 3 auf 3 Feldern stehen Sonnenblume und beide Kristalle sofort fest.',
-      tip: 'Ein Strahl, der direkt eine Wolke trifft, kann davor keine Sonnenblumen zählen – seine Zahl gilt komplett den Kristallen dahinter!',
+      tip: 'Ein Strahl, der direkt eine Wolke trifft, kann davor keine Sonnenblumen zählen. Seine Zahl gilt komplett den Kristallen dahinter!',
       diagram: lexSvg([
         clueBadge(14, 34, '3', { bg: '#ffe79e', color: '#8f5400' }),
         miniGrid({ cols: 3, rows: 3, cell: 24, ox: 28, oy: 22, fill: '#fffcf2' }),
@@ -65,7 +65,7 @@ export const sunpathLexicon = {
       id: 'reverse-ray-pair',
       title: 'Gegenstrahl-Vergleich',
       level: 'Fortgeschritten',
-      summary: 'Ein Strahl von der Gegenseite beleuchtet einen geknickten Pfad mit vertauschtem Licht (Sonne ↔ Regenbogen). Zeigen beide Enden 0, können dort weder Sonnenblumen noch Kristalle stehen – es bleiben nur Bäume!',
+      summary: 'Ein Strahl von der Gegenseite beleuchtet einen geknickten Pfad mit vertauschtem Licht (Sonne ↔ Regenbogen). Zeigen beide Enden 0, können dort weder Sonnenblumen noch Kristalle stehen. Es bleiben nur Bäume!',
       tip: 'Vergleiche immer Start- und Endzahl eines Strahls: Zusammen verraten sie sofort, wie viele Bäume dazwischen stehen.',
       diagram: lexSvg([
         clueBadge(14, 34, '0', { bg: '#ffe79e', color: '#8f5400' }),
@@ -90,7 +90,7 @@ export const sunpathLexicon = {
       title: 'Gesamtvorrat im Blick behalten',
       level: 'Profi',
       summary: 'Die Anzeige über dem Brett zeigt genau, wie viele Sonnenblumen, Kristalle und Bäume insgesamt auf dem Feld stehen. Sind Sonnenblumen und Bäume auf 0, müssen alle übrigen Felder Kristalle sein.',
-      tip: 'Verbinde den Restvorrat mit den offenen Randzahlen – so findest du oft die letzten Kristalle oder Bäume ohne Raten.',
+      tip: 'Verbinde den Restvorrat mit den offenen Randzahlen, so findest du oft die letzten Kristalle oder Bäume ohne Raten.',
       diagram: lexSvg([
         clueBadge(27, 16, '0', { bg: '#ffe79e', color: '#8f5400', box: 18 }),
         clueBadge(53, 16, '3', { bg: '#ede4ff', color: '#5b34c7', box: 18 }),

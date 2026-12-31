@@ -34,12 +34,12 @@ export default {
   art: heroArt,
   tint: '#fdf2dc',
   summary: 'Platziere jedes Tier im Zoo und finde mit den Hinweisen heraus, wer allein mit Pippa war.',
-  heroText: 'Platziere jedes Tier im Zoo – genau eines pro Zeile und Spalte – und finde heraus, wer allein mit Pippa im Gehege war.',
+  heroText: 'Platziere jedes Tier im Zoo, genau eines pro Zeile und Spalte, und finde heraus, wer allein mit Pippa im Gehege war.',
   icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9.5" r="2"/><circle cx="12" cy="6.5" r="2"/><circle cx="17" cy="9.5" r="2"/><path d="M8.5 16.5c0-2.5 1.8-4 3.5-4s3.5 1.5 3.5 4c0 1.8-1.4 2.8-3.5 2.8s-3.5-1-3.5-2.8z"/></svg>',
   winText(grid) {
     const culprit = grid.animals[grid.culprit];
     const room = grid.roomInfo[grid.culpritRoom];
-    return `Geschafft! ${culprit.name} (${culprit.species}) war allein mit Pippa ${room.dativ} – der Nasch-Dieb ist überführt!`;
+    return `Geschafft! ${culprit.name} (${culprit.species}) war allein mit Pippa ${room.dativ}. Der Nasch-Dieb ist überführt!`;
   },
   winBadge: '<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><circle cx="16" cy="14" r="7.5" fill="#ffca3a" stroke="#c87d0d" stroke-width="1.6"/><ellipse cx="13.5" cy="11.5" rx="2" ry="3.2" transform="rotate(-24 13.5 11.5)" fill="#fff7cc"/><path d="M16 6.5q1.5-4 5.5-5" fill="none" stroke="#6e421f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="20.5" cy="5.2" rx="3.8" ry="2" transform="rotate(-20 20.5 5.2)" fill="#2fa36b"/></svg><span>Fall gelöst!</span>',
   prompt: 'Tier auswählen, tippen für Notiz, halten oder „Setzen“ zum Platzieren.',

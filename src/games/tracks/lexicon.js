@@ -57,7 +57,7 @@ export const tracksLexicon = {
       id: 'line-capacity',
       title: 'Linien-Kapazität & Restbudget',
       level: 'Fortgeschritten',
-      summary: 'Fehlt in einer Zeile oder Spalte nur noch 1 Gleisfeld, können zwei noch offene Felder dort nicht miteinander verbunden sein – jede Verbindung entlang der Linie würde mindestens zwei freie Felder verbrauchen.',
+      summary: 'Fehlt in einer Zeile oder Spalte nur noch 1 Gleisfeld, können zwei noch offene Felder dort nicht miteinander verbunden sein. Jede Verbindung entlang der Linie würde mindestens zwei freie Felder verbrauchen.',
       tip: 'Prüfe Zeilen und Spalten mit Restzahl 1: Waagerechte (bzw. senkrechte) Verbindungen zwischen offenen Feldern sind dort tabu.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 24, ox: 12, oy: 20 }),
@@ -75,7 +75,7 @@ export const tracksLexicon = {
       id: 'no-closed-loop',
       title: 'Keine abgeschlossene Schleife',
       level: 'Fortgeschritten',
-      summary: 'Im Gegensatz zu Flussschleife darf in Gleiswechsel niemals ein geschlossener Ring entstehen – die Strecke muss immer von Ausfahrt zu Ausfahrt führen.',
+      summary: 'Im Gegensatz zu Flussschleife darf in Gleiswechsel niemals ein geschlossener Ring entstehen. Die Strecke muss immer von Ausfahrt zu Ausfahrt führen.',
       tip: 'Würde eine Verbindung ein Teilstück zum Kreis schließen oder Start und Ziel zu früh verbinden, sperre diese Richtung mit ×.',
       diagram: lexSvg([
         miniGrid({ cols: 4, rows: 3, cell: 24, ox: 10, oy: 20 }),
@@ -93,7 +93,7 @@ export const tracksLexicon = {
       id: 'parity-crossings',
       title: 'Zwangsdurchgänge & Linien-Reste',
       level: 'Profi',
-      summary: 'Führen in eine Spalte mit Zielzahl 2 bereits zwei Gleisenden hinein, müssen diese sich innerhalb der Spalte verbinden – es darf kein weiteres Gleis in dieser Spalte liegen.',
+      summary: 'Führen in eine Spalte mit Zielzahl 2 bereits zwei Gleisenden hinein, müssen diese sich innerhalb der Spalte verbinden. Es darf kein weiteres Gleis in dieser Spalte liegen.',
       tip: 'Achte bei niedrigen Randzahlen (1 oder 2) darauf, ob ein einfahrendes Gleis die Spalte überhaupt wieder verlassen kann.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 24, ox: 14, oy: 28 }),

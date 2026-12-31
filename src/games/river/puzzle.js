@@ -66,7 +66,7 @@ const ruleExplanation = {
   'Zyklusvermeidung': 'Andernfalls entstünde zu früh eine geschlossene Schleife.',
   'Engpassregel': 'Sonst würde der Flusslauf in zwei getrennte Teile zerfallen.',
   'Grenzkreuzungs- und Paritätsregel': 'Eine geschlossene Schleife muss eine abgeschlossene Region gleich oft betreten und wieder verlassen.',
-  'Schachbrett-Parität': 'Bei jedem Schritt wechselt die Schachbrettfarbe – sonst schließt sich die Schleife nicht.',
+  'Schachbrett-Parität': 'Bei jedem Schritt wechselt die Schachbrettfarbe, sonst schließt sich die Schleife nicht.',
 };
 
 const hintFromEdge = (a, b, include, rule, w) => {

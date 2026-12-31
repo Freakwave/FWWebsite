@@ -34,7 +34,7 @@ function bridge(ox, oy, cell, c1, r1, c2, r2, count = 1, color = '#9e6333', dash
 }
 
 export const bridgesLexicon = {
-  intro: 'In Inselbrücken verbindest du alle Inseln durch einfache oder doppelte Holzbrücken zu einem einzigen zusammenhängenden Netz – Brücken dürfen sich niemals kreuzen.',
+  intro: 'In Inselbrücken verbindest du alle Inseln durch einfache oder doppelte Holzbrücken zu einem einzigen zusammenhängenden Netz. Brücken dürfen sich niemals kreuzen.',
   techniques: [
     {
       id: 'island-capacity',
@@ -62,7 +62,7 @@ export const bridgesLexicon = {
       id: 'neighbor-cap',
       title: 'Nachbar-Obergrenze berücksichtigen',
       level: 'Grundregel',
-      summary: 'Kann ein Nachbar nur noch 1 Brücke aufnehmen (z. B. eine 1er-Insel), bleibt für die übrigen Nachbarn entsprechend mehr Bedarf übrig – eine 3 neben einer 1 und einem weiteren Nachbarn braucht dort sofort eine Doppelbrücke.',
+      summary: 'Kann ein Nachbar nur noch 1 Brücke aufnehmen (z. B. eine 1er-Insel), bleibt für die übrigen Nachbarn entsprechend mehr Bedarf übrig. Eine 3 neben einer 1 und einem weiteren Nachbarn braucht dort sofort eine Doppelbrücke.',
       tip: 'Zähle pro Richtung nicht pauschal 2, sondern immer den tatsächlich noch offenen Restbedarf der Nachbarinsel.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 2, cell: 26, ox: 14, oy: 30, fill: '#eaf6fb', stroke: '#d1e8f2', border: '#9dc6d9', borderWidth: 1.5 }),
@@ -84,7 +84,7 @@ export const bridgesLexicon = {
       id: 'no-isolated-component',
       title: 'Keine isolierte Inselgruppe',
       level: 'Fortgeschritten',
-      summary: 'Alle Inseln müssen ein einziges Netz bilden. Zwei 2er-Inseln dürfen keine Doppelbrücke zwischen sich haben, wenn es noch weitere Inseln gibt – sonst wären sie vom Rest abgeschnitten.',
+      summary: 'Alle Inseln müssen ein einziges Netz bilden. Zwei 2er-Inseln dürfen keine Doppelbrücke zwischen sich haben, wenn es noch weitere Inseln gibt, sonst wären sie vom Rest abgeschnitten.',
       tip: 'Prüfe vor jeder abschließenden Brücke, ob die kleine Teilgruppe noch einen offenen Ausgang zum Rest des Archipels behält.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#eaf6fb', stroke: '#d1e8f2', border: '#9dc6d9', borderWidth: 1.5 }),

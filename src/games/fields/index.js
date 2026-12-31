@@ -34,7 +34,7 @@ export default {
     <p>Färbe jedes Feld <strong>grün oder blau</strong>, sodass zusammenhängende Farbfelder in der richtigen Größe entstehen.</p>
     <p><strong>Zahlen:</strong> Jedes Feld hat genau eine vorgegebene Zahl (oder ein <strong>?</strong>). Die Zahl zeigt, aus wie vielen waagerecht und senkrecht verbundenen Feldern dieses Farbfeld besteht.</p>
     <p><strong>Rätselfelder (?):</strong> Ein ? steht für ein Farbfeld unbekannter Größe (mindestens 1 Feld). Seine Größe ergibt sich logisch aus den Nachbarn.</p>
-    <p><strong>Farbtrennung:</strong> Zwei verschiedene Felder derselben Farbe dürfen sich nicht an einer Kante berühren – nur diagonal über Ecken.</p>
+    <p><strong>Farbtrennung:</strong> Zwei verschiedene Felder derselben Farbe dürfen sich nicht an einer Kante berühren, nur diagonal über Ecken.</p>
     <p><strong>Steuerung:</strong> Tippe einmal für Grün, zweimal für Blau und dreimal zum Leeren (Rechtsklick wechselt rückwärts). Mit <strong>Tipp</strong> siehst du den nächsten rein logischen Schritt.</p>
   `,
   levelLabel: i => `${levels[i].name} · ${levels[i].w} × ${levels[i].h}`,

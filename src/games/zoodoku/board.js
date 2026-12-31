@@ -527,7 +527,7 @@ export function drawZoodoku(grid, state, hint = null) {
     const clueTexts = cluesByAnimal[animal.id];
     const clueHtml = clueTexts.length
       ? clueTexts.map(t => `<p>${formatBold(t)}</p>`).join('')
-      : '<p class="zoo-no-clue">Kein eigener Hinweis – nutze die anderen Tipps.</p>';
+      : '<p class="zoo-no-clue">Kein eigener Hinweis. Nutze die anderen Tipps.</p>';
 
     const culpritTag = solved && animal.id === grid.culprit
       ? '<span class="zoo-culprit-tag">Nasch-Dieb!</span>'

@@ -41,7 +41,7 @@ export default {
   art: heroArt,
   tint: '#e9e5ee',
   topTint: '#dce8f6',
-  summary: 'Erleuchte alle Felder im Hof mit Laternen passend zu den Mauerzahlen – ohne dass Laternen sich anstrahlen.',
+  summary: 'Erleuchte alle Felder im Hof mit Laternen passend zu den Mauerzahlen, ohne dass Laternen sich anstrahlen.',
   heroText: 'Stelle Laternen im Hof auf, sodass jedes Feld beleuchtet wird. Zahlen auf den Mauern zeigen die genaue Anzahl angrenzender Laternen, und keine zwei Laternen dürfen sich anstrahlen.',
   icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h6M12 2v3"/><rect x="7" y="5" width="10" height="12" rx="3"/><path d="M9 20h6M12 9v4"/></svg>',
   winText: () => 'Geschafft! Der gesamte Laternenhof strahlt in warmem Goldlicht.',

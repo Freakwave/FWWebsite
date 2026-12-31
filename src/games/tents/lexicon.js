@@ -11,14 +11,14 @@ import {
 } from '../../shared/lexicon-diagram.js';
 
 export const tentsLexicon = {
-  intro: 'In Zeltplatz gehört zu jedem Baum genau ein direkt waagerecht oder senkrecht angrenzendes Zelt. Zwei Zelte dürfen sich niemals – auch nicht diagonal – berühren, und die Randzahlen geben die Zeltanzahl pro Zeile und Spalte an.',
+  intro: 'In Zeltplatz gehört zu jedem Baum genau ein direkt waagerecht oder senkrecht angrenzendes Zelt. Zwei Zelte dürfen sich niemals, auch nicht diagonal, berühren, und die Randzahlen geben die Zeltanzahl pro Zeile und Spalte an.',
   techniques: [
     {
       id: 'no-tree-and-zeros',
       title: 'Baumlose Felder & Nuller-Linien',
       level: 'Grundregel',
       summary: 'Jedes Feld ohne direkt angrenzenden Baum kann niemals ein Zelt tragen (×). Ebenso sind alle Felder in Zeilen oder Spalten mit Randzahl 0 sofort Gras (×).',
-      tip: 'Streiche zuerst alle 0er-Reihen und baumlosen Wiesenstücke mit × – plötzlich bleiben für viele Bäume nur noch einzelne Plätze übrig.',
+      tip: 'Streiche zuerst alle 0er-Reihen und baumlosen Wiesenstücke mit ×. Plötzlich bleiben für viele Bäume nur noch einzelne Plätze übrig.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 2, cell: 24, ox: 10, oy: 32, fill: '#f4fbf3', stroke: '#cde0cf' }),
         clueBadge(96, 44, '1'),
@@ -40,7 +40,7 @@ export const tentsLexicon = {
       title: 'Abstands-Ring um jedes Zelt',
       level: 'Grundregel',
       summary: 'Sobald du ein Zelt setzt, sind alle 8 umliegenden Felder (auch die 4 diagonalen Ecken!) automatisch für weitere Zelte gesperrt.',
-      tip: 'Markiere den 8er-Ring um gesetzte Zelte sofort mit × – das deckt oft direkt die nächsten sicheren Zelte auf.',
+      tip: 'Markiere den 8er-Ring um gesetzte Zelte sofort mit ×. Das deckt oft direkt die nächsten sicheren Zelte auf.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#f4fbf3', stroke: '#cde0cf' }),
         miniTree(14, 17, 26, 0, 1),
@@ -64,7 +64,7 @@ export const tentsLexicon = {
       id: 'tree-common-block',
       title: 'Gemeinsames Eckfeld eines Baums',
       level: 'Fortgeschritten',
-      summary: 'Hat ein freier Baum genau zwei mögliche Zeltplätze über Eck (z. B. oben und rechts), dann berühren beide Möglichkeiten dasselbe diagonale Eckfeld – dort kann also niemals ein Zelt stehen (×).',
+      summary: 'Hat ein freier Baum genau zwei mögliche Zeltplätze über Eck (z. B. oben und rechts), dann berühren beide Möglichkeiten dasselbe diagonale Eckfeld, dort kann also niemals ein Zelt stehen (×).',
       tip: 'Suche nach Bäumen mit L-förmigen Kandidatenpaaren: Das innere Eckfeld ist immer Gras!',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#f4fbf3', stroke: '#cde0cf' }),

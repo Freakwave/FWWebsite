@@ -45,7 +45,7 @@ export const shikakuLexicon = {
       id: 'cell-single-owner',
       title: 'Feld mit nur einer erreichbaren Zahl',
       level: 'Grundregel',
-      summary: 'Jedes freie Feld muss am Ende zu einem Beet gehören. Kann ein Eck- oder Randfeld nur von einer einzigen Zahl erreicht werden, gehört es zwingend zu deren Beet – oft steht damit das gesamte Rechteck fest.',
+      summary: 'Jedes freie Feld muss am Ende zu einem Beet gehören. Kann ein Eck- oder Randfeld nur von einer einzigen Zahl erreicht werden, gehört es zwingend zu deren Beet. Oft steht damit das gesamte Rechteck fest.',
       tip: 'Schau regelmäßig in die vier Brettecken und an enge Lücken zwischen fertigen Beeten: Wer kann dieses Feld überhaupt noch erreichen?',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#fbfaf4', stroke: '#e0dccb', border: '#5c4b37' }),
@@ -64,7 +64,7 @@ export const shikakuLexicon = {
       title: 'Andere Zahlen als natürliche Grenzen',
       level: 'Fortgeschritten',
       summary: 'Da kein Beet zwei Zahlen enthalten darf, wirken benachbarte Zahlen wie feste Zäune. Eine 3 direkt neben einer anderen Zahl kann sich in diese Richtung nicht ausdehnen.',
-      tip: 'Nutze eng beieinanderliegende Zahlen als Trennwände – sie schneiden fast immer falsche Rechteck-Orientierungen sofort ab.',
+      tip: 'Nutze eng beieinanderliegende Zahlen als Trennwände. Sie schneiden fast immer falsche Rechteck-Orientierungen sofort ab.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#fbfaf4', stroke: '#e0dccb', border: '#5c4b37' }),
         cluePill(14, 17, 26, 0, 1, '3'),
@@ -81,7 +81,7 @@ export const shikakuLexicon = {
       title: 'Sichere Kernfelder (Schnittmenge)',
       level: 'Profi',
       summary: 'Selbst wenn für eine Zahl noch zwei Rechtecke infrage kommen (z. B. 2 × 3 oder 3 × 2 in einer Ecke), überdecken beide Möglichkeiten denselben 2 × 2-Kern. Kein anderes Beet darf in diesen sicheren Kern hineinragen!',
-      tip: 'Überlege dir die Überschneidung aller Varianten einer großen Zahl – sie blockiert sofort Nachbarbeete.',
+      tip: 'Überlege dir die Überschneidung aller Varianten einer großen Zahl. Sie blockiert sofort Nachbarbeete.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17, fill: '#fbfaf4', stroke: '#e0dccb', border: '#5c4b37' }),
         bedBox(14, 17, 26, 0, 0, 2, 1, 'none', '#3d9989', '4 3'),

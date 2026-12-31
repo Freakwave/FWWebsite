@@ -57,7 +57,7 @@ const ruleExplanation = {
   'Zyklusvermeidung': 'Andernfalls entstünde ein geschlossener Kreis oder Start und Ziel würden zu früh verbunden.',
   'Engpassregel': 'Sonst würde die Strecke in zwei getrennte Teile zerfallen oder abgeschnitten werden.',
   'Grenzkreuzungs- und Paritätsregel': 'Die Strecke muss jede abgeschlossene Region (inkl. Teilbretter) mit passender Parität betreten und verlassen.',
-  'Schachbrett-Parität': 'Bei jedem Schritt wechselt die Schachbrettfarbe – sonst passen Start, Ziel und Streckenlänge nicht zusammen.',
+  'Schachbrett-Parität': 'Bei jedem Schritt wechselt die Schachbrettfarbe, sonst passen Start, Ziel und Streckenlänge nicht zusammen.',
 };
 
 const positionText = (cell, w) => `Zeile ${Math.floor(cell / w) + 1}, Spalte ${cell % w + 1}`;

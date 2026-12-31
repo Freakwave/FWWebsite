@@ -20,7 +20,7 @@ const sheep = (ox, oy, cell, c, r, num) =>
   cellRect(ox, oy, cell, c, r, '#e4f5cf') + embedSvgInCell(ox, oy, cell, c, r, sheepClueSvg(num), 0.5);
 
 export const kuromasuLexicon = {
-  intro: 'Beim Schäfchenblick schaut jedes Schäfchen geradeaus in alle vier Richtungen – genau so weit wie seine Zahl angibt. Heuballen begrenzen die Sicht, dürfen sich aber nie berühren und die Wiese nie zerschneiden.',
+  intro: 'Beim Schäfchenblick schaut jedes Schäfchen geradeaus in alle vier Richtungen. Genau so weit wie seine Zahl angibt. Heuballen begrenzen die Sicht, dürfen sich aber nie berühren und die Wiese nie zerschneiden.',
   techniques: [
     {
       id: 'bale-no-adjacent',
@@ -46,7 +46,7 @@ export const kuromasuLexicon = {
     },
     {
       id: 'sight-complete',
-      title: 'Sichtweite erreicht – Stopp setzen',
+      title: 'Sichtweite erreicht. Stopp setzen',
       level: 'Grundregel',
       summary: 'Zähle das Feld des Schäfchens selbst immer mit! Sieht ein Schäfchen bereits genau so viele sichere Wiesenfelder wie seine Zahl, muss am Ende jeder offenen Richtung direkt ein Heuballen liegen.',
       tip: 'Stimmt die sichtbare Wiesenzahl schon exakt, schließen Heuballen alle offenen Blickrichtungen ab.',
@@ -89,7 +89,7 @@ export const kuromasuLexicon = {
       title: 'Wiese zusammenhalten',
       level: 'Profi',
       summary: 'Alle freien Wiesenfelder müssen eine einzige zusammenhängende Weide bilden, damit jedes Schäfchen zu jedem anderen laufen kann. Würde ein Heuballen die letzte Brücke abschneiden, muss das Feld Wiese bleiben.',
-      tip: 'Suche nach engen Durchgängen zwischen Heuballen – der letzte Durchgang ist immer freie Wiese.',
+      tip: 'Suche nach engen Durchgängen zwischen Heuballen. Der letzte Durchgang ist immer freie Wiese.',
       diagram: lexSvg(
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 12, oy: 17, fill: MEADOW_BG, stroke: MEADOW_GRID, border: FENCE_BORDER })
         + sheep(12, 17, 26, 0, 0, 4)

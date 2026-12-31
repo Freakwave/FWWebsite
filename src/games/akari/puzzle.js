@@ -255,7 +255,7 @@ export function akariError(grid, playerCells) {
       return {
         cell: idx,
         related: [idx],
-        message: 'Diese Laterne führt zu einem Widerspruch – prüfe deine Eingabe.',
+        message: 'Diese Laterne führt zu einem Widerspruch. Prüfe deine Eingabe.',
       };
     }
   }
@@ -265,7 +265,7 @@ export function akariError(grid, playerCells) {
       return {
         cell: idx,
         related: [idx],
-        message: 'Prüfe das markierte × – hier wird noch eine Laterne gebraucht.',
+        message: 'Prüfe das markierte ×. Hier wird noch eine Laterne gebraucht.',
       };
     }
   }

@@ -17,7 +17,7 @@ export const riverLexicon = {
       title: 'Sackgassen & 2-Wege-Felder',
       level: 'Grundregel',
       summary: 'Hat ein Feld wegen Rand oder Wänden nur noch zwei offene Seiten, muss der Fluss zwingend durch beide offenen Seiten fließen.',
-      tip: 'Starte immer in Ecken und an schmalen Mauergängen – dort entstehen sofort Kettenreaktionen.',
+      tip: 'Starte immer in Ecken und an schmalen Mauergängen, dort entstehen sofort Kettenreaktionen.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17 }),
         cellHighlight(14, 17, 26, 0, 0),
@@ -32,7 +32,7 @@ export const riverLexicon = {
       title: 'Abgeschlossene Felder sperren',
       level: 'Grundregel',
       summary: 'Sobald ein Feld bereits zwei Flusskanten hat, können alle übrigen Seiten dieses Feldes mit × ausgeschlossen werden.',
-      tip: 'Markiere ×-Sperren konsequent – oft bleibt dadurch beim Nachbarfeld genau eine neue 2-Wege-Situation übrig.',
+      tip: 'Markiere ×-Sperren konsequent. Oft bleibt dadurch beim Nachbarfeld genau eine neue 2-Wege-Situation übrig.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17 }),
         riverStream(14, 17, 26, [[0, 1], [1, 1], [2, 1]], 7),
@@ -49,7 +49,7 @@ export const riverLexicon = {
       title: 'Frühzeitige Kurzschleife vermeiden',
       level: 'Fortgeschritten',
       summary: 'Wenn eine Verbindung zwei Enden desselben Flussstücks schließen würde, obwohl noch andere Felder offen sind, ist diese Kante verboten (×).',
-      tip: 'Folge losen Enden mit dem Blick – schließen sie nur einen Teil des Bretts ein, trenne sie mit ×.',
+      tip: 'Folge losen Enden mit dem Blick. Schließen sie nur einen Teil des Bretts ein, trenne sie mit ×.',
       diagram: lexSvg([
         miniGrid({ cols: 4, rows: 3, cell: 24, ox: 10, oy: 20 }),
         riverStream(10, 20, 24, [[1, 1], [1, 2], [2, 2], [2, 1]], 6.5),

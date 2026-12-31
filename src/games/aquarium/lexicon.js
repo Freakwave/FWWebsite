@@ -36,7 +36,7 @@ export const aquariumLexicon = {
       id: 'row-tank-slice',
       title: 'Zu breite Becken-Scheiben ausschließen',
       level: 'Grundregel',
-      summary: 'Belegt ein Becken in einer Zeile z. B. 3 Felder am Stück, die Zeile braucht aber nur 1 Wasserfeld, dann kann dieses Becken auf dieser Höhe unmöglich gefüllt sein – alle 3 Felder sind ×.',
+      summary: 'Belegt ein Becken in einer Zeile z. B. 3 Felder am Stück, die Zeile braucht aber nur 1 Wasserfeld, dann kann dieses Becken auf dieser Höhe unmöglich gefüllt sein. Alle 3 Felder sind ×.',
       tip: 'Vergleiche immer die Breite jeder Becken-Zeile mit der noch offenen Randzahl rechts!',
       diagram: lexSvg([
         miniGrid({ cols: 4, rows: 2, cell: 21, ox: 8, oy: 35 }),
@@ -64,7 +64,7 @@ export const aquariumLexicon = {
       title: 'Spalten-Schwerkraft',
       level: 'Fortgeschritten',
       summary: 'In einer Spalte füllt jedes Becken immer von unten nach oben. Braucht eine Spalte z. B. 2 Wasserfelder in einem 3er-Becken, stehen die unteren beiden Felder sofort fest.',
-      tip: 'Schaue bei hohen Spaltenzahlen zuerst ganz unten im Brett – dort ist Wasser oft zwingend.',
+      tip: 'Schaue bei hohen Spaltenzahlen zuerst ganz unten im Brett, dort ist Wasser oft zwingend.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 24, ox: 14, oy: 28 }),
         clueBadge(26, 15, '2', { bg: '#d7f4eb', color: '#00695e' }),

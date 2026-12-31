@@ -199,7 +199,7 @@ export function deduceShikaku(board, { singleStep = false } = {}) {
           placeRect(board, owner, r);
           recordMove(
             moves, rules, 'cell_single_clue', owner, r,
-            `Das Feld in ${coordLabel(x, y)} kann nur vom Beet ${clue.area} (${coordLabel(clue.x, clue.y)}) erreicht werden – damit liegt dieses Rechteck fest.`,
+            `Das Feld in ${coordLabel(x, y)} kann nur vom Beet ${clue.area} (${coordLabel(clue.x, clue.y)}) erreicht werden, damit liegt dieses Rechteck fest.`,
             [i, clue.cell],
           );
           progressed = true;

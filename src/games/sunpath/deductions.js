@@ -716,18 +716,18 @@ function applyRayPairDifference(board) {
           const pos = cellLabel(targetCell, board.w);
           const sunVsRain = (e.dS === 1 && e.dK === -1 && e.dT === 0) || (e.dS === -1 && e.dK === 1 && e.dT === 0);
           if (sunVsRain && diffTarget === 0) {
-            return `Strahl ${l1} (${t1}) und ${l2} (${t2}) laufen denselben Weg rückwärts – ihre gemeinsamen Regenbogen-Felder zählen für beide gleich viel. Der einzige Unterschied ist ${pos} (einmal Sonnenlicht, einmal Regenbogenlicht). Da beide Strahlen ${t1} ergeben, muss es dort für beide Lichtarten gleich zählen (nur ein Baum zählt bei beiden +1).`;
+            return `Strahl ${l1} (${t1}) und ${l2} (${t2}) laufen denselben Weg rückwärts. Ihre gemeinsamen Regenbogen-Felder zählen für beide gleich viel. Der einzige Unterschied ist ${pos} (einmal Sonnenlicht, einmal Regenbogenlicht). Da beide Strahlen ${t1} ergeben, muss es dort für beide Lichtarten gleich zählen (nur ein Baum zählt bei beiden +1).`;
           }
           if (sunVsRain) {
             const higher = diffTarget > 0 ? l1 : l2;
             const lower = diffTarget > 0 ? l2 : l1;
             const lightHigher = (diffTarget > 0 ? e.dS > 0 : e.dS < 0) ? 'Sonnenlicht' : 'Regenbogenlicht';
             const lightLower = lightHigher === 'Sonnenlicht' ? 'Regenbogenlicht' : 'Sonnenlicht';
-            return `Strahl ${l1} (${t1}) und ${l2} (${t2}) laufen denselben Weg rückwärts – ihre gemeinsamen Regenbogen-Felder zählen für beide gleich viel. Der einzige Unterschied ist ${pos}. Da Strahl ${higher} um ${Math.abs(diffTarget)} größer ist als ${lower}, muss ${pos} im ${lightHigher} zählen und im ${lightLower} nicht.`;
+            return `Strahl ${l1} (${t1}) und ${l2} (${t2}) laufen denselben Weg rückwärts. Ihre gemeinsamen Regenbogen-Felder zählen für beide gleich viel. Der einzige Unterschied ist ${pos}. Da Strahl ${higher} um ${Math.abs(diffTarget)} größer ist als ${lower}, muss ${pos} im ${lightHigher} zählen und im ${lightLower} nicht.`;
           }
         }
         const diffLabel = diffTarget === 0 ? '0' : diffTarget > 0 ? `+${diffTarget}` : `${diffTarget}`;
-        return `Strahl ${l1} (${t1}) und ${l2} (${t2}) laufen denselben Weg rückwärts – alle gemeinsamen Regenbogen-Felder zählen für beide gleich viel und fallen beim Vergleich weg. Übrig bleibt ein Unterschied von ${diffLabel} auf den abweichenden Feldern (Sonne zählt Sonnenblume/Baum, Regenbogen zählt Kristall/Baum).`;
+        return `Strahl ${l1} (${t1}) und ${l2} (${t2}) laufen denselben Weg rückwärts. Alle gemeinsamen Regenbogen-Felder zählen für beide gleich viel und fallen beim Vergleich weg. Übrig bleibt ein Unterschied von ${diffLabel} auf den abweichenden Feldern (Sonne zählt Sonnenblume/Baum, Regenbogen zählt Kristall/Baum).`;
       },
     );
     if (res) return res;

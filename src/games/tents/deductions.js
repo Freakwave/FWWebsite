@@ -225,7 +225,7 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
         if (unk.length > 0 && tents + unk.length === rowClues[y]) {
           setCell(
             unk[0], 1, 'line_fill',
-            `In Zeile ${y + 1} fehlen noch ${rowClues[y] - tents} Zelte und es gibt genau ${unk.length} freie Felder – also steht hier ein Zelt.`,
+            `In Zeile ${y + 1} fehlen noch ${rowClues[y] - tents} Zelte und es gibt genau ${unk.length} freie Felder, also steht hier ein Zelt.`,
             unk,
           );
           return true;
@@ -242,7 +242,7 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
         if (unk.length > 0 && tents + unk.length === colClues[x]) {
           setCell(
             unk[0], 1, 'line_fill',
-            `In Spalte ${x + 1} fehlen noch ${colClues[x] - tents} Zelte und es gibt genau ${unk.length} freie Felder – also steht hier ein Zelt.`,
+            `In Spalte ${x + 1} fehlen noch ${colClues[x] - tents} Zelte und es gibt genau ${unk.length} freie Felder, also steht hier ein Zelt.`,
             unk,
           );
           return true;
@@ -299,7 +299,7 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
       if (!hasAnyUnpairedTreeNeighbor(board, i)) {
         setCell(
           i, -1, 'no_adjacent_tree',
-          `An ${coordLabel(w, i)} grenzt kein freier Baum direkt an – hier kann kein Zelt stehen.`,
+          `An ${coordLabel(w, i)} grenzt kein freier Baum direkt an. Hier kann kein Zelt stehen.`,
           [i],
         );
         progressed = true;
@@ -323,7 +323,7 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
       if (unk.length > 0 && tents === rowClues[y]) {
         setCell(
           unk[0], -1, 'line_complete',
-          `Zeile ${y + 1} hat bereits alle ${rowClues[y]} Zelte – die übrigen Felder bleiben frei.`,
+          `Zeile ${y + 1} hat bereits alle ${rowClues[y]} Zelte. Die übrigen Felder bleiben frei.`,
           unk,
         );
         progressed = true;
@@ -345,7 +345,7 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
       if (unk.length > 0 && tents === colClues[x]) {
         setCell(
           unk[0], -1, 'line_complete',
-          `Spalte ${x + 1} hat bereits alle ${colClues[x]} Zelte – die übrigen Felder bleiben frei.`,
+          `Spalte ${x + 1} hat bereits alle ${colClues[x]} Zelte. Die übrigen Felder bleiben frei.`,
           unk,
         );
         progressed = true;
@@ -382,7 +382,7 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
         if (cells[u] === 0 && !cands.includes(u)) {
           setCell(
             u, -1, 'tree_common_block',
-            `Egal wo das Zelt für den Baum in ${coordLabel(w, t)} steht – es berührt immer ${coordLabel(w, u)}.`,
+            `Egal wo das Zelt für den Baum in ${coordLabel(w, t)} steht. Es berührt immer ${coordLabel(w, u)}.`,
             [t, ...cands, u],
           );
           progressed = true;
@@ -417,7 +417,7 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
           if (run.length % 2 === 1) {
             setCell(
               run[0], 1, 'line_packing',
-              `In ${lineName} passen maximal ${need} Zelte ohne sich zu berühren – in dieser Dreier-/Ungeraden-Gruppe muss außen ein Zelt stehen.`,
+              `In ${lineName} passen maximal ${need} Zelte ohne sich zu berühren. In dieser Dreier-/Ungeraden-Gruppe muss außen ein Zelt stehen.`,
               run,
             );
             return true;
@@ -433,7 +433,7 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
               if (cells[u] === 0 && nbA.has(u) && u !== a && u !== b) {
                 setCell(
                   u, -1, 'line_packing',
-                  `In ${lineName} braucht das freie Paar genau ein Zelt – deshalb bleibt das angrenzende Feld ${coordLabel(w, u)} frei.`,
+                  `In ${lineName} braucht das freie Paar genau ein Zelt, deshalb bleibt das angrenzende Feld ${coordLabel(w, u)} frei.`,
                   [a, b, u],
                 );
                 return true;
@@ -598,7 +598,7 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
             if (open.length > 0) {
               setCell(
                 open[0], -1, 'double_line_packing',
-                `In den benachbarten ${bandName} passen zusammen maximal ${totalNeed} Zelte – dazwischen bleibt ${coordLabel(w, open[0])} zwingend frei.`,
+                `In den benachbarten ${bandName} passen zusammen maximal ${totalNeed} Zelte. Dazwischen bleibt ${coordLabel(w, open[0])} zwingend frei.`,
                 run.flatMap(k => cellsAt.get(k)),
               );
               return true;
@@ -609,7 +609,7 @@ export function deduceTents(board, { singleStep = false, preferPlacement = false
             if (open.length === 1) {
               setCell(
                 open[0], 1, 'double_line_packing',
-                `In den benachbarten ${bandName} passen zusammen maximal ${totalNeed} Zelte – auf ${coordLabel(w, open[0])} muss zwingend ein Zelt stehen.`,
+                `In den benachbarten ${bandName} passen zusammen maximal ${totalNeed} Zelte. Auf ${coordLabel(w, open[0])} muss zwingend ein Zelt stehen.`,
                 run.flatMap(k => cellsAt.get(k)),
               );
               return true;

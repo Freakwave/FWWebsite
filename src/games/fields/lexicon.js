@@ -11,13 +11,13 @@ const GREEN = '#6cb862';
 const BLUE = '#45a6d9';
 
 export const fieldsLexicon = {
-  intro: 'In Farbfelder färbst du jedes Feld grün oder blau. Jede Zahl bestimmt die exakte Größe ihres zusammenhängenden Farbfelds – gleichfarbige Gebiete mit verschiedenen Zahlen dürfen sich nicht berühren.',
+  intro: 'In Farbfelder färbst du jedes Feld grün oder blau. Jede Zahl bestimmt die exakte Größe ihres zusammenhängenden Farbfelds. Gleichfarbige Gebiete mit verschiedenen Zahlen dürfen sich nicht berühren.',
   techniques: [
     {
       id: 'color-separation',
       title: 'Gleichfarbige Gebiete trennen',
       level: 'Grundregel',
-      summary: 'Grenzt ein freies Feld an zwei verschiedene Zahlengruppen derselben Farbe, darf es diese Farbe nicht annehmen – es bekommt sofort die Gegenfarbe.',
+      summary: 'Grenzt ein freies Feld an zwei verschiedene Zahlengruppen derselben Farbe, darf es diese Farbe nicht annehmen. Es bekommt sofort die Gegenfarbe.',
       tip: 'Schau zuerst nach zwei gleichfarbigen Zahlen mit genau einem Feld Abstand: Das Feld dazwischen hat immer die Gegenfarbe!',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17 }),
@@ -60,7 +60,7 @@ export const fieldsLexicon = {
       title: 'Erzwungene Erweiterung & Engpass',
       level: 'Fortgeschritten',
       summary: 'Braucht eine Gruppe noch weitere Felder, hat aber nur noch einen einzigen freien Ausgang, muss sie durch genau dieses Feld wachsen.',
-      tip: 'Prüfe eingekesselte Gruppen am Rand – oft erzwingt ein einziges Engpass-Feld gleich mehrere Schritte.',
+      tip: 'Prüfe eingekesselte Gruppen am Rand. Oft erzwingt ein einziges Engpass-Feld gleich mehrere Schritte.',
       diagram: lexSvg([
         miniGrid({ cols: 3, rows: 3, cell: 26, ox: 14, oy: 17 }),
         cellRect(14, 17, 26, 0, 1, BLUE),

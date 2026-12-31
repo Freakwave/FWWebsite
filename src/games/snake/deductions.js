@@ -253,7 +253,7 @@ function findNextStep(board) {
         value: -1,
         rule: 'cell_complete',
         cells: [c],
-        reason: `Die ${k} in ${cellPos(c, w)} hat bereits alle ${k} Kanten – die übrigen müssen frei bleiben.`,
+        reason: `Die ${k} in ${cellPos(c, w)} hat bereits alle ${k} Kanten. Die übrigen müssen frei bleiben.`,
       };
     }
     if (unk > 0 && on + unk === k) {
@@ -286,7 +286,7 @@ function findNextStep(board) {
         value: -1,
         rule: 'vertex_degree',
         cells: edgeCells[firstUnk].filter(c => c >= 0),
-        reason: `Am Punkt bei ${edgePos(firstUnk, geom)} treffen sich bereits zwei Schlangensegmente – keine Abzweigung erlaubt.`,
+        reason: `Am Punkt bei ${edgePos(firstUnk, geom)} treffen sich bereits zwei Schlangensegmente, keine Abzweigung erlaubt.`,
       };
     }
     if (on === 1 && unk === 1) {
@@ -332,7 +332,7 @@ function findNextStep(board) {
           value: -1,
           rule: 'loop_complete',
           cells: edgeCells[e].filter(c => c >= 0),
-          reason: 'Die geschlossene Schlange erfüllt bereits alle Zahlen – alle übrigen Kanten bleiben frei.',
+          reason: 'Die geschlossene Schlange erfüllt bereits alle Zahlen. Alle übrigen Kanten bleiben frei.',
         };
       }
     }
@@ -414,7 +414,7 @@ function findNextStep(board) {
                 value: 1,
                 rule: 'cell_corner_pattern',
                 cells: [c],
-                reason: `An der Ecke der 3 in ${cellPos(c, w)} gibt es keinen Weg nach außen – beide Innenkanten der Ecke müssen zur Schlange gehören.`,
+                reason: `An der Ecke der 3 in ${cellPos(c, w)} gibt es keinen Weg nach außen. Beide Innenkanten der Ecke müssen zur Schlange gehören.`,
               };
             }
           }
@@ -426,7 +426,7 @@ function findNextStep(board) {
                 value: -1,
                 rule: 'cell_corner_pattern',
                 cells: [c],
-                reason: `An der Ecke der 1 in ${cellPos(c, w)} gibt es keinen Weg nach außen – beide Innenkanten würden die 1 überschreiten und bleiben frei.`,
+                reason: `An der Ecke der 1 in ${cellPos(c, w)} gibt es keinen Weg nach außen. Beide Innenkanten würden die 1 überschreiten und bleiben frei.`,
               };
             }
           }
@@ -476,7 +476,7 @@ function findNextStep(board) {
                 value: 1,
                 rule: 'cell_corner_pattern',
                 cells: [c],
-                reason: `Eine Schlangenkante trifft auf die Ecke der 3 in ${cellPos(c, w)} – daher müssen die beiden gegenüberliegenden Kanten der 3 zur Schlange gehören.`,
+                reason: `Eine Schlangenkante trifft auf die Ecke der 3 in ${cellPos(c, w)}, daher müssen die beiden gegenüberliegenden Kanten der 3 zur Schlange gehören.`,
               };
             }
           }
@@ -486,7 +486,7 @@ function findNextStep(board) {
               value: -1,
               rule: 'cell_corner_pattern',
               cells: [c],
-              reason: `Die ankommende Schlangenkante an der 3 in ${cellPos(c, w)} muss in das 3er-Feld abbiegen – die andere Außenkante bleibt frei.`,
+              reason: `Die ankommende Schlangenkante an der 3 in ${cellPos(c, w)} muss in das 3er-Feld abbiegen. Die andere Außenkante bleibt frei.`,
             };
           }
         } else if (k === 1 && outUnk === 0) {
@@ -497,7 +497,7 @@ function findNextStep(board) {
                 value: -1,
                 rule: 'cell_corner_pattern',
                 cells: [c],
-                reason: `Die Schlange betritt die 1 in ${cellPos(c, w)} an dieser Ecke – die beiden gegenüberliegenden Kanten der 1 bleiben frei.`,
+                reason: `Die Schlange betritt die 1 in ${cellPos(c, w)} an dieser Ecke. Die beiden gegenüberliegenden Kanten der 1 bleiben frei.`,
               };
             }
           }
@@ -521,7 +521,7 @@ function findNextStep(board) {
               value: -1,
               rule: 'cell_corner_pattern',
               cells: [c],
-              reason: `Die 2 in ${cellPos(c, w)} leitet die Schlange zur Gegenecke – dort darf keine zweite Außenkante liegen.`,
+              reason: `Die 2 in ${cellPos(c, w)} leitet die Schlange zur Gegenecke, dort darf keine zweite Außenkante liegen.`,
             };
           }
           if (ooUnk === 1 && ooOn === 0) {
@@ -530,7 +530,7 @@ function findNextStep(board) {
               value: 1,
               rule: 'cell_corner_pattern',
               cells: [c],
-              reason: `Die 2 in ${cellPos(c, w)} leitet die Schlange zur Gegenecke – sie muss dort nach außen weiterlaufen.`,
+              reason: `Die 2 in ${cellPos(c, w)} leitet die Schlange zur Gegenecke. Sie muss dort nach außen weiterlaufen.`,
             };
           }
         }
@@ -678,8 +678,8 @@ function findNextStep(board) {
         rule: 'inside_outside_parity',
         cells: edgeCells[e].filter(c => c >= 0),
         reason: sameSide
-          ? `Die beiden Seiten der Kante bei ${edgePos(e, geom)} liegen auf derselben Seite der Schlange – hier kann kein Segment liegen.`
-          : `Eine Seite der Kante bei ${edgePos(e, geom)} liegt innerhalb, die andere außerhalb der Schlange – hier muss ein Segment liegen.`,
+          ? `Die beiden Seiten der Kante bei ${edgePos(e, geom)} liegen auf derselben Seite der Schlange. Hier kann kein Segment liegen.`
+          : `Eine Seite der Kante bei ${edgePos(e, geom)} liegt innerhalb, die andere außerhalb der Schlange. Hier muss ein Segment liegen.`,
       };
     }
   }

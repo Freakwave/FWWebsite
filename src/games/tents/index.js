@@ -34,15 +34,15 @@ export default {
   art: heroArt,
   tint: '#dbe9ee',
   topTint: '#d8ebf6',
-  summary: 'Stelle neben jeden Baum ein Zelt nach den Randzahlen – ohne dass sich Zelte berühren.',
-  heroText: 'Stelle neben jeden Baum genau ein Zelt. Die Zahlen am Rand zeigen, wie viele Zelte pro Zeile und Spalte stehen – Zelte dürfen sich nicht einmal diagonal berühren.',
+  summary: 'Stelle neben jeden Baum ein Zelt nach den Randzahlen, ohne dass sich Zelte berühren.',
+  heroText: 'Stelle neben jeden Baum genau ein Zelt. Die Zahlen am Rand zeigen, wie viele Zelte pro Zeile und Spalte stehen. Zelte dürfen sich nicht einmal diagonal berühren.',
   icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3.5 19h17Z"/><path d="M12 12 9.5 19h5Z"/></svg>',
   winText: () => 'Geschafft! Alle Zelte leuchten gemütlich im Abendwald.',
   winBadge: '<svg class="win-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M16 3 4.5 21h23Z" fill="#f0832b" stroke="#a64812" stroke-width="1.4" stroke-linejoin="round"/><path d="M16 12 12.2 21h7.6Z" fill="#ffe999"/><circle cx="7" cy="7" r="1.5" fill="#ffe999"/><circle cx="25.5" cy="8.5" r="1.3" fill="#ffe999"/><circle cx="23" cy="4.2" r="1" fill="#fff6c7"/></svg><span>Lager beleuchtet!</span>',
   prompt: 'Tippe auf ein Feld: 1× Zelt, 2× × (Gras), 3× Offen.',
   guideHtml: `
     <p>Auf der Lichtung stehen <strong>Bäume</strong>. Zu jedem Baum gehört genau ein <strong>Zelt</strong>, das waagerecht oder senkrecht direkt angrenzt.</p>
-    <p><strong>Abstand:</strong> Zwei Zelte dürfen sich niemals berühren – auch nicht über Eck (diagonal).</p>
+    <p><strong>Abstand:</strong> Zwei Zelte dürfen sich niemals berühren, auch nicht über Eck (diagonal).</p>
     <p><strong>Randzahlen:</strong> Oben steht die Anzahl der Zelte pro Spalte, rechts die Anzahl pro Zeile. Grün bedeutet erreicht, Rot bedeutet überschritten.</p>
     <p><strong>Steuerung:</strong> Tippe einmal für ein <strong>Zelt</strong>, zweimal für <strong>× (Gras)</strong> und dreimal zum Leeren (Rechtsklick wechselt rückwärts). Neben einem gesetzten Zelt oder ohne angrenzenden Baum setzt ein Tipp direkt ein ×. Freie Grasfelder müssen für den Sieg nicht markiert werden.</p>
   `,

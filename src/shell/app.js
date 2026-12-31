@@ -140,7 +140,7 @@ function overviewGuideHtml() {
     : names[0] ?? '';
   return `<div id="overviewGuide">
     <p>Bei <strong>Giemsa</strong> warten jeden Tag ${GAME_MANIFEST.length} verschiedene Logikrätsel auf dich: ${list}.</p>
-    <p><strong>Direkt loslegen:</strong> Wähle auf der Startseite einfach eine Spielkarte, um zur Seite des Spiels zu gelangen – oder springe nach dem Lösen eines Rätsels direkt zum nächsten Spiel.</p>
+    <p><strong>Direkt loslegen:</strong> Wähle auf der Startseite einfach eine Spielkarte, um zur Seite des Spiels zu gelangen, oder springe nach dem Lösen eines Rätsels direkt zum nächsten Spiel.</p>
     <p><strong>Tipps &amp; Archiv:</strong> Jedes Rätsel lässt sich rein logisch lösen. Im Archiv kannst du außerdem alle bisherigen Tage nachspielen.</p>
   </div>`;
 }
@@ -261,7 +261,7 @@ function archiveCard(date) {
 function renderOverview(currentDay) {
   $('#overviewDate').textContent = displayDate(currentDay, true);
   $('#overviewSubtitle').textContent =
-    `${GAME_MANIFEST.length} tägliche Logikrätsel in je ${levels.length} Stufen – wähle ein Spiel und starte direkt in dein heutiges Rätsel.`;
+    `${GAME_MANIFEST.length} tägliche Logikrätsel in je ${levels.length} Stufen. Wähle ein Spiel und starte direkt in dein heutiges Rätsel.`;
   let solvedGames = 0;
   const dots = [];
   const cards = GAME_MANIFEST.map(game => {
@@ -283,7 +283,7 @@ function renderOverview(currentDay) {
       const saved = prog.saves[i];
       const cls = saved.solved ? 'is-solved' : playedFor(game.id, saved) ? 'is-started' : '';
       const label = saved.solved
-        ? `${lvl.name} gelöst – ansehen`
+        ? `${lvl.name} gelöst (ansehen)`
         : playedFor(game.id, saved)
           ? `${lvl.name} weiterspielen`
           : `${lvl.name} starten`;
@@ -506,7 +506,7 @@ async function route(options) {
 
   if (!parsed || parsed.type === 'overview') {
     day = null;
-    document.title = 'Giemsa – Deine tägliche Spielpause';
+    document.title = 'Giemsa · Deine tägliche Spielpause';
     $('#overview').hidden = false;
     $('#stats').hidden = true;
     $('#games').hidden = true;
@@ -527,7 +527,7 @@ async function route(options) {
 
   if (parsed.type === 'stats') {
     day = null;
-    document.title = 'Statistiken – Giemsa';
+    document.title = 'Statistiken · Giemsa';
     $('#overview').hidden = true;
     $('#stats').hidden = false;
     $('#games').hidden = true;
@@ -607,7 +607,7 @@ async function route(options) {
   $(past ? '#navArchive' : '#navToday').setAttribute('aria-current', 'page');
 
   if (day) {
-    document.title = `${game.title} (${levels[level].name}) – Giemsa`;
+    document.title = `${game.title} (${levels[level].name}) · Giemsa`;
     grid = game.loadPuzzle(day, level);
     selector.value = String(level);
     history.length = 0;
@@ -664,7 +664,7 @@ async function route(options) {
       focusHeading('#game h1');
     }
   } else {
-    document.title = archive ? `Archiv · ${game.title} – Giemsa` : `${game.title} – Giemsa`;
+    document.title = archive ? `Archiv · ${game.title} · Giemsa` : `${game.title} · Giemsa`;
     archiveVisibleCount = ARCHIVE_PAGE_SIZE;
     archiveFilter = 'all';
     archiveMonth = null;
@@ -889,7 +889,7 @@ $('#shareResult').onclick = async () => {
   const fb = $('#shareFeedback');
   fb.textContent = ok
     ? 'Ergebnis spoilerfrei kopiert!'
-    : 'Kopieren nicht möglich – bitte manuell teilen.';
+    : 'Kopieren nicht möglich. Bitte manuell teilen.';
   fb.hidden = false;
   if (ok) {
     btnLabel.textContent = 'Kopiert!';
