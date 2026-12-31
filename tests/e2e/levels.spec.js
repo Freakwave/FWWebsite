@@ -72,3 +72,19 @@ test('keeps progress separate by level across switches and reloads', async ({ pa
   await page.locator('#level').selectOption('0');
   await expect(field).toHaveText('?');
 });
+
+test('allows choosing a difficulty directly before starting from home and overview cards', async ({ page }) => {
+  await page.goto('/');
+  const riverCard = page.locator('.game-card[data-game="river"]');
+  await expect(riverCard.locator('a.level-pill')).toHaveCount(3);
+  await riverCard.locator('a.level-pill', { hasText: 'Knifflig' }).tap();
+  await expect(page.locator('#level')).toHaveValue('2');
+  await expect(page.locator('#board')).toHaveAttribute('viewBox', '0 0 600 700');
+
+  await page.goto('/gleiswechsel');
+  const homeLevels = page.locator('#homeLevels .home-level-pill');
+  await expect(homeLevels).toHaveCount(3);
+  await homeLevels.filter({ hasText: 'Knifflig' }).tap();
+  await expect(page.locator('#level')).toHaveValue('2');
+  await expect(page.locator('#railway button')).toHaveCount(168);
+});

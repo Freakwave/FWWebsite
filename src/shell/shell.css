@@ -91,7 +91,56 @@ h1, h2 { font-weight: 1000; line-height: 1.13; letter-spacing: -.045em; }
 h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
 #home .copy h1 { margin-top: 0; }
 .copy p { font-size: 19px; line-height: 1.48; max-width: 410px; color: #37566a; }
-.meta { gap: 20px; margin: 19px 0 29px; font-weight: 800; }
+.meta { gap: 20px; margin: 19px 0 18px; font-weight: 800; }
+.home-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+.home-level-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #ffffffd9;
+  border: 1.5px solid #c9dcd8;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 850;
+  text-decoration: none;
+  backdrop-filter: blur(4px);
+  transition: transform .14s ease, border-color .14s ease, background-color .14s ease, color .14s ease;
+}
+.home-level-pill svg {
+  width: 14px;
+  height: 14px;
+}
+.home-level-pill:hover {
+  transform: translateY(-1px);
+  border-color: #4db8a8;
+  background: white;
+  color: var(--teal);
+}
+.home-level-pill.is-next {
+  border-color: #36a997;
+  box-shadow: 0 2px 0 #14324712;
+}
+.home-level-pill.is-started {
+  background: #fff5d6;
+  border-color: #f0c766;
+  color: #8c5400;
+}
+.home-level-pill.is-solved {
+  background: #d7f4eb;
+  border-color: #6bc6b1;
+  color: #00695e;
+}
+.home-level-pill:focus-visible {
+  outline: 3px solid #f59824;
+  outline-offset: 2px;
+}
 #level {
   font: inherit;
   font-weight: 800;
@@ -370,6 +419,29 @@ h1 { font-size: clamp(44px, 5.6vw, 72px); margin: 17px 0 10px; }
 .level-pill.is-solved {
   background: #d7f4eb;
   color: #00695e;
+}
+a.level-pill {
+  position: relative;
+  z-index: 2;
+  text-decoration: none;
+  transition: transform .12s ease, background-color .12s ease, color .12s ease;
+}
+a.level-pill:hover {
+  transform: translateY(-1px);
+  background: #dcefec;
+  color: var(--teal);
+}
+a.level-pill.is-started:hover {
+  background: #ffe8a3;
+  color: #704300;
+}
+a.level-pill.is-solved:hover {
+  background: #bdecd9;
+  color: #005249;
+}
+a.level-pill:focus-visible {
+  outline: 2px solid #f59824;
+  outline-offset: 2px;
 }
 
 #archive { margin-top: 40px; }

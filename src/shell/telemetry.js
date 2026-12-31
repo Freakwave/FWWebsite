@@ -1,10 +1,13 @@
 const ANON_ID_KEY = 'giemsa:anon_id';
 const VISIT_KEY_PREFIX = 'giemsa:visit_sent:';
+const STARTS_KEY = 'giemsa:starts_sent';
+const MAX_PERSISTED_STARTS = 200;
 
 let telemetryEnabled = true;
 let announcement = null;
 const overrides = new Map();
 const sentStarts = new Set();
+let startsHydrated = false;
 const sentSolves = new Set();
 const sentProgressSnapshots = new Map();
 const sentVisits = new Set();
@@ -127,10 +130,41 @@ export function trackVisit(dateStr = new Date().toISOString().slice(0, 10)) {
   postEvent({ type: 'visit', puzzleDate: dateStr });
 }
 
+function hydrateSentStarts() {
+  if (startsHydrated) return;
+  startsHydrated = true;
+  try {
+    const raw = window.localStorage?.getItem(STARTS_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (typeof item === 'string' && item) sentStarts.add(item);
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function persistSentStarts() {
+  try {
+    const entries = [...sentStarts];
+    const trimmed = entries.length > MAX_PERSISTED_STARTS
+      ? entries.slice(entries.length - MAX_PERSISTED_STARTS)
+      : entries;
+    window.localStorage?.setItem(STARTS_KEY, JSON.stringify(trimmed));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function trackStart(gameId, puzzleDate, level) {
+  hydrateSentStarts();
   const key = overrideKey(puzzleDate, gameId, level);
   if (sentStarts.has(key)) return;
   sentStarts.add(key);
+  persistSentStarts();
   postEvent({ type: 'start', gameId, puzzleDate, level });
 }
 

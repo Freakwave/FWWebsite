@@ -236,6 +236,7 @@ function progressFor(gameMode, date) {
       ? `${levels[index].name} begonnen`
       : `${levels.length} Stufen`;
   return {
+    index,
     link: playLinkFor(gameMode, date, index),
     saved: saves[index],
     saves,
@@ -281,7 +282,14 @@ function renderOverview(currentDay) {
     const levelDots = levels.map((lvl, i) => {
       const saved = prog.saves[i];
       const cls = saved.solved ? 'is-solved' : playedFor(game.id, saved) ? 'is-started' : '';
-      return `<span class="level-pill ${cls}" title="${lvl.name}">${lvl.name}</span>`;
+      const label = saved.solved
+        ? `${lvl.name} gelöst – ansehen`
+        : playedFor(game.id, saved)
+          ? `${lvl.name} weiterspielen`
+          : `${lvl.name} starten`;
+      return hasToday
+        ? `<a class="level-pill ${cls}" href="${playLinkFor(game.id, currentDay, i)}" aria-label="${label}" title="${lvl.name}">${lvl.name}</a>`
+        : `<span class="level-pill ${cls}" title="${lvl.name}">${lvl.name}</span>`;
     }).join('');
     return `<article class="game-card${prog.complete ? ' is-complete' : ''}" data-game="${game.id}">
       <div class="game-card-art" style="--card-tint:${game.tint}">
@@ -295,7 +303,7 @@ function renderOverview(currentDay) {
         </div>
         <p>${game.summary}</p>
         <div class="game-card-foot">
-          <div class="level-dots" aria-hidden="true">${levelDots}</div>
+          <div class="level-dots"${hasToday ? ` role="group" aria-label="Stufe für ${game.title} wählen"` : ' aria-hidden="true"'}>${levelDots}</div>
         </div>
       </div>
     </article>`;
@@ -475,6 +483,7 @@ function handleBoardAction(...args) {
   redoHistory.length = 0;
   Object.assign(state, outcome.next);
   state.movesCount = (state.movesCount ?? 0) + 1;
+  if (day && !state.solved) trackStart(mode, day, level);
   draw();
   save();
   return outcome.result ?? null;
@@ -641,7 +650,6 @@ async function route(options) {
       return;
     }
     state = load(key(day, level));
-    if (!state.solved) trackStart(mode, day, level);
     $('#controls').hidden = false;
     $('#restart').hidden = false;
     $('#timer').hidden = false;
@@ -661,8 +669,9 @@ async function route(options) {
     archiveFilter = 'all';
     archiveMonth = null;
     const hasToday = !!dailyRecipe(mode, today, 0);
+    const homeLevelsEl = $('#homeLevels');
     if (hasToday) {
-      const { link, saved, status } = progress(today);
+      const { index, link, saved, saves, status } = progress(today);
       $('#play').href = link;
       $('#play span').textContent = saved.solved
         ? 'Lösung ansehen'
@@ -670,10 +679,32 @@ async function route(options) {
           ? 'Weiterspielen'
           : 'Jetzt spielen';
       $('#difficulty').textContent = status;
+      if (homeLevelsEl) {
+        homeLevelsEl.innerHTML = levels.map((lvl, i) => {
+          const lvlSave = saves[i];
+          const cls = [
+            'home-level-pill',
+            lvlSave.solved ? 'is-solved' : played(lvlSave) ? 'is-started' : '',
+            i === index ? 'is-next' : '',
+          ].filter(Boolean).join(' ');
+          const stateLabel = lvlSave.solved
+            ? 'gelöst'
+            : played(lvlSave)
+              ? 'begonnen'
+              : 'starten';
+          const badge = lvlSave.solved ? icon('check') : '';
+          return `<a class="${cls}" href="${playLink(today, i)}" aria-label="${lvl.name} (${stateLabel})">${badge}<span>${lvl.name}</span></a>`;
+        }).join('');
+        homeLevelsEl.hidden = false;
+      }
     } else {
       $('#play').href = game.archive;
       $('#play span').textContent = 'Zum Archiv';
       $('#difficulty').textContent = 'Für heute wurde noch kein Spiel generiert.';
+      if (homeLevelsEl) {
+        homeLevelsEl.innerHTML = '';
+        homeLevelsEl.hidden = true;
+      }
     }
     $('#archive h2').textContent = archive ? 'Archiv · Alle Rätsel' : 'Die letzten Tage';
     $('#archive .row a').hidden = archive;
@@ -910,7 +941,10 @@ $('#giveHint').onclick = () => {
     const ruleName = result.hint?.rule ?? result.rule ?? null;
     state.hintsUsed = (state.hintsUsed ?? 0) + 1;
     if (ruleName) state.lastHintRule = String(ruleName).slice(0, 80);
-    if (day) trackHint(mode, day, level, ruleName);
+    if (day) {
+      trackStart(mode, day, level);
+      trackHint(mode, day, level, ruleName);
+    }
     save();
   }
   draw(result.message, result.hint ?? null, { isHint: !!result.isHint });

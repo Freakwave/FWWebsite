@@ -458,6 +458,17 @@ test.describe('Admin dashboard & runtime site config', () => {
     });
 
     await page.goto('/flussschleife/2026-12-27');
+    await expect(page.locator('#board')).toBeVisible();
+    await expect.poll(() => telemetryEvents.some((ev) => ev.type === 'visit')).toBe(true);
+    expect(telemetryEvents.some((ev) => ev.type === 'start')).toBe(false);
+
+    const box = await page.locator('#board').boundingBox();
+    const step = box.width / 6;
+    await page.mouse.move(box.x + step * 0.5, box.y + step * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(box.x + step * 1.5, box.y + step * 0.5);
+    await page.mouse.up();
+
     await expect.poll(() => telemetryEvents.some((ev) => ev.type === 'start')).toBe(true);
     const visitEvent = telemetryEvents.find((ev) => ev.type === 'visit');
     expect(visitEvent?.visitorId).toMatch(/^[a-zA-Z0-9_-]{8,64}$/);

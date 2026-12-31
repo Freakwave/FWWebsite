@@ -66,4 +66,19 @@ describe('client telemetry module', () => {
     expect(payloads[2]).toMatchObject({ type: 'hint', gameId: 'tents', hintRule: 'Abstand' });
     expect(payloads[5]).toMatchObject({ type: 'solve', durationSec: 95, hintsUsed: 1, movesCount: 12, undoCount: 2 });
   });
+
+  it('persists sent start keys so reloading the module does not re-emit start for the same puzzle', async () => {
+    const telemetry1 = await import('../../src/shell/telemetry.js');
+    telemetry1.trackStart('river', '2026-12-28', 2);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+
+    vi.resetModules();
+    globalThis.fetch.mockClear();
+    const telemetry2 = await import('../../src/shell/telemetry.js');
+    telemetry2.trackStart('river', '2026-12-28', 2);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+
+    telemetry2.trackStart('river', '2026-12-28', 1);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
 });
