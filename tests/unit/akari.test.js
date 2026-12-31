@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { levels } from '../../src/shared/levels.js';
-import { akariHint, akariModel, deduceAkari } from '../../src/games/akari/deductions.js';
+import { akariHint, akariModel, akariOrtho, deduceAkari } from '../../src/games/akari/deductions.js';
 import { akariCandidate, akariError, akariFromRecipe, isAkariSolved } from '../../src/games/akari/puzzle.js';
 
 describe('Laternenhof (Akari)', () => {
-  it('generates deductively solvable puzzles with standard dimensions and no empty rows/columns', () => {
+  it('generates deductively solvable puzzles with standard dimensions, connected courtyards, and no empty rows/columns', () => {
     for (let lvl = 0; lvl < levels.length; lvl++) {
       let grid = null;
       for (let s = 1; s <= 100 && !grid; s++) {
@@ -24,6 +24,31 @@ describe('Laternenhof (Akari)', () => {
         let count = 0;
         for (let y = 0; y < grid.h; y++) if (grid.solution[y * grid.w + x] === 1) count++;
         expect(count).toBeGreaterThan(0);
+      }
+
+      // All white courtyard cells form a single orthogonally connected component (no isolated enclosures)
+      const whiteIndices = [];
+      for (let i = 0; i < grid.n; i++) if (grid.walls[i] === -2) whiteIndices.push(i);
+      const seen = new Uint8Array(grid.n);
+      const queue = [whiteIndices[0]];
+      seen[whiteIndices[0]] = 1;
+      for (let head = 0; head < queue.length; head++) {
+        for (const nb of akariOrtho(grid.w, grid.h, queue[head])) {
+          if (grid.walls[nb] === -2 && !seen[nb]) {
+            seen[nb] = 1;
+            queue.push(nb);
+          }
+        }
+      }
+      expect(queue.length).toBe(whiteIndices.length);
+
+      // Difficulty separation: Mittel requires at least 2 advanced deductions
+      if (lvl === 1) {
+        const res = deduceAkari(akariModel(grid));
+        const adv = (res.rules.wall_diagonal_block ?? 0) +
+          (res.rules.unlit_common_blocker ?? 0) +
+          (res.rules.wall_subset_diff ?? 0);
+        expect(adv).toBeGreaterThanOrEqual(2);
       }
 
       const solvedCells = {};
