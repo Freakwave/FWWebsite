@@ -309,6 +309,115 @@ function wouldIsolateComponent(board, e, count, compId, compMembers) {
 }
 
 /**
+ * Checks if setting edge e to `count` bridges (where min[e] < count <= max[e])
+ * would inevitably form a closed, saturated sub-component smaller than all islands
+ * after purely local forced-capacity fills (`rem === remCap`) on the merged component.
+ */
+function wouldForceIsolation(board, e, count, compId, compMembers) {
+  const { edges, incident, crosses, islands, nIslands, nEdges } = board;
+  const simMin = new Int8Array(board.min);
+  const simMax = new Int8Array(board.max);
+  const edge = edges[e];
+  simMin[e] = count;
+  if (count >= 1) {
+    for (const c of crosses[e]) {
+      if (simMin[c] >= 1) return false;
+      simMax[c] = 0;
+    }
+  }
+
+  const inM = new Uint8Array(nIslands);
+  const members = [];
+  const addComp = (cid) => {
+    for (const u of compMembers[cid]) {
+      if (!inM[u]) {
+        inM[u] = 1;
+        members.push(u);
+      }
+    }
+  };
+  addComp(compId[edge.a]);
+  addComp(compId[edge.b]);
+  if (members.length === nIslands) return false;
+
+  const statsOf = (u) => {
+    const inc = incident[u];
+    let placed = 0;
+    let maxTotal = 0;
+    for (let k = 0; k < inc.length; k++) {
+      const ie = inc[k];
+      placed += simMin[ie];
+      maxTotal += simMax[ie];
+    }
+    const target = islands[u].target;
+    return { target, placed, remaining: target - placed, remCapacity: maxTotal - placed };
+  };
+
+  let steps = 0;
+  while (steps < 6 && members.length < nIslands) {
+    let progressed = false;
+    // Cap saturated islands inside M first
+    for (let idx = 0; idx < members.length; idx++) {
+      const u = members[idx];
+      const st = statsOf(u);
+      if (st.remaining < 0 || st.remaining > st.remCapacity) return false;
+      if (st.remaining === 0) {
+        for (const ie of incident[u]) {
+          if (simMax[ie] > simMin[ie]) simMax[ie] = simMin[ie];
+        }
+      }
+    }
+    // Apply exact forced fills (remaining === remCapacity) inside M
+    for (let idx = 0; idx < members.length; idx++) {
+      const u = members[idx];
+      const st = statsOf(u);
+      if (st.remaining > 0 && st.remaining === st.remCapacity) {
+        for (const ie of incident[u]) {
+          if (simMin[ie] < simMax[ie]) {
+            simMin[ie] = simMax[ie];
+            if (simMin[ie] >= 1) {
+              for (const c of crosses[ie]) {
+                if (simMin[c] >= 1) return false;
+                simMax[c] = 0;
+              }
+              const oe = edges[ie];
+              const v = oe.a === u ? oe.b : oe.a;
+              if (!inM[v]) addComp(compId[v]);
+            }
+            progressed = true;
+          }
+        }
+      }
+    }
+    if (!progressed) break;
+    steps++;
+  }
+
+  if (members.length >= nIslands) return false;
+
+  // Check if M is now completely closed off (no remaining external options)
+  let hasExternal = false;
+  for (let idx = 0; idx < members.length; idx++) {
+    const u = members[idx];
+    const st = statsOf(u);
+    if (st.remaining < 0 || st.remaining > st.remCapacity) return false;
+    if (st.remaining === 0) continue;
+    for (const ie of incident[u]) {
+      if (simMax[ie] <= simMin[ie]) continue;
+      const oe = edges[ie];
+      const v = oe.a === u ? oe.b : oe.a;
+      if (!inM[v]) {
+        hasExternal = true;
+        break;
+      }
+    }
+    if (hasExternal) break;
+  }
+
+  return !hasExternal && steps > 0;
+}
+
+/**
  * Finds the first deterministic single-step deduction on `board`.
  * Returns a move object or null if no rule applies.
  *
@@ -317,14 +426,14 @@ function wouldIsolateComponent(board, e, count, compId, compMembers) {
  *   rule: string,
  *   edgeIndex: number,
  *   edgeId: string,
- *   action: 'bridge' | 'mark',
+ *   action: 'bridge' | 'mark' | 'cap',
  *   setMin?: number,  // when action === 'bridge'
  *   setMax?: number,  // when action === 'mark' (0) or cap (1)
  *   islands: number[],
  *   reason: string,
  * }
  */
-export function findNextBridgeDeduction(board, { basicOnly = false } = {}) {
+export function findNextBridgeDeduction(board, { basicOnly = false, localOnly = false } = {}) {
   const { islands, edges, incident, crosses, min, max, nIslands, nEdges } = board;
 
   // 1. Exact capacity fill & pigeonhole forced bridges (prefer direct bridge placements first!)
@@ -424,7 +533,7 @@ export function findNextBridgeDeduction(board, { basicOnly = false } = {}) {
 
   if (basicOnly) return null;
 
-  // Rule 4 (advanced): Neighbor remaining capacity cap
+  // Rule 4 (local): Neighbor remaining capacity cap
   // If an island needs only 1 more bridge, no incident undecided edge can add 2 bridges (max <= min + remaining).
   for (let i = 0; i < nIslands; i++) {
     const st = islandStats(board, i);
@@ -447,13 +556,47 @@ export function findNextBridgeDeduction(board, { basicOnly = false } = {}) {
     }
   }
 
+  // In localOnly mode, also allow trivial 2-island isolation (1-1 and 2=2 pairs) so difficulty calibration
+  // measures genuine non-trivial reasoning rather than instant 2-island reflexes.
+  if (localOnly) {
+    const { compId, compMembers } = confirmedComponents(board);
+    if (compMembers.length > 1) {
+      for (let e = 0; e < nEdges; e++) {
+        if (max[e] <= min[e]) continue;
+        const edge = edges[e];
+        const ca = compId[edge.a];
+        const cb = compId[edge.b];
+        const mergedSize = ca === cb ? compMembers[ca].length : compMembers[ca].length + compMembers[cb].length;
+        if (mergedSize > 2) continue;
+        if (wouldIsolateComponent(board, e, min[e] + 1, compId, compMembers)) {
+          const cap = min[e];
+          return {
+            rule: 'no-isolated-component',
+            edgeIndex: e,
+            edgeId: edge.id,
+            action: cap === 0 ? 'mark' : 'cap',
+            setMax: cap,
+            islands: [edge.a, edge.b],
+            reason: `Triviale Paar-Isolation zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])}.`,
+          };
+        }
+        if (max[e] === 2 && min[e] === 0 && wouldIsolateComponent(board, e, 2, compId, compMembers)) {
+          return {
+            rule: 'no-isolated-component',
+            edgeIndex: e,
+            edgeId: edge.id,
+            action: 'cap',
+            setMax: 1,
+            islands: [edge.a, edge.b],
+            reason: `Triviale Paar-Isolation zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])}.`,
+          };
+        }
+      }
+    }
+    return null;
+  }
+
   // Rule 5 (advanced): Connectivity bridge & Region parity (Handshaking Lemma on cut edges)
-  // If removing an edge e (min[e] < max[e], max[e] >= 1) disconnects the remaining possible graph
-  // into two halves S and V\S, then:
-  // - e MUST have at least 1 bridge (connectivity-bridge).
-  // - Moreover, every internal bridge inside S contributes 2 (even) to the degree sum of S,
-  //   so the exact bridge count on e must match (sum_{u in S} target(u)) mod 2:
-  //   even sum => must be 2 bridges; odd sum => must be exactly 1 bridge (region-parity).
   if (nIslands > 1) {
     for (let e = 0; e < nEdges; e++) {
       if (min[e] >= max[e] || max[e] < 1) continue;
@@ -557,37 +700,90 @@ export function findNextBridgeDeduction(board, { basicOnly = false } = {}) {
     }
   }
 
-  // Rule 7 (advanced): Single-exit component escape
+  // Rule 7 (advanced): Generalized Component Escape & Component Parity (Handshaking Lemma on confirmed components)
+  // For any confirmed component C (|C| < nIslands):
+  //   2 * addInt + addExt = remSum(C), with addExt >= 1 and addExt ≡ remSum(C) (mod 2).
   if (compMembers.length > 1) {
     for (let c = 0; c < compMembers.length; c++) {
       const members = compMembers[c];
       const inComp = new Uint8Array(nIslands);
-      for (const u of members) inComp[u] = 1;
+      let remSum = 0;
+      for (const u of members) {
+        inComp[u] = 1;
+        remSum += islandStats(board, u).remaining;
+      }
 
-      const externalEdges = [];
+      const extEdges = [];
+      const intEdges = [];
+      let extCap = 0;
+      let intCap = 0;
       for (const u of members) {
         const st = islandStats(board, u);
         if (st.remaining <= 0) continue;
         for (const e of incident[u]) {
-          if (max[e] <= min[e]) continue;
+          const cap = max[e] - min[e];
+          if (cap <= 0) continue;
           const edge = edges[e];
           const v = edge.a === u ? edge.b : edge.a;
-          if (!inComp[v]) externalEdges.push(e);
+          if (!inComp[v]) {
+            extEdges.push(e);
+            extCap += cap;
+          } else if (u < v) {
+            intEdges.push(e);
+            intCap += cap;
+          }
         }
       }
-      if (externalEdges.length === 1) {
-        const e = externalEdges[0];
-        if (min[e] === 0) {
+
+      if (!extEdges.length) continue;
+
+      let minExt = Math.max(1, remSum - 2 * intCap);
+      const parityBumped = (minExt & 1) !== (remSum & 1);
+      if (parityBumped) minExt += 1;
+
+      // Single external edge or multi-exit pigeonhole on external edges
+      for (const e of extEdges) {
+        const edgeRemCap = max[e] - min[e];
+        const otherExtCap = extCap - edgeRemCap;
+        if (minExt > otherExtCap) {
+          const mustAdd = minExt - otherExtCap;
+          const nextVal = min[e] + mustAdd;
           const edge = edges[e];
+          const isParity = parityBumped || (extEdges.length === 1 && nextVal === 2);
           return {
-            rule: 'component-escape',
+            rule: isParity ? 'region-parity' : 'component-escape',
             edgeIndex: e,
             edgeId: edge.id,
             action: 'bridge',
-            setMin: 1,
+            setMin: nextVal,
             islands: [edge.a, edge.b],
-            reason: `Diese Inselgruppe hat nur noch einen einzigen möglichen Ausgang zum Rest des Netzes – zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} muss mindestens 1 Brücke hin.`,
+            reason: isParity
+              ? `Diese ${members.length}-Insel-Gruppe hat eine ${remSum % 2 === 0 ? 'gerade' : 'ungerade'} Restsumme (${remSum}) und braucht nach außen mindestens ${minExt} Brücken – zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss mindestens 1 Brücke'} hin.`
+              : `Diese Inselgruppe braucht mindestens ${minExt} ${minExt === 1 ? 'Ausgangsbrücke' : 'Ausgangsbrücken'} zum Rest des Netzes – zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss mindestens 1 Brücke'} hin.`,
           };
+        }
+      }
+
+      // Internal edge pigeonhole: if external exits cannot cover remSum, internal edges must absorb the rest
+      if (remSum > extCap && intEdges.length > 0) {
+        const minInt = Math.ceil((remSum - extCap) / 2);
+        for (const e of intEdges) {
+          const edgeRemCap = max[e] - min[e];
+          const otherIntCap = intCap - edgeRemCap;
+          if (minInt > otherIntCap) {
+            const mustAdd = minInt - otherIntCap;
+            const nextVal = min[e] + mustAdd;
+            const edge = edges[e];
+            return {
+              rule: 'component-escape',
+              edgeIndex: e,
+              edgeId: edge.id,
+              action: 'bridge',
+              setMin: nextVal,
+              islands: [edge.a, edge.b],
+              reason: `Die offenen Ausgänge dieser ${members.length}-Insel-Gruppe fassen zusammen höchstens ${extCap} Brücken bei Restbedarf ${remSum} – intern zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} ${nextVal === 2 ? 'müssen 2 Brücken' : 'muss mindestens 1 Brücke'} hin.`,
+            };
+          }
         }
       }
     }
@@ -626,9 +822,9 @@ export function findNextBridgeDeduction(board, { basicOnly = false } = {}) {
     }
   }
 
-  // Rule 9 (advanced): Crossing disconnect
-  // If placing a bridge on undecided edge e blocks crossing edges and disconnects the archipelago,
-  // then e cannot have any bridge (max[e] = 0).
+  // Rule 9 (advanced): Crossing disconnect & component crossing starvation
+  // If placing a bridge on undecided edge e blocks crossing edges and either disconnects the archipelago
+  // or starves a confirmed component below its required external escape count, then e cannot have any bridge.
   if (nIslands > 1) {
     for (let e = 0; e < nEdges; e++) {
       if (min[e] > 0 || max[e] < 1) continue;
@@ -664,6 +860,160 @@ export function findNextBridgeDeduction(board, { basicOnly = false } = {}) {
           reason: `Eine Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde die einzige Verbindung zwischen zwei Teilen des Inselnetzes kreuzen und abschneiden.`,
         };
       }
+
+      // Check if blocking crosses[e] starves any confirmed component (not incident to e)
+      if (compMembers.length > 1) {
+        const edge = edges[e];
+        for (let c = 0; c < compMembers.length; c++) {
+          const members = compMembers[c];
+          if (members.length < 2) continue;
+          const inComp = new Uint8Array(nIslands);
+          let remSum = 0;
+          for (const u of members) {
+            inComp[u] = 1;
+            remSum += islandStats(board, u).remaining;
+          }
+          if (inComp[edge.a] || inComp[edge.b]) continue;
+          let extCapAfter = 0;
+          let intCapAfter = 0;
+          let touched = false;
+          for (const u of members) {
+            for (const ie of incident[u]) {
+              const cap = max[ie] - min[ie];
+              if (cap <= 0) continue;
+              const oe = edges[ie];
+              const v = oe.a === u ? oe.b : oe.a;
+              if (blockedSet.has(ie)) {
+                touched = true;
+                continue;
+              }
+              if (!inComp[v]) extCapAfter += cap;
+              else if (u < v) intCapAfter += cap;
+            }
+          }
+          if (!touched) continue;
+          let minExtAfter = Math.max(1, remSum - 2 * intCapAfter);
+          if ((minExtAfter & 1) !== (remSum & 1)) minExtAfter += 1;
+          if (extCapAfter < minExtAfter) {
+            return {
+              rule: 'crossing-disconnect',
+              edgeIndex: e,
+              edgeId: edge.id,
+              action: 'mark',
+              setMax: 0,
+              islands: [edge.a, edge.b],
+              reason: `Eine Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde eine kreuzende Fluchtbrücke blockieren, ohne die eine Inselgruppe nicht mehr genug Ausgänge hätte.`,
+            };
+          }
+        }
+      }
+    }
+  }
+
+  // Rule 10 (expert): Articulation island budget reservation (Engpass-Insel)
+  // If removing island u splits the remaining possible graph into k >= 2 components,
+  // u must reserve at least 1 bridge for each component not yet connected to u by a confirmed bridge.
+  if (nIslands > 2) {
+    for (let u = 0; u < nIslands; u++) {
+      const st = islandStats(board, u);
+      if (st.remaining <= 0) continue;
+      const inc = incident[u];
+      let openCount = 0;
+      for (const e of inc) if (max[e] > min[e]) openCount++;
+      if (openCount < 2) continue;
+
+      const subComp = new Int32Array(nIslands).fill(-1);
+      subComp[u] = -2;
+      let numSub = 0;
+      for (let i = 0; i < nIslands; i++) {
+        if (subComp[i] !== -1) continue;
+        const cid = numSub++;
+        const stack = [i];
+        subComp[i] = cid;
+        while (stack.length) {
+          const cur = stack.pop();
+          for (const ie of incident[cur]) {
+            if (max[ie] < 1) continue;
+            const oe = edges[ie];
+            const nxt = oe.a === cur ? oe.b : oe.a;
+            if (subComp[nxt] === -1) {
+              subComp[nxt] = cid;
+              stack.push(nxt);
+            }
+          }
+        }
+      }
+      if (numSub < 2) continue;
+
+      const compAttached = new Uint8Array(numSub);
+      for (const e of inc) {
+        if (min[e] >= 1) {
+          const oe = edges[e];
+          const v = oe.a === u ? oe.b : oe.a;
+          compAttached[subComp[v]] = 1;
+        }
+      }
+      let unattachedCount = 0;
+      for (let cid = 0; cid < numSub; cid++) {
+        if (!compAttached[cid]) unattachedCount++;
+      }
+      if (unattachedCount === 0) continue;
+
+      for (const e of inc) {
+        if (max[e] <= min[e]) continue;
+        const oe = edges[e];
+        const v = oe.a === u ? oe.b : oe.a;
+        const cid = subComp[v];
+        const otherUnattached = unattachedCount - (compAttached[cid] ? 0 : 1);
+        if (otherUnattached <= 0) continue;
+        const cap = min[e] + st.remaining - otherUnattached;
+        if (cap < max[e] && cap >= min[e]) {
+          return {
+            rule: 'articulation-island',
+            edgeIndex: e,
+            edgeId: oe.id,
+            action: cap === 0 ? 'mark' : 'cap',
+            setMax: cap,
+            islands: [u, v],
+            reason: `Insel ${islandLabel(islands[u])} (${islands[u].target}) ist ein Engpass zwischen getrennten Netzteilen und muss mindestens ${otherUnattached} ${otherUnattached === 1 ? 'Brücke' : 'Brücken'} für andere Richtungen freihalten – zu Insel ${islandLabel(islands[v])} ${cap === 0 ? 'passt keine Brücke' : 'passt höchstens 1 Brücke'}.`,
+          };
+        }
+      }
+    }
+  }
+
+  // Rule 11 (expert): Forced-saturation chain isolation (Ketten-Isolation)
+  // If placing bridges on edge e triggers forced exact-capacity fills that close off a strict sub-component,
+  // then e cannot take that bridge count.
+  if (compMembers.length > 1) {
+    for (let e = 0; e < nEdges; e++) {
+      if (max[e] <= min[e]) continue;
+      const edge = edges[e];
+      if (wouldForceIsolation(board, e, min[e] + 1, compId, compMembers)) {
+        const cap = min[e];
+        return {
+          rule: 'forced-isolation',
+          edgeIndex: e,
+          edgeId: edge.id,
+          action: cap === 0 ? 'mark' : 'cap',
+          setMax: cap,
+          islands: [edge.a, edge.b],
+          reason: cap === 0
+            ? `Eine Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde über erzwungene Folgebrücken eine Inselgruppe vom Rest abschneiden.`
+            : `Eine zweite Brücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde über erzwungene Folgebrücken eine Inselgruppe vom Rest abschneiden – höchstens 1 Brücke möglich.`,
+        };
+      }
+      if (max[e] === 2 && min[e] === 0 && wouldForceIsolation(board, e, 2, compId, compMembers)) {
+        return {
+          rule: 'forced-isolation',
+          edgeIndex: e,
+          edgeId: edge.id,
+          action: 'cap',
+          setMax: 1,
+          islands: [edge.a, edge.b],
+          reason: `Eine Doppelbrücke zwischen Insel ${islandLabel(islands[edge.a])} und Insel ${islandLabel(islands[edge.b])} würde über erzwungene Folgebrücken eine Inselgruppe vom Rest abschneiden – höchstens 1 Brücke möglich.`,
+        };
+      }
     }
   }
 
@@ -687,7 +1037,7 @@ function applyMove(board, move) {
 /**
  * Runs pure deterministic propagation until solved, stuck, or contradiction.
  */
-export function deduceBridges(board, { recordMoves = false, basicOnly = false } = {}) {
+export function deduceBridges(board, { recordMoves = false, basicOnly = false, localOnly = false } = {}) {
   const rules = {};
   const moves = [];
 
@@ -698,7 +1048,7 @@ export function deduceBridges(board, { recordMoves = false, basicOnly = false } 
     if (isBridgesSolvedBoard(board)) {
       return { contradiction: false, stuck: false, rules, moves };
     }
-    const move = findNextBridgeDeduction(board, { basicOnly });
+    const move = findNextBridgeDeduction(board, { basicOnly, localOnly });
     if (!move) {
       return { contradiction: false, stuck: true, rules, moves };
     }
@@ -712,6 +1062,8 @@ const HINTABLE_MARK_RULES = new Set([
   'no-isolated-component',
   'crossing-starvation',
   'crossing-disconnect',
+  'articulation-island',
+  'forced-isolation',
 ]);
 
 /**

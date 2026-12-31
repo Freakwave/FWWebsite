@@ -11,9 +11,9 @@ import {
 } from './deductions.js';
 
 export const bridgesLevels = [
-  { ...levels[0], minIslands: 14, maxIslands: 17, extraEdgeChance: 0.28 },
-  { ...levels[1], minIslands: 22, maxIslands: 28, extraEdgeChance: 0.44 },
-  { ...levels[2], minIslands: 40, maxIslands: 50, extraEdgeChance: 0.52 },
+  { ...levels[0], minIslands: 15, maxIslands: 19, extraEdgeChance: 0.50, doubleChance: 0.38 },
+  { ...levels[1], minIslands: 22, maxIslands: 28, extraEdgeChance: 0.65, doubleChance: 0.34 },
+  { ...levels[2], minIslands: 42, maxIslands: 52, extraEdgeChance: 0.72, doubleChance: 0.30 },
 ];
 
 const DIRS = [
@@ -74,7 +74,7 @@ function hasAdjacentIsland(occ, w, h, x, y) {
 }
 
 function generateLayout(rng, cfg) {
-  const { w, h, minIslands, maxIslands, extraEdgeChance } = cfg;
+  const { w, h, minIslands, maxIslands, extraEdgeChance, doubleChance = 0.36 } = cfg;
   const targetCount = rng.int(minIslands, maxIslands);
   // occ: 0 = empty, 1 = island, 2 = bridge cell
   const occ = new Uint8Array(w * h);
@@ -104,7 +104,7 @@ function generateLayout(rng, cfg) {
   addIsland(startX, startY);
 
   let stall = 0;
-  const maxStall = Math.max(180, targetCount * 6);
+  const maxStall = Math.max(200, targetCount * 6);
   while (islands.length < targetCount && stall < maxStall) {
     stall++;
     const needLines = coveredRows < h || coveredCols < w;
@@ -118,6 +118,7 @@ function generateLayout(rng, cfg) {
       const { dx, dy } = DIRS[dIdx];
       const candidates = [];
       const freshCandidates = [];
+      const alignedCandidates = [];
 
       for (let dist = 1; dist < Math.max(w, h); dist++) {
         const nx = isl.x + dx * dist;
@@ -130,18 +131,25 @@ function generateLayout(rng, cfg) {
           candidates.push(cand);
           if ((dx !== 0 && colCount[nx] === 0) || (dy !== 0 && rowCount[ny] === 0)) {
             freshCandidates.push(cand);
+          } else if ((dx !== 0 && colCount[nx] > 0) || (dy !== 0 && rowCount[ny] > 0)) {
+            alignedCandidates.push(cand);
           }
         }
       }
 
       if (!candidates.length) continue;
-      // Strongly prefer landing in an uncovered row or column so every row & column gets an island
-      const pool = (needLines && freshCandidates.length && rng.next() < 0.88)
-        ? freshCandidates
-        : candidates;
-      const pick = pool[Math.min(pool.length - 1, Math.floor(Math.pow(rng.next(), 1.25) * pool.length))];
+      // Strongly prefer landing in an uncovered row or column so every row & column gets an island;
+      // once covered, prefer landing aligned with an existing row/column to build dense 3- and 4-neighbor hubs.
+      let pool = candidates;
+      if (needLines && freshCandidates.length && rng.next() < 0.88) {
+        pool = freshCandidates;
+      } else if (!needLines && alignedCandidates.length && rng.next() < 0.60) {
+        pool = alignedCandidates;
+      }
+      // Favor shorter bridge hops (dist 2-3) so islands pack densely without long dead corridors
+      const pick = pool[Math.min(pool.length - 1, Math.floor(Math.pow(rng.next(), 2.0) * pool.length))];
       const v = addIsland(pick.x, pick.y);
-      const count = rng.next() < 0.45 ? 2 : 1;
+      const count = rng.next() < doubleChance ? 2 : 1;
       rawEdges.set(bridgeEdgeId(u, v), count);
       usedDir[u] |= (1 << dIdx);
       usedDir[v] |= (1 << ((dIdx + 2) & 3));
@@ -154,6 +162,97 @@ function generateLayout(rng, cfg) {
       break;
     }
     if (!placed) continue;
+  }
+
+  // Bridge-splitting pass: split long bridges (dist >= 4) by inserting an island at a valid interior cell,
+  // prioritizing uncovered rows/columns. Keeps the graph connected and dramatically boosts island density!
+  if (islands.length < targetCount || coveredRows < h || coveredCols < w) {
+    const edgeEntries = rng.shuffle([...rawEdges.entries()]);
+    for (const [key] of edgeEntries) {
+      if (islands.length >= targetCount && coveredRows === h && coveredCols === w) break;
+      if (!rawEdges.has(key)) continue;
+      const [a, b] = key.split('-').map(Number);
+      const ia = islands[a];
+      const ib = islands[b];
+      const dx = Math.sign(ib.x - ia.x);
+      const dy = Math.sign(ib.y - ia.y);
+      const dist = Math.abs(ib.x - ia.x) + Math.abs(ib.y - ia.y);
+      if (dist < 4) continue;
+
+      const splitPoints = [];
+      const freshSplit = [];
+      for (let d = 2; d <= dist - 2; d++) {
+        const mx = ia.x + dx * d;
+        const my = ia.y + dy * d;
+        if (hasAdjacentIsland(occ, w, h, mx, my)) continue;
+        const pt = { x: mx, y: my };
+        splitPoints.push(pt);
+        if (rowCount[my] === 0 || colCount[mx] === 0) freshSplit.push(pt);
+      }
+      const spPool = freshSplit.length ? freshSplit : splitPoints;
+      if (!spPool.length) continue;
+      const pt = spPool[rng.int(0, spPool.length - 1)];
+      rawEdges.delete(key);
+      const v = addIsland(pt.x, pt.y);
+      rawEdges.set(bridgeEdgeId(a, v), rng.next() < doubleChance ? 2 : 1);
+      rawEdges.set(bridgeEdgeId(v, b), rng.next() < doubleChance ? 2 : 1);
+    }
+  }
+
+  // Pocket-fill pass: place additional islands in valid empty pockets with a clear line of sight to an existing island.
+  if (islands.length < targetCount || coveredRows < h || coveredCols < w) {
+    const byCoord = new Map();
+    for (const isl of islands) byCoord.set(isl.y * w + isl.x, isl.id);
+
+    const findVisibleNeighbor = (x, y) => {
+      const dirs = rng.shuffle([0, 1, 2, 3]);
+      for (const dIdx of dirs) {
+        const { dx, dy } = DIRS[dIdx];
+        for (let dist = 1; dist < Math.max(w, h); dist++) {
+          const nx = x + dx * dist;
+          const ny = y + dy * dist;
+          if (nx < 0 || nx >= w || ny < 0 || ny >= h) break;
+          const val = occ[ny * w + nx];
+          if (val === 2) break;
+          if (val === 1) {
+            if (dist >= 2) {
+              return { u: byCoord.get(ny * w + nx), dx, dy, dist, dIdx };
+            }
+            break;
+          }
+        }
+      }
+      return null;
+    };
+
+    const emptyCells = [];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (occ[y * w + x] === 0) emptyCells.push({ x, y });
+      }
+    }
+    rng.shuffleInPlace(emptyCells);
+    emptyCells.sort((a, b) => {
+      const aFresh = (rowCount[a.y] === 0 || colCount[a.x] === 0) ? 0 : 1;
+      const bFresh = (rowCount[b.y] === 0 || colCount[b.x] === 0) ? 0 : 1;
+      return aFresh - bFresh;
+    });
+
+    for (const { x, y } of emptyCells) {
+      if (islands.length >= targetCount && coveredRows === h && coveredCols === w) break;
+      if (occ[y * w + x] !== 0 || hasAdjacentIsland(occ, w, h, x, y)) continue;
+      const link = findVisibleNeighbor(x, y);
+      if (!link) continue;
+      const v = addIsland(x, y);
+      byCoord.set(y * w + x, v);
+      const count = rng.next() < doubleChance ? 2 : 1;
+      rawEdges.set(bridgeEdgeId(link.u, v), count);
+      usedDir[v] |= (1 << link.dIdx);
+      usedDir[link.u] |= (1 << ((link.dIdx + 2) & 3));
+      for (let d = 1; d < link.dist; d++) {
+        occ[(y + link.dy * d) * w + (x + link.dx * d)] = 2;
+      }
+    }
   }
 
   if (islands.length < minIslands) return null;
@@ -206,7 +305,7 @@ function generateLayout(rng, cfg) {
     }
     if (!clear) continue;
 
-    const count = rng.next() < 0.4 ? 2 : 1;
+    const count = rng.next() < doubleChance ? 2 : 1;
     rawEdges.set(bridgeEdgeId(cand.a, cand.b), count);
     if (cand.dir === 'H') {
       for (let x = cand.x1 + 1; x < cand.x2; x++) occ[cand.y * w + x] = 2;
@@ -244,7 +343,7 @@ function matchesSolution(board, solution) {
 function buildPuzzleData(seed, level) {
   const cfg = bridgesLevels[level];
   if (!cfg) return null;
-  const maxInnerAttempts = level === 2 ? 2200 : 300;
+  const maxInnerAttempts = level === 2 ? 3200 : level === 1 ? 1500 : 400;
 
   for (let attempt = 0; attempt < maxInnerAttempts; attempt++) {
     const attemptSeed = (seed ^ Math.imul(attempt + 1, 2654435761)) >>> 0;
@@ -252,26 +351,26 @@ function buildPuzzleData(seed, level) {
     const grid = generateLayout(rng, cfg);
     if (!grid) continue;
 
-    // Must have potential crossings on Mittel/Knifflig so crossing logic is relevant
+    // Require dense, interconnected boards with meaningful crossing webs on every level
+    const avgDeg = (2 * grid.edges.length) / grid.islands.length;
     const crossingEdges = grid.crosses.filter(list => list.length > 0).length;
-    if (level === 1 && crossingEdges < 3) continue;
-    if (level === 2 && crossingEdges < 12) continue;
+    if (level === 0 && (avgDeg < 2.35 || crossingEdges < 4)) continue;
+    if (level === 1 && (avgDeg < 2.55 || crossingEdges < 10)) continue;
+    if (level === 2 && (avgDeg < 2.75 || crossingEdges < 24)) continue;
 
     // Avoid boards dominated by trivial degree-1 leaf islands or immediately forced opening islands
     const leafCount = grid.islands.filter(i => i.target === 1).length;
-    if (level === 1 && leafCount / grid.islands.length > 0.30) continue;
-    if (level === 2 && leafCount / grid.islands.length > 0.19) continue;
+    if (level === 0 && leafCount / grid.islands.length > 0.28) continue;
+    if (level === 1 && leafCount / grid.islands.length > 0.24) continue;
+    if (level === 2 && leafCount / grid.islands.length > 0.18) continue;
 
-    if (level === 2) {
-      // Require an interconnected grid (not long 2-neighbor chains)
-      if ((2 * grid.edges.length) / grid.islands.length < 2.65) continue;
-      // High opening hurdle: limit islands immediately forced by local capacity/pigeonhole on turn 1
-      const openingForced = grid.islands.filter(i => {
-        const cap = grid.incident[i.id].length * 2;
-        return i.target >= cap - 1;
-      }).length;
-      if (openingForced / grid.islands.length > 0.22) continue;
-    }
+    const openingForced = grid.islands.filter(i => {
+      const cap = grid.incident[i.id].length * 2;
+      return i.target >= cap - 1;
+    }).length;
+    if (level === 0 && openingForced / grid.islands.length > 0.34) continue;
+    if (level === 1 && openingForced / grid.islands.length > 0.28) continue;
+    if (level === 2 && openingForced / grid.islands.length > 0.20) continue;
 
     // Verify full pure deductive solvability first
     const board = bridgesModel(grid);
@@ -279,30 +378,33 @@ function buildPuzzleData(seed, level) {
     if (result.contradiction || result.stuck) continue;
     if (!matchesSolution(board, grid.solution)) continue;
 
-    // On Mittel and Knifflig, require that basic local rules (capacity/pigeonhole/crossing/saturated)
-    // get genuinely STUCK so players must use deeper Hashi reasoning (neighbor-cap, isolation, connectivity, parity, crossings).
+    // Measure honest human-trivial stuckness: localOnly includes capacity, pigeonhole, crossing,
+    // saturated, neighbor-cap, AND trivial 2-island pairs (1-1 / 2=2).
     if (level >= 1) {
-      const basicBoard = bridgesModel(grid);
-      const basicRes = deduceBridges(basicBoard, { basicOnly: true });
-      if (!basicRes.stuck) continue;
+      const localBoard = bridgesModel(grid);
+      const localRes = deduceBridges(localBoard, { localOnly: true });
+      if (!localRes.stuck) continue;
       let unresolved = 0;
-      for (let e = 0; e < basicBoard.nEdges; e++) {
-        if (basicBoard.min[e] !== basicBoard.max[e]) unresolved++;
+      for (let e = 0; e < localBoard.nEdges; e++) {
+        if (localBoard.min[e] !== localBoard.max[e]) unresolved++;
       }
-      const unresolvedRatio = unresolved / Math.max(1, basicBoard.nEdges);
+      const unresolvedRatio = unresolved / Math.max(1, localBoard.nEdges);
       if (level === 1 && unresolvedRatio < 0.25) continue;
-      if (level === 2 && unresolvedRatio < 0.65) continue;
+      if (level === 2 && unresolvedRatio < 0.55) continue;
     }
 
-    const strategic = (result.rules['no-isolated-component'] ?? 0)
+    const expertRules = (result.rules['region-parity'] ?? 0)
       + (result.rules['connectivity-bridge'] ?? 0)
-      + (result.rules['region-parity'] ?? 0)
+      + (result.rules['component-escape'] ?? 0)
       + (result.rules['crossing-starvation'] ?? 0)
       + (result.rules['crossing-disconnect'] ?? 0)
-      + (result.rules['component-escape'] ?? 0);
-    const advancedTotal = strategic + (result.rules['neighbor-cap'] ?? 0);
-    if (level === 1 && advancedTotal < 4) continue;
-    if (level === 2 && (strategic < 4 || advancedTotal < 14)) continue;
+      + (result.rules['articulation-island'] ?? 0)
+      + (result.rules['forced-isolation'] ?? 0);
+    const strategicTotal = expertRules + (result.rules['no-isolated-component'] ?? 0);
+
+    if (level === 0 && expertRules > 1) continue;
+    if (level === 1 && (expertRules < 1 || strategicTotal < 2)) continue;
+    if (level === 2 && (expertRules < 2 || strategicTotal < 5)) continue;
 
     return {
       ...grid,

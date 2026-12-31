@@ -175,4 +175,79 @@ describe('bridges-deductions', () => {
     expect(move.edgeId).toBe('1-4');
     expect(move.setMin).toBe(2);
   });
+
+  it('caps edges at an articulation island that must connect multiple components (articulation-island)', () => {
+    // Island 5 at (4,2) with target 2 is an articulation island separating
+    // {0,1,2,3,4} (via 2 edges) and {6,7,8,9,10} (via 2 edges).
+    // Removing island 5 splits the graph into 2 components, so island 5 must reserve
+    // at least 1 bridge for each component -> max 1 on every incident edge.
+    const clean = makeGraph(9, 5, [
+      [0, 0, 2], // 0
+      [2, 0, 3], // 1
+      [4, 0, 2], // 2
+      [0, 2, 2], // 3
+      [2, 2, 3], // 4
+      [4, 2, 2], // 5 (articulation island between {0,1,2,3,4} and {6,7,8,9,10})
+      [6, 2, 3], // 6
+      [8, 2, 2], // 7
+      [4, 4, 2], // 8
+      [6, 4, 3], // 9
+      [8, 4, 2], // 10
+    ]);
+    const board = bridgesModel(clean);
+    const localRes = deduceBridges(board, { localOnly: true });
+    expect(localRes.stuck).toBe(true);
+    const move = findNextBridgeDeduction(board);
+    expect(move).toBeTruthy();
+    expect(move.rule).toBe('articulation-island');
+    expect(move.setMax).toBe(1);
+  });
+
+  it('prevents forced-saturation chain isolation (forced-isolation)', () => {
+    // With 0-1=1 and 1-3=1 already placed, and 2-3 & 3-6 marked 0:
+    // - 0 has rem=1 (open to 1 and 2)
+    // - 1 has rem=1 (open to 0 and 3)
+    // - 3 has rem=1 (open to 1 and 4)
+    // Setting 0-1=2 saturates 0 and 1 (capping 1-3 at 1), which forces 3-4=1,
+    // saturating 4(1) and isolating {0,1,3,4} from the rest of the board!
+    const g = makeGraph(5, 7, [
+      [0, 0, 2], // 0
+      [2, 0, 3], // 1
+      [0, 2, 2], // 2
+      [2, 2, 2], // 3
+      [4, 2, 1], // 4
+      [0, 4, 3], // 5
+      [2, 4, 3], // 6
+      [4, 4, 3], // 7
+      [0, 6, 2], // 8
+      [2, 6, 3], // 9
+      [4, 6, 2], // 10
+    ]);
+    const board = bridgesModel(g, {
+      bridges: { '0-1': 1, '1-3': 1 },
+      marks: ['2-3', '3-6'],
+    });
+    const localRes = deduceBridges(board, { localOnly: true });
+    expect(localRes.stuck).toBe(true);
+    const move = findNextBridgeDeduction(board);
+    expect(move).toBeTruthy();
+    expect(move.rule).toBe('forced-isolation');
+    expect(move.edgeId).toBe('0-1');
+    expect(move.setMax).toBe(1);
+  });
+
+  it('distinguishes localOnly mode (including neighbor-cap and 2-island pairs) from expert rules', () => {
+    // 2x2 square with (0,0)=1, (2,0)=1, (0,2)=2, (2,2)=2:
+    // localOnly solves it completely because 1-1 pair isolation is treated as trivial local reflex.
+    const trivial = makeGraph(5, 5, [
+      [0, 0, 1],
+      [2, 0, 1],
+      [0, 2, 2],
+      [2, 2, 2],
+    ]);
+    const bTrivial = bridgesModel(trivial);
+    const rTrivial = deduceBridges(bTrivial, { localOnly: true });
+    expect(rTrivial.contradiction).toBe(false);
+    expect(rTrivial.stuck).toBe(false);
+  });
 });
