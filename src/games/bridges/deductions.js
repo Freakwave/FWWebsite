@@ -1058,28 +1058,19 @@ export function deduceBridges(board, { recordMoves = false, basicOnly = false, l
   }
 }
 
-const HINTABLE_MARK_RULES = new Set([
-  'no-isolated-component',
-  'crossing-starvation',
-  'crossing-disconnect',
-  'articulation-island',
-  'forced-isolation',
-]);
-
 /**
  * Returns a single, player-facing deductive hint move from the current board state.
- * Note: 'cap' moves (reducing max from 2 to 1 without placing a bridge or ×) are internal
- * intermediate reductions; if a direct 1-step bridge placement or × mark is available, return it.
- * Otherwise, propagate silent caps/saturated bounds until the first visible player action
- * (bridge placement or × mark) emerges, keeping the explanation concise and self-contained.
+ * Internal reductions ('cap', 'island-saturated', 'bridge-crossing', and 'mark' exclusions)
+ * are propagated silently until an actionable bridge placement emerges, because touch devices
+ * cannot place manual × marks and players would otherwise get stuck on the same mark hint.
+ * If a silent exclusion is directly incident to the hinted bridge's source island, its edge
+ * is mentioned briefly so the explanation stays mathematically honest.
  */
 export function nextBridgesHintMove(grid, state) {
   const board = bridgesModel(grid, state);
-  const playerMarks = new Set(state?.marks ?? []);
   const playerBridges = state?.bridges ?? {};
+  const silentMarks = [];
 
-  // Allow internal 'cap' / already-known 'island-saturated' / 'bridge-crossing' bounds to narrow
-  // so that e.g. a saturated island or neighbor-cap immediately unlocks the next bridge placement.
   for (let iter = 0; iter < board.nEdges * 3 + 10; iter++) {
     if (hasContradiction(board)) return null;
     if (isBridgesSolvedBoard(board)) return null;
@@ -1089,28 +1080,32 @@ export function nextBridgesHintMove(grid, state) {
 
     const currentPlayerVal = Number(playerBridges[move.edgeId] ?? 0);
 
-    // If it's a bridge placement that increases the player's current bridge count, return immediately!
+    // Return the first bridge placement that increases the player's current bridge count
     if (move.action === 'bridge' && move.setMin > currentPlayerVal) {
+      let reason = move.reason;
+      const primary = move.islands[0];
+      const relevant = silentMarks.filter(m => m.islands[0] === primary || m.islands[1] === primary);
+      if (relevant.length === 1) {
+        const m = relevant[0];
+        const a = grid.islands[m.edge.a];
+        const b = grid.islands[m.edge.b];
+        const why = m.rule === 'no-isolated-component'
+          ? ' (sonst wäre die Inselgruppe abgeschnitten)'
+          : '';
+        reason = `Zwischen Insel ${islandLabel(a)} und Insel ${islandLabel(b)} darf keine Brücke liegen${why}. ${reason}`;
+      }
       return {
         rule: move.rule,
         edgeId: move.edgeId,
         action: 'bridge',
         count: move.setMin,
         islands: move.islands,
-        reason: move.reason,
+        reason,
       };
     }
 
-    // Return meaningful non-trivial exclusions as crisp × hints when not yet marked by the player
-    if (move.action === 'mark' && HINTABLE_MARK_RULES.has(move.rule) && !playerMarks.has(move.edgeId) && currentPlayerVal === 0) {
-      return {
-        rule: move.rule,
-        edgeId: move.edgeId,
-        action: 'mark',
-        count: 0,
-        islands: move.islands,
-        reason: move.reason,
-      };
+    if (move.action === 'mark' && move.rule !== 'island-saturated' && move.rule !== 'bridge-crossing') {
+      silentMarks.push({ rule: move.rule, edge: board.edges[move.edgeIndex], islands: move.islands });
     }
 
     applyMove(board, move);

@@ -100,21 +100,39 @@ describe('bridges-deductions', () => {
     expect(board.min[midEdge.index]).toBe(1);
   });
 
-  it('incorporates player × marks in nextBridgesHintMove without repeating already-marked exclusions', () => {
+  it('returns actionable bridge hints without getting stuck on un-executable × marks', () => {
     const graph = makeGraph(5, 5, [
       [0, 0, 1],
       [2, 0, 1],
       [0, 2, 2],
       [2, 2, 2],
     ]);
-    // Without marks, hint may exclude 0-1 via no-isolated-component
+    // Without marks, hint must NOT return an un-executable × mark hint; it gives the next bridge directly
     const h1 = nextBridgesHintMove(graph, { bridges: {}, marks: [] });
     expect(h1).toBeTruthy();
-    // With 0-1 already marked × by player, hint directly gives a bridge placement instead of repeating ×
+    expect(h1.action).toBe('bridge');
+    expect(h1.edgeId).not.toBe('0-1');
+    // With 0-1 already marked × by player, hint directly gives a bridge placement without repeating the exclusion
     const h2 = nextBridgesHintMove(graph, { bridges: {}, marks: ['0-1'] });
     expect(h2).toBeTruthy();
     expect(h2.action).toBe('bridge');
     expect(h2.edgeId).not.toBe('0-1');
+    expect(h2.reason).not.toContain('darf keine Brücke liegen');
+
+    // When a 1-1 pair isolation directly unlocks a bridge from one of those 1-islands,
+    // the hint returns the bridge move and mentions the excluded 1-1 corridor honestly.
+    const chain = makeGraph(5, 5, [
+      [0, 0, 1], // 0
+      [0, 2, 1], // 1
+      [2, 2, 2], // 2
+      [2, 0, 2], // 3
+    ]);
+    const h3 = nextBridgesHintMove(chain, { bridges: { '2-3': 1 }, marks: [] });
+    expect(h3).toBeTruthy();
+    expect(h3.action).toBe('bridge');
+    if (h3.edgeId === '1-2' || h3.edgeId === '0-3') {
+      expect(h3.reason).toContain('darf keine Brücke liegen');
+    }
   });
 
   it('caps edge capacity using neighbor remaining degree (neighbor-cap)', () => {
