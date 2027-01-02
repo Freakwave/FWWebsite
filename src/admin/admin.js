@@ -15,6 +15,31 @@ const state = {
   popularityLevelGameFilter: '',
 };
 
+const TAB_IDS = new Set(['dashboard', 'games', 'difficulty', 'users', 'puzzles', 'settings', 'system']);
+
+function getTabFromHash() {
+  const hash = window.location.hash.replace(/^#/, '').trim();
+  return TAB_IDS.has(hash) ? hash : null;
+}
+
+function syncHashFromTab(tab) {
+  const target = tab && tab !== 'dashboard' ? `#${tab}` : '';
+  if (window.location.hash === target) return;
+  const nextUrl = `${window.location.pathname}${window.location.search}${target}`;
+  window.history.replaceState(null, '', nextUrl);
+}
+
+function syncFilterStateFromDom() {
+  const hashTab = getTabFromHash();
+  if (hashTab) state.activeTab = hashTab;
+  const daysEl = $('#daysSelect');
+  if (daysEl) state.days = Number(daysEl.value) || 14;
+  const boxModeEl = $('#boxModeSelect');
+  if (boxModeEl?.value) state.boxMode = boxModeEl.value;
+  const hintSearchEl = $('#hintSearchInput');
+  if (hintSearchEl) state.hintSearch = hintSearchEl.value || '';
+}
+
 function escapeHtml(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -504,6 +529,8 @@ function renderBoxPlots() {
 
   const { perGame = [], perLevel = [], puzzleDurations = [] } = state.dashboard;
   const gameFilter = state.boxGameFilter;
+  const boxModeEl = $('#boxModeSelect');
+  if (boxModeEl?.value) state.boxMode = boxModeEl.value;
   const mode = state.boxMode;
 
   const gameFilterEl = $('#boxGameFilter');
@@ -625,6 +652,8 @@ function renderHintRules() {
   if (!host || !state.dashboard) return;
   const source = state.dashboard.allHintRules ?? state.dashboard.topHintRules ?? [];
   const gameFilter = state.hintGameFilter;
+  const hintSearchEl = $('#hintSearchInput');
+  if (hintSearchEl) state.hintSearch = hintSearchEl.value || '';
   const query = state.hintSearch.trim().toLowerCase();
 
   const filtered = source.filter((item) => {
@@ -1101,7 +1130,10 @@ async function loadSystem() {
 }
 
 async function loadTab(tab) {
-  state.activeTab = tab;
+  const nextTab = TAB_IDS.has(tab) ? tab : 'dashboard';
+  tab = nextTab;
+  state.activeTab = nextTab;
+  syncHashFromTab(nextTab);
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     const active = btn.dataset.tab === tab;
     btn.classList.toggle('is-active', active);
@@ -1171,7 +1203,7 @@ $('#loginForm').addEventListener('submit', async (event) => {
   $('#adminTotp').value = '';
   state.authenticated = true;
   showApp();
-  await loadTab('dashboard');
+  await loadTab(state.activeTab);
 });
 
 $('#logoutBtn').addEventListener('click', async () => {
@@ -1391,7 +1423,7 @@ $('#passkeyLoginBtn')?.addEventListener('click', async () => {
 
     state.authenticated = true;
     showApp();
-    await loadTab('dashboard');
+    await loadTab(state.activeTab);
   } catch (error) {
     const message = error?.name === 'NotAllowedError'
       ? 'Passkey-Anmeldung wurde abgebrochen oder nicht freigegeben.'
@@ -1508,4 +1540,22 @@ $('#passkeysList')?.addEventListener('click', async (event) => {
   }
 });
 
+syncFilterStateFromDom();
+window.addEventListener('hashchange', () => {
+  const nextTab = getTabFromHash() ?? 'dashboard';
+  if (state.authenticated && nextTab !== state.activeTab) {
+    loadTab(nextTab);
+  } else {
+    state.activeTab = nextTab;
+  }
+});
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  syncFilterStateFromDom();
+  if (state.dashboard) {
+    renderBoxPlots();
+    renderHintRules();
+    renderGamesTable();
+  }
+});
 checkSession();

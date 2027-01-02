@@ -909,4 +909,164 @@ test.describe('Admin dashboard & runtime site config', () => {
     await page.click('[data-delete-passkey="cred-new-2"]');
     await expect(page.locator('#passkeysList')).not.toContainText('MacBook Touch ID');
   });
+
+  test('syncs boxplot view when browser restores #boxModeSelect value without firing change', async ({ page }) => {
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const sel = document.querySelector('#boxModeSelect');
+        if (sel) sel.value = 'levels';
+      });
+    });
+
+    await page.route('**/api/admin/**', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === '/api/admin/session') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ configured: true, authenticated: true, totpRequired: false }),
+        });
+      }
+      if (url.pathname === '/api/admin/dashboard') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            days: 14,
+            startDate: '2026-12-14',
+            endDate: '2026-12-27',
+            today: { date: '2026-12-27', starts: 10, solves: 8, hints: 1, resets: 0, archiveSolves: 0, solveRate: 80 },
+            periodTotals: { starts: 10, solves: 8, hints: 1, archiveSolves: 0 },
+            visitors: {
+              today: { uniqueVisitors: 5, startedAtLeastOne: 5, activationRate: 100 },
+              period: { uniqueVisitors: 5, startedAtLeastOne: 5, activationRate: 100 },
+            },
+            dailySeries: [],
+            perGame: [
+              {
+                gameId: 'river',
+                title: 'Flussschleife',
+                starts: 10,
+                solves: 8,
+                hints: 1,
+                resets: 0,
+                archiveSolves: 0,
+                solveRate: 80,
+                medianSeconds: 180,
+                durationStats: { count: 8, min: 90, q1: 120, median: 180, mean: 185, q3: 240, p95: 300, max: 320 },
+                noHintRate: 88,
+                levels: [
+                  {
+                    level: 0,
+                    name: 'Leicht',
+                    starts: 5,
+                    solves: 4,
+                    hints: 0,
+                    solveRate: 80,
+                    medianSeconds: 110,
+                    durationStats: { count: 4, min: 90, q1: 100, median: 110, mean: 115, q3: 130, p95: 140, max: 145 },
+                    noHintRate: 100,
+                  },
+                  {
+                    level: 1,
+                    name: 'Mittel',
+                    starts: 3,
+                    solves: 2,
+                    hints: 1,
+                    solveRate: 67,
+                    medianSeconds: 200,
+                    durationStats: { count: 2, min: 180, q1: 190, median: 200, mean: 200, q3: 210, p95: 220, max: 220 },
+                    noHintRate: 50,
+                  },
+                  {
+                    level: 2,
+                    name: 'Knifflig',
+                    starts: 2,
+                    solves: 2,
+                    hints: 0,
+                    solveRate: 100,
+                    medianSeconds: 300,
+                    durationStats: { count: 2, min: 280, q1: 290, median: 300, mean: 300, q3: 310, p95: 320, max: 320 },
+                    noHintRate: 100,
+                  },
+                ],
+              },
+            ],
+            perLevel: [],
+            puzzleDurations: [],
+            topHintRules: [],
+            allHintRules: [],
+            lowestSolveRatePuzzles: [],
+          }),
+        });
+      }
+      return route.fulfill({ status: 404, body: '{}' });
+    });
+
+    await page.goto('/admin.html');
+    await expect(page.locator('#adminApp')).toBeVisible();
+    await page.click('[data-tab="games"]');
+    await expect(page.locator('#boxModeSelect')).toHaveValue('levels');
+    await expect(page.locator('#durationBoxplot .boxplot-row')).toHaveCount(3);
+    await expect(page.locator('#durationBoxplot')).toContainText('Flussschleife · Leicht');
+    await expect(page.locator('#durationBoxplot')).toContainText('Flussschleife · Mittel');
+    await expect(page.locator('#durationBoxplot')).toContainText('Flussschleife · Knifflig');
+  });
+
+  test('restores active admin tab after page reload via URL hash', async ({ page }) => {
+    await page.route('**/api/admin/**', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === '/api/admin/session') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ configured: true, authenticated: true, totpRequired: false }),
+        });
+      }
+      if (url.pathname === '/api/admin/dashboard') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            days: 14,
+            startDate: '2026-12-14',
+            endDate: '2026-12-27',
+            today: { date: '2026-12-27', starts: 10, solves: 8, hints: 1, resets: 0, archiveSolves: 0, solveRate: 80 },
+            periodTotals: { starts: 10, solves: 8, hints: 1, archiveSolves: 0 },
+            visitors: {
+              today: { uniqueVisitors: 5, startedAtLeastOne: 5, activationRate: 100 },
+              period: { uniqueVisitors: 5, startedAtLeastOne: 5, activationRate: 100 },
+            },
+            dailySeries: [],
+            perGame: [],
+            perLevel: [],
+            puzzleDurations: [],
+            topHintRules: [],
+            allHintRules: [],
+            lowestSolveRatePuzzles: [],
+          }),
+        });
+      }
+      return route.fulfill({ status: 404, body: '{}' });
+    });
+
+    await page.goto('/admin.html');
+    await expect(page.locator('#tab-dashboard')).toBeVisible();
+
+    await page.click('[data-tab="games"]');
+    await expect(page).toHaveURL(/#games$/);
+    await expect(page.locator('#tab-games')).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator('#adminApp')).toBeVisible();
+    await expect(page).toHaveURL(/#games$/);
+    await expect(page.locator('[data-tab="games"]')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#tab-games')).toBeVisible();
+    await expect(page.locator('#tab-dashboard')).toBeHidden();
+
+    // Returning to overview clears the hash cleanly
+    await page.click('[data-tab="dashboard"]');
+    await expect(page).toHaveURL(/\/admin\.html$/);
+    await expect(page.locator('#tab-dashboard')).toBeVisible();
+  });
 });
